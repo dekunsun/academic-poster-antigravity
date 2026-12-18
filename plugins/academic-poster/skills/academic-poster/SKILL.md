@@ -1,0 +1,197 @@
+---
+name: academic-poster
+description: Build a print-ready academic or conference poster from research material — a paper PDF, a LaTeX or Overleaf folder, a preprint, an abstract, or a research workspace (README, results files, figures) with no finished paper — as one editable HTML file and an exact-size PDF, with every number checked against its source. Use when someone asks for a research or conference poster, wants a paper or project turned into a poster, wants a poster's layout or numbers checked, or wants a poster exported for print, even if they only say "海报" or "poster for my talk". Do not use for slides or slide decks, a single figure or chart, an event flyer or social-media graphic, a plain summary of a paper, or to fill in results that do not exist.
+---
+
+# Academic Poster
+
+Make a conference poster from whatever research material exists, and prove that every number on it comes
+from that material.
+
+**Strict on scientific content. Flexible on design. Honest about what was checked.**
+
+`SKILL_DIR` is the folder that holds this file. Scripts are in `SKILL_DIR/scripts`, run with `node` (18 or
+later). Each script prints its usage with `--help`.
+
+## When to use, when not
+
+- **Use** for a research poster from:
+  - a paper, a draft, a preprint or an abstract;
+  - a repository or a results folder;
+  - an existing poster to fix, check or export.
+- **Do not use** for:
+  - slides;
+  - a single figure;
+  - a flyer;
+  - a summary;
+  - a poster that would need results the person does not have. Say what is missing instead.
+
+## Inputs
+
+Read the material; never compile or run someone's code to get numbers. See
+[references/inputs.md](references/inputs.md) for each input type:
+- PDF;
+- LaTeX;
+- workspace;
+- abstract only;
+- an earlier poster to follow.
+
+## Workflow
+
+### 0. Board and colour, before anything else
+
+```bash
+node "$SKILL_DIR/scripts/settings.mjs" show
+```
+
+If settings were saved, offer them in one line. Otherwise ask, in one message:
+- the board size;
+- the colour;
+- whether there is an earlier poster to follow in style.
+
+**Board size.**
+- Presets: `A0-portrait`, `A0-landscape`, `A1-portrait`, `A1-landscape`.
+- North American boards: `48x36in`, `36x48in`, `72x48in`.
+- The venue's own size, written as width × height with a unit (`140x90cm`).
+
+**Colour.**
+- The person's school or lab colour, or a hex value.
+- With none given, use the template's navy.
+- Never guess a school or its colour from the paper's affiliations.
+
+Ask nothing else before the first draft.
+
+### 1. Evidence first: `claims.json`
+
+Before any layout, list every number the poster may show in `claims.json`, each with:
+- its source file;
+- its location;
+- an exact quote;
+- its unit;
+- its conditions (baseline, dataset, setting);
+- the qualifiers it must keep.
+
+Statuses:
+- **Verified**;
+- **Derived** (with its formula);
+- **Unverified**;
+- **Conflicting**;
+- **User-modified**.
+
+A number with no place in the source does not go on the poster. Schema and rules are in
+[references/evidence.md](references/evidence.md).
+
+### 2. Figures with provenance
+
+```bash
+node "$SKILL_DIR/scripts/figures.mjs" <paper.pdf | latex-folder | workspace> --out fig
+```
+
+It writes `fig/figures.json`, recording each figure's source, page or file, crop box and SHA-256. Use the
+work's own figures. Redraw a chart only from printed numbers, and say so in its caption. Open every crop
+before using it.
+
+### 3. Drafts
+
+Start from the template:
+
+```bash
+node "$SKILL_DIR/scripts/render.mjs" new drafts/a.html --size A1-portrait
+```
+
+Build three drafts that tell the story in different orders. For example:
+- problem first;
+- results first;
+- one hero figure.
+
+Use the presets in [references/layout.md](references/layout.md); do not recolour one grid three times. Then
+show them side by side:
+
+```bash
+node "$SKILL_DIR/scripts/drafts.mjs" drafts/a.html drafts/b.html drafts/c.html --out drafts/index.html
+```
+
+The person picks one by letter.
+
+### 4. Render and check
+
+```bash
+node "$SKILL_DIR/scripts/render.mjs" poster.html
+```
+
+It lays out rows, columns and type for the least empty space, then writes:
+- `poster.pdf`, at the board's exact size;
+- `poster-preview.png`;
+- `poster-report.json`.
+
+Options:
+- `--layout keep` keeps the current grid;
+- `--preset <name>` regrids the boxes;
+- `--palette "#band,#accent"` sets the colours;
+- `--bleed 3mm` adds print bleed.
+
+### 5. Verify
+
+```bash
+node "$SKILL_DIR/scripts/claims.mjs" poster.html --claims claims.json --sources <source-folder>
+node "$SKILL_DIR/scripts/health.mjs" poster.html
+```
+
+`claims.mjs` opens each source file and checks that the quote is there and that the number is in the quote.
+A source that cannot be opened is **NOT VERIFIED**, never a pass.
+
+`health.mjs` reports two numbers, always separately:
+- a **quality score** (0–100);
+- **verification coverage**, the share of checks that actually ran.
+
+### 6. Repair, at most three rounds
+
+Fix what the reports name, then run steps 4–5 again; pass `--round <n>` to `render.mjs`. Prefer changing:
+- the layout;
+- the grid;
+- the content balance;
+- the colours.
+
+Do not keep adding one-off CSS. After round 3, stop. Report what still fails and suggest a different
+layout or board.
+
+### 7. Deliver
+
+Give the person:
+- `poster.html` (editable in any browser, with its own toolbar);
+- `poster.pdf`;
+- the preview;
+- a short report: hard gates, the quality score, coverage, every claim that is not Verified or Derived, and
+  every check that was NOT VERIFIED.
+
+Call the poster **print-ready** only when all three hold:
+- every hard gate passes;
+- coverage is 100%;
+- no claim is Unverified, Conflicting or User-modified.
+
+Otherwise call it a **draft** and say why.
+
+## Hard gates and advice
+
+| Hard gate (blocks print-ready) | Advice only |
+|---|---|
+| A number or figure conflicts with its source | Fewer than two original figures |
+| A qualifier or condition was dropped | More than two main colours |
+| Text is clipped or overflows its box | Uneven column bottoms |
+| An image is missing | Whitespace, density, hierarchy |
+| The PDF is not the board's exact size | (Word count is never checked) |
+
+Details, weights and the report format: [references/checks.md](references/checks.md). Sizes, bleed and
+fonts: [references/print.md](references/print.md).
+
+## Editing after delivery
+
+`poster.html` opens in any browser with a toolbar. People can:
+- edit text;
+- swap boxes;
+- drag the dividers;
+- set the colour;
+- undo;
+- save.
+
+After hand edits, run step 5 again: a changed number becomes **User-modified** until it is re-checked.

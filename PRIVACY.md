@@ -1,0 +1,31 @@
+# Privacy
+
+Academic Poster is an Antigravity plugin made of instructions and local scripts. It has no server and no
+account.
+
+## What the plugin does with your files
+
+- **The scripts run on your computer.** They read the files you point them at (a paper, a draft, a results
+  folder, a poster) and write the poster and its reports next to them.
+- **The scripts make no network requests.** They load no fonts, scripts or images from the internet, and
+  send nothing anywhere.
+- **The plugin collects no data.** No analytics, no telemetry, no usage logs.
+- **Saved settings stay on your computer.** If you ask it to remember your colour, board size, logo or
+  reference poster, they are saved in one file:
+  - `~/.config/academic-poster/style.json` (macOS and Linux);
+  - `%APPDATA%\academic-poster\style.json` (Windows).
+
+  Delete that file to remove them.
+
+## What the agent does with your material
+
+The plugin runs inside Antigravity. Whatever you share with the agent, or the agent reads to build the
+poster, is processed by Antigravity and its model provider under their terms, as in any other Antigravity
+session. The plugin does not change that.
+
+Posters often contain unpublished work. Share only what you are allowed to share with your agent and model
+provider.
+
+## Contact
+
+Open an issue at https://github.com/dekunsun/academic-poster-antigravity/issues.

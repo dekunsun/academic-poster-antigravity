@@ -1,0 +1,102 @@
+# Checks and reports
+
+Every check ends in one of four states:
+
+| State | Meaning |
+|---|---|
+| `PASS` | Ran and passed |
+| `ADVICE` | Ran; worth a look; never blocks |
+| `FAIL` | Ran and failed; a hard gate blocks print-ready |
+| `NOT_VERIFIED` | Could not run (no browser, no source file, no text layer). Never counted as a pass |
+
+## Hard gates
+
+| Gate | Script | Fails when |
+|---|---|---|
+| `evidence` | `claims.mjs` | A Verified quote is not in its source, or does not contain the value; a Derived formula does not reproduce its value; a displayed number differs from its record; a `.stat-value` has no `data-claim`; an id is unknown |
+| `qualifiers` | `claims.mjs` | A claim's qualifier is missing from the panel that shows it |
+| `overflow` | `render.mjs` | Text is clipped, overflows its panel, or the grid overflows the page |
+| `images` | `render.mjs` | An image fails to load |
+| `figure-provenance` | `figures.mjs --check` | An image's SHA-256 differs from `figures.json`, or a paper-derived image is not listed |
+| `print-size` | `render.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance |
+| `fonts` | `render.mjs` | A character on the poster has no font |
+
+## Advice
+
+| Advice | Raised when |
+|---|---|
+| `figures` | Fewer than two figures from the work |
+| `colours` | More than two main hue families besides neutrals |
+| `alignment` | Column bottoms in a band differ by more than 1% of the page height |
+| `whitespace` | More than 12% of the page is unused |
+| `density` | More than 400 words per square metre |
+| `type` | Body text under 24 pt printed (scaled by board) or any text under the note size |
+| `resolution` | An image under 150 ppi at print size |
+| `key-finding` | The key finding is missing, or longer than 35 words |
+| `contrast` | Text under WCAG AA (4.5:1, or 3:1 for large text), in normal or simulated colour-blind vision |
+
+## Quality score and coverage
+
+`health.mjs` runs the checks above and reports two numbers.
+
+- **Quality score**, 0–100: a weighted share of checks that ran.
+  - `PASS` scores 1, `ADVICE` 0.5, `FAIL` 0.
+  - `NOT_VERIFIED` checks are left out of the score.
+- **Verification coverage**: checks that ran ÷ all checks.
+
+| Check | Weight |
+|---|---|
+| evidence | 20 |
+| qualifiers | 8 |
+| overflow | 10 |
+| images and figure provenance | 8 |
+| print size | 6 |
+| fonts | 4 |
+| whitespace and alignment | 10 |
+| density | 8 |
+| type | 8 |
+| contrast | 10 |
+| key finding | 4 |
+| figures, colours, resolution | 4 |
+
+A high score with low coverage is not a verified poster; the report says so on its first line.
+
+## Verdict
+
+| Verdict | When |
+|---|---|
+| `PRINT_READY` | No `FAIL`; coverage 100%; no claim Unverified, Conflicting or User-modified |
+| `DRAFT` | No `FAIL`, but some check was `NOT_VERIFIED` or some claim is not settled |
+| `NEEDS_REPAIR` | At least one `FAIL` |
+
+## Repair rounds
+
+1. `render.mjs --round <n>` records the round in the report.
+2. After round 3 with any `FAIL` left, it stops with `STOP_AFTER_3_ROUNDS`, the remaining failures and one
+   suggestion: another preset, a larger board, or less content.
+3. It does not try a fourth round.
+
+Prefer fixes that change the structure:
+- move a panel;
+- change a preset;
+- rebalance `--rows` and `--cols`;
+- cut words;
+- swap in a clearer figure from the same work.
+
+Do not add one-off inline styles or new colours to patch a single panel.
+
+## Report
+
+`render.mjs` writes `poster-report.json`, and `health.mjs --json` prints the same shape:
+
+```json
+{
+  "verdict": "DRAFT",
+  "qualityScore": 92,
+  "coverage": 0.9,
+  "board": { "name": "A1-portrait", "mm": [594, 841], "pdfMm": [594, 841] },
+  "round": 1,
+  "checks": [{ "id": "overflow", "state": "PASS", "detail": "…" }],
+  "claims": { "verified": 9, "derived": 1, "unverified": 0, "conflicting": 0, "userModified": 0, "notVerified": 0 }
+}
+```

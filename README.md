@@ -1,0 +1,68 @@
+<p align="center"><img src="plugins/academic-poster/assets/icon.png" width="96" alt="Academic Poster icon"></p>
+
+# Academic Poster
+
+> **Made for Antigravity.**
+> An independent, open-source project by Dekun Sun.
+
+Print-ready research posters from a paper, a draft, or just your results, with every number checked against
+its source.
+
+```
+/academic-poster Make an A1 portrait poster from paper.pdf
+```
+
+## What it does
+
+- **Starts from what you have:**
+  - a paper PDF;
+  - a LaTeX or Overleaf folder;
+  - a preprint;
+  - an abstract;
+  - or a research workspace (README, results files, figures) with no paper at all.
+- **Asks two things first:** the board size and your colour. Then it builds three drafts that tell the story in
+  different orders, side by side, and you pick one.
+- **Checks the science.** Every number on the poster has a record in `claims.json` with an exact quote from
+  its source file. A script opens the file and checks the quote is there and contains the number. A source it
+  cannot open is reported as NOT VERIFIED, never as a pass.
+- **Keeps the figures honest.** Figures come from the work itself (from LaTeX, PDF or files), each recorded
+  with its source and SHA-256.
+- **Measures the layout.** It runs in a real browser:
+  - no clipped or overflowing text;
+  - rows and columns set for the least empty space;
+  - a PDF at the board's exact size (A0, A1, `48x36in`, `140x90cm`, …), with optional print bleed.
+- **Stays editable.** The poster is one HTML file with its own toolbar: edit text, swap panels, drag
+  dividers, change the colour, undo, save. Then check again.
+- **Reports honestly.** A quality score and a verification coverage figure, always separately. The poster is
+  called print-ready only when every hard gate passes and everything was checked.
+
+## Install
+
+In the Antigravity CLI, from a clone of this repository:
+
+```bash
+agy plugin install ./plugins/academic-poster
+```
+
+Then type `/academic-poster` in any session. The scripts need Node 18 or later. PDF export and the layout
+checks need Playwright, or a Chrome, Chromium or Edge on your machine.
+
+## Repository
+
+| Path | Contents |
+|---|---|
+| `plugins/academic-poster/` | The plugin: the only part that is installed |
+| `examples/` | Demonstration posters built with the plugin from the author's public projects |
+| `evals/` | Tests: run `node evals/run.mjs` (offline, no API keys) |
+| `docs/` | Product requirements and the evaluation plan |
+
+## Privacy and terms
+
+- **Privacy:** the plugin makes no network requests and collects no data. See [PRIVACY.md](PRIVACY.md) and
+  [TERMS.md](TERMS.md).
+- **Independence:** Academic Poster is an independent project. It is not made, sponsored or endorsed by Google
+  or Antigravity.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
