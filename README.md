@@ -1,5 +1,3 @@
-<p align="center"><img src="plugins/academic-poster/assets/icon.png" width="96" alt="Academic Poster icon"></p>
-
 # Academic Poster
 
 > **Made for Antigravity.**

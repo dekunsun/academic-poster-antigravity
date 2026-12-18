@@ -100,6 +100,19 @@ The results panel is the one marked `data-role="results"` on its `<section class
 the one titled as results or findings; failing that, the one with the most figures and numbers. Mark it
 whenever its title is a claim ("Better OCR was not enough"), or a preset may promote the wrong panel.
 
+## Diagrams drawn in the page
+
+Explain with diagrams, not only bullets. They print sharp, stay editable, and any number in them is checked.
+
+| Component | Markup | Use for |
+|---|---|---|
+| Flow | `<div class="flow">` with `<div class="node">` children; `.flow.down` runs top to bottom | a pipeline or method; `.node.bad` marks a failure, `.node.good` the target, `.node.key` the outcome |
+| Parallel set | `<div class="flow set">` | inputs side by side, with no arrows |
+| Step chain | `<ol class="chain">` with `<li>`; `<li class="lost">` in red | where something breaks along a sequence |
+| Bars | `<div class="bars">`: label, `<i class="bar" style="--v:0.87"></i>`, value | a short comparison; `--v` is the value on a 0–1 scale |
+| Code | `<pre class="code" data-noclaim>` | a short output or format example |
+| Stat kicker | `<span class="stat-kicker">` inside a `.stat` | a small label above a headline number |
+
 ## Styles
 
 `render.mjs poster.html --style <name>` sets four things at once. Each can also be set alone with

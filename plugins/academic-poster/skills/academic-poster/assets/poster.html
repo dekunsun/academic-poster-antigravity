@@ -164,6 +164,34 @@ table.data th { color: var(--accent); font-weight: 700; }
 math { font-family: var(--math-font); font-size: 1.06em; }
 math[display="block"] { display: block math; margin: 0.25em 0; font-size: 1.12em; }
 
+/* Diagrams drawn in the page, so they print sharp and stay editable. Any number in them needs a claim. */
+.flow { display: flex; align-items: stretch; font-size: var(--t-note); line-height: 1.25; }
+.flow > .node { flex: 1 1 0; min-width: 0; display: block; align-self: stretch; padding-block: 0.4em;
+  border: 2px solid var(--rule); border-radius: calc(var(--radius) * 0.7); padding: 0.4em 0.55em; background: var(--paper); text-align: center; position: relative; }
+.flow > .node + .node { margin-left: 1.7em; }
+.flow > .node + .node::before { content: "→"; position: absolute; left: -1.45em; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; }
+.flow.down { flex-direction: column; align-items: center; }
+.flow.down > .node { flex: none; width: min(100%, 22em); }
+.flow.down > .node + .node { margin-left: 0; margin-top: 1.5em; }
+.flow.down > .node + .node::before { content: "↓"; left: 50%; top: -1.35em; transform: translateX(-50%); }
+.node .k { display: block; color: var(--muted); font-size: 0.92em; }
+.node.key .k { color: inherit; opacity: 0.85; }
+.flow.set > .node + .node { margin-left: 0.6em; }
+.flow.set > .node + .node::before { content: none; }
+.node.bad { border-color: var(--alert); color: var(--alert); background: color-mix(in srgb, var(--alert) 7%, var(--paper)); }
+.node.good { border-color: var(--accent); background: var(--tint); }
+.node.key { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.mono, .code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+pre.code { margin: 0; font-size: var(--t-note); line-height: 1.35; background: var(--tint); border-radius: calc(var(--radius) * 0.6); padding: 0.5em 0.7em; white-space: pre-wrap; }
+.panel-body ol.chain, ol.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 0.35em 1.5em; font-size: var(--t-note); }
+ol.chain > li { position: relative; border: 2px solid var(--rule); border-radius: 999px; padding: 0.15em 0.9em; background: var(--paper); }
+ol.chain > li + li::before { content: "→"; position: absolute; left: -1.3em; color: var(--muted); font-weight: 700; }
+ol.chain > li.lost { border-color: var(--alert); color: var(--alert); background: color-mix(in srgb, var(--alert) 7%, var(--paper)); font-weight: 700; }
+.bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 0.35em 0.6em; align-items: center; font-size: var(--t-note); }
+.bars > .bar { height: 1em; width: calc(var(--v, 0) * 100%); background: var(--accent); border-radius: 2px; }
+.bars > .bar.muted { background: color-mix(in srgb, var(--accent) 45%, var(--paper)); }
+.stat-kicker { font-size: var(--t-note); color: var(--muted); }
+
 /* Panel styles: card (boxes with a tinted title), open (no boxes, ruled titles), bar (solid title bars),
    side (an accent rule down the left). */
 body[data-panels="open"] .panel { border: 0; border-radius: 0; background: transparent; }
@@ -420,6 +448,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
           if (!d.w || d.h < 0.03 * pageH) collapsed++;
           if (!d.w || d.h < 2) { small += 0.12 * pageH * Math.max(d.fw || pb.clientWidth, 0.25 * poster.offsetWidth); continue; }
           letterbox += d.fw * d.fh - d.w * d.h;
+          // Space a capped image leaves inside its figure box is empty too.
+          const fig = img.closest(".fig");
+          if (fig) { const cap = fig.querySelector("figcaption"); const slack = fig.clientHeight - d.fh - (cap ? cap.offsetHeight : 0) - (cap ? parseFloat(getComputedStyle(fig).rowGap) || 0 : 0); if (slack > 2) letterbox += slack * fig.clientWidth; }
           figArea += d.w * d.h; rootSum += Math.sqrt(d.w * d.h); nFig++; figs++;
           small += Math.max(0, 0.12 * pageH - d.h) * Math.max(d.fw, 0.25 * poster.offsetWidth);
         }
@@ -580,14 +611,17 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       snug();
       return { res, over };
     };
-    const score = (r) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.5 * r.bal.res + 3 * r.bal.over;
+    // The author's reading order matters: a layout that moves panels out of it pays for that.
+    const order0 = panels().map(titleOf).join(">");
+    const reordered = () => (panels().map(titleOf).join(">") === order0 ? 0 : 1);
+    const score = (r) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.5 * r.bal.res + 3 * r.bal.over + 8 * r.moved;
     const tried = [];
     const oneColumn = bands().length > 2 && bands().every((b) => b.querySelectorAll(":scope > .panel").length === 1);
-    if (!(oneColumn && poster.querySelector(".fig"))) { const cur = autoLayout(); cur.bal = balance(); tried.push({ name: null, r: cur, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } }); }
+    if (!(oneColumn && poster.querySelector(".fig"))) { const cur = autoLayout(); cur.bal = balance(); cur.moved = reordered(); tried.push({ name: null, r: cur, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } }); }
     // "rows" (one panel per row) is left out: it suits text-only posters and is chosen by name.
     for (const name of Object.keys(PRESETS).filter((k) => k !== "rows" || !poster.querySelector(".fig"))) {
       restore(start);
-      const r = applyPreset(name); undoStack.pop(); r.bal = balance();
+      const r = applyPreset(name); undoStack.pop(); r.bal = balance(); r.moved = reordered();
       tried.push({ name, r, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } });
     }
     tried.sort((a, b) => score(a.r) - score(b.r));
