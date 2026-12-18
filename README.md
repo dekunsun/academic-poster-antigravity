@@ -31,6 +31,8 @@ its source.
   - no clipped or overflowing text;
   - rows and columns set for the least empty space;
   - a PDF at the board's exact size (A0, A1, `48x36in`, `140x90cm`, …), with optional print bleed.
+- **Looks like your work, not a template.** Six styles (classic, editorial, bold, minimal, scholarly, split),
+  named palettes or your lab's own colour, and an optional research-question line across the top.
 - **Stays editable.** The poster is one HTML file with its own toolbar: edit text, swap panels, drag
   dividers, change the colour, undo, save. Then check again.
 - **Reports honestly.** A quality score and a verification coverage figure, always separately. The poster is
@@ -52,9 +54,9 @@ checks need Playwright, or a Chrome, Chromium or Edge on your machine.
 | Path | Contents |
 |---|---|
 | `plugins/academic-poster/` | The plugin: the only part that is installed |
-| `examples/` | Demonstration posters built with the plugin from the author's public projects |
-| `evals/` | Tests: run `node evals/run.mjs` (offline, no API keys) |
-| `docs/` | Product requirements and the evaluation plan |
+
+**Status:** early version. Coming next: an offline test suite with CI (`evals/`), demonstration posters built
+with the plugin from the author's public projects (`examples/`), and the evaluation plan (`docs/`).
 
 ## Privacy and terms
 
