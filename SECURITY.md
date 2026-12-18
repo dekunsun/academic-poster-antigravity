@@ -6,7 +6,7 @@ This document summarizes the execution model, data-handling guarantees, cross-pl
 
 | Property | Value |
 | --- | --- |
-| **Installable bundle** | `plugins/academic-poster/` (`21` files, `~269 KB` total; `SKILL.md` is `7.5 KB`) |
+| **Installable bundle** | `plugins/academic-poster/` (`21` files, `~270 KB` total; `SKILL.md` is `7.5 KB`) |
 | **Official CLI validation** | `agy plugin validate --strict ./plugins/academic-poster` (`v1.6.1`) → `0` errors, `0` warnings, `findings: []` |
 | **Bundled primitives** | `skills: 1` · `mcpServers: 0` · `hooks: 0` · `rules: 0` · `agents: 0` · `sidecars: 0` · `themes: 0` |
 | **Runtime dependencies** | `0` third-party `npm` packages; Node.js `>= 18` built-in `node:*` modules only |
