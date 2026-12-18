@@ -11,7 +11,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { SCRIPT_DIR, loadPlaywright, parseArgs } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, galleryHtml, loadPlaywright, parseArgs } from "./lib.mjs";
 
 const USAGE = "usage: node drafts.mjs <draft.html> <draft.html> [...] [--out drafts/index.html] [--layout auto|keep] [--require-distinct] [--json]";
 const args = parseArgs(process.argv.slice(2), ["out", "layout", "chrome"]);
@@ -49,44 +49,19 @@ for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++)
   if (rows[i].skeleton && rows[i].skeleton === rows[j].skeleton) dupes.push([rows[i].letter, rows[j].letter]);
 const gridOf = (s) => (s || "").split("|")[0];
 
-const cards = rows.map((r) => `
-  <figure class="card">
-    <div class="letter">${r.letter}</div>
-    ${r.preview ? `<img src="${esc(relative(dirname(outHtml), r.preview).split("\\").join("/"))}" alt="Draft ${r.letter}">` : `<div class="missing">${esc(r.error || "no preview")}</div>`}
-    <figcaption>
-      <span><b>${esc(basename(r.file))}</b> · ${esc(r.style || "")} style · grid ${esc(gridOf(r.skeleton) || "?")}${r.layout?.wastePct?.after != null ? ` · ${r.layout.wastePct.after}% empty` : ""}</span>
-      <span class="${r.failed?.length ? "bad" : "ok"}">${r.failed?.length ? `✗ ${esc(r.failed.length)} hard check(s) fail` : "✓ hard checks pass"}</span>
-      ${r.advice?.length ? `<span class="adv">advice: ${esc(r.advice.join(", "))}</span>` : ""}
-    </figcaption>
-  </figure>`).join("");
-
-const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poster drafts</title>
-<style>
-  :root { --ink: #1b2233; --muted: #5d6679; --line: #d9dde6; --bg: #f4f5f8; --ok: #1d6b3a; --bad: #a3261b; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  p.lead { margin: 0 0 20px; color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(${rows.length}, minmax(0, 1fr)); gap: 20px; align-items: start; }
-  .card { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; position: relative; }
-  .card img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
-  .letter { position: absolute; top: -12px; left: -12px; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 22px; display: grid; place-items: center; }
-  figcaption { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
-  figcaption b { color: var(--ink); }
-  .ok { color: var(--ok); } .bad { color: var(--bad); } .adv { color: var(--muted); }
-  .missing { padding: 40px 12px; color: var(--bad); text-align: center; }
-  .warn { color: var(--bad); margin: 0 0 16px; }
-  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-</style></head><body>
-<h1>Poster drafts</h1>
-<p class="lead">${rows.length} drafts on ${esc(rows[0].board || "")}. Reply with a letter to pick one.</p>
-${dupes.length ? `<p class="warn">Same grid and panel order: ${dupes.map((d) => d.join(" and ")).join("; ")}.</p>` : ""}
-<div class="grid">${cards}
-</div>
-</body></html>
-`;
+const cap = (w) => String(w || "").charAt(0).toUpperCase() + String(w || "").slice(1);
+const firstPanel = (sk) => (sk || "").split("|")[1]?.split(">")[0] || "";
+const html = galleryHtml({
+  title: "Poster drafts",
+  lead: `${rows.length} drafts on ${rows[0].board || ""}${dupes.length ? `. Same grid and panel order: ${dupes.map((d) => d.join(" and ")).join("; ")}` : ""}. Pick one by its letter, or mix them ("B's layout with C's title").`,
+  cols: Math.min(3, rows.length),
+  cards: rows.map((r) => ({
+    letter: r.letter, name: `${cap(r.style || "draft")} · grid ${gridOf(r.skeleton) || "?"}`,
+    desc: r.error ? r.error : firstPanel(r.skeleton) ? `Opens with "${firstPanel(r.skeleton)}".` : "",
+    img: r.preview ? relative(dirname(outHtml), r.preview).split("\\").join("/") : null,
+    chips: [{ text: r.board || "" }, r.error || r.failed?.length ? { text: r.error ? "did not render" : `${r.failed.length} check(s) fail`, tone: "bad" } : { text: "passes checks", tone: "ok" }, ...(r.advice || []).filter((a) => ADVICE_CHIPS[a]).map((a) => ({ text: ADVICE_CHIPS[a] }))],
+  })),
+});
 writeFileSync(outHtml, html);
 
 // One image of the whole page, for chats that show images but not HTML.
@@ -94,7 +69,7 @@ let png = null;
 const pw = loadPlaywright([dirname(drafts[0])]);
 if (pw) {
   const browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {});
-  const page = await browser.newPage({ viewport: { width: 520 * rows.length, height: 900 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 500 * Math.min(3, rows.length) + 60, height: 900 }, deviceScaleFactor: 1 });
   await page.goto("file://" + outHtml);
   await page.waitForLoadState("load");
   await page.screenshot({ path: outPng, fullPage: true });

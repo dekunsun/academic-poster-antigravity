@@ -110,3 +110,47 @@ export const MARK = { PASS: "✓", ADVICE: "!", FAIL: "✗", NOT_VERIFIED: "?" }
 export function printChecks(checks) {
   for (const c of checks) console.log(`${MARK[c.state] ?? "-"} ${c.id}: ${c.detail}`);
 }
+
+/* ---------- Galleries (drafts and looks) ---------- */
+// Cards: { letter, name, desc, img (path relative to the gallery), chips: [{ text, tone: "ok" | "bad" | "" }] }
+const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+export function galleryHtml({ title, lead, cards, cols = 3 }) {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escHtml(title)}</title>
+<style>
+  :root { --ink: #1b2233; --muted: #5d6679; --line: #dfe3ea; --well: #e9ecf2; --bg: #f6f7f9; --ok: #1d6b3a; --bad: #a3261b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: var(--bg); color: var(--ink); font: 16px/1.45 Inter, "Helvetica Neue", Arial, system-ui, sans-serif; }
+  h1 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  p.lead { margin: 0 0 28px; color: var(--muted); font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); gap: 28px; align-items: start; }
+  .card { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .well { background: var(--well); padding: 18px 18px 14px; display: grid; place-items: center; }
+  .well img { width: 100%; height: auto; display: block; box-shadow: 0 2px 10px rgba(20, 30, 50, 0.18); }
+  .body { padding: 16px 20px 18px; }
+  .name { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+  .desc { color: var(--muted); margin: 0 0 12px; font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 14px; color: var(--ink); background: #fff; }
+  .chip.ok { border-color: var(--ok); color: var(--ok); }
+  .chip.bad { border-color: var(--bad); color: var(--bad); }
+  @media (max-width: 820px) { body { padding: 16px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+</style></head><body>
+<h1>${escHtml(title)}</h1>
+<p class="lead">${escHtml(lead)}</p>
+<div class="grid">${cards.map((c) => `
+  <figure class="card">
+    <div class="well">${c.img ? `<img src="${escHtml(c.img)}" alt="${escHtml(`${c.letter} · ${c.name}`)}">` : ""}</div>
+    <figcaption class="body">
+      <p class="name">${escHtml(c.letter)} · ${escHtml(c.name)}</p>
+      ${c.desc ? `<p class="desc">${escHtml(c.desc)}</p>` : ""}
+      <div class="chips">${(c.chips || []).map((ch) => `<span class="chip ${ch.tone || ""}">${escHtml(ch.text)}</span>`).join("")}</div>
+    </figcaption>
+  </figure>`).join("")}
+</div>
+</body></html>
+`;
+}
+// Plain words for the advice a gallery card can show.
+export const ADVICE_CHIPS = { resolution: "low-dpi images", "figure-size": "small figures", whitespace: "empty space", alignment: "uneven columns", density: "many words", type: "small type", contrast: "low contrast", figures: "few figures", colours: "many colours", "key-finding": "no key finding" };

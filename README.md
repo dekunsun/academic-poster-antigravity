@@ -12,6 +12,37 @@ its source.
 /academic-poster Make an A1 portrait poster from paper.pdf
 ```
 
+## What it fixes
+
+**1. Numbers that drift from the paper.** Every number on the poster has a record with an exact quote, and a
+script checks the quote against the source file. A number with no record is blocked.
+
+![Every number traced to its source](docs/images/numbers.png)
+
+**2. Clipped text, squeezed figures, the wrong print size.** The poster is laid out and measured in a real
+browser, and the PDF is read back to check its size.
+
+![Laid out and measured in a real browser](docs/images/layout.png)
+
+**3. Figures with no provenance.** Figures are cropped from the work at print resolution and recorded with
+page, box and hash.
+
+![Figures come from the work, with a record of where](docs/images/figures.png)
+
+**4. "Looks done" without being checked.** Quality and verification coverage are reported apart; a check
+that could not run is never a pass.
+
+![Honest about what was checked](docs/images/verdict.png)
+
+**5. Every venue has its own board.** The same poster is laid out again for any size, and printed exactly.
+
+![One poster, every board](docs/images/sizes.png)
+
+**6. One template for everyone.** One command shows a dozen looks of the same checked poster; pick by letter.
+The example is the author's own BioEvidenceBench poster.
+
+![Many looks of one poster](docs/images/looks.png)
+
 ## What it does
 
 - **Starts from what you have:**

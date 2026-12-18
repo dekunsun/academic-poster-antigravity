@@ -12,7 +12,7 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { SCRIPT_DIR, boardFromHtml, loadPlaywright, parseArgs, parseBoard } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard } from "./lib.mjs";
 
 const USAGE = `usage:
   node variants.mjs <poster.html> [--count 12] [--out variants] [--keep-grid] [--colour "#hex"] [--json]
@@ -124,41 +124,32 @@ for (const { i, r, advice } of chosen) {
 for (const f of readdirSync(outDir)) if (/^look-\d+/.test(f)) rmSync(join(outDir, f), { force: true });
 
 /* ---------- gallery ---------- */
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const STYLE_DESC = {
+  classic: "Coloured band and boxed panels: the familiar conference look.",
+  editorial: "White top, serif titles and ruled sections, like a journal page.",
+  bold: "Solid title bars on a tinted page: strong from across the room.",
+  minimal: "Centred title and a thin rule per panel: the figures lead.",
+  scholarly: "All serif, centred and ruled: quiet, for theory and position papers.",
+  split: "The key finding sits beside the title, on a tinted page.",
+};
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 const cols = landscape ? 3 : 4;
-const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poster looks</title>
-<style>
-  :root { --ink: #1b2233; --muted: #5d6679; --line: #d9dde6; --bg: #f4f5f8; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  p.lead { margin: 0 0 20px; color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); gap: 18px; }
-  .card { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px; position: relative; }
-  .card img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
-  .letter { position: absolute; top: -10px; left: -10px; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 19px; display: grid; place-items: center; }
-  figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
-  figcaption b { color: var(--ink); text-transform: capitalize; }
-  @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-</style></head><body>
-<h1>Poster looks</h1>
-<p class="lead">${kept.length} looks of the same poster: same text, same checked numbers, same figures. Reply with a letter to pick one.${dropped.length || unused.length ? ` ${dropped.length + unused.length} more were tried and left out (did not fit, or less clean).` : ""}</p>
-<div class="grid">${kept.map((k) => `
-  <figure class="card"><div class="letter">${k.letter}</div>
-    ${k.preview ? `<img src="${esc(basename(k.preview))}" alt="Look ${k.letter}">` : ""}
-    <figcaption><b>${esc(k.style)}</b> · ${esc(k.palette)} · ${esc(k.preset || "current grid")}</figcaption>
-  </figure>`).join("")}
-</div>
-</body></html>
-`;
+const html = galleryHtml({
+  title: "Poster looks",
+  lead: `${kept.length} looks of the same poster: same text, same checked numbers, same figures. Pick one by its letter.${dropped.length || unused.length ? ` ${dropped.length + unused.length} more were tried and left out.` : ""}`,
+  cols,
+  cards: kept.map((k) => ({
+    letter: k.letter, name: `${cap(k.style)}`, desc: STYLE_DESC[k.style],
+    img: k.preview ? basename(k.preview) : null,
+    chips: [{ text: /^#/.test(k.palette) ? k.palette : cap(k.palette) }, { text: k.preset || "current grid" }, { text: "passes checks", tone: "ok" }, ...k.advice.filter((a) => ADVICE_CHIPS[a]).map((a) => ({ text: ADVICE_CHIPS[a] }))],
+  })),
+});
 const indexHtml = join(outDir, "index.html"), indexPng = join(outDir, "index.png");
 writeFileSync(indexHtml, html);
 const pw = loadPlaywright([dirname(poster)]);
 if (pw && kept.length) {
   const browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {});
-  const page = await browser.newPage({ viewport: { width: cols * 460, height: 900 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: cols * 480 + 60, height: 900 }, deviceScaleFactor: 1 });
   await page.goto("file://" + indexHtml, { waitUntil: "load" });
   await page.screenshot({ path: indexPng, fullPage: true });
   await browser.close();

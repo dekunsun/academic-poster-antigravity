@@ -98,6 +98,8 @@ body[data-masthead="centered"] .masthead { grid-template-columns: minmax(0, 1fr)
 body[data-masthead="centered"] .masthead h1 { color: var(--accent); }
 body[data-masthead="centered"] .lead { margin-left: auto; margin-right: auto; }
 body[data-masthead="centered"] .marks { position: absolute; top: calc(var(--pad) * 1.3); right: calc(var(--pad) * 1.5); }
+/* Keep the centred text clear of a QR code or logo in the corner, on both sides so it stays centred. */
+body[data-masthead="centered"] .masthead:has(.marks > *) .masthead-text { padding: 0 calc(150px * var(--area) + var(--pad)); }
 body[data-masthead="plain"] .masthead { background: transparent; }
 
 /* The research question: an optional full-width line between the masthead and the grid. */
