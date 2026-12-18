@@ -19,8 +19,10 @@ options:
   --size <board>        A0-portrait, A1-landscape, ... or width x height with a unit: 48x36in, 140x90cm
   --layout auto|keep    auto (default) sets rows, columns and type for the least empty space; keep leaves them
   --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side
-  --palette "#band[,#accent]"   masthead colour and, optionally, the title colour
-  --masthead band|plain|split
+  --style <name>        classic, editorial, bold, minimal, scholarly, split (masthead, panels, type, page tone)
+  --palette <colours>   "#band[,#accent]", or a name: navy, teal, forest, plum, ember, slate, ochre, ink
+  --masthead band|plain|split|centered     --panels card|open|bar|side
+  --type sans|serif|mixed                  --paper white|tinted
   --bleed <length>      print bleed on every side, e.g. 3mm or 0.125in
   --round <n>           repair round (1-3); round 4 is refused
   --out <dir>           where the PDF, preview and report go (default: next to the poster)
@@ -31,7 +33,7 @@ options:
 
 exit codes: 0 no failed check · 1 a check failed · 2 usage error · 3 could not verify (no browser)`;
 
-const args = parseArgs(process.argv.slice(2), ["size", "layout", "preset", "palette", "masthead", "bleed", "round", "out", "chrome"]);
+const args = parseArgs(process.argv.slice(2), ["size", "layout", "preset", "palette", "masthead", "panels", "type", "paper", "style", "bleed", "round", "out", "chrome"]);
 if (args.has("help") || !args.positional.length) { console.log(USAGE); process.exit(args.has("help") ? 0 : 2); }
 const fail = (msg) => { console.error(msg); process.exit(2); };
 
@@ -72,10 +74,16 @@ if (round > 3) {
   args.has("json") ? console.log(JSON.stringify(out, null, 2)) : console.log(`STOP_AFTER_3_ROUNDS: ${out.message}`);
   process.exit(1);
 }
-const palette = args.get("palette") ? args.get("palette").split(",").map((s) => s.trim()) : null;
-if (palette && !palette.every((c) => /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c))) fail('--palette takes hex colours: "#12305f" or "#12305f,#0b6e4f"');
-const masthead = args.get("masthead");
-if (masthead && !["band", "plain", "split"].includes(masthead)) fail("--masthead is band, plain or split");
+// Named palettes: plain, deep colours with no institution behind them.
+const PALETTES = { navy: "#12305f", teal: "#0e5560", forest: "#1d4d31", plum: "#4f2457", ember: "#7d2a1c", slate: "#2b3646", ochre: "#6b4a0c", ink: "#1b1f27" };
+const palette = args.get("palette") ? args.get("palette").split(",").map((s) => PALETTES[s.trim().toLowerCase()] || s.trim()) : null;
+if (palette && !palette.every((c) => /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c))) fail(`--palette takes hex colours ("#12305f" or "#12305f,#0b6e4f") or a name: ${Object.keys(PALETTES).join(", ")}`);
+const STYLE_VALUES = { masthead: ["band", "plain", "split", "centered"], panels: ["card", "open", "bar", "side"], type: ["sans", "serif", "mixed"], paper: ["white", "tinted"] };
+const STYLE_NAMES = ["classic", "editorial", "bold", "minimal", "scholarly", "split"];
+const styleName = args.get("style");
+if (styleName && !STYLE_NAMES.includes(styleName)) fail(`--style is one of ${STYLE_NAMES.join(", ")}`);
+const styleParts = {};
+for (const k of Object.keys(STYLE_VALUES)) if (args.get(k)) { if (!STYLE_VALUES[k].includes(args.get(k))) fail(`--${k} is ${STYLE_VALUES[k].join(", ")}`); styleParts[k] = args.get(k); }
 
 const outDir = resolve(args.get("out") || dirname(htmlPath));
 mkdirSync(outDir, { recursive: true });
@@ -100,7 +108,12 @@ let facts = null, layoutResult = null, wrote = false, engine = null, qr = [];
 // or hand-edited copy of the script inside a poster must not decide whether that poster passes.
 const SCRIPT_RE = /<script id="poster-script">[\s\S]*?<\/script>/;
 const currentScript = readFileSync(TEMPLATE, "utf8").match(SCRIPT_RE)?.[0];
-const upgraded = currentScript ? source.replace(SCRIPT_RE, () => currentScript) : source;
+// The template's own stylesheet is upgraded the same way, so new styles and fixes reach older posters.
+// (Poster-specific CSS belongs in a separate <style> block, which is left alone.)
+const STYLE_RE = /<style id="poster-style">[\s\S]*?<\/style>/;
+const currentStyle = readFileSync(TEMPLATE, "utf8").match(STYLE_RE)?.[0];
+let upgraded = currentScript ? source.replace(SCRIPT_RE, () => currentScript) : source;
+if (currentStyle && STYLE_RE.test(upgraded)) upgraded = upgraded.replace(STYLE_RE, () => currentStyle);
 const scriptChanged = upgraded !== source;
 
 async function withPlaywright(pw) {
@@ -123,7 +136,9 @@ async function withPlaywright(pw) {
     if (errors.length) throw new Error(`the poster's script failed: ${errors[0]}`);
 
     const changed = { layout: false };
-    if (masthead) { await page.evaluate((m) => { document.body.dataset.masthead = m; }, masthead); changed.layout = true; }
+    // A named style first, then any single part given on its own.
+    if (styleName) { await page.evaluate((n) => window.poster.applyStyle(n), styleName); changed.layout = true; }
+    if (Object.keys(styleParts).length) { await page.evaluate((p) => window.poster.applyStyle(p), styleParts); changed.layout = true; }
     if (palette) { await page.evaluate((p) => window.poster.setPalette(...p), palette); changed.layout = true; }
     if (args.get("preset")) {
       layoutResult = await page.evaluate((n) => window.poster.applyPreset(n), args.get("preset"));
@@ -312,6 +327,7 @@ const report = {
   layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
   skeleton: facts?.skeleton ?? null,
+  style: facts?.style ?? null,
   figures: facts ? (facts.figures || []).map((x) => ({ ...x, ppi: facts.images.find((i) => i.src === x.src)?.ppi ?? null })) : null,
   files: {
     html: htmlPath,

@@ -138,9 +138,11 @@ await browser.close();
 const preset = found.columns >= 3 ? "columns-3" : found.columns === 2 ? "columns-2" : null;
 const mainHex = found.masthead !== "plain" && found.mastheadColour ? found.mastheadColour : found.main?.hex;
 const palette = mainHex ? [mainHex, found.accent?.hex].filter(Boolean).join(",") : null;
-const options = [palette && `--palette "${palette}"`, `--masthead ${found.masthead}`, preset && `--preset ${preset}`].filter(Boolean).join(" ");
+// The nearest named style: a coloured band reads as classic, two-part top as split, a white top as editorial.
+const style = { band: "classic", split: "split", plain: "editorial" }[found.masthead] || "classic";
+const options = [`--style ${style}`, palette && `--palette "${palette}"`, preset && `--preset ${preset}`].filter(Boolean).join(" ");
 const result = {
-  file: input, ...found, suggestion: { palette, masthead: found.masthead, preset, renderOptions: options },
+  file: input, ...found, suggestion: { style, palette, masthead: found.masthead, preset, renderOptions: options },
   note: "Style only. Nothing from the old poster's text, figures or numbers goes on the new one.",
 };
 if (args.has("json")) console.log(JSON.stringify(result, null, 2));

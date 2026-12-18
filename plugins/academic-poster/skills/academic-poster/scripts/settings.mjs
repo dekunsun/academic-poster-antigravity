@@ -3,7 +3,7 @@
 // Stored only on this computer; nothing is sent anywhere.
 //
 //   node settings.mjs show [--json]
-//   node settings.mjs save [--size A1-portrait] [--colour #102a5c] [--accent #e8b33a] [--masthead band|plain|split]
+//   node settings.mjs save [--size A1-portrait] [--style editorial] [--colour #102a5c] [--accent #e8b33a] [--masthead band|plain|split]
 //                          [--logo path] [--reference path] [--author "Name"] [--affiliation "Lab"]
 //   node settings.mjs forget [--key colour]      (no --key forgets everything)
 //   node settings.mjs path
@@ -14,8 +14,8 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs, parseBoard } from "./lib.mjs";
 
-const USAGE = "usage: node settings.mjs show|save|forget|path [--size --colour --accent --masthead --logo --reference --author --affiliation] [--key k] [--json]";
-const KEYS = ["size", "colour", "accent", "masthead", "logo", "reference", "author", "affiliation"];
+const USAGE = "usage: node settings.mjs show|save|forget|path [--size --style --colour --accent --masthead --logo --reference --author --affiliation] [--key k] [--json]";
+const KEYS = ["size", "style", "colour", "accent", "masthead", "logo", "reference", "author", "affiliation"];
 const args = parseArgs(process.argv.slice(2), [...KEYS, "color", "key"]);
 const cmd = args.positional[0];
 
@@ -55,7 +55,8 @@ if (cmd === "save") {
   if (add.size && !parseBoard(add.size)) fail(`--size ${add.size} is not a board: use A0/A1/A2-portrait|landscape or WxH with mm, cm or in`);
   if (add.colour) add.colour = hex(add.colour, "colour");
   if (add.accent) add.accent = hex(add.accent, "accent");
-  if (add.masthead && !["band", "plain", "split"].includes(add.masthead)) fail("--masthead must be band, plain or split");
+  if (add.masthead && !["band", "plain", "split", "centered"].includes(add.masthead)) fail("--masthead must be band, plain, split or centered");
+  if (add.style && !["classic", "editorial", "bold", "minimal", "scholarly", "split"].includes(add.style)) fail("--style must be classic, editorial, bold, minimal, scholarly or split");
   for (const k of ["logo", "reference"]) if (add[k]) { add[k] = resolve(add[k]); if (!existsSync(add[k])) fail(`--${k}: ${add[k]} not found`); }
   const next = { ...s, ...add, updated: new Date().toISOString().slice(0, 10) };
   mkdirSync(dirname(file), { recursive: true });

@@ -37,7 +37,7 @@ const rows = drafts.map((file, i) => {
   const failed = rep.checks.filter((c) => c.state === "FAIL");
   const advice = rep.checks.filter((c) => c.state === "ADVICE");
   return {
-    letter: LETTERS[i], file, preview: rep.files.preview, skeleton: rep.skeleton,
+    letter: LETTERS[i], file, preview: rep.files.preview, skeleton: rep.skeleton, style: rep.style?.name || null,
     board: rep.board.name, layout: rep.layout, verdict: rep.verdict,
     failed: failed.map((c) => `${c.id}: ${c.detail}`), advice: advice.map((c) => c.id),
   };
@@ -54,7 +54,7 @@ const cards = rows.map((r) => `
     <div class="letter">${r.letter}</div>
     ${r.preview ? `<img src="${esc(relative(dirname(outHtml), r.preview).split("\\").join("/"))}" alt="Draft ${r.letter}">` : `<div class="missing">${esc(r.error || "no preview")}</div>`}
     <figcaption>
-      <span><b>${esc(basename(r.file))}</b> · grid ${esc(gridOf(r.skeleton) || "?")}${r.layout?.wastePct?.after != null ? ` · ${r.layout.wastePct.after}% empty` : ""}</span>
+      <span><b>${esc(basename(r.file))}</b> · ${esc(r.style || "")} style · grid ${esc(gridOf(r.skeleton) || "?")}${r.layout?.wastePct?.after != null ? ` · ${r.layout.wastePct.after}% empty` : ""}</span>
       <span class="${r.failed?.length ? "bad" : "ok"}">${r.failed?.length ? `✗ ${esc(r.failed.length)} hard check(s) fail` : "✓ hard checks pass"}</span>
       ${r.advice?.length ? `<span class="adv">advice: ${esc(r.advice.join(", "))}</span>` : ""}
     </figcaption>
@@ -107,7 +107,7 @@ const hardFail = rows.some((r) => r.error || r.failed?.length);
 const result = { index: outHtml, image: png, drafts: rows, sameLayout: dupes, distinct: dupes.length === 0 };
 if (args.has("json")) console.log(JSON.stringify(result, null, 2));
 else {
-  for (const r of rows) console.log(`${r.letter}  ${basename(r.file)}  grid ${gridOf(r.skeleton) || "?"}  ${r.error ? `✗ ${r.error}` : r.failed.length ? `✗ ${r.failed.join("; ")}` : "✓ hard checks pass"}`);
+  for (const r of rows) console.log(`${r.letter}  ${basename(r.file)}  ${r.style || "?"} style, grid ${gridOf(r.skeleton) || "?"}  ${r.error ? `✗ ${r.error}` : r.failed.length ? `✗ ${r.failed.join("; ")}` : "✓ hard checks pass"}`);
   if (dupes.length) console.log(`${args.has("require-distinct") ? "✗" : "!"} same grid and panel order: ${dupes.map((d) => d.join("=")).join(", ")}`);
   console.log(`→ ${outHtml}${png ? `\n→ ${png}` : ""}`);
 }

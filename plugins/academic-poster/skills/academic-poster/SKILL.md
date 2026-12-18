@@ -105,7 +105,9 @@ Build three drafts that tell the story in different orders. For example:
 - results first;
 - one hero figure.
 
-Use the presets in [references/layout.md](references/layout.md); do not recolour one grid three times. Then
+Give each draft a **different preset and a different style** (`--preset story --style editorial`, and so
+on; both are in [references/layout.md](references/layout.md)). Do not recolour one grid three times. If the
+work asks one clear question, put it in a `p.question` line under the masthead on at least one draft. Then
 show them side by side:
 
 ```bash
@@ -128,7 +130,8 @@ It lays out rows, columns and type for the least empty space, then writes:
 Options:
 - `--layout keep` keeps the current grid;
 - `--preset <name>` regrids the boxes;
-- `--palette "#band,#accent"` sets the colours;
+- `--style classic|editorial|bold|minimal|scholarly|split` sets the masthead, panels, type and page tone;
+- `--palette "#band,#accent"`, or a name such as `teal` or `plum`, sets the colours;
 - `--bleed 3mm` adds print bleed.
 
 ### 5. Verify

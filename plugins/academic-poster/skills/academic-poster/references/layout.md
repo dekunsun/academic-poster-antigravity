@@ -99,10 +99,33 @@ The results panel is the one marked `data-role="results"` on its `<section class
 the one titled as results or findings; failing that, the one with the most figures and numbers. Mark it
 whenever its title is a claim ("Better OCR was not enough"), or a preset may promote the wrong panel.
 
+## Styles
+
+`render.mjs poster.html --style <name>` sets four things at once. Each can also be set alone with
+`--masthead`, `--panels`, `--type` or `--paper`.
+
+| Style | Masthead | Panels | Type | Page |
+|---|---|---|---|---|
+| `classic` | coloured band | cards with a tinted title | sans | white |
+| `editorial` | white, coloured title, rule below | no boxes; ruled titles | serif titles, sans text | white |
+| `bold` | coloured band | solid title bars | sans | tinted |
+| `minimal` | centred, white | an accent rule down the left | sans | white |
+| `scholarly` | centred, white | no boxes; ruled titles | serif | white |
+| `split` | band beside the key finding | cards | serif titles, sans text | tinted |
+
+- Pick a style for the content, not at random: `scholarly` or `editorial` suits theory and position papers;
+  `bold` or `classic` suits benchmarks with headline numbers; `minimal` suits figure-led posters.
+- **Palettes** by name: `navy` (default), `teal`, `forest`, `plum`, `ember`, `slate`, `ochre`, `ink`. Or any hex
+  colour, such as the lab's own. The script keeps every title at 4.5:1 contrast.
+- **The research question.** A `<p class="question">` right after the masthead puts one question across the
+  full width in large type. Use it when the work answers one clear question; keep it to one line, with no
+  number in it unless that number has a claim.
+- No style changes the content, and all of them pass the same checks.
+
 ## Drafts
 
-- Make each of the three drafts from a **different preset and a different opening panel**. Recolouring one
-  grid is not a draft.
+- Make each of the three drafts from a **different preset, a different style and a different opening panel**.
+  Recolouring one grid is not a draft.
 - `drafts.mjs --require-distinct` fails when two drafts share the same grid.
 
 ## Figures

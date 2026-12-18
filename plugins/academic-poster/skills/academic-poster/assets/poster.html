@@ -11,6 +11,9 @@
   Grid: main.grid (row heights in --rows) holds .band rows; each .band (widths in --cols) holds .panel boxes.
   Type: five sizes only (--t-title, --t-stat, --t-head, --t-body, --t-note), scaled by the board and --scale.
   Numbers: every .stat-value and every number in running text carries a data-claim id from claims.json.
+  Style: data-masthead (band, plain, split, centered), data-panels (card, open, bar, side), data-type (sans, serif,
+  mixed) and data-paper (white, tinted) on body; render.mjs --style sets all four. An optional p.question after the
+  masthead carries the research question in large type.
 -->
 <style id="poster-style">
 :root {
@@ -23,6 +26,9 @@
   --rule: #d5dbe4;
   --paper: #ffffff;
   --alert: #b3261e;
+  --accent-ink: #ffffff;  /* text on an accent-coloured heading bar */
+  --serif: "Source Serif 4", "Source Serif Pro", Charter, "Iowan Old Style", Georgia, "Noto Serif", "DejaVu Serif",
+    "Liberation Serif", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
   --math-font: "STIX Two Math", "Cambria Math", "Latin Modern Math", "STIX Math", math;
 }
 body {
@@ -87,6 +93,21 @@ body[data-masthead="split"] .masthead h1 { padding-bottom: 0.2em; }
 body[data-masthead="split"] .lead { grid-column: 2; grid-row: 1 / span 4; align-self: center; margin: 0 var(--pad); padding: calc(var(--pad) * 0.6) var(--pad); border-left: calc(8px * var(--area)) solid var(--accent); background: var(--tint); border-radius: 0 var(--radius) var(--radius) 0; }
 body[data-masthead="split"] .marks { grid-column: 3; grid-row: 1 / span 4; padding: var(--pad); }
 
+body[data-masthead="centered"] .masthead { grid-template-columns: minmax(0, 1fr); text-align: center; background: transparent; color: var(--ink);
+  border-bottom: calc(5px * var(--area)) solid var(--accent); position: relative; }
+body[data-masthead="centered"] .masthead h1 { color: var(--accent); }
+body[data-masthead="centered"] .lead { margin-left: auto; margin-right: auto; }
+body[data-masthead="centered"] .marks { position: absolute; top: calc(var(--pad) * 1.3); right: calc(var(--pad) * 1.5); }
+body[data-masthead="plain"] .masthead { background: transparent; }
+
+/* The research question: an optional full-width line between the masthead and the grid. */
+.question {
+  flex: none; margin: var(--gap) calc(var(--pad) * 1.2) 0; padding: 0.35em 0.8em;
+  font-size: var(--t-stat); line-height: 1.12; font-weight: 750; color: var(--accent); text-align: center;
+  background: var(--tint); border-radius: var(--radius); text-wrap: balance;
+}
+.question + .grid { padding-top: var(--gap); }
+
 /* Grid */
 .grid {
   flex: 1; min-height: 0;
@@ -138,6 +159,31 @@ table.data th { color: var(--accent); font-weight: 700; }
 math { font-family: var(--math-font); font-size: 1.06em; }
 math[display="block"] { display: block math; margin: 0.25em 0; font-size: 1.12em; }
 
+/* Panel styles: card (boxes with a tinted title), open (no boxes, ruled titles), bar (solid title bars),
+   side (an accent rule down the left). */
+body[data-panels="open"] .panel { border: 0; border-radius: 0; background: transparent; }
+body[data-panels="open"] .panel > h2 { background: none; padding: 0 0 0.28em; border-bottom: calc(5px * var(--area)) solid var(--accent); }
+body[data-panels="open"] .panel-body { padding: calc(var(--pad) * 0.7) 0 calc(var(--pad) * 0.3); }
+body[data-panels="bar"] .panel { border: 0; border-radius: calc(var(--radius) * 0.5); }
+body[data-panels="bar"] .panel > h2 { background: var(--accent); color: var(--accent-ink); }
+body[data-panels="side"] .panel { border: 0; border-left: calc(8px * var(--area)) solid var(--accent); border-radius: 0; background: transparent; }
+body[data-panels="side"] .panel > h2 { background: none; padding: 0.05em var(--pad) 0.15em; }
+body[data-panels="side"] .panel-body { padding-top: calc(var(--pad) * 0.5); }
+body[data-panels="open"] .question, body[data-panels="side"] .question { background: none; border-radius: 0;
+  border-top: calc(3px * var(--area)) solid var(--accent); border-bottom: calc(3px * var(--area)) solid var(--accent); }
+
+body:is([data-masthead="centered"], [data-masthead="plain"]) .masthead + .question { border-top: 0; margin-top: calc(var(--gap) * 0.5); }
+
+/* Page tone: white, or tinted so that card and bar panels stand out. */
+body[data-paper="tinted"] .poster { background: color-mix(in srgb, var(--tint) 75%, #ffffff); }
+body[data-paper="tinted"][data-panels="open"] .stat, body[data-paper="tinted"][data-panels="side"] .stat { background: var(--paper); }
+
+/* Type: sans throughout, serif throughout, or serif titles over sans text. */
+body[data-type="serif"] { font-family: var(--serif); }
+body[data-type="mixed"] .masthead h1, body[data-type="mixed"] .panel > h2, body[data-type="mixed"] .question,
+body[data-type="mixed"] .stat-value { font-family: var(--serif); }
+body[data-type="serif"] .masthead h1, body[data-type="mixed"] .masthead h1 { letter-spacing: 0; font-weight: 700; }
+
 .colophon {
   flex: none; display: flex; justify-content: space-between; gap: var(--gap);
   font-size: var(--t-note); color: var(--muted);
@@ -173,7 +219,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
 </style>
 <style id="poster-page">@page { size: 594mm 841mm; margin: 0; }</style>
 </head>
-<body data-board="A1-portrait" data-masthead="band" style="--scale:1">
+<body data-board="A1-portrait" data-masthead="band" data-panels="card" data-type="sans" data-paper="white" style="--scale:1">
 <article class="poster">
   <header class="masthead">
     <div class="masthead-text">
@@ -298,6 +344,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       rows: grid.style.getPropertyValue("--rows").trim(),
       cols: bands().map((b) => b.style.getPropertyValue("--cols").trim()),
       masthead: body.dataset.masthead || "band",
+      panels: body.dataset.panels || "card", type: body.dataset.type || "sans", paper: body.dataset.paper || "white",
       palette: { band: cssVar("--band"), accent: cssVar("--accent"), tint: cssVar("--tint"), bandInk: cssVar("--band-ink") },
     };
   }
@@ -308,7 +355,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     if (l.rows) grid.style.setProperty("--rows", l.rows);
     (l.cols || []).forEach((c, i) => { const b = bands()[i]; if (b && c) b.style.setProperty("--cols", c); });
     if (l.masthead) body.dataset.masthead = l.masthead;
-    if (l.palette) for (const [k, v] of Object.entries({ "--band": l.palette.band, "--accent": l.palette.accent, "--tint": l.palette.tint, "--band-ink": l.palette.bandInk })) if (v) body.style.setProperty(k, v);
+    for (const k of ["panels", "type", "paper"]) if (l[k]) body.dataset[k] = l[k];
+    if (l.palette) for (const [k, v] of Object.entries({ "--band": l.palette.band, "--accent": l.palette.accent, "--tint": l.palette.tint, "--band-ink": l.palette.bandInk, "--accent-ink": l.palette.accentInk })) if (v) body.style.setProperty(k, v);
   }
   const cssVar = (k) => getComputedStyle(body).getPropertyValue(k).trim();
 
@@ -539,9 +587,32 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     let accent = hexToRgb(accentHex) || (luminance(band) < 0.18 ? band : fromHsl(...((h, sat) => [h, Math.max(sat, 0.55), 0.3])(...toHsl(band))));
     let tint = mix(accent, white, 0.9);
     for (let i = 0; i < 12 && contrast(accent, tint) < 4.5; i++) { const [h, sat, l] = toHsl(accent); accent = fromHsl(h, sat, Math.max(0, l - 0.05)); tint = mix(accent, white, 0.9); }
-    const pal = { band: rgbToHex(band), accent: rgbToHex(accent), tint: rgbToHex(tint), bandInk: rgbToHex(bandInk) };
+    const accentInk = contrast(accent, white) >= 4.5 ? white : ink;
+    const pal = { band: rgbToHex(band), accent: rgbToHex(accent), tint: rgbToHex(tint), bandInk: rgbToHex(bandInk), accentInk: rgbToHex(accentInk) };
     setLayout({ palette: pal });
     return pal;
+  }
+
+  /* ---------- Styles: masthead, panels, type and page tone together ---------- */
+  const STYLE_KEYS = ["masthead", "panels", "type", "paper"];
+  const STYLES = {
+    classic:   { label: "Classic",   masthead: "band",     panels: "card", type: "sans",  paper: "white" },
+    editorial: { label: "Editorial", masthead: "plain",    panels: "open", type: "mixed", paper: "white" },
+    bold:      { label: "Bold",      masthead: "band",     panels: "bar",  type: "sans",  paper: "tinted" },
+    minimal:   { label: "Minimal",   masthead: "centered", panels: "side", type: "sans",  paper: "white" },
+    scholarly: { label: "Scholarly", masthead: "centered", panels: "open", type: "serif", paper: "white" },
+    split:     { label: "Split",     masthead: "split",    panels: "card", type: "mixed", paper: "tinted" },
+  };
+  const STYLE_VALUES = { masthead: ["band", "plain", "split", "centered"], panels: ["card", "open", "bar", "side"], type: ["sans", "serif", "mixed"], paper: ["white", "tinted"] };
+  function applyStyle(nameOrParts) {
+    const st = typeof nameOrParts === "string" ? STYLES[nameOrParts] : nameOrParts;
+    if (!st) return null;
+    snapshot();
+    for (const k of STYLE_KEYS) if (st[k] && STYLE_VALUES[k].includes(st[k])) body.dataset[k] = st[k];
+    return Object.fromEntries(STYLE_KEYS.map((k) => [k, body.dataset[k]]));
+  }
+  function styleName() {
+    return Object.entries(STYLES).find(([, v]) => STYLE_KEYS.every((k) => (body.dataset[k] || STYLES.classic[k]) === v[k]))?.[0] || "custom";
   }
 
   /* ---------- In-page checks (facts; render.mjs decides the states) ---------- */
@@ -681,6 +752,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       keyFinding: { present: leadText.length > 0, words: (leadText.match(/\S+/g) || []).length },
       glyphs: missingGlyphs(),
       skeleton: skeleton(),
+      style: { name: styleName(), ...Object.fromEntries(STYLE_KEYS.map((k) => [k, body.dataset[k] || STYLES.classic[k]])) },
       figuresFromWork: images.filter((i) => i.role === "figure" && i.inFigure).length,
     };
   }
@@ -688,12 +760,12 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   /* ---------- Undo ---------- */
   const undoStack = [];
   function snapshot() {
-    undoStack.push({ grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "", masthead: body.dataset.masthead || "band", head: poster.querySelector(".masthead")?.innerHTML || "" });
+    undoStack.push({ grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "", masthead: body.dataset.masthead || "band", style: Object.fromEntries(["panels", "type", "paper"].map((k) => [k, body.dataset[k] || ""])), head: poster.querySelector(".masthead")?.innerHTML || "" });
     if (undoStack.length > 40) undoStack.shift();
   }
   function undo() {
     const s = undoStack.pop(); if (!s) return false;
-    grid.innerHTML = s.grid; grid.setAttribute("style", s.gridStyle); body.setAttribute("style", s.bodyStyle); body.dataset.masthead = s.masthead;
+    grid.innerHTML = s.grid; grid.setAttribute("style", s.gridStyle); body.setAttribute("style", s.bodyStyle); body.dataset.masthead = s.masthead; for (const [k, v] of Object.entries(s.style || {})) if (v) body.dataset[k] = v;
     const h = poster.querySelector(".masthead"); if (h && s.head) h.innerHTML = s.head;
     applyBoard(body.dataset.board); renumber(); placeGrips(); fit();
     return true;
@@ -831,6 +903,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       <button type="button" data-act="swap" aria-pressed="false">Swap</button>
       <button type="button" data-act="layout">Layout</button>
       <select data-act="preset" aria-label="Preset layout"><option value="">Preset…</option>${opts}</select>
+      <select data-act="style" aria-label="Style"><option value="">Style…</option>${Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}</select>
       <button type="button" data-act="smaller" aria-label="Smaller type">A−</button>
       <button type="button" data-act="larger" aria-label="Larger type">A+</button>
       <label title="Masthead colour">Band <input type="color" data-act="band" value="${rgbToHex(parseRgb(cssVar("--band")) || [18, 48, 95])}"></label>
@@ -862,6 +935,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     tools.addEventListener("change", (e) => {
       const act = e.target.dataset.act;
       if (act === "preset" && e.target.value) { say("Applying preset…"); const v = e.target.value; e.target.value = ""; setTimeout(() => { const r = applyPreset(v); fit(); say(r.fits ? `${r.label}: empty space ${r.after.wastePct}%.` : `${r.label}: content does not fit; Undo to go back.`); }, 20); }
+      if (act === "style" && e.target.value) { const v = e.target.value; e.target.value = ""; applyStyle(v); setTimeout(() => { const r = autoLayout(); fit(); say(`${STYLES[v].label} style${r.fits ? "" : ": content does not fit; Undo to go back"}.`); }, 20); }
       if (act === "band" || act === "accent") { const band = tools.querySelector('[data-act="band"]').value, acc = tools.querySelector('[data-act="accent"]').value; setPalette(band, act === "accent" ? acc : null); say("Colours set; titles keep 4.5:1 contrast."); }
     });
   }
@@ -876,6 +950,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     panels, bands, renumber, getLayout, setLayout,
     measure, autoLayout, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.label])), applyPreset, skeleton,
     setPalette, check, missingGlyphs, undo, fit, savedHtml,
+    styles: Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.label])), applyStyle, styleName,
   };
 })();
 </script>
