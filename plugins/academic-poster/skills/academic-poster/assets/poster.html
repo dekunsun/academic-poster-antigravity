@@ -37,8 +37,11 @@ body {
   --area: 1;              /* sqrt(board area / A1 area) */
   --scale: 1;             /* type scale chosen by the layout */
   --u: calc(var(--area) * var(--scale));
-  --t-title: calc(66px * var(--u));
-  --t-stat:  calc(54px * var(--u));
+  /* Title and headline numbers grow at half the rate of the text, so filling a big board with readable text
+     never makes the title shout. */
+  --u-big: calc(var(--area) * (0.5 + var(--scale) * 0.5));
+  --t-title: calc(66px * var(--u-big));
+  --t-stat:  calc(54px * var(--u-big));
   --t-head:  calc(30px * var(--u));
   --t-body:  calc(24px * var(--u));
   --t-note:  calc(19px * var(--u));
@@ -148,7 +151,7 @@ body[data-masthead="plain"] .masthead { background: transparent; }
 .stat-label { font-size: var(--t-note); color: var(--muted); line-height: 1.25; }
 
 /* Figures */
-.fig { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0.35em; margin: 0; }
+.fig { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.35em; margin: 0; }
 .fig img, .fig svg.inline { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; object-position: center; display: block; }
 .fig figcaption { font-size: var(--t-note); color: var(--muted); line-height: 1.3; flex: none; }
 .fig-row { flex: 1 1 0; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(var(--gap) * 0.8); }
@@ -382,7 +385,19 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   }
 
   // Waste: area that carries nothing. Overflow costs far more than space, so the layout never trades one for the other.
+  // Snug figures: after layout, each image box shrinks to the picture it holds and the picture and its caption
+  // sit together, centred in the space. Measuring always undoes this first, so empty space is still counted.
+  function unsnug() {
+    poster.querySelectorAll(".fig img[data-snug]").forEach((i) => { i.style.removeProperty("height"); i.style.removeProperty("flex"); i.removeAttribute("data-snug"); });
+  }
+  function snug() {
+    unsnug();
+    const sizes = [...poster.querySelectorAll(".fig img")].map((i) => [i, drawnSize(i), i.clientHeight]);
+    for (const [i, d, h] of sizes) if (d.h > 2 && d.h < h - 1) { i.style.height = `${d.h.toFixed(1)}px`; i.style.flex = "none"; i.setAttribute("data-snug", ""); }
+  }
+
   function measure() {
+    unsnug();
     const zoom = poster.getBoundingClientRect().width / poster.offsetWidth || 1;
     const pageArea = poster.offsetWidth * poster.offsetHeight;
     const pageH = poster.offsetHeight;
@@ -461,9 +476,10 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
           const old = arr[idx];
           const nv = Math.min(8, Math.max(0.2, old * f));
           if (nv === old) continue;
-          // Keep panels readable: no column under 45% of its widest neighbour, no row under 30% of the tallest.
+          // Keep panels readable: no column under 35% of its widest neighbour, no row under 12% of the tallest
+          // (a short row of two short lists is fine; overflow stops it from being too short).
           const trial = arr.slice(); trial[idx] = nv;
-          if (Math.min(...trial) / Math.max(...trial) < (v[0] === "r" ? 0.3 : 0.45)) continue;
+          if (Math.min(...trial) / Math.max(...trial) < (v[0] === "r" ? 0.12 : 0.35)) continue;
           arr[idx] = nv; apply();
           const c = measure().cost;
           if (c < best - 1) { best = c; improved = true; } else { arr[idx] = old; apply(); }
@@ -477,9 +493,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     return measure();
   }
 
-  // Type may grow to fill spare space, but only so far: past about 1.35x the page reads as shouting, and the
-  // words-per-area advice exists for a reason.
-  function autoLayout({ fitType = true, minScale = 0.7, maxScale = 1.35 } = {}) {
+  // Type may grow to fill spare space, up to 1.6x for text and headings (the title and big numbers grow half
+  // as fast), and only while every figure keeps its room.
+  function autoLayout({ fitType = true, minScale = 0.7, maxScale = 1.6 } = {}) {
     const before = measure();
     let m = searchGrid();
     if (fitType) {
@@ -506,6 +522,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       }
     }
     renumber(); placeGrips();
+    snug();
     return { ...getLayout(), fits: m.over === 0, collapsed: m.collapsed, before: { wastePct: before.wastePct, figurePct: before.figurePct }, after: { wastePct: m.wastePct, figurePct: m.figurePct }, panels: m.panels };
   }
 
@@ -536,7 +553,26 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       return out;
     } },
   };
+  // Try every preset (and the current grid) and keep the one with the least empty space and no collapsed
+  // or overflowing content; bigger figures break ties.
+  function bestPreset() {
+    const start = { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" };
+    const restore = (st) => { grid.innerHTML = st.grid; grid.setAttribute("style", st.gridStyle); body.setAttribute("style", st.bodyStyle); };
+    const score = (r) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.3 * r.after.figurePct;
+    const tried = [];
+    const cur = autoLayout(); tried.push({ name: null, r: cur, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } });
+    for (const name of Object.keys(PRESETS)) {
+      restore(start);
+      const r = applyPreset(name); undoStack.pop();
+      tried.push({ name, r, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } });
+    }
+    tried.sort((a, b) => score(a.r) - score(b.r));
+    snapshot();
+    restore(tried[0].st); renumber(); placeGrips();
+    return { preset: tried[0].name || "current", ...tried[0].r, tried: tried.map((t) => ({ preset: t.name || "current", wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, fits: t.r.fits })) };
+  }
   function applyPreset(name) {
+    if (name === "best") return bestPreset();
     const pr = PRESETS[name]; if (!pr) return null;
     snapshot();
     const ps = panels();
@@ -776,12 +812,12 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   /* ---------- Screen fit ---------- */
   const rendering = () => body.hasAttribute("data-render") || innerWidth >= poster.offsetWidth;
   function fit() {
-    if (rendering()) { poster.style.transform = ""; body.style.removeProperty("height"); poster.style.margin = "0"; placeGrips(); return; }
+    if (rendering()) { poster.style.transform = ""; body.style.removeProperty("height"); poster.style.margin = "0"; snug(); placeGrips(); return; }
     const s = Math.min(1, (innerWidth - 40) / poster.offsetWidth);
     poster.style.transform = `scale(${s})`;
     poster.style.margin = "64px 20px 20px";
     body.style.height = `${poster.offsetHeight * s + 90}px`;
-    placeGrips();
+    snug(); placeGrips();
   }
 
   /* ---------- Editing tools ---------- */
@@ -884,6 +920,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   function savedHtml() {
     const clone = doc.documentElement.cloneNode(true);
     clone.querySelectorAll(".ap-tools, .ap-grip, .ap-report").forEach((e) => e.remove());
+    clone.querySelectorAll("[data-snug]").forEach((e) => { e.style.removeProperty("height"); e.style.removeProperty("flex"); e.removeAttribute("data-snug"); if (!e.getAttribute("style")) e.removeAttribute("style"); });
     clone.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"));
     clone.querySelectorAll(".ap-picked").forEach((e) => e.classList.remove("ap-picked"));
     clone.querySelectorAll("[data-original]").forEach((e) => e.removeAttribute("data-original"));

@@ -94,6 +94,7 @@ One range for every board: **400–600 words per square metre**. `render.mjs` gi
 | `hero` | The panel with the largest figure gets the most space |
 | `side-by-side` | Figure panels alternate with text panels |
 | `rows` | One panel per band; for text-heavy posters |
+| `best` | Tries every preset and the current grid; keeps the least empty space, then the largest figures |
 
 The results panel is the one marked `data-role="results"` on its `<section class="panel">`; failing that,
 the one titled as results or findings; failing that, the one with the most figures and numbers. Mark it

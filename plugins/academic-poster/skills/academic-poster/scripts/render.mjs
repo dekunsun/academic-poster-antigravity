@@ -18,7 +18,7 @@ const USAGE = `usage:
 options:
   --size <board>        A0-portrait, A1-landscape, ... or width x height with a unit: 48x36in, 140x90cm
   --layout auto|keep    auto (default) sets rows, columns and type for the least empty space; keep leaves them
-  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side
+  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, or best (tries all)
   --style <name>        classic, editorial, bold, minimal, scholarly, split (masthead, panels, type, page tone)
   --palette <colours>   "#band[,#accent]", or a name: navy, teal, forest, plum, ember, slate, ochre, ink
   --masthead band|plain|split|centered     --panels card|open|bar|side
@@ -324,7 +324,7 @@ const report = {
   engine: engine || "none",
   board: { name: boardName, mm: board.mm.map((v) => +v.toFixed(2)), bleedMm: bleedMm || 0, sheetIn: bleedMm ? sheetIn : null },
   round,
-  layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
+  layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
   skeleton: facts?.skeleton ?? null,
   style: facts?.style ?? null,

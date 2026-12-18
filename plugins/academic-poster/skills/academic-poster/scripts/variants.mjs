@@ -56,8 +56,8 @@ const landscape = board && board.mm[0] > board.mm[1];
 const STYLES = ["classic", "editorial", "bold", "minimal", "scholarly", "split"];
 const PALETTES = ["navy", "teal", "plum", "forest", "ember", "slate", "ochre", "ink"];
 const PRESETS = args.has("keep-grid") ? [null]
-  : landscape ? [null, "columns-3", "story", "hero", "results-first", "side-by-side"]
-    : [null, "columns-2", "story", "hero", "results-first", "rows"];
+  : landscape ? ["best", "columns-3", "story", "hero", "results-first", "side-by-side"]
+    : ["best", "columns-2", "story", "hero", "results-first", "rows"];
 
 // Spread the combinations: every style before any repeats, palettes and grids rotating at other rates, so no
 // two neighbours share more than one of the three. The person's own colour comes first, if given.
@@ -141,7 +141,7 @@ const html = galleryHtml({
   cards: kept.map((k) => ({
     letter: k.letter, name: `${cap(k.style)}`, desc: STYLE_DESC[k.style],
     img: k.preview ? basename(k.preview) : null,
-    chips: [{ text: /^#/.test(k.palette) ? k.palette : cap(k.palette) }, { text: k.preset || "current grid" }, { text: "passes checks", tone: "ok" }, ...k.advice.filter((a) => ADVICE_CHIPS[a]).map((a) => ({ text: ADVICE_CHIPS[a] }))],
+    chips: [{ text: /^#/.test(k.palette) ? k.palette : cap(k.palette) }, { text: k.preset === "best" ? "best-fitting grid" : k.preset || "current grid" }, { text: "passes checks", tone: "ok" }, ...k.advice.filter((a) => ADVICE_CHIPS[a]).map((a) => ({ text: ADVICE_CHIPS[a] }))],
   })),
 });
 const indexHtml = join(outDir, "index.html"), indexPng = join(outDir, "index.png");
