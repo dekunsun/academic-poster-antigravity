@@ -1,0 +1,112 @@
+// Shared helpers for the academic-poster scripts. No network access, no dependencies beyond Node.
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { platform } from "node:os";
+
+export const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+export const SKILL_DIR = resolve(SCRIPT_DIR, "..");
+export const TEMPLATE = join(SKILL_DIR, "assets", "poster.html");
+
+/* ---------- Arguments ---------- */
+export function parseArgs(argv, valued = []) {
+  const flags = new Set(), values = {}, positional = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const [k, inline] = a.slice(2).split(/=(.*)/s);
+      if (valued.includes(k)) values[k] = inline ?? argv[++i];
+      else flags.add(k);
+    } else positional.push(a);
+  }
+  return { flags, values, positional, has: (k) => flags.has(k), get: (k) => values[k] };
+}
+
+/* ---------- Boards ---------- */
+const PRESET_BOARDS = {
+  "A0-portrait": [841, 1189], "A0-landscape": [1189, 841],
+  "A1-portrait": [594, 841], "A1-landscape": [841, 594],
+  "A2-portrait": [420, 594], "A2-landscape": [594, 420],
+};
+const UNIT_MM = { mm: 1, cm: 10, in: 25.4 };
+
+export function parseBoard(name) {
+  const raw = String(name ?? "").trim();
+  if (PRESET_BOARDS[raw]) return { name: raw, mm: PRESET_BOARDS[raw].slice(), unit: "mm" };
+  const m = raw.replace(/\s+/g, "").replace(/[×X]/g, "x").match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)(mm|cm|in)$/i);
+  if (!m) return null;
+  const unit = m[3].toLowerCase(), f = UNIT_MM[unit];
+  const w = +m[1] * f, h = +m[2] * f;
+  if (!(w >= 100 && h >= 100 && w <= 5000 && h <= 5000)) return null;
+  return { name: raw, mm: [w, h], unit };
+}
+export const boardNames = () => Object.keys(PRESET_BOARDS);
+
+export function boardFromHtml(html) {
+  const m = html.match(/<body\b[^>]*\bdata-board="([^"]+)"/i);
+  return m ? m[1] : null;
+}
+
+// A length such as 3mm, 0.5cm or 0.125in, in mm.
+export function parseLength(s) {
+  const m = String(s ?? "").trim().match(/^(\d+(?:\.\d+)?)\s*(mm|cm|in)?$/i);
+  return m ? +m[1] * UNIT_MM[(m[2] || "mm").toLowerCase()] : NaN;
+}
+
+/* ---------- PDF ---------- */
+// Page boxes of a PDF in points, read from its MediaBox entries (enough for the PDFs Chromium writes).
+export function pdfPages(path) {
+  const buf = readFileSync(path).toString("latin1");
+  const boxes = [...buf.matchAll(/\/MediaBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/g)]
+    .map((m) => [+m[3] - +m[1], +m[4] - +m[2]]);
+  const count = (buf.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
+  return { count: count || boxes.length, sizePt: boxes[0] || null };
+}
+export const mmToPt = (mm) => (mm / 25.4) * 72;
+export const ptToMm = (pt) => (pt / 72) * 25.4;
+
+/* ---------- Browsers ---------- */
+export function loadPlaywright(extraDirs = []) {
+  const bases = [process.cwd(), ...extraDirs, SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(":").filter(Boolean)];
+  for (const base of bases) {
+    for (const mod of ["playwright", "playwright-core", "@playwright/test"]) {
+      try {
+        const m = createRequire(join(base, "noop.js"))(mod);
+        if (m?.chromium) return m;
+      } catch {}
+    }
+  }
+  return null;
+}
+
+export function findChrome(explicit) {
+  if (explicit) return existsSync(explicit) ? explicit : null;
+  const os = platform();
+  const candidates = os === "darwin"
+    ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
+    : os === "win32"
+      ? [`${process.env["PROGRAMFILES"]}\\Google\\Chrome\\Application\\chrome.exe`, `${process.env["PROGRAMFILES(X86)"]}\\Google\\Chrome\\Application\\chrome.exe`, `${process.env["PROGRAMFILES(X86)"]}\\Microsoft\\Edge\\Application\\msedge.exe`]
+      : ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium", "/usr/bin/microsoft-edge"];
+  for (const c of candidates) if (c && existsSync(c)) return c;
+  for (const name of ["google-chrome", "chromium", "chromium-browser", "chrome"]) {
+    try { const p = execFileSync(os === "win32" ? "where" : "which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim().split("\n")[0]; if (p) return p; } catch {}
+  }
+  return null;
+}
+
+/* ---------- Fonts ---------- */
+// On Linux, MathML needs an OpenType maths font; macOS and Windows ship one.
+export function mathFontAvailable() {
+  if (platform() !== "linux") return true;
+  try { return /STIX Two Math|STIX Math|Latin Modern Math|Cambria Math|Libertinus Math|Fira Math|Noto Sans Math/i.test(execFileSync("fc-list", [":", "family"], { encoding: "utf8" })); }
+  catch { return null; }
+}
+
+/* ---------- Reports ---------- */
+export const STATES = ["PASS", "ADVICE", "FAIL", "NOT_VERIFIED"];
+export const MARK = { PASS: "✓", ADVICE: "!", FAIL: "✗", NOT_VERIFIED: "?" };
+export function printChecks(checks) {
+  for (const c of checks) console.log(`${MARK[c.state] ?? "-"} ${c.id}: ${c.detail}`);
+}

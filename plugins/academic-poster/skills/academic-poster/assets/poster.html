@@ -119,7 +119,7 @@ body[data-masthead="split"] .marks { grid-column: 3; grid-row: 1 / span 4; paddi
 .alert { color: var(--alert); font-weight: 700; }
 
 /* Headline numbers */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: calc(var(--gap) * 0.6); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--t-stat) * 3.2)), 1fr)); gap: calc(var(--gap) * 0.6); }
 .stat { background: var(--tint); border-radius: calc(var(--radius) * 0.8); padding: 0.45em 0.6em 0.55em; display: flex; flex-direction: column; gap: 0.15em; min-width: 0; }
 .stat-value { font-size: var(--t-stat); line-height: 1.02; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stat-label { font-size: var(--t-note); color: var(--muted); line-height: 1.25; }
@@ -407,7 +407,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     return measure();
   }
 
-  function autoLayout({ fitType = true, minScale = 0.7, maxScale = 1.8 } = {}) {
+  // Type may grow to fill spare space, but only so far: past about 1.35x the page reads as shouting, and the
+  // words-per-area advice exists for a reason.
+  function autoLayout({ fitType = true, minScale = 0.7, maxScale = 1.35 } = {}) {
     const before = measure();
     let m = searchGrid();
     if (fitType) {
@@ -599,8 +601,10 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       if (el.closest(".panel-body") && !el.closest(".note, .stat, figcaption, table, .lede")) sizes.push(px);
     }
     sizes.sort((a, b) => a - b);
-    const bodyPx = sizes.length ? sizes[Math.floor(sizes.length / 2)] : parseFloat(cssVar("--t-body"));
-    const notePx = parseFloat(getComputedStyle(body).getPropertyValue("--t-note")) || 0;
+    const bodyPx = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 24;
+    // CSS variables hold calc() expressions, so measure the note size on a probe element.
+    const probe = doc.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;font-size:var(--t-note)"; poster.appendChild(probe);
+    const notePx = parseFloat(getComputedStyle(probe).fontSize) || 0; probe.remove();
     // Contrast
     const lows = [], cvdLows = [];
     for (const el of els) {
