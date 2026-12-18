@@ -11,78 +11,82 @@ model; see [PRIVACY.md](PRIVACY.md).)
 
 By Dekun Sun.
 
+```text
+# 1. From a paper PDF, formatted for a venue board
+/academic-poster Make a NeurIPS 140x90cm poster from paper.pdf
+
+# 2. From a LaTeX or Overleaf folder, with print bleed
+/academic-poster Build a 48x36in poster from ./overleaf-src with 3mm bleed
+
+# 3. Before a paper exists: straight from a research repository
+/academic-poster Build an A1 poster from this repo's README, results/ and figures/
 ```
-/academic-poster Make an A1 portrait poster from paper.pdf
-```
+
+![Eight clean looks of the same checked BioEvidenceBench poster](docs/images/looks.png)
+
+<sub>Eight looks of the author's own BioEvidenceBench poster (A1 portrait, 19 source-checked numbers, 4 figures at 150+ ppi, 3.8% empty space). One command builds a dozen styles, palettes and grids of the same checked content; pick one by letter.</sub>
+
+**How it works:** ask for the board size and colour first → check every number and figure against your source files → show three narrative drafts and up to a dozen looks side by side → export an exact-size PDF alongside one editable HTML file.
 
 ## What it fixes
 
-**1. Numbers that drift from the paper.** Every number on the poster has a record with an exact quote, and a
-script checks the quote against the source file. A number with no record is blocked.
+**1. Numbers that drift from the paper.** Every number on the poster has a record in `claims.json` with an
+exact quote, and a script checks the quote against the source file. A number with no record is blocked.
 
 ![Every number traced to its source](docs/images/numbers.png)
 
-**2. Clipped text, squeezed figures, the wrong print size.** The poster is laid out and measured in a real
-browser, and the PDF is read back to check its size.
-
-![Laid out and measured in a real browser](docs/images/layout.png)
-
-**3. Figures with no provenance.** Figures are cropped from the work at print resolution and recorded with
-page, box and hash.
+**2. Figures with no provenance.** Figures come from the work itself (LaTeX, PDF or workspace files) at print
+resolution, each recorded with its source, page, crop box and SHA-256.
 
 ![Figures come from the work, with a record of where](docs/images/figures.png)
 
-**4. "Looks done" without being checked.** Quality and verification coverage are reported apart; a check
-that could not run is never a pass.
+**3. Clipped text, squeezed figures, the wrong print size.** The poster is laid out and measured in a real
+browser, and the PDF is read back to check its exact page size.
+
+![Laid out and measured in a real browser](docs/images/layout.png)
+
+**4. "Looks done" without being checked.** Quality and verification coverage are always reported apart; a
+check that could not run is never counted as a pass.
 
 ![Honest about what was checked](docs/images/verdict.png)
 
-**5. Every venue has its own board.** The same poster is laid out again for any size, and printed exactly.
+**5. Every venue has its own board.** The same checked poster is laid out again for ISO, US inch or custom
+boards (with optional `--bleed 3mm`) and printed at its exact physical size.
 
 ![One poster, every board](docs/images/sizes.png)
 
-**6. One template for everyone.** One command shows a dozen looks of the same checked poster; pick by letter.
-The example is the author's own BioEvidenceBench poster.
+## Stays editable in any browser
 
-![Many looks of one poster](docs/images/looks.png)
+The delivered `poster.html` is one self-contained file with a screen-only toolbar: edit text inline, swap
+panels, drag yellow dividers, switch presets or styles, pick a colour (keeping 4.5:1 title contrast), undo,
+save and print. If you edit a traced number by hand, it is underlined and flagged until `claims.mjs`
+re-verifies it against the source.
 
-## What it does
+![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
 
-- **Starts from what you have:**
-  - a paper PDF;
-  - a LaTeX or Overleaf folder;
-  - a preprint;
-  - an abstract;
-  - or a research workspace (README, results files, figures) with no paper at all.
-- **Asks two things first:** the board size and your colour. Then it builds three drafts that tell the story in
-  different orders, side by side, and you pick one.
-- **Checks the science.** Every number on the poster has a record in `claims.json` with an exact quote from
-  its source file. A script opens the file and checks the quote is there and contains the number. A source it
-  cannot open is reported as NOT VERIFIED, never as a pass.
-- **Keeps the figures honest.** Figures come from the work itself (from LaTeX, PDF or files), each recorded
-  with its source and SHA-256.
-- **Measures the layout.** It runs in a real browser:
-  - no clipped or overflowing text;
-  - rows and columns set for the least empty space;
-  - a PDF at the board's exact size (A0, A1, `48x36in`, `140x90cm`, …), with optional print bleed.
-- **Looks like your work, not a template.** Six styles (classic, editorial, bold, minimal, scholarly, split),
-  named palettes or your lab's own colour, and an optional research-question line across the top. One
-  command shows a dozen looks of the same checked poster side by side; pick one by letter.
-- **Stays editable.** The poster is one HTML file with its own toolbar: edit text, swap panels, drag
-  dividers, change the colour, undo, save. Then check again.
-- **Reports honestly.** A quality score and a verification coverage figure, always separately. The poster is
-  called print-ready only when every hard gate passes and everything was checked.
+## How it compares
+
+| | Manual slides / LaTeX | Direct image generation | Multi-agent `.pptx` pipelines | **Academic Poster (`/academic-poster`)** |
+| :--- | :--- | :--- | :--- | :--- |
+| **Works before a paper exists** | Manual re-layout | May invent results | Finished `paper.pdf` only | **Paper PDF, LaTeX, abstract or repo** |
+| **Numbers checked against sources** | Manual proofreading | Garbled or fabricated text | Summarised without quote checks | **`claims.json` exact-quote verification** |
+| **Figures & provenance** | Manual crops | AI-synthesised plots | Auto-cropped; external logo search | **Source files / crops with SHA-256** |
+| **Boards over 56 in & print size** | Slides cap at 56 in; LaTeX overflows silently | Low print sharpness | Bound to `.pptx` canvas | **Any board size, exact PDF + bleed** |
+| **Editing after generation** | Co-authors may not know LaTeX | Not editable | Requires Office or LibreOffice | **One offline HTML file with toolbar** |
+| **Setup, keys & network** | Heavy local toolchain | Hosted model | Python, Docker, LibreOffice, API keys | **Node 18+, zero npm deps, no network** |
 
 ## Install
 
-In the Antigravity CLI, from a clone of this repository:
+Clone this repository and install the plugin with the Antigravity CLI:
 
 ```bash
+git clone https://github.com/dekunsun/academic-poster-antigravity.git
+cd academic-poster-antigravity
 agy plugin install ./plugins/academic-poster
 ```
 
 Then type `/academic-poster` in any session. The scripts need Node 18 or later. PDF export and the layout
-checks need Playwright, or a Chrome, Chromium or Edge on your machine.
+checks need Playwright, or a Chrome, Chromium or Edge on your machine; Poppler is needed only for PDF inputs.
 
 ## Repository
 
