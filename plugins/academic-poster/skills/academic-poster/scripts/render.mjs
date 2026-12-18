@@ -293,6 +293,7 @@ const report = {
   round,
   layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
+  skeleton: facts?.skeleton ?? null,
   files: {
     html: htmlPath,
     pdf: !args.has("no-pdf") && existsSync(pdfPath) ? pdfPath : null,

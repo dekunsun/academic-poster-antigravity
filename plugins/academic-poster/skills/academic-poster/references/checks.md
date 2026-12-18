@@ -49,15 +49,15 @@ Every check ends in one of four states:
 | evidence | 20 |
 | qualifiers | 8 |
 | overflow | 10 |
-| images and figure provenance | 8 |
+| images, figure provenance | 4 + 4 |
 | print size | 6 |
 | fonts | 4 |
-| whitespace and alignment | 10 |
+| whitespace, alignment | 6 + 4 |
 | density | 8 |
 | type | 8 |
 | contrast | 10 |
 | key finding | 4 |
-| figures, colours, resolution | 4 |
+| figures, colours, resolution | 1.5 + 1 + 1.5 |
 
 A high score with low coverage is not a verified poster; the report says so on its first line.
 
@@ -87,15 +87,17 @@ Do not add one-off inline styles or new colours to patch a single panel.
 
 ## Report
 
-`render.mjs` writes `poster-report.json`, and `health.mjs --json` prints the same shape:
+`health.mjs --json` prints the full report. `render.mjs` writes `<stem>-report.json` with the layout and
+print checks only; its verdict is never PRINT_READY, because it does not check the evidence.
 
 ```json
 {
   "verdict": "DRAFT",
+  "why": "1 check(s) could not run (figure-provenance)",
   "qualityScore": 92,
-  "coverage": 0.9,
-  "board": { "name": "A1-portrait", "mm": [594, 841], "pdfMm": [594, 841] },
-  "round": 1,
+  "coverage": 0.938,
+  "warning": "Coverage is 94%: the quality score covers only the checks that ran. This poster is not verified.",
+  "board": { "name": "A1-portrait", "mm": [594, 841], "bleedMm": 0 },
   "checks": [{ "id": "overflow", "state": "PASS", "detail": "…" }],
   "claims": { "verified": 9, "derived": 1, "unverified": 0, "conflicting": 0, "userModified": 0, "notVerified": 0 }
 }

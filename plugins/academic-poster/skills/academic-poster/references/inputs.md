@@ -35,7 +35,9 @@ This is a README, results files (`.json`, `.csv`), figure files and notes.
 ```bash
 node "$SKILL_DIR/scripts/style.mjs" references/old-poster.pdf
 ```
-It suggests a palette and a grid. Carry over the style only: none of the old poster's content goes on the new
+It suggests a palette, a masthead style and a column count, with the `render.mjs` options to apply them.
+The column count is a rough guess on posters with mixed grids; look at the old poster before using it. Carry
+over the style only: none of the old poster's content goes on the new
 one.
 
 ## Logos and QR codes
