@@ -3,6 +3,15 @@
 Every number that can appear on the poster is listed here before any layout. The poster binds each displayed
 number to its record with `data-claim="<id>"`.
 
+`claims.mjs` reads **all** visible text, not just the tagged numbers. Any other number must equal the value of
+some claim, or it fails as UNTRACED_NUMBER. Not counted:
+- panel numbers, and labels such as "Fig. 3", "Table 2", "§5.6" or "arXiv:2603.12612";
+- names with digits: GPT-4, Llama-3 70B, L2, 3D, hit@50;
+- years, subscripts, affiliation marks in the masthead, and maths in `<math>`.
+
+For anything else that is not a finding (a model called "Gemma 4", "Fix 1", an RTX 4090, a licence version),
+wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-finding.
+
 ## Format
 
 ```json
@@ -48,7 +57,7 @@ number to its record with `data-claim="<id>"`.
 | `value` | yes | Exactly as it will be shown (`0.95`, `14 / 34`, `−0.0053`, `198:1`) |
 | `unit` | yes | What the number measures |
 | `status` | yes | See below |
-| `source` | yes, except Derived | `file` (relative to the sources root), `locator` (table, section, line, key), `quote` (copied from the file, unchanged) |
+| `source` | yes, except Derived | `file` (relative to the sources root), `locator` (table, section, line, key), `quote` (copied from the file, unchanged), and for a table row `cell` (see below) |
 | `conditions` | yes | Baseline, dataset, split, setting: whatever the number depends on |
 | `qualifiers` | no | Words that must stay next to the number on the poster ("exploratory", "single run", "in 2 of 3 settings") |
 | `derived` | Derived only | `from` (claim ids), `formula` (`+ - * / ( )`, ids, numbers), `decimals` |
@@ -57,7 +66,16 @@ number to its record with `data-claim="<id>"`.
 - **Copy them; never paraphrase.** The check ignores Markdown emphasis (`**`, `_`, backticks), table pipes
   and line breaks, but nothing else.
 - For a long passage, quote the shortest span that contains the number.
-- To skip words in the middle, use `...`. Each part on either side must be in the file.
+- To skip words in the middle, use `...`. The parts must be in the file in that order, within about 3,000
+  characters of each other.
+- A word broken across lines with a hyphen (`evalu-` / `ation`) matches either way.
+- Numbers are read as numbers: `1,234` is 1234, but `1.76 312.0` stays two numbers. Number words count:
+  `nine` never matches a quote that says `eight`.
+- A value may be the quoted number rounded (quote `45.837`, value `45.8`). Rounding the other way, or
+  any other change, is Derived.
+- **Table rows.** A row holds several numbers, so a value from the wrong column would still be "in the
+  quote". Give `"cell": n`, the 1-based position of the value among the row's non-empty cells (split by `|`
+  or by two or more spaces). The check then requires the value in that cell.
 
 ## Statuses
 
@@ -73,6 +91,14 @@ number to its record with `data-claim="<id>"`.
 the evidence, and the script tests it:
 - a Verified record whose quote is not in the file, or whose quote lacks the value, fails as Conflicting;
 - a Verified record whose file cannot be opened is NOT VERIFIED.
+
+**Qualifiers** must sit with their number on the poster. They count only in:
+- the same sentence block, list item, stat card or table row;
+- for a table, its caption and header row;
+- for a table or a group of stat cards, the sentence right before it;
+- the panel's lead sentence (`.lede`).
+
+Write the qualifier as the poster says it: "one submission" is not found in "one borderline submission".
 
 ## Final re-check, before delivery
 

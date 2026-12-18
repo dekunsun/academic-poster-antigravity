@@ -7,9 +7,9 @@
 //
 // Exit: 0 PRINT_READY · 1 NEEDS_REPAIR · 2 usage error · 3 DRAFT
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { SCRIPT_DIR, parseArgs, printChecks } from "./lib.mjs";
 
 const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--chrome <path>] [--json]";
@@ -34,17 +34,37 @@ const figs = runJson("figures.mjs", ["--check", poster, ...(args.get("manifest")
 const checks = new Map();
 const put = (id, state, detail) => checks.set(id, { id, state, detail });
 if (render.out) { for (const c of render.out.checks) if (!["evidence", "qr"].includes(c.id)) put(c.id, c.state, c.detail); }
-else for (const id of ["overflow", "images", "fonts", "print-size", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"]) put(id, "NOT_VERIFIED", `render.mjs failed: ${render.err || "no output"}`);
+else for (const id of ["overflow", "images", "figure-size", "fonts", "print-size", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"]) put(id, "NOT_VERIFIED", `render.mjs failed: ${render.err || "no output"}`);
 const qr = render.out?.checks.find((c) => c.id === "qr");
 if (claims.out) for (const c of claims.out.checks) put(c.id, c.state, c.detail);
 else { put("evidence", "NOT_VERIFIED", `claims.mjs failed: ${claims.err}`); put("qualifiers", "NOT_VERIFIED", "claims.mjs failed"); }
 if (figs.out) put("figure-provenance", figs.out.state, figs.out.detail);
 else put("figure-provenance", "NOT_VERIFIED", `figures.mjs failed: ${figs.err}`);
 
+// Lettering inside figures cropped from a PDF: about 7 pt in the paper, scaled by how large the crop prints.
+{
+  const mPath = args.get("manifest") ? resolve(args.get("manifest")) : join(dirname(resolve(poster)), "fig", "figures.json");
+  let manifest = null; try { manifest = JSON.parse(readFileSync(mPath, "utf8")); } catch {}
+  const fs = checks.get("figure-size");
+  if (manifest && fs && fs.state === "PASS" && Array.isArray(render.out?.figures)) {
+    const base = dirname(mPath);
+    const byFile = new Map((manifest.figures || []).map((f) => [resolve(base, f.file), f]));
+    const small = [];
+    for (const x of render.out.figures) {
+      const f = byFile.get(resolve(dirname(resolve(poster)), x.src));
+      const dpi = f?.origin?.page != null ? f.origin.dpi ?? manifest.dpi : null; // only crops from a PDF page have a paper size
+      if (!dpi || !x.ppi) continue;
+      const pt = 7 * dpi / x.ppi;
+      if (pt < 12) small.push(`${x.src} ≈${pt.toFixed(0)} pt`);
+    }
+    if (small.length) put("figure-size", "ADVICE", `figure lettering likely under 12 pt in print: ${small.join(", ")} (paper figures use about 7 pt; print them larger or redraw from the numbers)`);
+  }
+}
+
 // Weights from references/checks.md; they sum to 100.
 const WEIGHTS = {
-  evidence: 20, qualifiers: 8, overflow: 10, images: 4, "figure-provenance": 4, "print-size": 6, fonts: 4,
-  whitespace: 6, alignment: 4, density: 8, type: 8, contrast: 10, "key-finding": 4, figures: 1.5, colours: 1, resolution: 1.5,
+  evidence: 20, qualifiers: 8, overflow: 10, images: 4, "figure-size": 4, "figure-provenance": 4, "print-size": 6, fonts: 4,
+  whitespace: 4, alignment: 4, density: 6, type: 8, contrast: 10, "key-finding": 4, figures: 1.5, colours: 1, resolution: 1.5,
 };
 const VALUE = { PASS: 1, ADVICE: 0.5, FAIL: 0 };
 const list = Object.keys(WEIGHTS).map((id) => checks.get(id) || { id, state: "NOT_VERIFIED", detail: "not run" });

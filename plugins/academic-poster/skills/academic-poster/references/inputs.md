@@ -5,6 +5,11 @@ contains. Record every file you take a number from in `claims.json`.
 
 ## Paper PDF
 - Take the text with `pdftotext -layout`, and the figures with `figures.mjs paper.pdf --out fig`.
+- `figures.mjs` lists the figures the text mentions but it could not find, and Poppler font errors that can
+  leave labels blank. Crop a missing one by hand, with its provenance recorded:
+  `figures.mjs paper.pdf --crop <page>:<x0>,<y0>,<x1>,<y1> --name fig-3 --out fig` (PDF points from the
+  top-left; `pdftotext -bbox-layout` gives the caption's position). Reruns add to `figures.json`; they never
+  erase other records.
 - Cite tables and figures by their printed numbers ("Table 2", "Fig. 3b").
 - A scanned PDF has no text layer. Its numbers are Unverified unless the person gives a text source.
 

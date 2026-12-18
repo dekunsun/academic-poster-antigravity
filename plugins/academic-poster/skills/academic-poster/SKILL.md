@@ -78,7 +78,8 @@ Statuses:
 - **Conflicting**;
 - **User-modified**.
 
-A number with no place in the source does not go on the poster. Schema and rules are in
+A number with no place in the source does not go on the poster. `claims.mjs` checks every number in the
+poster's text, tagged or not. Schema and rules are in
 [references/evidence.md](references/evidence.md).
 
 ### 2. Figures with provenance
@@ -175,11 +176,11 @@ Otherwise call it a **draft** and say why.
 
 | Hard gate (blocks print-ready) | Advice only |
 |---|---|
-| A number or figure conflicts with its source | Fewer than two original figures |
-| A qualifier or condition was dropped | More than two main colours |
-| Text is clipped or overflows its box | Uneven column bottoms |
-| An image is missing | Whitespace, density, hierarchy |
-| The PDF is not the board's exact size | (Word count is never checked) |
+| A number conflicts with its source, or has no claim at all | Fewer than two original figures |
+| A qualifier is not beside its number | More than two main colours |
+| Text is clipped, overflows its box, or blocks overlap | Uneven column bottoms |
+| A figure is missing, squeezed to a sliver, or not in `figures.json` | Small figures, figure lettering under ~12 pt |
+| The PDF is not the board's exact size; a character has no font | Whitespace, density, type size, contrast, resolution |
 
 Details, weights and the report format: [references/checks.md](references/checks.md). Sizes, bleed and
 fonts: [references/print.md](references/print.md).

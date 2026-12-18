@@ -13,10 +13,11 @@ Every check ends in one of four states:
 
 | Gate | Script | Fails when |
 |---|---|---|
-| `evidence` | `claims.mjs` | A Verified quote is not in its source, or does not contain the value; a Derived formula does not reproduce its value; a displayed number differs from its record; a `.stat-value` has no `data-claim`; an id is unknown |
-| `qualifiers` | `claims.mjs` | A claim's qualifier is missing from the panel that shows it |
-| `overflow` | `render.mjs` | Text is clipped, overflows its panel, or the grid overflows the page |
+| `evidence` | `claims.mjs` | A Verified quote is not in its source (in order, for `...` quotes), or does not contain the value, or the value is not in its `cell`; a Derived formula does not reproduce its value; a displayed number differs from its record; any number in the poster's text has no claim; an id is unknown |
+| `qualifiers` | `claims.mjs` | A claim's qualifier is not beside its number (same sentence, item, card or row; or the sentence framing the table or cards; or the panel's lead) |
+| `overflow` | `render.mjs` | Text is clipped, overflows its panel, blocks in a panel overlap, or the grid overflows the page |
 | `images` | `render.mjs` | An image fails to load |
+| `figure-size` | `render.mjs` | A figure is drawn under 3% of the page height (advice under 8%, or when paper lettering would print under about 12 pt) |
 | `figure-provenance` | `figures.mjs --check` | An image's SHA-256 differs from `figures.json`, or a paper-derived image is not listed |
 | `print-size` | `render.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance |
 | `fonts` | `render.mjs` | A character on the poster has no font |
@@ -27,10 +28,10 @@ Every check ends in one of four states:
 |---|---|
 | `figures` | Fewer than two figures from the work |
 | `colours` | More than two main hue families besides neutrals |
-| `alignment` | Column bottoms in a band differ by more than 1% of the page height |
+| `alignment` | Column bottoms in a band differ by more than 1% of the page height (text and figure panels alike) |
 | `whitespace` | More than 12% of the page is unused |
-| `density` | More than 400 words per square metre |
-| `type` | Body text under 24 pt × √(board area ÷ A0 area) printed: 24 pt on A0, 17 pt on A1. Or any text under the note size |
+| `density` | More than 600 words per square metre (aim for 400–600) |
+| `type` | Body text under 24 pt × √(board area ÷ A0 area) printed: 24 pt on A0, 17 pt on A1. Or any text under the note size, except maths, subscripts and superscripts |
 | `resolution` | An image under 150 ppi at print size |
 | `key-finding` | The key finding is missing, or longer than 35 words |
 | `contrast` | Text under WCAG AA (4.5:1, or 3:1 for large text), in normal or simulated colour-blind vision |
@@ -49,11 +50,11 @@ Every check ends in one of four states:
 | evidence | 20 |
 | qualifiers | 8 |
 | overflow | 10 |
-| images, figure provenance | 4 + 4 |
+| images, figure size, figure provenance | 4 + 4 + 4 |
 | print size | 6 |
 | fonts | 4 |
-| whitespace, alignment | 6 + 4 |
-| density | 8 |
+| whitespace, alignment | 4 + 4 |
+| density | 6 |
 | type | 8 |
 | contrast | 10 |
 | key finding | 4 |

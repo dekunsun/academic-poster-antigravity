@@ -58,6 +58,7 @@ const source = readFileSync(htmlPath, "utf8");
 if (!/window\.poster|id="poster-script"/.test(source)) fail(`${basename(htmlPath)} was not made from the Academic Poster template (no poster script); start from "render.mjs new"`);
 
 const boardName = args.get("size") || boardFromHtml(source) || "A1-portrait";
+if (!args.get("size") && !boardFromHtml(source)) console.error(`note: ${basename(htmlPath)} has no data-board on <body>; using A1-portrait (pass --size to choose)`);
 const board = parseBoard(boardName);
 if (!board) fail(`unknown board "${boardName}": use ${boardNames().join(", ")} or width x height with a unit (48x36in)`);
 const layoutMode = args.get("layout") || "auto";
@@ -95,6 +96,13 @@ const checks = [];
 const add = (id, state, detail, extra = {}) => checks.push({ id, state, detail, ...extra });
 let facts = null, layoutResult = null, wrote = false, engine = null, qr = [];
 
+// The layout code and the checks always come from this skill's template, never from the poster file: an old
+// or hand-edited copy of the script inside a poster must not decide whether that poster passes.
+const SCRIPT_RE = /<script id="poster-script">[\s\S]*?<\/script>/;
+const currentScript = readFileSync(TEMPLATE, "utf8").match(SCRIPT_RE)?.[0];
+const upgraded = currentScript ? source.replace(SCRIPT_RE, () => currentScript) : source;
+const scriptChanged = upgraded !== source;
+
 async function withPlaywright(pw) {
   let browser;
   try { browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {}); }
@@ -103,7 +111,10 @@ async function withPlaywright(pw) {
     const page = await browser.newPage({ viewport: { width: px[0], height: px[1] } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "load" });
+    // Load a copy beside the poster (so relative image paths still work) that carries the current script.
+    const checkCopy = join(dirname(htmlPath), `.${stem}.check.html`);
+    writeFileSync(checkCopy, upgraded);
+    try { await page.goto(pathToFileURL(checkCopy).href, { waitUntil: "load" }); } finally { rmSync(checkCopy, { force: true }); }
     await page.evaluate(async (b) => {
       if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); }
       await document.fonts?.ready;
@@ -122,7 +133,7 @@ async function withPlaywright(pw) {
       layoutResult = await page.evaluate(() => window.poster.autoLayout());
       changed.layout = true;
     }
-    if (boardName !== boardFromHtml(source)) changed.layout = true;
+    if (boardName !== boardFromHtml(source) || scriptChanged) changed.layout = true;
     facts = await page.evaluate(() => window.poster.check());
 
     // Write the layout back, so the HTML, the PDF and the preview agree.
@@ -232,13 +243,20 @@ const noBrowser = !facts;
 const why = browserNote || "no Playwright and no Chrome, Chromium or Edge found: npm i -D playwright && npx playwright install chromium";
 
 if (noBrowser) {
-  for (const id of ["overflow", "images", "fonts", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
+  for (const id of ["overflow", "images", "figure-size", "fonts", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
     notVerified(id, engine ? "Chrome command line: no in-page measuring (install Playwright to measure)" : why);
 } else {
   const f = facts;
   // Hard gates owned by the renderer.
   const over = [...f.overflow.map((o) => `${o.panel} +${o.px}px`), ...(f.gridOverflowPx > 1 ? [`grid +${f.gridOverflowPx}px`] : [])];
-  add("overflow", over.length ? "FAIL" : "PASS", over.length ? `content overflows: ${over.join("; ")}` : "no text is clipped or overflows");
+  add("overflow", over.length ? "FAIL" : "PASS", over.length ? `content overflows or overlaps: ${over.join("; ")}` : "no text is clipped, overflows or overlaps");
+  // A figure squeezed to a sliver is as broken as a missing one.
+  const figs = f.figures || [];
+  const gone = figs.filter((x) => x.hPct < 3), tiny = figs.filter((x) => x.hPct >= 3 && x.hPct < 8);
+  add("figure-size", gone.length ? "FAIL" : tiny.length ? "ADVICE" : figs.length ? "PASS" : "PASS",
+    gone.length ? `figure(s) squeezed to almost nothing: ${gone.map((x) => `${x.src} ${x.hPct}% of the page height`).join(", ")} (cut words, change preset, or drop a figure)`
+      : tiny.length ? `small figure(s): ${tiny.map((x) => `${x.src} ${x.hPct}%`).join(", ")} of the page height (aim for 8% or more)`
+        : figs.length ? `every figure is ${Math.min(...figs.map((x) => x.hPct)).toFixed(1)}% of the page height or more` : "no figures");
   const broken = f.images.filter((i) => !i.loaded).map((i) => i.src);
   add("images", broken.length ? "FAIL" : "PASS", broken.length ? `images not loading: ${broken.join(", ")}` : `all ${f.images.length} images load`);
   const mathOk = f.glyphs.hasMath ? mathFontAvailable() : true;
@@ -249,7 +267,7 @@ if (noBrowser) {
   // Advice.
   add("whitespace", f.wastePct > 12 ? "ADVICE" : "PASS", `${f.wastePct}% of the page carries nothing (aim for 12% or less)`);
   add("alignment", f.bandSpreadPct > 1 ? "ADVICE" : "PASS", `column bottoms within a row differ by ${f.bandSpreadPct}% of the page height`);
-  add("density", f.wordsPerM2 > 400 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 or fewer)`);
+  add("density", f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600)`);
   const bodyFloor = +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
   const typeBad = f.bodyPt < bodyFloor || f.minPt < f.notePt - 0.2;
   add("type", typeBad ? "ADVICE" : "PASS", `body ${f.bodyPt} pt (aim for ${bodyFloor} pt or more on this board); smallest ${f.minPt} pt (note size ${f.notePt} pt)`);
@@ -294,6 +312,7 @@ const report = {
   layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
   skeleton: facts?.skeleton ?? null,
+  figures: facts ? (facts.figures || []).map((x) => ({ ...x, ppi: facts.images.find((i) => i.src === x.src)?.ppi ?? null })) : null,
   files: {
     html: htmlPath,
     pdf: !args.has("no-pdf") && existsSync(pdfPath) ? pdfPath : null,

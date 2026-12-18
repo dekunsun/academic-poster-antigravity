@@ -336,18 +336,23 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const zoom = poster.getBoundingClientRect().width / poster.offsetWidth || 1;
     const pageArea = poster.offsetWidth * poster.offsetHeight;
     const pageH = poster.offsetHeight;
-    let waste = 0, over = 0, figArea = 0, small = 0, rootSum = 0, nFig = 0;
-    const per = [];
+    let waste = 0, over = 0, figArea = 0, small = 0, rootSum = 0, nFig = 0, collapsed = 0, overlapPx = 0;
+    const per = [], figList = [];
     over += Math.max(0, grid.scrollHeight - grid.clientHeight) * grid.clientWidth;
     for (const p of panels()) {
       const pb = p.querySelector(":scope > .panel-body") || p;
-      const o = Math.max(0, pb.scrollHeight - pb.clientHeight, p.scrollHeight - p.clientHeight) + Math.max(0, pb.scrollWidth - pb.clientWidth);
+      // Blocks that sit on top of each other (text over a figure in a .split, a table over a note) overflow too.
+      const ov = overlapIn(pb) / zoom;
+      overlapPx += ov;
+      const o = Math.max(0, pb.scrollHeight - pb.clientHeight, p.scrollHeight - p.clientHeight) + Math.max(0, pb.scrollWidth - pb.clientWidth) + ov;
       over += o * pb.clientWidth;
       let unused = 0, letterbox = 0, figs = 0;
       const imgs = [...pb.querySelectorAll(".fig img, .fig svg")];
       if (imgs.length) {
         for (const img of imgs) {
           const d = drawnSize(img);
+          figList.push({ src: img.getAttribute("src") || "(inline svg)", panel: titleOf(p), hPct: +(100 * d.h / pageH).toFixed(2), wPct: +(100 * d.w / poster.offsetWidth).toFixed(2) });
+          if (!d.w || d.h < 0.03 * pageH) collapsed++;
           if (!d.w || d.h < 2) { small += 0.12 * pageH * Math.max(d.fw || pb.clientWidth, 0.25 * poster.offsetWidth); continue; }
           letterbox += d.fw * d.fh - d.w * d.h;
           figArea += d.w * d.h; rootSum += Math.sqrt(d.w * d.h); nFig++; figs++;
@@ -364,7 +369,22 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const evenFig = nFig ? (rootSum * rootSum) / nFig : 0;
     // A figure squeezed below 12% of the page height costs more than the blank space it would fill.
     const cost = waste + 40 * over + 4 * small - 0.25 * evenFig;
-    return { cost, over: Math.round(over / Math.max(1, grid.clientWidth)), wastePct: +(100 * waste / pageArea).toFixed(2), figurePct: +(100 * figArea / pageArea).toFixed(2), panels: per };
+    return { cost, over: Math.round(over / Math.max(1, grid.clientWidth)), wastePct: +(100 * waste / pageArea).toFixed(2), figurePct: +(100 * figArea / pageArea).toFixed(2), collapsed, overlapPx: Math.round(overlapPx), figures: figList, panels: per };
+  }
+
+  // Overlap between sibling blocks in a panel body, its .split halves and .fig-row items, in px of height.
+  function overlapIn(pb) {
+    let total = 0;
+    const boxes = (el) => [...el.children].filter((k) => { const cs = getComputedStyle(k); return cs.display !== "none" && cs.position !== "absolute" && cs.position !== "fixed" && !k.classList.contains("grip"); }).map((k) => k.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1);
+    for (const host of [pb, ...pb.querySelectorAll(".split, .split > *, .fig-row, .stats")]) {
+      const rs = boxes(host);
+      for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+        const w = Math.min(rs[i].right, rs[j].right) - Math.max(rs[i].left, rs[j].left) - 1;
+        const h = Math.min(rs[i].bottom, rs[j].bottom) - Math.max(rs[i].top, rs[j].top) - 1;
+        if (w > 1 && h > 1) total += h;
+      }
+    }
+    return total;
   }
 
   /* ---------- Automatic layout ---------- */
@@ -413,23 +433,30 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const before = measure();
     let m = searchGrid();
     if (fitType) {
-      // Shrink until it fits, then grow while it still fits.
-      let s = scaleNow();
+      // Start from normal type (never from a scale an earlier run grew to), shrink until it fits, then grow
+      // only while it still fits and the figures keep their room.
+      let s = Math.min(1, scaleNow());
+      body.style.setProperty("--scale", String(s));
+      m = searchGrid();
       while (m.over > 0 && s > minScale) { s = Math.max(minScale, +(s * 0.95).toFixed(3)); body.style.setProperty("--scale", String(s)); m = searchGrid(6); }
+      // A collapsed figure is worse than smaller type: shrink further until every figure is back.
+      while (m.over === 0 && m.collapsed > 0 && s > minScale) { s = Math.max(minScale, +(s * 0.95).toFixed(3)); body.style.setProperty("--scale", String(s)); m = searchGrid(6); }
+      // Type grows only while figures keep their room: none collapses, total figure area stays within 8%.
+      const base = m;
       let lo = s, hi = Math.min(maxScale, s * 1.5);
       if (m.over === 0) {
         for (let i = 0; i < 6; i++) {
           const mid = +((lo + hi) / 2).toFixed(3);
           body.style.setProperty("--scale", String(mid));
           const t = searchGrid(4);
-          if (t.over === 0 && t.wastePct <= before.wastePct + 25) lo = mid; else hi = mid;
+          if (t.over === 0 && t.wastePct <= before.wastePct + 25 && t.collapsed <= base.collapsed && t.figurePct >= 0.92 * base.figurePct) lo = mid; else hi = mid;
         }
         body.style.setProperty("--scale", String(lo));
         m = searchGrid();
       }
     }
     renumber(); placeGrips();
-    return { ...getLayout(), fits: m.over === 0, before: { wastePct: before.wastePct, figurePct: before.figurePct }, after: { wastePct: m.wastePct, figurePct: m.figurePct }, panels: m.panels };
+    return { ...getLayout(), fits: m.over === 0, collapsed: m.collapsed, before: { wastePct: before.wastePct, figurePct: before.figurePct }, after: { wastePct: m.wastePct, figurePct: m.figurePct }, panels: m.panels };
   }
 
   /* ---------- Presets ---------- */
@@ -437,7 +464,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   function resultsIndex(ps) {
     let best = 0, bestW = -1;
     ps.forEach((p, i) => {
-      const w = (/result|finding|evidence|outcome|结果|发现/i.test(titleOf(p)) ? 100 : 0) + 10 * p.querySelectorAll(".fig img, .fig svg").length + 3 * p.querySelectorAll(".stat").length;
+      const w = (p.dataset.role === "results" ? 1000 : 0) + (/result|finding|evidence|outcome|结果|发现/i.test(titleOf(p)) ? 100 : 0) + 10 * p.querySelectorAll(".fig img, .fig svg").length + 3 * p.querySelectorAll(".stat").length;
       if (w > bestW) { bestW = w; best = i; }
     });
     return best;
@@ -597,7 +624,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       if (!own.trim()) continue;
       words += w;
       const px = parseFloat(getComputedStyle(el).fontSize);
-      minPx = Math.min(minPx, px);
+      if (!el.closest("math, sub, sup")) minPx = Math.min(minPx, px); // indices are small by design
       if (el.closest(".panel-body") && !el.closest(".note, .stat, figcaption, table, .lede")) sizes.push(px);
     }
     sizes.sort((a, b) => a - b);
@@ -630,7 +657,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     }
     // Column bottoms: unused space at the foot of text panels in the same band.
     const bandSpread = bands().map((b) => {
-      const vals = [...b.querySelectorAll(":scope > .panel")].filter((p) => !hasFigure(p)).map((p) => {
+      const vals = [...b.querySelectorAll(":scope > .panel")].map((p) => {
         const pb = p.querySelector(".panel-body") || p;
         return pb.getBoundingClientRect().bottom - contentBottom(pb);
       });
@@ -643,7 +670,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       board: { name: board.name, mm: pageMm, px: [poster.offsetWidth, poster.offsetHeight] },
       layout: getLayout(),
       overflow, gridOverflowPx: Math.round(gridOver),
-      wastePct: m.wastePct, figurePct: m.figurePct, panels: m.panels,
+      wastePct: m.wastePct, figurePct: m.figurePct, panels: m.panels, figures: m.figures, collapsed: m.collapsed, overlapPx: m.overlapPx,
       images,
       claims, untraced,
       words: Math.round(words), areaM2: +areaM2.toFixed(3), wordsPerM2: Math.round(words / areaM2),

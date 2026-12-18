@@ -63,12 +63,15 @@ There are five sizes and no others:
 
 ## Words
 
-| Board | Words |
-|---|---|
-| A1 | 300–450 |
-| A0 | 450–650 |
-| 48 × 36 in | 450–650 |
-| Larger boards | about 400 words per square metre at most |
+One range for every board: **400–600 words per square metre**. `render.mjs` gives density advice above 600.
+
+| Board | Area | Words |
+|---|---|---|
+| A1 | 0.50 m² | 200–300 |
+| A0 | 1.00 m² | 400–600 |
+| 48 × 32 in | 0.99 m² | 400–600 |
+| 48 × 36 in | 1.11 m² | 450–670 |
+| 72 × 48 in | 2.23 m² | 900–1,340 |
 
 - Bullets of one line where possible.
 - These are advice, not gates: an abstract-only poster may have far fewer words.
@@ -92,8 +95,9 @@ There are five sizes and no others:
 | `side-by-side` | Figure panels alternate with text panels |
 | `rows` | One panel per band; for text-heavy posters |
 
-The results panel is the one titled as results or findings; failing that, the one with the most figures and
-numbers.
+The results panel is the one marked `data-role="results"` on its `<section class="panel">`; failing that,
+the one titled as results or findings; failing that, the one with the most figures and numbers. Mark it
+whenever its title is a claim ("Better OCR was not enough"), or a preset may promote the wrong panel.
 
 ## Drafts
 
@@ -102,6 +106,10 @@ numbers.
 - `drafts.mjs --require-distinct` fails when two drafts share the same grid.
 
 ## Figures
+
+- `render.mjs` fails a poster on which a figure is squeezed under 3% of the page height (`figure-size`), and
+  advises when one is under 8%, or when lettering cropped from the paper would print under about 12 pt.
+- Layout grows the type only while no figure shrinks: when figures are small, cut words before anything else.
 
 - Measure each figure's aspect ratio first.
   - A wide figure goes in a wide panel; a tall one in a narrow panel.

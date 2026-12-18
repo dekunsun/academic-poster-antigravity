@@ -31,7 +31,8 @@ const load = () => { try { return JSON.parse(readFileSync(file, "utf8")); } catc
 const fail = (msg) => { console.error(msg); process.exit(2); };
 const hex = (v, k) => { const m = String(v).trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i); if (!m) fail(`--${k} must be a hex colour such as #102a5c`); return "#" + m[1].toLowerCase(); };
 
-if (!cmd || args.has("help")) { console.log(USAGE); process.exit(cmd ? 0 : 2); }
+if (args.has("help")) { console.log(USAGE); process.exit(0); }
+if (!cmd) { console.error(USAGE); process.exit(2); }
 
 if (cmd === "path") { console.log(file); process.exit(0); }
 
