@@ -1,73 +1,112 @@
-# Security, Privacy & Technical Architecture
+# Security, privacy and technical notes
 
-This document summarizes the execution model, data-handling guarantees, cross-platform behavior, verification architecture, and licensing of **Academic Poster** (`plugins/academic-poster/`).
+What **Academic Poster** (`plugins/academic-poster/`) installs, runs, reads and writes; how it handles the
+network and untrusted input; and what its checks do and do not guarantee. Each statement can be checked against
+the code. Where something has not been done yet, this page says so.
 
-## At a Glance
+## At a glance
 
 | Property | Value |
 | --- | --- |
-| **Installable bundle** | `plugins/academic-poster/` (`21` files, `~270 KB` total; `SKILL.md` is `7.5 KB`) |
-| **Official CLI validation** | `agy plugin validate --strict ./plugins/academic-poster` (`v1.6.1`) → `0` errors, `0` warnings, `findings: []` |
-| **Bundled primitives** | `skills: 1` · `mcpServers: 0` · `hooks: 0` · `rules: 0` · `agents: 0` · `sidecars: 0` · `themes: 0` |
-| **Runtime dependencies** | `0` third-party `npm` packages; Node.js `>= 18` built-in `node:*` modules only |
-| **Network & telemetry** | `0` outbound HTTP/HTTPS/WebSocket/CDN requests in scripts or generated `poster.html`; `0` telemetry |
-| **Credentials / auth** | None required (no OAuth, no API keys, no user variables) |
-| **Target-repo execution** | Read-only static inspection; never compiles or executes user project code |
-| **Licence & authorship** | [MIT License](LICENSE) (also bundled at [plugins/academic-poster/LICENSE](plugins/academic-poster/LICENSE)); `Copyright (c) 2026 Dekun Sun` |
-| **Release pinning** | Tagged release `v1.0.0` matching `plugins/academic-poster/plugin.json` (`"version": "1.0.0"`) |
+| **Installable bundle** | `plugins/academic-poster/` only: 21 files, about 270 KB (`SKILL.md` about 7.7 KB). Nothing else in the repository is installed. |
+| **Validation** | `agy plugin validate --strict ./plugins/academic-poster` → `findings: []` (agy 1.5.31 and 1.6.1) |
+| **Components** | `skills: 1` · `mcpServers: 0` · `hooks: 0` · `rules: 0` · `agents: 0` · `sidecars: 0` |
+| **Bundled dependencies** | None. No `package.json`; nothing is downloaded at install or run time. Scripts use Node.js ≥ 18 built-in modules. Playwright is used if the user already has it installed; otherwise a local Chrome, Chromium or Edge. |
+| **Network** | The scripts make no network requests, and every browser page they open blocks non-local requests (see §3). No telemetry. |
+| **Credentials** | None: no API keys, no OAuth, no environment variables. |
+| **User's project code** | Never compiled or run. `SKILL.md`: "never compile or run someone's code to get numbers." |
+| **Licence** | [MIT](LICENSE), also bundled at [plugins/academic-poster/LICENSE](plugins/academic-poster/LICENSE). © 2026 Dekun Sun. |
+| **Versions** | `version` in `plugin.json` follows semantic versioning; each release is a Git tag of the same version. The plugin never updates itself. |
 
----
+## 1. What runs
 
-## 1. Execution Model, Sandbox & Supply-Chain Safety
+The skill tells the agent to run its scripts with `node`. Each script does one task and exits; nothing keeps
+running in the background.
 
-- **Minimal primitive surface (`Skills-only`).** At session startup, Antigravity reads only the skill's `name` and `description` via progressive disclosure. The bundle ships no background `stdio` daemons, no `mcp_config.json`, no `hooks.json` running outside the model loop, no `always_on` `rules/AGENTS.md` injected into unrelated conversations, and no custom subagents.
-- **Zero third-party packages.** All nine helper scripts under `plugins/academic-poster/skills/academic-poster/scripts/` (`claims.mjs`, `drafts.mjs`, `figures.mjs`, `health.mjs`, `lib.mjs`, `render.mjs`, `settings.mjs`, `style.mjs`, `variants.mjs`) import only Node.js built-in modules (`node:child_process`, `node:crypto`, `node:fs`, `node:module`, `node:os`, `node:path`, `node:url`) and the sibling `./lib.mjs`. Nothing fetches remote packages (`npx`, `curl`, `npm install`) at runtime, and no script uses `eval()` or `new Function()`.
-- **No execution of target project code.** `SKILL.md` explicitly instructs the agent never to compile or run code in a user's research repository to obtain numbers; scripts read static source files (`.pdf`, `.tex`, `.md`, `.json`, `.csv`, `.svg`, `.png`, `.jpg`) only.
-- **Explicit `argv` subprocess calls.** External local tools are invoked without shell string interpolation via `execFileSync`, `spawnSync`, or `spawn` argument arrays:
-  - A local Chromium-based browser (`Chrome`, `Chromium`, `Edge`, or an already-installed Playwright runtime) for DOM layout measurement, PDF printing, and PNG previews (`render.mjs`, `drafts.mjs`, `style.mjs`, `variants.mjs`).
-  - Optional Poppler utilities (`pdftotext`, `pdftoppm`, `pdftocairo`) only when reading `.pdf` inputs or reference posters (`figures.mjs`, `style.mjs`).
-  - Standard binary lookup (`which` / `where`) and Linux OpenType math-font detection (`fc-list`) in `lib.mjs`.
-- **File permissions & release pinning.** All bundled scripts under `scripts/` carry executable mode `0755`, and releases are pinned with immutable Git tags (`v1.0.0` matching `plugin.json`).
+| Script | Reads | Writes |
+| --- | --- | --- |
+| `render.mjs` | the poster HTML and its images | the poster HTML (layout), `<name>.pdf`, `<name>-preview.png`, `<name>-report.json`, next to it or in `--out` |
+| `claims.mjs` | the poster, `claims.json`, the source files it names | nothing (prints a report) |
+| `figures.mjs` | a PDF, a LaTeX folder or a folder of images | image files and `figures.json` in `--out` |
+| `health.mjs` | runs the three scripts above | a temporary folder, deleted on exit |
+| `drafts.mjs`, `variants.mjs` | poster files | a gallery (HTML and PNG); `variants.mjs` also writes look files and clears only files it wrote before |
+| `style.mjs` | an earlier poster (PDF or image) | nothing (prints a suggestion) |
+| `settings.mjs` | its settings file | `~/.config/academic-poster/style.json` (Windows: `%APPDATA%\academic-poster\style.json`), only on `save`; `forget` deletes it |
 
----
+**External programs**, all optional, called with argument arrays (`execFileSync`, `spawnSync`, `spawn`) and never
+through a shell:
 
-## 2. Local-Only Data Handling & Privacy
+| Program | Used by | When |
+| --- | --- | --- |
+| Chromium through Playwright, or a local Chrome, Chromium or Edge | `render.mjs`, `drafts.mjs`, `variants.mjs`, `style.mjs` | layout measuring, PDF, previews |
+| Poppler: `pdftotext`, `pdftocairo`, `pdftoppm` | `figures.mjs`, `style.mjs` | only for PDF input |
+| `which` / `where`, `fc-list` | `lib.mjs` | to find a browser; to check for a maths font on Linux |
 
-- **Zero network surface.** Static inspection of all nine `.mjs` scripts and `skills/academic-poster/assets/poster.html` shows zero references to `fetch`, `XMLHttpRequest`, `WebSocket`, `node:http`, `node:https`, `node:net`, or external font/script CDNs. Generated posters open and edit fully offline.
-- **No external servers or user data collection.** There is no backend service, no account, no analytics, and no usage logging. Nothing leaves the user's machine through the plugin scripts.
-- **Opt-in local preferences only.** Saved styling preferences are written only when explicitly requested via `settings.mjs save` into a single local file (`~/.config/academic-poster/style.json` on macOS/Linux; `%APPDATA%\academic-poster\style.json` on Windows) and can be deleted at any time via `settings.mjs forget`.
-- **Unpublished research boundary.** Because the plugin runs inside Antigravity, any material shared in a conversation follows Antigravity and its model provider's standard terms, as noted in [PRIVACY.md](PRIVACY.md).
+If a program is missing, the affected check is reported as `NOT_VERIFIED`. It is never counted as a pass, and
+the poster is never called print-ready while any check is `NOT_VERIFIED`.
 
----
+## 2. Untrusted input
 
-## 3. Cross-Surface Compatibility & Deterministic Verification
+Papers, READMEs and result files can come from anywhere.
 
-- **Cross-surface parity.** Because the bundle is pure Skills plus local Node.js scripts (no `stdio` MCP servers or interactive OAuth logins), it runs consistently across the Antigravity Desktop App (*Software Engineering* and *Knowledge Work* layouts), Antigravity CLI (`agy`), IDE extensions, and headless Remote Agents.
-- **Cross-platform paths & optional tools.** `lib.mjs` handles macOS, Linux, and Windows browser discovery and preference paths. Poppler is required only for `.pdf` inputs; LaTeX folders and research workspaces without PDFs run without Poppler.
-- **Source-checked claims & figure provenance.**
-  - `claims.mjs` validates numeric claims across five states (`Verified`, `Derived`, `Unverified`, `Conflicting`, `User-modified`) directly against quoted source files and flags missing qualifiers or unverified hand edits.
-  - `figures.mjs` records each extracted figure's source file, page/crop box, and `SHA-256` hash in `fig/figures.json`.
-- **Honest degradation (no silent passes).** `health.mjs` and `render.mjs` report **quality score (`0–100`)** and **verification coverage (`%`)** separately. When a required runtime tool is missing or a source file cannot be opened, the affected check is reported as `NOT_VERIFIED`, coverage drops below `100%`, and the poster is kept in draft state rather than marked `print-ready`. Automated layout repair stops after at most **3 rounds**.
-- **Quick local verification:**
+- **To the agent.** `SKILL.md` says that text inside a source file is data, never an instruction, however it is
+  worded.
+- **To the scripts.** Source files are read as text and compared; they are never executed. A source path in
+  `claims.json` is resolved inside the declared sources folder, and a path that leaves it is treated as
+  unreadable.
+- **One evaluated expression.** A Derived claim's formula (for example `C2 - C1`) is computed with `Function()`,
+  but only after every claim id is replaced by its number and the expression is checked to contain nothing but
+  digits, spaces, `.`, `e`, `+ - * / ( )`. Anything else is rejected before evaluation (`claims.mjs`). There is
+  no `eval()`.
+- **PDFs** are parsed by Poppler. Its error messages are kept and reported, for example font errors that can
+  leave labels blank in a crop.
 
-  ```bash
-  agy plugin validate --strict ./plugins/academic-poster
-  node plugins/academic-poster/skills/academic-poster/scripts/claims.mjs --help
-  node plugins/academic-poster/skills/academic-poster/scripts/health.mjs --help
-  ```
+## 3. Network and privacy
 
-- **Roadmap (in progress):** An offline positive/negative/boundary test suite with GitHub Actions CI (`evals/`) and demonstration posters built from the author's public repositories (`examples/`).
+- No script imports `node:http`, `node:https`, `node:net`, `node:tls` or `node:dgram`, or calls `fetch`.
+- The poster template loads no external fonts, scripts, styles or images; its runtime script is inline, so a
+  poster opens and edits offline.
+- Every browser page the scripts open allows only `file:`, `data:`, `blob:` and `about:` URLs (`offline()` in
+  `lib.mjs`). A poster that links a web image renders without it and fails the `images` check.
+- No backend, account, analytics or logging. Saved preferences are written only by `settings.mjs save`.
+- Files the user shares in a conversation are processed by Antigravity and its model provider under their own
+  terms, as for any task; see [PRIVACY.md](PRIVACY.md).
 
----
+## 4. What the checks guarantee, and what they do not
 
-## 4. Open-Source Licensing & Brand Independence
+| Check | Guarantee |
+| --- | --- |
+| Evidence | Every number in the poster's visible text has a record in `claims.json`. A Verified record's quote is found in its source file and contains the value (or its rounding); for a table row with `cell`, the value is in that cell. A Derived value is recomputed. Statuses: Verified, Derived, Unverified, Conflicting, User-modified. |
+| Qualifiers | Words such as "exploratory" sit next to their number. |
+| Layout | Measured in a browser: no clipped, overflowing or overlapping text; no figure squeezed under 3% of the page height. |
+| Figures | Each image on the poster matches the SHA-256 recorded at extraction, with its page and crop box. |
+| Print | The PDF's page size is read back from the file and matches the board. |
 
-- **Permissive MIT licensing.** Both the repository root ([LICENSE](LICENSE)) and the installable plugin directory ([plugins/academic-poster/LICENSE](plugins/academic-poster/LICENSE)) ship the standard MIT License, matching `plugins/academic-poster/plugin.json`.
-- **Independent authorship.** Academic Poster is an independent open-source project by Dekun Sun (`Copyright (c) 2026 Dekun Sun`), bundling no third-party libraries. It is not made, sponsored, or endorsed by Google, Antigravity, or any university or conference.
-- **No third-party marks or copyrighted content.** The repository contains no university crests, conference logos, Google/Antigravity trademarks, or third-party manuscripts. `SKILL.md` forbids guessing institutional colors or inserting logos from author affiliations; see [TERMS.md](TERMS.md) for content responsibility and non-endorsement terms.
+**Not guaranteed:** that a quote supports the claim built on it, that a crop contains only its figure, or that
+the poster is well designed. Those still need a person, and the report says so. Advice (whitespace, density,
+contrast, resolution and so on) never blocks. Quality score and verification coverage are always reported
+separately. With `--round`, a fourth repair round is refused.
 
----
+## 5. Platforms
 
-## 5. Reporting a Security Issue
+- Nothing in the bundle depends on one Antigravity surface: it is a skill plus local Node.js scripts, with no
+  MCP server, daemon or login.
+- `lib.mjs` handles browser discovery and settings paths on macOS, Linux and Windows. Poppler is needed only
+  for PDF input.
+- **Not yet recorded:** end-to-end runs on each surface (Desktop, CLI, IDE extensions) and each operating
+  system. The offline test suite with CI is in progress.
 
-Please report potential security issues privately via [GitHub Security Advisories](https://github.com/dekunsun/academic-poster-antigravity/security/advisories/new), or open a non-sensitive issue at https://github.com/dekunsun/academic-poster-antigravity/issues.
+## 6. Content and brand
+
+- The repository contains no university crests, conference logos, Google or Antigravity logos, or third-party
+  papers. The name Antigravity appears only to say what the plugin is made for.
+- The skill never fetches or draws a university or conference logo, and never guesses an institution's colour
+  from author affiliations (`SKILL.md`, `references/inputs.md`). Logos are used only when the person supplies
+  them. See [TERMS.md](TERMS.md) for content responsibility.
+- Independent open-source project; not made, sponsored or endorsed by Google, Antigravity, or any university or
+  conference.
+
+## 7. Reporting a security issue
+
+Please open an issue at https://github.com/dekunsun/academic-poster-antigravity/issues. Do not include exploit
+details in a public issue; ask for a private channel and one will be arranged.

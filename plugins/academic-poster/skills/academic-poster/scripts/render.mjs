@@ -8,8 +8,7 @@ import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
-  loadPlaywright, findChrome, mathFontAvailable, printChecks,
-} from "./lib.mjs";
+  loadPlaywright, findChrome, mathFontAvailable, printChecks, offline } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -121,7 +120,7 @@ async function withPlaywright(pw) {
   try { browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {}); }
   catch (e) { const err = new Error(String(e.message).split("\n")[0]); err.launch = true; throw err; }
   try {
-    const page = await browser.newPage({ viewport: { width: px[0], height: px[1] } });
+    const page = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] } }));
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     // Load a copy beside the poster (so relative image paths still work) that carries the current script.
@@ -191,7 +190,7 @@ async function withPlaywright(pw) {
         writeFileSync(temp, await page.evaluate(() => window.poster.savedHtml()));
         previewSrc = temp;
       }
-      const small = await browser.newPage({ viewport: { width: px[0], height: px[1] }, deviceScaleFactor: 0.5 });
+      const small = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] }, deviceScaleFactor: 0.5 }));
       await small.goto(pathToFileURL(previewSrc).href, { waitUntil: "load" });
       await small.evaluate(async (b) => { if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); } await document.fonts?.ready; }, boardName);
       await small.waitForTimeout(150);

@@ -154,3 +154,14 @@ export function galleryHtml({ title, lead, cards, cols = 3 }) {
 }
 // Plain words for the advice a gallery card can show.
 export const ADVICE_CHIPS = { resolution: "low-dpi images", "figure-size": "small figures", whitespace: "empty space", alignment: "uneven columns", density: "many words", type: "small type", contrast: "low contrast", figures: "few figures", colours: "many colours", "key-finding": "no key finding" };
+
+/* ---------- Offline browsing ---------- */
+// Every browser page the scripts open may load local files and inline data only. A poster that points at a
+// web address gets nothing back, so rendering never makes a network request.
+export async function offline(page) {
+  await page.route("**/*", (route) => {
+    const u = route.request().url();
+    return /^(file|data|blob|about):/i.test(u) ? route.continue() : route.abort("blockedbyclient");
+  });
+  return page;
+}

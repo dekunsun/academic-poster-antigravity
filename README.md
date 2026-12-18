@@ -92,8 +92,8 @@ with the plugin from the author's public projects (`examples/`), and the evaluat
 
 ## Security, privacy and terms
 
-- **Security & architecture:** read-only source inspection, zero third-party `npm` packages, zero outbound
-  network requests, and `0755` executable helper scripts. See [SECURITY.md](SECURITY.md).
+- **Security:** what runs, what it reads and writes, network, untrusted input, and what the checks guarantee.
+  See [SECURITY.md](SECURITY.md).
 - **Privacy:** the plugin makes no network requests and collects no data. See [PRIVACY.md](PRIVACY.md) and
   [TERMS.md](TERMS.md).
 - **Independence:** Academic Poster is an independent project. It is not made, sponsored or endorsed by Google

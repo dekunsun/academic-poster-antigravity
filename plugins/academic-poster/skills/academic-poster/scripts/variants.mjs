@@ -12,7 +12,7 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline } from "./lib.mjs";
 
 const USAGE = `usage:
   node variants.mjs <poster.html> [--count 12] [--out variants] [--keep-grid] [--colour "#hex"] [--json]
@@ -20,7 +20,6 @@ const USAGE = `usage:
 const args = parseArgs(process.argv.slice(2), ["count", "out", "colour", "color", "chrome"]);
 if (args.has("help")) { console.log(USAGE); process.exit(0); }
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const BASE_TAG = '<base href="../" data-variant-base>';
 
 /* ---------- pick ---------- */
 if (args.positional[0] === "pick") {
@@ -70,10 +69,14 @@ for (let i = 0; plan.length < want && i < want * 4; i++) {
   if (!plan.some((p) => p.style === look.style && p.palette === look.palette && p.preset === look.preset)) plan.push(look);
 }
 
-rmSync(outDir, { recursive: true, force: true });
+// Clear only what an earlier run of this script wrote here; nothing else in the folder is touched.
 mkdirSync(outDir, { recursive: true });
+for (const f of readdirSync(outDir)) if (/^([A-Z]\.(html|png)|index\.(html|png)|look-\d+.*)$/.test(f)) rmSync(join(outDir, f), { force: true });
 // Each look is a copy one folder down; a <base> tag keeps the poster's relative image paths working.
-const withBase = source.replace(/<head>/i, (h) => `${h}\n${BASE_TAG}`);
+// The <base> points from the looks folder back to the poster's folder, wherever --out is.
+const back = relative(outDir, dirname(poster)).split("\\").join("/");
+const baseTag = `<base href="${back ? back + "/" : "./"}" data-variant-base>`;
+const withBase = source.replace(/<head>/i, (h) => `${h}\n${baseTag}`);
 
 const runRender = (file, look) => new Promise((done) => {
   const a = [join(SCRIPT_DIR, "render.mjs"), file, "--style", look.style, "--palette", look.palette, "--no-pdf", "--json", "--out", outDir];
@@ -162,7 +165,7 @@ writeFileSync(indexHtml, html);
 const pw = loadPlaywright([dirname(poster)]);
 if (pw && kept.length) {
   const browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {});
-  const page = await browser.newPage({ viewport: { width: cols * 480 + 60, height: 900 }, deviceScaleFactor: 1 });
+  const page = await offline(await browser.newPage({ viewport: { width: cols * 480 + 60, height: 900 }, deviceScaleFactor: 1 }));
   await page.goto("file://" + indexHtml, { waitUntil: "load" });
   await page.screenshot({ path: indexPng, fullPage: true });
   await browser.close();
