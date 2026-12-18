@@ -1,10 +1,15 @@
 # Academic Poster
 
-> **Made for Antigravity.**
-> An independent, open-source project by Dekun Sun.
+**Academic Poster** is an open-source Antigravity plugin that helps researchers turn papers, drafts, figures and
+work-in-progress research into editable, print-ready academic posters, with every number checked against its
+source.
 
-Print-ready research posters from a paper, a draft, or just your results, with every number checked against
-its source.
+Researchers often work with unpublished results, preliminary findings and materials that cannot be shared
+publicly. The plugin's scripts run on your own machine and make no network requests, and the poster is a single
+HTML file you can open and edit offline. (Whatever you share in a conversation is still seen by the agent's
+model; see [PRIVACY.md](PRIVACY.md).)
+
+By Dekun Sun.
 
 ```
 /academic-poster Make an A1 portrait poster from paper.pdf
