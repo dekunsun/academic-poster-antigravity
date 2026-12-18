@@ -30,7 +30,7 @@ Every check ends in one of four states:
 | `alignment` | Column bottoms in a band differ by more than 1% of the page height |
 | `whitespace` | More than 12% of the page is unused |
 | `density` | More than 400 words per square metre |
-| `type` | Body text under 24 pt printed (scaled by board) or any text under the note size |
+| `type` | Body text under 24 pt × √(board area ÷ A0 area) printed: 24 pt on A0, 17 pt on A1. Or any text under the note size |
 | `resolution` | An image under 150 ppi at print size |
 | `key-finding` | The key finding is missing, or longer than 35 words |
 | `contrast` | Text under WCAG AA (4.5:1, or 3:1 for large text), in normal or simulated colour-blind vision |
