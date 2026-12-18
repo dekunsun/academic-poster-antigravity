@@ -93,8 +93,12 @@ separately. With `--round`, a fourth repair round is refused.
   MCP server, daemon or login.
 - `lib.mjs` handles browser discovery and settings paths on macOS, Linux and Windows. Poppler is needed only
   for PDF input.
-- **Not yet recorded:** end-to-end runs on each surface (Desktop, CLI, IDE extensions) and each operating
-  system. The offline test suite with CI is in progress.
+- **Tested:** `node evals/run.mjs` runs 45 offline tests (no API keys) on the author's own fixtures. They cover
+  every evidence rule, figure hashes and PDF extraction, exact print sizes, overflow, squeezed figures, styles,
+  verdicts, and that rendering sends no request to a web server. GitHub Actions runs them on Ubuntu with
+  Chromium and Poppler on every push ([workflow](.github/workflows/ci.yml)).
+- **Not yet recorded:** end-to-end runs on each Antigravity surface (Desktop, CLI, IDE extensions), and the test
+  suite on macOS and Windows.
 
 ## 6. Content and brand
 
