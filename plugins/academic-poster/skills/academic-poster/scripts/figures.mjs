@@ -333,7 +333,9 @@ let earlier = null; try { earlier = JSON.parse(readFileSync(manifestPath, "utf8"
 const fresh = new Set(figures.map((f) => f.file).filter(Boolean));
 const kept = (earlier?.figures || []).filter((f) => f.file && !fresh.has(f.file) && existsSync(join(outDir, f.file)));
 const allFigures = [...kept, ...figures].map((f, i) => ({ ...f, id: `F${i + 1}` }));
-const newInputs = inputs.map((i) => ({ path: resolve(i), sha256: statSync(i).isFile() ? sha256(i) : null }));
+// Input paths are stored relative to the output folder, so a shared poster folder does not reveal where
+// the author keeps their files.
+const newInputs = inputs.map((i) => ({ path: relative(outDir, resolve(i)).split("\\").join("/"), sha256: statSync(i).isFile() ? sha256(i) : null }));
 const manifest = { version: 1, created: new Date().toISOString(), inputs: [...(earlier?.inputs || []).filter((x) => !newInputs.some((n) => n.path === x.path)), ...newInputs], dpi, figures: allFigures, warnings };
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 if (args.has("json")) console.log(JSON.stringify(manifest, null, 2));

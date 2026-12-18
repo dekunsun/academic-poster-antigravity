@@ -1,0 +1,28 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Poppler and fonts
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils fonts-dejavu fonts-stix
+      - name: Playwright and Chromium (test-only)
+        working-directory: evals
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Tests (no network use by the plugin, no API keys)
+        run: node evals/run.mjs --require-browser --require-poppler --verbose
