@@ -12,8 +12,6 @@ publicly. The plugin's scripts run on your own machine. Rendering blocks web req
 HTML file you can open and edit offline. Whatever you share in a conversation is still seen by the agent's
 model; see [PRIVACY.md](PRIVACY.md).
 
-By Dekun Sun.
-
 ```text
 # 1. From a paper PDF, formatted for a venue board
 /academic-poster Make a NeurIPS 140x90cm poster from paper.pdf
