@@ -90,8 +90,10 @@ checks need Playwright, or a Chrome, Chromium or Edge on your machine.
 **Status:** early version. Coming next: an offline test suite with CI (`evals/`), demonstration posters built
 with the plugin from the author's public projects (`examples/`), and the evaluation plan (`docs/`).
 
-## Privacy and terms
+## Security, privacy and terms
 
+- **Security & architecture:** read-only source inspection, zero third-party `npm` packages, zero outbound
+  network requests, and `0755` executable helper scripts. See [SECURITY.md](SECURITY.md).
 - **Privacy:** the plugin makes no network requests and collects no data. See [PRIVACY.md](PRIVACY.md) and
   [TERMS.md](TERMS.md).
 - **Independence:** Academic Poster is an independent project. It is not made, sponsored or endorsed by Google
