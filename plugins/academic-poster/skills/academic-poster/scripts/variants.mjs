@@ -57,7 +57,7 @@ const STYLES = ["classic", "editorial", "bold", "minimal", "scholarly", "split"]
 const PALETTES = ["navy", "teal", "plum", "forest", "ember", "slate", "ochre", "ink"];
 const PRESETS = args.has("keep-grid") ? [null]
   : landscape ? ["best", "columns-3", "story", "hero", "results-first", "side-by-side"]
-    : ["best", "columns-2", "story", "hero", "results-first", "rows"];
+    : ["best", "columns-2", "story", "hero", "results-first", "side-by-side"];
 
 // Spread the combinations: every style before any repeats, palettes and grids rotating at other rates, so no
 // two neighbours share more than one of the three. The person's own colour comes first, if given.
@@ -109,7 +109,20 @@ results.forEach((r, i) => {
 ok.sort((a, b) => a.score - b.score);
 const chosen = [], byStyle = new Map();
 for (const o of ok) { const k = plan[o.i].style; if (!byStyle.has(k)) byStyle.set(k, []); byStyle.get(k).push(o); }
-while (chosen.length < count && [...byStyle.values()].some((l) => l.length)) for (const l of byStyle.values()) if (l.length && chosen.length < count) chosen.push(l.shift());
+// Within a style, prefer a grid not shown yet, so the looks differ in layout as well as colour and type.
+const gridOf = (o) => (o.r.rep.skeleton || "").split("|")[0];
+const gridsSeen = new Map();
+while (chosen.length < count && [...byStyle.values()].some((l) => l.length)) for (const l of byStyle.values()) {
+  if (!l.length || chosen.length >= count) continue;
+  // Only a clean look (no small figures, no empty space) earns its place by being a new grid.
+  const clean = (o) => !o.advice.includes("figure-size") && !o.advice.includes("whitespace");
+  let k = l.findIndex((o) => clean(o) && !gridsSeen.has(gridOf(o)));
+  if (k < 0) k = l.findIndex(clean);
+  if (k < 0) k = l.reduce((bi, o, i) => (gridsSeen.get(gridOf(o)) < gridsSeen.get(gridOf(l[bi])) ? i : bi), 0);
+  const [o] = l.splice(k, 1);
+  gridsSeen.set(gridOf(o), (gridsSeen.get(gridOf(o)) || 0) + 1);
+  chosen.push(o);
+}
 const unused = ok.filter((o) => !chosen.includes(o));
 for (const o of unused) { rmSync(tmpNames[o.i], { force: true }); rmSync(join(outDir, `look-${o.i + 1}-preview.png`), { force: true }); }
 for (const { i, r, advice } of chosen) {
