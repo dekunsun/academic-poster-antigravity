@@ -9,8 +9,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { SCRIPT_DIR, parseArgs, printChecks } from "./lib.mjs";
+import { dirname, join, relative, resolve } from "node:path";
+import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, printChecks, sha256File } from "./lib.mjs";
 
 const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--chrome <path>] [--json]";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome"]);
@@ -25,16 +25,40 @@ const runJson = (script, argv) => {
 };
 
 // Render into a scratch folder with the layout kept, so the check changes nothing.
-const scratch = mkdtempSync(join(tmpdir(), "academic-poster-health-"));
-const render = runJson("render.mjs", [poster, "--layout", "keep", "--dry-run", "--no-png", "--out", scratch, ...(args.get("chrome") ? ["--chrome", args.get("chrome")] : [])]);
-rmSync(scratch, { recursive: true, force: true });
+const render = runJson("render.mjs", [poster, "--layout", "keep", "--dry-run", "--no-png", ...(args.get("chrome") ? ["--chrome", args.get("chrome")] : [])]);
 const claims = runJson("claims.mjs", [poster, ...(args.get("claims") ? ["--claims", args.get("claims")] : []), ...(args.get("sources") ? ["--sources", args.get("sources")] : [])]);
 const figs = runJson("figures.mjs", ["--check", poster, ...(args.get("manifest") ? ["--manifest", args.get("manifest")] : [])]);
 
 const checks = new Map();
 const put = (id, state, detail) => checks.set(id, { id, state, detail });
-if (render.out) { for (const c of render.out.checks) if (!["evidence", "qr"].includes(c.id)) put(c.id, c.state, c.detail); }
-else for (const id of ["overflow", "images", "figure-size", "fonts", "print-size", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"]) put(id, "NOT_VERIFIED", `render.mjs failed: ${render.err || "no output"}`);
+if (render.out) { for (const c of render.out.checks) if (!["evidence", "qr", "print-size"].includes(c.id)) put(c.id, c.state, c.detail); }
+else for (const id of ["overflow", "images", "figure-size", "fonts", "active-content", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"]) put(id, "NOT_VERIFIED", `render.mjs failed: ${render.err || "no output"}`);
+
+// The PDF that will be printed is the file render.mjs exported, not a fresh render made for this check. It
+// counts only if it is still the file that was exported and the poster has not changed since.
+const posterAbs = resolve(poster), stemName = posterAbs.replace(/\.html?$/i, "");
+const lastReport = (() => { try { return JSON.parse(readFileSync(`${stemName}-report.json`, "utf8")); } catch { return null; } })();
+const delivered = lastReport?.outputs?.pdf && { ...lastReport.outputs.pdf, path: resolve(dirname(posterAbs), lastReport.outputs.pdf.path) };
+const shortName = (p) => relative(dirname(posterAbs), p).split("\\").join("/");
+const stages = { HTML_VALIDATED: false, PDF_EXPORTED: false, PDF_VERIFIED: false };
+{
+  let state = "NOT_VERIFIED", detail;
+  if (!delivered || !existsSync(delivered.path)) detail = "no exported PDF: run render.mjs to export it, then run this check again";
+  else {
+    stages.PDF_EXPORTED = true;
+    if (sha256File(delivered.path) !== delivered.sha256) detail = `${shortName(delivered.path)} is not the file render.mjs exported (it changed afterwards): export it again`;
+    else if (lastReport.source?.sha256 !== sha256File(posterAbs)) detail = "the poster changed after the PDF was exported: run render.mjs again";
+    else {
+      const b = lastReport.board, { count, sizePt } = pdfPages(delivered.path);
+      const want = b.bleedMm ? b.sheetIn.map((v) => v * 72) : b.mm.map(mmToPt);
+      const tol = b.bleedMm || /in$/i.test(b.name) ? 0.75 : mmToPt(0.2) + 0.75;
+      const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
+      state = ok ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok;
+      detail = `${shortName(delivered.path)}: ${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ((v / 72) * 25.4).toFixed(1)).join(" × ") : "?"} mm; board ${b.mm.join(" × ")} mm${b.bleedMm ? ` + ${b.bleedMm} mm bleed each side` : ""}`;
+    }
+  }
+  put("print-size", state, detail);
+}
 const qr = render.out?.checks.find((c) => c.id === "qr");
 if (claims.out) for (const c of claims.out.checks) put(c.id, c.state, c.detail);
 else { put("evidence", "NOT_VERIFIED", `claims.mjs failed: ${claims.err}`); put("qualifiers", "NOT_VERIFIED", "claims.mjs failed"); }
@@ -64,7 +88,7 @@ else put("figure-provenance", "NOT_VERIFIED", `figures.mjs failed: ${figs.err}`)
 // Weights from references/checks.md; they sum to 100.
 const WEIGHTS = {
   evidence: 20, qualifiers: 8, overflow: 10, images: 4, "figure-size": 4, "figure-provenance": 4, "print-size": 6, fonts: 4,
-  whitespace: 4, alignment: 4, density: 6, type: 8, contrast: 10, "key-finding": 4, figures: 1.5, colours: 1, resolution: 1.5,
+  "active-content": 4, whitespace: 4, alignment: 4, density: 4, type: 6, contrast: 10, "key-finding": 4, figures: 1.5, colours: 1, resolution: 1.5,
 };
 const VALUE = { PASS: 1, ADVICE: 0.5, FAIL: 0 };
 const list = Object.keys(WEIGHTS).map((id) => checks.get(id) || { id, state: "NOT_VERIFIED", detail: "not run" });
@@ -80,8 +104,11 @@ const why = verdict === "PRINT_READY" ? "every hard gate passed, every check ran
   : failed.length ? `${failed.length} check(s) failed: ${failed.map((c) => c.id).join(", ")}`
     : `${list.length - ran.length ? `${list.length - ran.length} check(s) could not run (${list.filter((c) => c.state === "NOT_VERIFIED").map((c) => c.id).join(", ")})` : ""}${unsettled ? `${list.length - ran.length ? "; " : ""}${unsettled} claim(s) not settled` : ""}`;
 
+stages.HTML_VALIDATED = !!render.out && list.filter((c) => c.id !== "print-size").every((c) => c.state === "PASS" || c.state === "ADVICE");
 const report = {
   verdict, why,
+  stages,
+  deliverable: stages.PDF_VERIFIED ? { pdf: shortName(delivered.path), sha256: delivered.sha256 } : null,
   qualityScore, coverage,
   warning: coverage < 1 ? `Coverage is ${Math.round(coverage * 100)}%: the quality score covers only the checks that ran. This poster is not verified.` : null,
   board: render.out?.board || null,
@@ -96,6 +123,8 @@ else {
   printChecks(list);
   if (qr) printChecks([qr]);
   if (counts) console.log(`claims: ${counts.verified} verified · ${counts.derived} derived · ${counts.unverified} unverified · ${counts.conflicting} conflicting · ${counts.userModified} user-modified · ${counts.notVerified} source not checked`);
+  console.log(`stages: ${Object.entries(stages).map(([k, v]) => `${v ? "✓" : "·"} ${k}`).join("  ")}${report.deliverable ? `\n   final PDF: ${report.deliverable.pdf}` : ""}`);
+  if (claims.out?.humanReview?.length) console.log(`confirm by hand: the unit, baseline and conditions of ${claims.out.humanReview.length} claim(s) (listed in claims.mjs --json, humanReview)`);
   console.log(`→ ${why}`);
 }
 process.exit(verdict === "PRINT_READY" ? 0 : verdict === "NEEDS_REPAIR" ? 1 : 3);

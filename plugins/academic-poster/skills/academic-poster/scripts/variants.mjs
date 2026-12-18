@@ -12,7 +12,7 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser } from "./lib.mjs";
 
 const USAGE = `usage:
   node variants.mjs <poster.html> [--count 12] [--out variants] [--keep-grid] [--colour "#hex"] [--json]
@@ -71,7 +71,14 @@ for (let i = 0; plan.length < want && i < want * 4; i++) {
 
 // Clear only what an earlier run of this script wrote here; nothing else in the folder is touched.
 mkdirSync(outDir, { recursive: true });
-for (const f of readdirSync(outDir)) if (/^([A-Z]\.(html|png)|index\.(html|png)|look-\d+.*)$/.test(f)) rmSync(join(outDir, f), { force: true });
+// variants.json lists the files an earlier run wrote. Those are removed; a file with one of our names that is
+// not on that list belongs to someone else, and the run stops rather than overwrite it.
+const manifestFile = join(outDir, "variants.json");
+let mine = []; try { mine = JSON.parse(readFileSync(manifestFile, "utf8")).files || []; } catch {}
+for (const f of mine) if (/^[\w.-]+$/.test(f)) rmSync(join(outDir, f), { force: true });
+const wanted = ["index.html", "index.png", ...[...LETTERS.slice(0, count)].flatMap((l) => [`${l}.html`, `${l}.png`])];
+const taken = wanted.filter((f) => existsSync(join(outDir, f)));
+if (taken.length) { console.error(`${relative(process.cwd(), outDir) || "."}/ already has ${taken.slice(0, 4).join(", ")}${taken.length > 4 ? "…" : ""}, which this script did not write. Choose another --out folder.`); process.exit(2); }
 // Each look is a copy one folder down; a <base> tag keeps the poster's relative image paths working.
 // The <base> points from the looks folder back to the poster's folder, wherever --out is.
 const back = relative(outDir, dirname(poster)).split("\\").join("/");
@@ -89,7 +96,7 @@ const runRender = (file, look) => new Promise((done) => {
 });
 
 // Four at a time: each render runs its own browser.
-const tmpNames = plan.map((_, i) => join(outDir, `look-${i + 1}.html`));
+const tmpNames = plan.map((_, i) => join(outDir, `look-${process.pid}-${i + 1}.html`));
 plan.forEach((_, i) => writeFileSync(tmpNames[i], withBase));
 const results = new Array(plan.length);
 let next = 0;
@@ -127,17 +134,17 @@ while (chosen.length < count && [...byStyle.values()].some((l) => l.length)) for
   chosen.push(o);
 }
 const unused = ok.filter((o) => !chosen.includes(o));
-for (const o of unused) { rmSync(tmpNames[o.i], { force: true }); rmSync(join(outDir, `look-${o.i + 1}-preview.png`), { force: true }); }
+for (const o of unused) { rmSync(tmpNames[o.i], { force: true }); rmSync(join(outDir, `look-${process.pid}-${o.i + 1}-preview.png`), { force: true }); }
 for (const { i, r, advice } of chosen) {
   const letter = LETTERS[kept.length];
   const file = join(outDir, `${letter}.html`);
   copyFileSync(tmpNames[i], file); rmSync(tmpNames[i], { force: true });
   const prevSrc = r.rep.files.preview, prev = join(outDir, `${letter}.png`);
   if (prevSrc && existsSync(prevSrc)) { copyFileSync(prevSrc, prev); rmSync(prevSrc, { force: true }); }
-  rmSync(join(outDir, `look-${i + 1}-report.json`), { force: true });
+  rmSync(join(outDir, `look-${process.pid}-${i + 1}-report.json`), { force: true });
   kept.push({ letter, ...plan[i], file, preview: existsSync(prev) ? prev : null, emptyPct: r.rep.layout?.wastePct?.after ?? null, advice });
 }
-for (const f of readdirSync(outDir)) if (/^look-\d+/.test(f)) rmSync(join(outDir, f), { force: true });
+for (const f of readdirSync(outDir)) if (f.startsWith(`look-${process.pid}-`)) rmSync(join(outDir, f), { force: true });
 
 /* ---------- gallery ---------- */
 const STYLE_DESC = {
@@ -164,13 +171,14 @@ const indexHtml = join(outDir, "index.html"), indexPng = join(outDir, "index.png
 writeFileSync(indexHtml, html);
 const pw = loadPlaywright([dirname(poster)]);
 if (pw && kept.length) {
-  const browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {});
+  const browser = await launchBrowser(pw, args.get("chrome"));
   const page = await offline(await browser.newPage({ viewport: { width: cols * 480 + 60, height: 900 }, deviceScaleFactor: 1 }));
   await page.goto("file://" + indexHtml, { waitUntil: "load" });
   await page.screenshot({ path: indexPng, fullPage: true });
   await browser.close();
 }
 
+writeFileSync(manifestFile, JSON.stringify({ files: ["variants.json", "index.html", ...(existsSync(indexPng) ? ["index.png"] : []), ...kept.flatMap((k) => [`${k.letter}.html`, ...(k.preview ? [`${k.letter}.png`] : [])])] }, null, 2));
 const result = { gallery: indexHtml, image: existsSync(indexPng) ? indexPng : null, looks: kept.map(({ file, preview, ...k }) => ({ ...k, file: relative(dirname(poster), file), preview: preview && relative(dirname(poster), preview) })), dropped };
 if (args.has("json")) console.log(JSON.stringify(result, null, 2));
 else {

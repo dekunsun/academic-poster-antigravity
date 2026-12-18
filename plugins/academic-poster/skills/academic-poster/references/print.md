@@ -25,10 +25,10 @@
 
 ## Browser
 
-- `render.mjs` uses Playwright if it can import it. Otherwise it uses Chrome, Chromium or Edge found on the
-  machine, or the one given with `--chrome <path>`.
-- **Without either:**
-  - no PDF is made;
+- `render.mjs` renders with Playwright and Chromium, with web requests blocked and, where the system allows
+  it, Chromium's sandbox on. `--chrome <path>` makes Playwright drive another Chrome, Chromium or Edge.
+- **Without Playwright:**
+  - nothing is rendered and no existing file is changed;
   - every measured check is reported **NOT VERIFIED**;
   - the exit code is 3.
 
@@ -49,3 +49,16 @@
 - A figure should have about 150 pixels per inch at its printed width.
 - The render reports each image's effective resolution and flags any under 150 ppi as advice.
 - Use vector (SVG, PDF converted to SVG) where the source has it.
+
+## Files
+
+- `render.mjs` changes nothing until the render has succeeded. Then it updates the poster's layout, and puts
+  `<name>.pdf`, `<name>-preview.png` and `<name>-report.json` beside it (or in `--out`).
+- A file with one of those names that it did not write itself is kept as `<name>.pdf.bak` first.
+- `--dry-run` checks only: no file is changed or written.
+- `--portable` also writes `<name>-portable.html`, one file with its images embedded, for sending or
+  archiving. The checked poster is still `poster.html` beside its `fig/` folder.
+- A poster may contain one script only: the template's own. A file with other scripts, event handlers,
+  frames or forms is not rendered (`active-content` fails). Never add a script to a poster.
+- `health.mjs` gives PRINT_READY only for the PDF that `render.mjs` exported, and only while neither that PDF
+  nor the poster has changed since. After any edit: render again, then check again.

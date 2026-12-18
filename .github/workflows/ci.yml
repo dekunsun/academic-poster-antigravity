@@ -24,5 +24,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Tests (no network use by the plugin, no API keys)
-        run: node evals/run.mjs --require-browser --require-poppler --verbose
+      - name: Allow Chromium's own sandbox (Ubuntu 24.04 restricts unprivileged user namespaces by default)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Tests (no network use by the plugin, no API keys, Chromium sandbox required)
+        run: node evals/run.mjs --require-browser --require-poppler --require-sandbox --verbose

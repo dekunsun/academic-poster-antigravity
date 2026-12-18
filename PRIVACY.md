@@ -7,8 +7,9 @@ account.
 
 - **The scripts run on your computer.** They read the files you point them at (a paper, a draft, a results
   folder, a poster) and write the poster and its reports next to them.
-- **The scripts make no network requests.** They load no fonts, scripts or images from the internet, and
-  send nothing anywhere.
+- **The scripts make no network requests of their own.** The browser they drive for rendering is set to
+  refuse every web request, so a poster cannot load fonts, scripts or images from the internet while it is
+  checked. Once you open a poster in your own browser, that browser's settings apply.
 - **The plugin collects no data.** No analytics, no telemetry, no usage logs.
 - **Saved settings stay on your computer.** If you ask it to remember your colour, board size, logo or
   reference poster, they are saved in one file:

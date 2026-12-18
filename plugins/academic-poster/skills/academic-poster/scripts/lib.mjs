@@ -1,4 +1,5 @@
 // Shared helpers for the academic-poster scripts. No network access, no dependencies beyond Node.
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -81,21 +82,6 @@ export function loadPlaywright(extraDirs = []) {
   return null;
 }
 
-export function findChrome(explicit) {
-  if (explicit) return existsSync(explicit) ? explicit : null;
-  const os = platform();
-  const candidates = os === "darwin"
-    ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
-    : os === "win32"
-      ? [`${process.env["PROGRAMFILES"]}\\Google\\Chrome\\Application\\chrome.exe`, `${process.env["PROGRAMFILES(X86)"]}\\Google\\Chrome\\Application\\chrome.exe`, `${process.env["PROGRAMFILES(X86)"]}\\Microsoft\\Edge\\Application\\msedge.exe`]
-      : ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium", "/usr/bin/microsoft-edge"];
-  for (const c of candidates) if (c && existsSync(c)) return c;
-  for (const name of ["google-chrome", "chromium", "chromium-browser", "chrome"]) {
-    try { const p = execFileSync(os === "win32" ? "where" : "which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim().split("\n")[0]; if (p) return p; } catch {}
-  }
-  return null;
-}
-
 /* ---------- Fonts ---------- */
 // On Linux, MathML needs an OpenType maths font; macOS and Windows ship one.
 export function mathFontAvailable() {
@@ -165,3 +151,45 @@ export async function offline(page) {
   });
   return page;
 }
+
+/* ---------- Launching the browser ---------- */
+// Ask for Chromium's own sandbox. Playwright leaves it off by default; as root (containers) Chromium cannot
+// use it, and some Linux systems refuse it, so fall back to Playwright's default rather than fail.
+export async function launchBrowser(pw, executablePath) {
+  const opts = executablePath ? { executablePath } : {};
+  const asRoot = typeof process.getuid === "function" && process.getuid() === 0;
+  if (!asRoot) {
+    try { const b = await pw.chromium.launch({ ...opts, chromiumSandbox: true }); b.sandboxed = true; return b; } catch {}
+  }
+  const b = await pw.chromium.launch(opts); b.sandboxed = false; return b;
+}
+
+/* ---------- Active content ---------- */
+// A poster may run exactly one script: this plugin's own, identified by its SHA-256 in a Content-Security-Policy
+// that also forbids loading anything from the web. The policy travels with the file, so it also applies when a
+// person opens the poster in their own browser.
+const POSTER_SCRIPT = /<script id="poster-script">([\s\S]*?)<\/script>/;
+export function withPolicy(html) {
+  const m = html.match(POSTER_SCRIPT);
+  const hash = m ? createHash("sha256").update(m[1], "utf8").digest("base64") : null;
+  const policy = `default-src 'none'; script-src ${hash ? `'sha256-${hash}'` : "'none'"}; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'`;
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
+  const cleaned = html.replace(/\s*<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, "");
+  return /<meta charset=[^>]*>/i.test(cleaned) ? cleaned.replace(/<meta charset=[^>]*>/i, (c) => `${c}\n${meta}`) : cleaned.replace(/<head[^>]*>/i, (h) => `${h}\n${meta}`);
+}
+// Anything else that could run or load: other scripts, inline event handlers, javascript: links, frames,
+// plug-ins, refreshes, forms. Returns a list of findings; an empty list means the file is plain content.
+export function activeContent(html) {
+  const body = html.replace(POSTER_SCRIPT, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
+  const found = [];
+  const count = (re, what) => { const n = (body.match(re) || []).length; if (n) found.push(`${n} ${what}`); };
+  count(/<script\b/gi, "script(s) that are not the plugin's own");
+  count(/<[a-zA-Z][^>]*\son[a-z]+\s*=/g, "inline event handler(s)");
+  count(/(?:href|src|action|xlink:href)\s*=\s*["']?\s*javascript:/gi, "javascript: link(s)");
+  count(/<(?:iframe|frame|object|embed|applet|portal)\b/gi, "frame(s) or plug-in(s)");
+  count(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh/gi, "page refresh(es)");
+  count(/<form\b/gi, "form(s)");
+  count(/<(?:link|base)\b[^>]*href\s*=\s*["']?\s*(?:https?:)?\/\//gi, "link(s) to the web in the page head");
+  return found;
+}
+export const sha256File = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");

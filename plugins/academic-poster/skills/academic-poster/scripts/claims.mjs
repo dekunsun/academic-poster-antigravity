@@ -7,11 +7,11 @@
 // in its source file (ignoring Markdown emphasis, table pipes and line breaks) and must contain the value. A source
 // that cannot be opened is NOT_VERIFIED, never a pass.
 // Exit: 0 pass · 1 a check failed · 2 usage error · 3 nothing failed but something could not be verified.
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "./lib.mjs";
 
-const USAGE = "usage: node claims.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--json]";
+const USAGE = "usage: node claims.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--accept-edits] [--json]";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources"]);
 if (args.has("help")) { console.log(USAGE); process.exit(0); }
 const posterPath = args.positional[0];
@@ -43,7 +43,7 @@ function parseHtml(src) {
   return root;
 }
 const decode = (s) => s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
-const textOf = (n) => (n.text !== undefined ? decode(n.text) : n.children.map(textOf).join(n.tag === "li" || n.tag === "p" || n.tag === "br" ? " " : ""));
+const textOf = (n) => (n.text !== undefined ? decode(n.text) : (n.tag === "sup" ? "^" : "") + n.children.map(textOf).join(n.tag === "li" || n.tag === "p" || n.tag === "br" ? " " : ""));
 const hasClass = (n, c) => (n.attrs?.class || "").split(/\s+/).includes(c);
 function* walk(n) { yield n; for (const c of n.children || []) if (c.tag) yield* walk(c); }
 const closest = (n, pred) => { for (let p = n; p; p = p.parent) if (p.tag && pred(p)) return p; return null; };
@@ -51,7 +51,8 @@ const closest = (n, pred) => { for (let p = n; p; p = p.parent) if (p.tag && pre
 /* ---------- Normalising text and numbers ---------- */
 // Same text for matching: no Markdown emphasis, no table pipes or bullets, one kind of dash and minus, single spaces.
 const plain = (s) => String(s)
-  .replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/[\u00a0\u2009\u202f\u2007]/g, " ")
+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, (m) => "^" + [...m].map((ch) => "0123456789+-"["⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻".indexOf(ch)]).join(""))
+  .replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/[\u00a0\u2009\u202f\u2007]/g, " ").replace(/≤/g, "<=").replace(/≥/g, ">=")
   .replace(/[*_`]/g, "").replace(/\|/g, " ").replace(/^\s*[-+>#]+\s+/gm, " ")
   .replace(/\$([^$]*)\$/g, "$1").replace(/\\(?:rightarrow|to)\b/g, "→")
   .replace(/\s+/g, " ").trim().toLowerCase();
@@ -63,15 +64,24 @@ const WORD_RE = new RegExp(`\\b(${Object.keys(WORDS).join("|")})\\b`, "g");
 function numberTokens(raw) {
   const s = plain(String(raw).replace(/(\d)[\u2009\u202f](?=\d{3}\b)/g, "$1")).replace(/(?<![\d.])(\d{1,3})((?:,\d{3})+)(?![\d])/g, (_, a, b) => a + b.replace(/,/g, ""));
   const out = [];
-  for (const m of s.matchAll(/(-?)(\d+(?:\.\d+)?)/g)) {
+  // A number, with an exponent if it has one: 1e-3, 2 × 10^-3, 10^-3 (superscripts were turned into ^).
+  for (const m of s.matchAll(/(-?)(\d+(?:\.\d+)?)(?:e(?=[+-]?\d)([+-]?\d+)|\s?[x×]\s?10\^([+-]?\d+)|\^([+-]?\d+))?/g)) {
     const before = s[m.index - 1] || " ", after = s[m.index + m[0].length] || " ";
-    if (/[\d.]/.test(before)) continue; // the tail of something else, e.g. a version 1.2.3
+    if (/[\d.^]/.test(before)) continue; // the tail of something else: a version 1.2.3, an exponent
     const minus = m[1] && !/[\p{L}\d)\]]/u.test(before);
-    const num = m[2].replace(/^0+(?=\d)/, "");
+    let num = m[2].replace(/^0+(?=\d)/, "");
+    const exp = m[3] ?? m[4];
+    if (exp !== undefined) num += "e" + String(+exp); else if (m[5] !== undefined) num += "^" + String(+m[5]);
     const named = /[\p{L}@#_]/u.test(before); // GPT-4, L2, x86, rank-256, hit@50
-    out.push({ value: (minus ? "-" : "") + num, index: m.index, length: m[0].length, named: !!named, unitAfter: after });
+    // What qualifies the number: a comparison sign before it, a percent sign or a unit word after it.
+    const lead = s.slice(Math.max(0, m.index - 3), m.index + (m[1] && !minus ? 0 : 0));
+    const cmp = (lead.match(/(<=|>=|<|>|≈|~)\s?$/) || [])[1] || "";
+    const tail = s.slice(m.index + m[0].length, m.index + m[0].length + 14);
+    const pct = /^\s?%/.test(tail);
+    const unit = pct ? "%" : (tail.match(/^\s?([\p{L}µ°][\p{L}µ°/]{0,11})/u) || [])[1] || "";
+    out.push({ value: (minus ? "-" : "") + num, index: m.index, length: m[0].length, named: !!named, unitAfter: after, cmp, pct, unit });
   }
-  for (const m of s.matchAll(WORD_RE)) out.push({ value: String(WORDS[m[1]]), index: m.index, length: m[0].length, named: false, word: true });
+  for (const m of s.matchAll(WORD_RE)) out.push({ value: String(WORDS[m[1]]), index: m.index, length: m[0].length, named: false, word: true, cmp: "", pct: false, unit: "" });
   return { text: s, tokens: out };
 }
 const numbers = (s) => numberTokens(s).tokens.map((t) => t.value);
@@ -94,6 +104,7 @@ if (!existsSync(claimsPath)) {
   catch (e) { console.error(`claims.json is not valid JSON: ${e.message}`); process.exit(2); }
 }
 
+const accepted = []; // ids whose hand-edit mark may be cleared
 const counts = { verified: 0, derived: 0, unverified: 0, conflicting: 0, userModified: 0, notVerified: 0 };
 const qualifierItems = [];
 
@@ -102,14 +113,21 @@ if (ledger) {
   const byId = new Map();
   const sourceRoot = args.get("sources") ? resolve(args.get("sources"))
     : ledger.sources?.root ? (isAbsolute(ledger.sources.root) ? ledger.sources.root : resolve(dirname(claimsPath), ledger.sources.root)) : null;
-  const rootOk = sourceRoot && existsSync(sourceRoot) && statSync(sourceRoot).isDirectory();
+  // claims.json may come from someone else: a root it names must lie inside its own folder. Anything wider
+  // has to be chosen by the person running the check, with --sources.
+  const declaredOutside = !args.get("sources") && sourceRoot && (() => { const rel = relative(dirname(claimsPath), sourceRoot); return rel.startsWith("..") || isAbsolute(rel); })();
+  const rootOk = !declaredOutside && sourceRoot && existsSync(sourceRoot) && statSync(sourceRoot).isDirectory();
   const fileCache = new Map();
   const readSource = (rel) => {
     if (!rootOk) return null;
-    const p = resolve(sourceRoot, rel);
-    if (!p.startsWith(resolve(sourceRoot))) return null;
+    // The file must be inside the sources folder after resolving symbolic links: "../source2/x" and a link
+    // pointing outside are both treated as unreadable.
+    let p;
+    try { p = realpathSync(resolve(sourceRoot, rel)); } catch { return null; }
+    const inside = relative(realpathSync(sourceRoot), p);
+    if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return null;
     if (!fileCache.has(p)) {
-      const raw = existsSync(p) && statSync(p).isFile() ? readFileSync(p, "utf8") : null;
+      const raw = statSync(p).isFile() ? readFileSync(p, "utf8") : null;
       // A word broken across lines ("evalu-\nation") matches either way.
       fileCache.set(p, raw === null ? null : [plain(raw), plain(raw.replace(/(\p{L})-[ \t]*\r?\n\s*(?=\p{L})/gu, "$1"))]);
     }
@@ -133,7 +151,7 @@ if (ledger) {
         if (!src.file || !src.quote) { add("FAIL", "NO_SOURCE", `${label} is Verified but has no source file or quote`, { id: c.id }); counts.conflicting++; break; }
         const text = readSource(src.file);
         if (text === null) {
-          add("NOT_VERIFIED", "SOURCE_UNAVAILABLE", `${label}: cannot open ${src.file}${rootOk ? "" : sourceRoot ? ` (no folder ${sourceRoot})` : " (no sources root: set sources.root in claims.json or pass --sources)"}`, { id: c.id });
+          add("NOT_VERIFIED", "SOURCE_UNAVAILABLE", `${label}: cannot open ${src.file}${rootOk ? "" : declaredOutside ? " (claims.json points outside its own folder: pass --sources <folder> to allow it)" : sourceRoot ? ` (no folder ${sourceRoot})` : " (no sources root: set sources.root in claims.json or pass --sources)"}`, { id: c.id });
           counts.notVerified++; break;
         }
         const parts = String(src.quote).split(/\.\.\.|…/).map(plain).filter((p) => p.length > 0);
@@ -151,18 +169,39 @@ if (ledger) {
         };
         const miss = text.map(inOrder);
         if (miss.every((m) => m !== null)) { add("FAIL", "QUOTE_NOT_IN_SOURCE", `${label}: the quote is not in ${src.file}${parts.length > 1 ? " (in this order, close together)" : ""}: "${miss[0].slice(0, 90)}"`, { id: c.id }); counts.conflicting++; break; }
-        const want = numbers(c.value), haveList = numbers(src.quote), have = new Set(haveList);
-        // A value may be the quoted number rounded to fewer decimals (45.837 shown as 45.8).
-        const rounds = (n) => { const d = (n.split(".")[1] || "").length; return haveList.some((h) => (h.split(".")[1] || "").length > d && Math.abs(+(+h).toFixed(d) - +n) < 1e-9); };
-        const absent = want.filter((n) => !have.has(n) && !have.has(n.replace(/^-/, "")) && !rounds(n) && !rounds(n.replace(/^-/, "")));
+        // Every number of the value must be in the quote exactly as written: same digits, same sign, same
+        // exponent, with the same comparison sign and the same percent sign or unit word. Rounding is accepted
+        // only when the record says so ("rounded": true in source).
+        const want = numberTokens(c.value).tokens, have = numberTokens(src.quote).tokens;
+        const dec = (v) => (v.split("e")[0].split(".")[1] || "").length;
+        const roundsTo = (q, w) => src.rounded === true && !/[e^]/.test(q + w) && dec(q) > dec(w) && Math.abs(+(+q).toFixed(dec(w)) - +w) < 1e-9 && (+q < 0) === (+w < 0);
+        const problems = [];
+        const matchIn = (tokens) => {
+          for (const w of want) {
+            const same = tokens.filter((q) => q.value === w.value || roundsTo(q.value, w.value));
+            if (!same.length) {
+              const flipped = tokens.some((q) => q.value.replace(/^-/, "") === w.value.replace(/^-/, ""));
+              const near = tokens.some((q) => !/[e^]/.test(q.value + w.value) && dec(q.value) > dec(w.value) && Math.abs(+(+q.value).toFixed(dec(w.value)) - +w.value) < 1e-9);
+              problems.push(["VALUE_NOT_IN_QUOTE", `${w.value} is not in its quote from ${src.file}${flipped ? " (the quote has it with the other sign)" : near ? ' (the quote has a longer number: record "rounded": true in source if rounding is intended)' : ""}`]);
+              continue;
+            }
+            if (!same.some((q) => q.cmp === w.cmp)) problems.push(["COMPARATOR_DIFFERS", `${w.cmp || "no sign"} before ${w.value}, but the quote has ${[...new Set(same.map((q) => q.cmp || "no sign"))].join(" or ")}`]);
+            else if (!same.some((q) => q.cmp === w.cmp && q.pct === w.pct)) problems.push(["UNIT_DIFFERS", `${w.value}${w.pct ? "%" : ""} is ${w.pct ? "a percentage" : "not a percentage"} here, but ${w.pct ? "not " : ""}in the quote`]);
+            else if (w.unit && w.unit !== "%" && !same.some((q) => q.unit === w.unit)) problems.push(["UNIT_DIFFERS", `"${w.value} ${w.unit}" is not in the quote (the quote has ${[...new Set(same.map((q) => `"${q.value} ${q.unit}"`))].join(" or ")})`]);
+          }
+        };
         // For a table row, source.cell (1-based, counting non-empty cells split by | or 2+ spaces) pins the column.
-        if (!absent.length && Number.isInteger(src.cell)) {
+        if (Number.isInteger(src.cell)) {
           const cells = String(src.quote).split(/\s*\|\s*|\s{2,}/).map((x) => x.trim()).filter(Boolean);
           const cell = cells[src.cell - 1];
-          const inCell = cell != null && (() => { const h = numbers(cell); return want.every((n) => h.includes(n) || h.includes(n.replace(/^-/, "")) || h.some((x) => (x.split(".")[1] || "").length > (n.split(".")[1] || "").length && Math.abs(+(+x).toFixed((n.split(".")[1] || "").length) - +n) < 1e-9)); })();
-          if (!inCell) { add("FAIL", "WRONG_CELL", `${label}: cell ${src.cell} of the quoted row is "${cell ?? "missing"}", not ${c.value}`, { id: c.id }); counts.conflicting++; break; }
-        }
-        if (absent.length) { add("FAIL", "VALUE_NOT_IN_QUOTE", `${label}: ${absent.join(", ")} is not in its quote from ${src.file}`, { id: c.id }); counts.conflicting++; break; }
+          matchIn(have);
+          if (!problems.length) {
+            const before = problems.length;
+            if (cell == null) problems.push(["WRONG_CELL", `cell ${src.cell} of the quoted row is missing`]);
+            else { const inCell = numberTokens(cell).tokens; const saved = problems.length; matchIn(inCell); if (problems.length > saved) { problems.length = before; problems.push(["WRONG_CELL", `cell ${src.cell} of the quoted row is "${cell}", not ${c.value}`]); } }
+          }
+        } else matchIn(have);
+        if (problems.length) { add("FAIL", problems[0][0], `${label}: ${problems[0][1]}`, { id: c.id }); counts.conflicting++; break; }
         settled.set(c.id, "Verified"); counts.verified++;
         add("PASS", "VERIFIED", `${label} ← ${src.file}${src.locator ? `, ${src.locator}` : ""}`, { id: c.id });
         break;
@@ -206,8 +245,16 @@ if (ledger) {
   for (const n of bound) {
     const id = n.attrs["data-claim"], c = byId.get(id), shown = textOf(n).trim();
     if (!c) { add("FAIL", "UNKNOWN_ID", `the poster shows "${shown}" as ${id}, which is not in claims.json`, { id }); continue; }
-    if ("data-edited" in n.attrs && n.attrs["data-edited"] === "true") add("NOT_VERIFIED", "EDITED_ON_POSTER", `${id} was edited in the browser: "${shown}"; re-check it and update claims.json`, { id });
-    if (!plain(shown).includes(plain(c.value))) add("FAIL", "SHOWN_DIFFERS", `${id}: the poster shows "${shown}", the record says "${c.value}"`, { id });
+    if ("data-edited" in n.attrs && n.attrs["data-edited"] === "true") {
+      // A hand edit stays flagged until claims.json agrees with it and its source check passes; then
+      // --accept-edits clears the mark in the poster file.
+      const agrees = ["Verified", "Derived"].includes(settled.get(id)) && plain(shown).replace(/\s+/g, "").replace(/^\+/, "") === plain(c.value).replace(/\s+/g, "").replace(/^\+/, "");
+      if (agrees && args.has("accept-edits")) accepted.push(id);
+      else add("NOT_VERIFIED", "EDITED_ON_POSTER", `${id} was edited in the browser: "${shown}"; ${agrees ? "it now matches its verified record: run again with --accept-edits to clear the mark" : "update claims.json so its record and source quote support the new value"}`, { id });
+    }
+    // The poster must show the record's value itself: same digits, signs, comparison signs and units.
+    const squash = (t) => plain(t).replace(/\s+/g, "").replace(/^\+/, "");
+    if (squash(shown) !== squash(c.value)) add("FAIL", "SHOWN_DIFFERS", `${id}: the poster shows "${shown}", the record says "${c.value}"`, { id });
     // A qualifier must sit with its number: the same sentence block, list item, stat card or table row
     // (a table's caption and header row count for every row).
     const NEAR = new Set(["p", "li", "tr", "figcaption", "caption", "dd", "h1", "h2", "h3", "blockquote"]);
@@ -266,6 +313,15 @@ for (const n of statValues) {
   if (!inner) add("FAIL", "UNTRACED_NUMBER", `headline number "${textOf(n).trim()}" has no data-claim`);
 }
 
+if (accepted.length) {
+  // Remove the mark only on the opening tags of the accepted claims.
+  let out = html;
+  for (const id of new Set(accepted)) {
+    const esc = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`<[^<>]*\\bdata-claim="${esc}"[^<>]*>`, "g"), (tag) => tag.replace(/\s+data-edited="true"/, "").replace(/\s+data-original="[^"]*"/, ""));
+  }
+  if (out !== html) writeFileSync(posterPath, out);
+}
 const fails = items.filter((i) => i.state === "FAIL");
 const evidenceFails = fails.filter((i) => i.code !== "QUALIFIER_DROPPED");
 const unsettled = items.filter((i) => i.state === "NOT_VERIFIED");
@@ -281,7 +337,9 @@ const qualifiers = {
   state: !ledger ? "NOT_VERIFIED" : qualifierItems.some((q) => q.state === "FAIL") ? "FAIL" : "PASS",
   detail: !ledger ? "no claims.json" : qualifierItems.length ? `${qualifierItems.filter((q) => q.state === "PASS").length} of ${qualifierItems.length} qualifiers kept beside their numbers` : "no qualifiers recorded",
 };
-const out = { claimsFile: existsSync(claimsPath) ? claimsPath : null, checks: [evidence, qualifiers], counts, bound: bound.length, items };
+// What no script can judge: whether each number's unit, baseline and conditions are the ones the poster states.
+const humanReview = (ledger?.claims || []).filter((c) => c.id && (c.conditions || c.unit)).map((c) => ({ id: c.id, value: c.value, unit: c.unit || "", conditions: c.conditions || "" }));
+const out = { humanReview, claimsFile: existsSync(claimsPath) ? claimsPath : null, checks: [evidence, qualifiers], counts, bound: bound.length, acceptedEdits: [...new Set(accepted)], items };
 if (args.has("json")) console.log(JSON.stringify(out, null, 2));
 else {
   for (const c of out.checks) console.log(`${c.state === "PASS" ? "✓" : c.state === "FAIL" ? "✗" : "?"} ${c.id}: ${c.detail}`);

@@ -11,7 +11,7 @@
 // with that list. Poppler (pdftotext, pdftocairo) is needed only for PDF input.
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { parseArgs } from "./lib.mjs";
 
@@ -248,7 +248,7 @@ function manualCrop(pdf, spec, name) {
 
 function texFiles(dir) {
   const out = [];
-  const walk = (d) => { for (const n of readdirSync(d)) { if (n.startsWith(".") || n === "node_modules") continue; const p = join(d, n); statSync(p).isDirectory() ? walk(p) : /\.tex$/i.test(n) && out.push(p); } };
+  const walk = (d) => { for (const n of readdirSync(d)) { if (n.startsWith(".") || n === "node_modules") continue; const p = join(d, n); if (lstatSync(p).isSymbolicLink()) continue; statSync(p).isDirectory() ? walk(p) : /\.tex$/i.test(n) && out.push(p); } };
   walk(dir); return out;
 }
 
@@ -304,6 +304,7 @@ function fromWorkspace(dir) {
       if (n.startsWith(".") || ["node_modules", "__pycache__", "venv", ".venv", "dist", "build"].includes(n)) continue;
       const p = join(d, n);
       if (resolve(p) === outDir) continue;
+      if (lstatSync(p).isSymbolicLink()) continue; // links could lead outside the folder
       if (statSync(p).isDirectory()) { walk(p); continue; }
       const ext = extname(n).toLowerCase();
       if (!IMAGE_EXT.has(ext) || statSync(p).size < 2048) continue;

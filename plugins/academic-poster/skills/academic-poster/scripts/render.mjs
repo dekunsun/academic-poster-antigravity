@@ -2,13 +2,13 @@
 // Render an Academic Poster: lay it out in a real browser, export an exact-size PDF and a preview, and run the
 // layout and print checks. It never calls a poster print-ready on its own: evidence is checked by claims.mjs,
 // and health.mjs gives the verdict.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, join, resolve } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { execFileSync } from "node:child_process";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
-  loadPlaywright, findChrome, mathFontAvailable, printChecks, offline } from "./lib.mjs";
+  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -25,9 +25,10 @@ options:
   --bleed <length>      print bleed on every side, e.g. 3mm or 0.125in
   --round <n>           repair round (1-3); round 4 is refused
   --out <dir>           where the PDF, preview and report go (default: next to the poster)
-  --dry-run             do not write layout changes back to the poster
+  --portable            also write <name>-portable.html: one file with its images embedded, to send or archive
+  --dry-run             check only: change no file and write no PDF, preview or report
   --no-pdf, --no-png    skip an output
-  --chrome <path>       a Chrome, Chromium or Edge binary to use when Playwright is not installed
+  --chrome <path>       a Chrome, Chromium or Edge binary for Playwright to drive, instead of its own
   --json                print the report as JSON
 
 exit codes: 0 no failed check · 1 a check failed · 2 usage error · 3 could not verify (no browser)`;
@@ -47,7 +48,7 @@ if (args.positional[0] === "new") {
     html = html.replace(/(<body\b[^>]*\bdata-board=")[^"]*"/i, `$1${args.get("size")}"`);
   }
   mkdirSync(dirname(resolve(target)), { recursive: true });
-  writeFileSync(target, html);
+  writeFileSync(target, withPolicy(html));
   console.log(`created ${target} (${boardFromHtml(html)}) from the template`);
   process.exit(0);
 }
@@ -90,8 +91,12 @@ const stem = basename(htmlPath, extname(htmlPath));
 const pdfPath = join(outDir, `${stem}.pdf`);
 const pngPath = join(outDir, `${stem}-preview.png`);
 const reportPath = join(outDir, `${stem}-report.json`);
-// Old outputs must not pass for new ones: a failed render leaves no PDF behind rather than last time's.
-for (const f of [pdfPath, pngPath, reportPath]) rmSync(f, { force: true });
+// Nothing the person already has is touched until this run has succeeded: the PDF and preview are made in a
+// private folder and moved into place at the end. --dry-run moves nothing and writes no report file.
+const dryRun = args.has("dry-run");
+const workDir = mkdtempSync(join(tmpdir(), "academic-poster-render-"));
+process.on("exit", () => { try { rmSync(workDir, { recursive: true, force: true }); } catch {} });
+const wPdf = join(workDir, `${stem}.pdf`), wPng = join(workDir, `${stem}-preview.png`);
 const px = board.mm.map((v) => Math.round((v / 25.4) * 96));
 // With a bleed, the sheet is rounded up to Chromium's 0.01 in grid, so the page and the sheet are the same size and
 // nothing is centred on it.
@@ -101,7 +106,7 @@ const sheetIn = bleedMm
 
 const checks = [];
 const add = (id, state, detail, extra = {}) => checks.push({ id, state, detail, ...extra });
-let facts = null, layoutResult = null, wrote = false, engine = null, qr = [];
+let facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, newHtml = null;
 
 // The layout code and the checks always come from this skill's template, never from the poster file: an old
 // or hand-edited copy of the script inside a poster must not decide whether that poster passes.
@@ -112,19 +117,23 @@ const currentScript = readFileSync(TEMPLATE, "utf8").match(SCRIPT_RE)?.[0];
 const STYLE_RE = /<style id="poster-style">[\s\S]*?<\/style>/;
 const currentStyle = readFileSync(TEMPLATE, "utf8").match(STYLE_RE)?.[0];
 let upgraded = currentScript ? source.replace(SCRIPT_RE, () => currentScript) : source;
+// Anything in the file that could run or load, besides the plugin's own script, stops the render.
+const active = activeContent(upgraded);
 if (currentStyle && STYLE_RE.test(upgraded)) upgraded = upgraded.replace(STYLE_RE, () => currentStyle);
+upgraded = withPolicy(upgraded);
 const scriptChanged = upgraded !== source;
 
 async function withPlaywright(pw) {
   let browser;
-  try { browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {}); }
+  try { browser = await launchBrowser(pw, args.get("chrome")); }
   catch (e) { const err = new Error(String(e.message).split("\n")[0]); err.launch = true; throw err; }
   try {
+    sandboxed = browser.sandboxed;
     const page = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] } }));
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     // Load a copy beside the poster (so relative image paths still work) that carries the current script.
-    const checkCopy = join(dirname(htmlPath), `.${stem}.check.html`);
+    const checkCopy = join(dirname(htmlPath), `.${stem}.check-${process.pid}.html`);
     writeFileSync(checkCopy, upgraded);
     try { await page.goto(pathToFileURL(checkCopy).href, { waitUntil: "load" }); } finally { rmSync(checkCopy, { force: true }); }
     await page.evaluate(async (b) => {
@@ -151,9 +160,8 @@ async function withPlaywright(pw) {
     facts = await page.evaluate(() => window.poster.check());
 
     // Write the layout back, so the HTML, the PDF and the preview agree.
-    if (changed.layout && !args.has("dry-run")) {
-      writeFileSync(htmlPath, await page.evaluate(() => window.poster.savedHtml()));
-      wrote = true;
+    if (changed.layout && !dryRun) {
+      newHtml = withPolicy(await page.evaluate(() => window.poster.savedHtml()));
     }
 
     // QR codes, decoded from the rendered page when jsqr and pngjs are available.
@@ -179,23 +187,20 @@ async function withPlaywright(pw) {
           document.body.prepend(strip);
         }
       }, [(bleedMm / 25.4) * 96, sheetIn]);
-      await page.pdf({ path: pdfPath, width: `${sheetIn[0]}in`, height: `${sheetIn[1]}in`, printBackground: true, preferCSSPageSize: false, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
+      await page.pdf({ path: wPdf, width: `${sheetIn[0]}in`, height: `${sheetIn[1]}in`, printBackground: true, preferCSSPageSize: false, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
     }
 
     if (!args.has("no-png")) {
       // The preview is a fresh load of the written file (or a temporary copy), at half scale.
-      let previewSrc = htmlPath, temp = null;
-      if (!wrote && changed.layout) {
-        temp = join(dirname(htmlPath), `.${stem}.preview.html`);
-        writeFileSync(temp, await page.evaluate(() => window.poster.savedHtml()));
-        previewSrc = temp;
-      }
+      const temp = join(dirname(htmlPath), `.${stem}.preview-${process.pid}.html`);
+      writeFileSync(temp, newHtml ?? withPolicy(await page.evaluate(() => window.poster.savedHtml())));
+      const previewSrc = temp;
       const small = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] }, deviceScaleFactor: 0.5 }));
       await small.goto(pathToFileURL(previewSrc).href, { waitUntil: "load" });
       await small.evaluate(async (b) => { if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); } await document.fonts?.ready; }, boardName);
       await small.waitForTimeout(150);
-      await small.screenshot({ path: pngPath, clip: { x: 0, y: 0, width: px[0], height: px[1] } });
-      if (temp) rmSync(temp, { force: true });
+      try { await small.screenshot({ path: wPng, clip: { x: 0, y: 0, width: px[0], height: px[1] } });
+      } finally { rmSync(temp, { force: true }); }
     }
   } finally { await browser.close(); }
 }
@@ -222,43 +227,22 @@ async function decodeQr(page) {
   return out;
 }
 
-function withChromeCli(chrome) {
-  // No in-page measuring: the PDF and the preview are made, and the layout checks stay NOT_VERIFIED.
-  const copy = join(dirname(htmlPath), `.${stem}.print.html`);
-  const tmp = join(outDir, `.render-${process.pid}`);
-  mkdirSync(tmp, { recursive: true });
-  const page = `<style>@page { size: ${board.mm[0]}mm ${board.mm[1]}mm; margin: 0; } .ap-tools { display: none !important; }</style>`;
-  writeFileSync(copy, source.replace(/(<body\b[^>]*\bdata-board=")[^"]*"/i, `$1${boardName}"`).replace("</head>", `${page}</head>`));
-  const base = ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--user-data-dir=${tmp}`, "--virtual-time-budget=5000"];
-  try {
-    if (!args.has("no-pdf")) execFileSync(chrome, [...base, "--no-pdf-header-footer", `--print-to-pdf=${pdfPath}`, pathToFileURL(copy).href], { stdio: "ignore" });
-    if (!args.has("no-png")) execFileSync(chrome, [...base, `--window-size=${px[0]},${px[1]}`, "--force-device-scale-factor=0.5", `--screenshot=${pngPath}`, pathToFileURL(copy).href], { stdio: "ignore" });
-  } finally { rmSync(copy, { force: true }); rmSync(tmp, { recursive: true, force: true }); }
-}
-
 /* ---------- Run ---------- */
-const pw = args.has("no-playwright") ? null : loadPlaywright([dirname(htmlPath)]);
+const pw = args.has("no-playwright") || active.length ? null : loadPlaywright([dirname(htmlPath)]);
 let browserNote = null;
 if (pw) {
   try { await withPlaywright(pw); engine = "playwright"; }
   catch (e) { if (!e.launch) { console.error(e.message); process.exit(2); } browserNote = `Playwright could not start Chromium: ${e.message}`; }
 }
-if (!engine) {
-  const chrome = findChrome(args.get("chrome"));
-  if (chrome) {
-    try { withChromeCli(chrome); engine = `chrome-cli (${chrome})`; }
-    catch { browserNote = `${chrome} exited with an error`; }
-  }
-}
 
 /* ---------- Checks ---------- */
 const notVerified = (id, why) => add(id, "NOT_VERIFIED", why);
 const noBrowser = !facts;
-const why = browserNote || "no Playwright and no Chrome, Chromium or Edge found: npm i -D playwright && npx playwright install chromium";
+const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright with Chromium is needed to render and measure: npm i -D playwright && npx playwright install chromium";
 
 if (noBrowser) {
   for (const id of ["overflow", "images", "figure-size", "fonts", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
-    notVerified(id, engine ? "Chrome command line: no in-page measuring (install Playwright to measure)" : why);
+    notVerified(id, why);
 } else {
   const f = facts;
   // Hard gates owned by the renderer.
@@ -295,8 +279,8 @@ if (noBrowser) {
 }
 
 // Print size, read from the PDF itself.
-if (!args.has("no-pdf") && existsSync(pdfPath) && engine) {
-  const { count, sizePt } = pdfPages(pdfPath);
+if (!args.has("no-pdf") && existsSync(wPdf) && engine) {
+  const { count, sizePt } = pdfPages(wPdf);
   const want = bleedMm ? sheetIn.map((v) => v * 72) : board.mm.map(mmToPt);
   const tol = bleedMm || board.unit === "in" ? 0.75 : mmToPt(0.2) + 0.75; // Chromium rounds pages to 0.01 in (0.72 pt)
   const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
@@ -315,36 +299,85 @@ if (facts && qr.length) {
 // Evidence is not this script's job; say so, so nobody mistakes a clean render for a checked poster.
 notVerified("evidence", "numbers are checked against their sources by claims.mjs (health.mjs runs everything)");
 
+add("active-content", active.length ? "FAIL" : "PASS", active.length ? `not rendered: the file contains ${active.join(", ")}. A poster may run only the plugin's own script; remove the rest` : "no scripts, handlers, frames or forms besides the plugin's own script");
+
+/* ---------- Put the results in place ---------- */
+// Only now, with the render done, are existing files replaced. A file this plugin wrote before (its hash is in
+// the last report) is replaced; any other file with the same name is kept as a .bak copy first.
+const previous = (() => { try { return JSON.parse(readFileSync(reportPath, "utf8")); } catch { return null; } })();
+const ours = new Set(Object.values(previous?.outputs || {}).map((o) => o?.sha256).filter(Boolean));
+const backups = [], outputs = {};
+function place(from, to, key) {
+  if (!existsSync(from)) return;
+  if (existsSync(to) && !ours.has(sha256File(to))) {
+    let bak = `${to}.bak`; for (let k = 2; existsSync(bak); k++) bak = `${to}.bak-${k}`;
+    copyFileSync(to, bak); backups.push(bak);
+  }
+  copyFileSync(from, to);
+  outputs[key] = { path: to, sha256: sha256File(to) };
+}
+if (!dryRun && facts) {
+  if (newHtml !== null) { writeFileSync(htmlPath, newHtml); wrote = true; }
+  if (!args.has("no-pdf")) place(wPdf, pdfPath, "pdf");
+  if (!args.has("no-png")) place(wPng, pngPath, "preview");
+  if (args.has("portable")) {
+    // One file that opens anywhere: every local image becomes a data: URL. The checked poster stays the
+    // poster.html beside its fig/ folder; this copy is for sending and archiving.
+    const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
+    const missing = [];
+    const html = readFileSync(htmlPath, "utf8").replace(/(<img\b[^>]*?\bsrc=")([^"]+)(")/gi, (all, a, src, z) => {
+      if (/^(data:|https?:|blob:)/i.test(src)) return all;
+      const file = resolve(dirname(htmlPath), decodeURIComponent(src)), mime = MIME[extname(file).toLowerCase()];
+      if (!mime || !existsSync(file)) { missing.push(src); return all; }
+      return `${a}data:${mime};base64,${readFileSync(file).toString("base64")}${z}`;
+    });
+    const wPortable = join(workDir, `${stem}-portable.html`);
+    writeFileSync(wPortable, html);
+    place(wPortable, join(outDir, `${stem}-portable.html`), "portable");
+    if (missing.length) add("portable", "FAIL", `could not embed: ${missing.join(", ")}`);
+  }
+}
+
 const failed = checks.filter((c) => c.state === "FAIL");
 const verdict = failed.length ? "NEEDS_REPAIR" : "DRAFT";
 const report = {
   verdict,
   note: "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
   engine: engine || "none",
+  browserSandbox: sandboxed,
   board: { name: boardName, mm: board.mm.map((v) => +v.toFixed(2)), bleedMm: bleedMm || 0, sheetIn: bleedMm ? sheetIn : null },
   round,
   layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
+  dryRun,
   skeleton: facts?.skeleton ?? null,
   style: facts?.style ?? null,
   figures: facts ? (facts.figures || []).map((x) => ({ ...x, ppi: facts.images.find((i) => i.src === x.src)?.ppi ?? null })) : null,
-  files: {
-    html: htmlPath,
-    pdf: !args.has("no-pdf") && existsSync(pdfPath) ? pdfPath : null,
-    preview: !args.has("no-png") && existsSync(pngPath) ? pngPath : null,
-  },
+  // The poster file these outputs were made from, so a later check can tell whether the PDF is still current.
+  source: { path: htmlPath, sha256: sha256File(htmlPath) },
+  outputs,
+  backups,
+  files: { html: htmlPath, pdf: outputs.pdf?.path ?? null, preview: outputs.preview?.path ?? null },
   checks,
   facts,
 };
 if (round === 3 && failed.length) report.stop = "This was round 3. Stop patching: report the failures and suggest another preset, a larger board, or less content.";
-writeFileSync(reportPath, JSON.stringify(report, null, 2));
+// The report file names its files relative to itself, so a shared folder shows no machine paths and still
+// checks out after it is moved.
+if (!dryRun && facts) {
+  const rel = (p) => (p ? relative(dirname(reportPath), p).split("\\").join("/") : p);
+  const onDisk = { ...report, source: { ...report.source, path: rel(report.source.path) }, outputs: Object.fromEntries(Object.entries(outputs).map(([k, o]) => [k, { ...o, path: rel(o.path) }])), backups: backups.map(rel), files: Object.fromEntries(Object.entries(report.files).map(([k, v]) => [k, rel(v)])) };
+  writeFileSync(reportPath, JSON.stringify(onDisk, null, 2));
+}
 
 if (args.has("json")) console.log(JSON.stringify(report, null, 2));
 else {
   console.log(`engine: ${report.engine} · board: ${boardName} (${report.board.mm.join(" × ")} mm)${bleedMm ? ` · bleed ${+bleedMm.toFixed(2)} mm` : ""}${round ? ` · round ${round}` : ""}`);
   if (layoutResult) console.log(`layout: ${report.layout.mode}, empty space ${layoutResult.before?.wastePct}% → ${layoutResult.after?.wastePct}%, type scale ${layoutResult.scale}${wrote ? `; written to ${basename(htmlPath)}` : args.has("dry-run") ? " (dry run, not written)" : ""}`);
   for (const k of ["pdf", "preview"]) if (report.files[k]) console.log(`wrote ${report.files[k]}`);
+  if (outputs.portable) console.log(`wrote ${outputs.portable.path}`);
+  for (const b of backups) console.log(`kept the file that was there as ${b}`);
   printChecks(checks);
-  console.log(`${verdict}${report.stop ? ` · ${report.stop}` : ""} (report: ${reportPath})`);
+  console.log(`${verdict}${report.stop ? ` · ${report.stop}` : ""}${!dryRun && facts ? ` (report: ${reportPath})` : dryRun ? " (dry run: nothing written)" : ""}`);
 }
 process.exit(!facts ? 3 : failed.length ? 1 : 0);

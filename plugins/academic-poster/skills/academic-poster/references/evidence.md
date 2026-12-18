@@ -71,8 +71,19 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 - A word broken across lines with a hyphen (`evalu-` / `ation`) matches either way.
 - Numbers are read as numbers: `1,234` is 1234, but `1.76 312.0` stays two numbers. Number words count:
   `nine` never matches a quote that says `eight`.
-- A value may be the quoted number rounded (quote `45.837`, value `45.8`). Rounding the other way, or
-  any other change, is Derived.
+- **Exact match.** Every number in `value` must be in the quote as written: same digits, same sign, same
+  exponent (`10⁻³`, `10^-3` and `1e-3` each match only themselves), the same comparison sign (`<`, `>`, `≤`,
+  `≥`, `≈`) and the same `%` or unit word right after it (`5 mg` is not `5 g`; `95%` is not `95`). The poster
+  must then show `value` itself, character for character.
+- **Rounding only when declared.** To show `0.95` for a quoted `0.9512`, add `"rounded": true` to `source`.
+  Without it the check fails. Rounding never changes a sign, and any other change is Derived.
+- **What no script can judge.** Whether the unit, baseline and conditions stated on the poster are the ones
+  the source means. `claims.mjs --json` lists every claim's `unit` and `conditions` under `humanReview`; tell
+  the person to confirm them.
+- **Sources folder.** `sources.root` in `claims.json` must be inside the folder that holds `claims.json`.
+  A wider folder has to be given by the person, with `--sources <folder>`.
+- **After a hand edit** in the browser, the number stays flagged. Update its record and quote, then run
+  `claims.mjs --accept-edits`: the mark is cleared only if the new value passes its source check.
 - **Table rows.** A row holds several numbers, so a value from the wrong column would still be "in the
   quote". Give `"cell": n`, the 1-based position of the value among the row's non-empty cells (split by `|`
   or by two or more spaces). The check then requires the value in that cell.

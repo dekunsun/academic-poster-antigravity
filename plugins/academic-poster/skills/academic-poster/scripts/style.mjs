@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
-import { loadPlaywright, parseArgs, offline } from "./lib.mjs";
+import { loadPlaywright, parseArgs, offline, launchBrowser } from "./lib.mjs";
 
 const USAGE = "usage: node style.mjs <old-poster.pdf|png|jpg> [--page 1] [--chrome <path>] [--json]";
 const args = parseArgs(process.argv.slice(2), ["page", "chrome"]);
@@ -37,7 +37,7 @@ if (scratch) rmSync(scratch, { recursive: true, force: true });
 
 const pw = loadPlaywright();
 if (!pw) { console.error("style.mjs needs Playwright (npm i playwright)."); process.exit(3); }
-const browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {});
+const browser = await launchBrowser(pw, args.get("chrome"));
 const page = await offline(await browser.newPage());
 await page.setContent("<!doctype html><body></body>");
 const found = await page.evaluate(async (src) => {

@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "academic-poster",
   "displayName": "Academic Poster",
-  "description": "Print-ready research posters from a paper, draft or results, with every number checked against its source.",
-  "version": "1.0.0",
+  "description": "Turn a paper, draft or results into an editable, print-ready research poster, with numbers traced to their sources.",
+  "version": "1.0.1",
   "logo": "assets/icon.png",
   "author": {
     "name": "Dekun Sun",
@@ -16,6 +16,6 @@
   "suggestedPrompts": [
     "/academic-poster Make an A1 portrait poster from paper.pdf",
     "/academic-poster Build a 48x36in poster from this repository's README and results, without a paper",
-    "/academic-poster Check poster.html: every number against its source, overflow and print size"
+    "/academic-poster Check poster.html: numbers against their sources, overflow and print size"
   ]
 }

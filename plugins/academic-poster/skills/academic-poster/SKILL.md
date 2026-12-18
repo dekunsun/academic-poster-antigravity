@@ -157,6 +157,10 @@ node "$SKILL_DIR/scripts/health.mjs" poster.html
 `claims.mjs` opens each source file and checks that the quote is there and that the number is in the quote.
 A source that cannot be opened is **NOT VERIFIED**, never a pass.
 
+`render.mjs` must have exported the PDF first: `health.mjs` verifies that exported file, and withdraws
+PRINT_READY if the poster or the PDF changes afterwards. It also lists the claims whose unit, baseline and
+conditions a person must confirm; pass that list on.
+
 `health.mjs` reports two numbers, always separately:
 - a **quality score** (0–100);
 - **verification coverage**, the share of checks that actually ran.

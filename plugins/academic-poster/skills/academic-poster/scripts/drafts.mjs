@@ -11,7 +11,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, galleryHtml, loadPlaywright, parseArgs, offline } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, galleryHtml, loadPlaywright, parseArgs, offline, launchBrowser } from "./lib.mjs";
 
 const USAGE = "usage: node drafts.mjs <draft.html> <draft.html> [...] [--out drafts/index.html] [--layout auto|keep] [--require-distinct] [--json]";
 const args = parseArgs(process.argv.slice(2), ["out", "layout", "chrome"]);
@@ -68,7 +68,7 @@ writeFileSync(outHtml, html);
 let png = null;
 const pw = loadPlaywright([dirname(drafts[0])]);
 if (pw) {
-  const browser = await pw.chromium.launch(args.get("chrome") ? { executablePath: args.get("chrome") } : {});
+  const browser = await launchBrowser(pw, args.get("chrome"));
   const page = await offline(await browser.newPage({ viewport: { width: 500 * Math.min(3, rows.length) + 60, height: 900 }, deviceScaleFactor: 1 }));
   await page.goto("file://" + outHtml);
   await page.waitForLoadState("load");

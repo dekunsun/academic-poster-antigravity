@@ -7,7 +7,7 @@
 // Tests that need a browser or Poppler are skipped when those are missing, unless --require-* says otherwise.
 // Exit: 0 all ran tests passed · 1 a test failed, or a required tool is missing.
 import { spawn, spawnSync, execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,7 +23,7 @@ const only = argv.includes("--only") ? argv[argv.indexOf("--only") + 1] : null;
 const verbose = argv.includes("--verbose");
 
 const lib = await import(join(SCRIPTS, "lib.mjs"));
-const HAS_BROWSER = !!lib.loadPlaywright([ROOT, HERE]) || !!lib.findChrome();
+const HAS_BROWSER = !!lib.loadPlaywright([ROOT, HERE]);
 const HAS_PLAYWRIGHT = !!lib.loadPlaywright([ROOT, HERE]);
 const has = (tool) => { try { execFileSync(tool, ["-v"], { stdio: "ignore" }); return true; } catch (e) { return e.code !== "ENOENT"; } };
 const HAS_POPPLER = has("pdftotext") && has("pdftocairo") && has("pdftoppm");
@@ -144,11 +144,61 @@ test("claims: number words are checked (nine is not 22)", () => {
   const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
   ok(codes(r).includes("VALUE_NOT_IN_QUOTE"), "VALUE_NOT_IN_QUOTE");
 });
-test("claims: a value rounded from its quote passes", () => {
+// One extra claim "T": the source says `source`, the record says `value` (quoting the whole source line),
+// and the poster shows `shown` (default: the record's value). Returns the problem codes.
+function numericCase({ source, value, shown, extra = {} }) {
   const d = workdir();
-  writeFileSync(join(d, "source", "extra.md"), "The score was 0.9512 on the held-out pages.\n");
-  editClaims(d, (x) => { x.claims.push({ id: "R", value: "0.95", unit: "score", status: "Verified", source: { file: "extra.md", locator: "l1", quote: "The score was 0.9512" }, conditions: "", qualifiers: [] }); });
-  eq(run("claims.mjs", [join(d, "poster.html"), "--json"]).code, 0, "exit code");
+  writeFileSync(join(d, "source", "extra.md"), source + "\n");
+  editClaims(d, (x) => { x.claims.push({ id: "T", value, unit: "test", status: "Verified", source: { file: "extra.md", locator: "l1", quote: source, ...extra }, conditions: "", qualifiers: [] }); });
+  edit(join(d, "poster.html"), "Where does reliability break down?", `Where does reliability break down? <span data-claim="T">${shown ?? value}</span>`);
+  const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  return { code: r.code, codes: codes(r) };
+}
+const NUMERIC = [
+  // [what, source text, recorded value, shown on poster, expected problem code or null for a pass]
+  ["same value passes", "accuracy was 92% on the test set", "92%", null, null],
+  ["a different percentage", "accuracy was 92% on the test set", "95%", null, "VALUE_NOT_IN_QUOTE"],
+  ["numerator changed on the poster (0/30 shown as 10/30)", "errors: 0/30 runs", "0/30", "10/30", "SHOWN_DIFFERS"],
+  ["numerator changed in the record", "errors: 0/30 runs", "10/30", null, "VALUE_NOT_IN_QUOTE"],
+  ["extra digits on the poster (0.95 shown as 0.9501)", "F1 reached 0.95 here", "0.95", "0.9501", "SHOWN_DIFFERS"],
+  ["sign added (5.2 recorded as -5.2)", "formation energy 5.2 eV per atom", "-5.2", null, "VALUE_NOT_IN_QUOTE"],
+  ["sign dropped (-5.2 recorded as 5.2)", "formation energy −5.2 eV per atom", "5.2", null, "VALUE_NOT_IN_QUOTE"],
+  ["sign dropped on the poster only", "formation energy −5.2 eV per atom", "−5.2", "5.2", "SHOWN_DIFFERS"],
+  ["negative value passes", "formation energy −5.2 eV per atom", "−5.2", null, null],
+  ["percent sign dropped (95% as 95)", "recall was 95% overall", "95", null, "UNIT_DIFFERS"],
+  ["percent sign added (95 as 95%)", "we used 95 samples", "95%", null, "UNIT_DIFFERS"],
+  ["inequality flipped (<0.05 as >0.05)", "significant at p < 0.05 in all runs", "> 0.05", null, "COMPARATOR_DIFFERS"],
+  ["inequality dropped", "significant at p < 0.05 in all runs", "0.05", null, "COMPARATOR_DIFFERS"],
+  ["inequality kept passes", "significant at p < 0.05 in all runs", "<0.05", "&lt;0.05", null],
+  ["exponent sign flipped (10⁻³ as 10³)", "a rate of 10⁻³ per step", "10³", null, "VALUE_NOT_IN_QUOTE"],
+  ["exponent kept passes, in either notation", "a rate of 10⁻³ per step", "10^-3", null, null],
+  ["exponent flipped in e-notation", "learning rate 1e-3 throughout", "1e3", null, "VALUE_NOT_IN_QUOTE"],
+  ["unit changed (mg as g)", "a dose of 5 mg per day", "5 g", null, "UNIT_DIFFERS"],
+  ["unit kept passes", "a dose of 5 mg per day", "5 mg", null, null],
+  ["sample size changed (n=30 as n=300)", "with n = 30 runs", "300", null, "VALUE_NOT_IN_QUOTE"],
+  ["rounding without saying so (0.9512 as 0.95)", "The score was 0.9512 on held-out pages", "0.95", null, "VALUE_NOT_IN_QUOTE"],
+];
+for (const [what, source, value, shown, want] of NUMERIC) {
+  test(`numbers: ${what}`, () => {
+    const r = numericCase({ source, value, shown });
+    if (want === null) { eq(r.code, 0, "exit code"); return; }
+    ok(r.code !== 0, "passed, but should have failed"); ok(r.codes.includes(want), `expected ${want}, got ${r.codes.join(", ") || "nothing"}`);
+  });
+}
+test("numbers: declared rounding passes, and only in the stated direction", () => {
+  eq(numericCase({ source: "The score was 0.9512 on held-out pages", value: "0.95", extra: { rounded: true } }).code, 0, "0.9512 → 0.95 with rounded: true");
+  ok(numericCase({ source: "The score was 0.9512 on held-out pages", value: "0.96", extra: { rounded: true } }).code !== 0, "0.9512 → 0.96 must fail");
+  ok(numericCase({ source: "The change was −0.9512 overall", value: "0.95", extra: { rounded: true } }).code !== 0, "rounding must not drop a sign");
+});
+test("claims: a sources root outside the claims.json folder needs --sources", () => {
+  const d = workdir();
+  const outside = mkdtempSync(join(tmpdir(), "ap-eval-src-")); temps.push(outside);
+  cpSync(join(d, "source", "README.md"), join(outside, "README.md"));
+  editClaims(d, (x) => { x.sources.root = outside; });
+  let r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.code, 3, "exit code without --sources"); ok(codes(r).includes("SOURCE_UNAVAILABLE"), "read a root named only by claims.json");
+  r = run("claims.mjs", [join(d, "poster.html"), "--sources", outside, "--json"]);
+  eq(r.code, 0, "exit code with --sources");
 });
 test("claims: table cells are not merged into one number", () => {
   const d = workdir();
@@ -161,6 +211,25 @@ test("claims: quote parts out of order fail", () => {
   editClaims(d, (x) => { claim(x, "Link").source.quote = "failed on **14** ... **34 eligible bird-name mentions**"; });
   const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
   ok(codes(r).includes("QUOTE_NOT_IN_SOURCE"), "QUOTE_NOT_IN_SOURCE");
+});
+test("claims: a shown value that only contains the recorded one fails (0.955 is not 0.95)", () => {
+  const d = workdir();
+  edit(join(d, "poster.html"), 'data-claim="Recall">0.59', 'data-claim="Recall">0.595');
+  const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.code, 1, "exit code"); ok(codes(r).includes("SHOWN_DIFFERS"), "SHOWN_DIFFERS");
+});
+test("claims: a hand edit stays flagged until its record agrees, then --accept-edits clears it", () => {
+  const d = workdir(), p = join(d, "poster.html");
+  edit(p, 'data-claim="N-test">16', 'data-claim="N-test" data-edited="true" data-original="16">22');
+  let r = run("claims.mjs", [p, "--accept-edits", "--json"]);
+  ok(codes(r).includes("SHOWN_DIFFERS") && codes(r).includes("EDITED_ON_POSTER"), "an unsupported edit is still flagged");
+  ok(/data-edited="true"/.test(readFileSync(p, "utf8")), "mark was cleared without support");
+  // Put the supported value back by hand: still flagged without the flag, cleared with it.
+  writeFileSync(p, readFileSync(p, "utf8").replace('data-original="16">22', 'data-original="15">16'));
+  r = run("claims.mjs", [p, "--json"]);
+  eq(r.code, 3, "exit code without --accept-edits"); ok(codes(r).includes("EDITED_ON_POSTER"), "flag kept");
+  r = run("claims.mjs", [p, "--accept-edits", "--json"]);
+  eq(r.code, 0, "exit code with --accept-edits"); ok(!/data-claim="N-test"[^>]*data-edited/.test(readFileSync(p, "utf8")), "mark not cleared");
 });
 test("claims: a wrong derived value fails", () => {
   const d = workdir();
@@ -193,6 +262,18 @@ test("claims: a source path outside the sources folder is not read", () => {
   editClaims(d, (x) => { claim(x, "N-test").source.file = "../poster.html"; });
   const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
   ok(codes(r).includes("SOURCE_UNAVAILABLE"), "SOURCE_UNAVAILABLE");
+});
+test("claims: a sibling folder with the same prefix, or a link out of the sources folder, is not read", () => {
+  const d = workdir();
+  // "source2" starts with "source": a plain prefix test would let this through.
+  cpSync(join(d, "source"), join(d, "source2"), { recursive: true });
+  editClaims(d, (x) => { claim(x, "N-test").source.file = "../source2/README.md"; });
+  let r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  ok(codes(r).includes("SOURCE_UNAVAILABLE"), "sibling folder was read");
+  editClaims(d, (x) => { claim(x, "N-test").source.file = "link.md"; });
+  symlinkSync(join(d, "source2", "README.md"), join(d, "source", "link.md"));
+  r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  ok(codes(r).includes("SOURCE_UNAVAILABLE"), "symbolic link out of the folder was read");
 });
 test("claims: a poster with numbers and no claims.json fails", () => {
   const d = workdir();
@@ -283,11 +364,87 @@ test("render: a web image is never requested, and fails the images check", async
     eq(check(r, "images").state, "FAIL", "images");
   } finally { server.close(); }
 }, ["browser"]);
-test("render: --dry-run leaves the poster unchanged", () => {
+test("render: with no browser, nothing is rendered, nothing is deleted, and the result is NOT VERIFIED", () => {
   const d = workdir();
-  const p = join(d, "poster.html"), before = readFileSync(p, "utf8");
-  run("render.mjs", [p, "--preset", "columns-2", "--dry-run", "--no-png", "--no-pdf", "--json"]);
-  ok(readFileSync(p, "utf8") === before, "file changed");
+  writeFileSync(join(d, "poster.pdf"), "the person's own file");
+  const r = run("render.mjs", [join(d, "poster.html"), "--no-playwright", "--json"]);
+  eq(r.code, 3, "exit code"); eq(r.json.engine, "none", "engine");
+  eq(check(r, "overflow").state, "NOT_VERIFIED", "overflow");
+  eq(readFileSync(join(d, "poster.pdf"), "utf8"), "the person's own file", "existing PDF");
+  ok(!/findChrome|print-to-pdf|--no-sandbox/.test(readFileSync(join(SCRIPTS, "render.mjs"), "utf8") + readFileSync(join(SCRIPTS, "lib.mjs"), "utf8")), "a direct browser fallback is still in the code");
+});
+test("render: --dry-run changes and deletes nothing, even with outputs already there", () => {
+  const d = workdir();
+  writeFileSync(join(d, "poster.pdf"), "old pdf"); writeFileSync(join(d, "poster-preview.png"), "old png"); writeFileSync(join(d, "poster-report.json"), "{}");
+  const before = readdirSync(d).sort().join(",");
+  const r = run("render.mjs", [join(d, "poster.html"), "--preset", "columns-2", "--dry-run", "--json"]);
+  eq(check(r, "print-size").state, "PASS", "print size is still checked");
+  eq(readdirSync(d).sort().join(","), before, "files in the folder");
+  eq(readFileSync(join(d, "poster.pdf"), "utf8"), "old pdf", "existing PDF"); eq(readFileSync(join(d, "poster-report.json"), "utf8"), "{}", "existing report");
+}, ["browser"]);
+test("render: a file it did not write is kept as .bak; its own earlier output is replaced", () => {
+  const d = workdir();
+  writeFileSync(join(d, "poster.pdf"), "the person's own file");
+  let r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png", "--json"]);
+  eq(readFileSync(join(d, "poster.pdf.bak"), "utf8"), "the person's own file", "backup");
+  ok(readFileSync(join(d, "poster.pdf")).subarray(0, 4).toString() === "%PDF", "new PDF in place");
+  r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png", "--json"]);
+  eq(r.json.backups.length, 0, "backups on the second run"); ok(!existsSync(join(d, "poster.pdf.bak-2")), "second backup made");
+}, ["browser"]);
+test("render: a poster with another script, a handler or a frame is refused, not rendered", () => {
+  for (const [what, inject] of [["script", "<script>document.title='x'</script>"], ["handler", '<p onclick="1">x</p>'], ["frame", '<iframe src="about:blank"></iframe>'], ["javascript link", '<a href="javascript:1">x</a>']]) {
+    const d = workdir();
+    edit(join(d, "poster.html"), "</main>", `${inject}</main>`);
+    const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--json"]);
+    eq(check(r, "active-content").state, "FAIL", `${what}: active-content`); eq(r.json.engine, "none", `${what}: rendered anyway`);
+    ok(!existsSync(join(d, "poster.pdf")), `${what}: a PDF was written`);
+  }
+}, ["browser"]);
+test("policy: a rendered poster carries a policy under which only the plugin's script runs and nothing loads from the web", async () => {
+  const d = workdir();
+  run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-pdf", "--no-png", "--json"]);
+  const html = readFileSync(join(d, "poster.html"), "utf8");
+  ok(/http-equiv="Content-Security-Policy"[^>]*default-src 'none'[^>]*script-src 'sha256-/.test(html), "policy missing from the written poster");
+  // Open it the way a person would, with a second script and a web image added by someone else.
+  const http = await import("node:http");
+  let hits = 0;
+  const server = http.createServer((req, res) => { hits++; res.end("x"); });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  writeFileSync(join(d, "tampered.html"), html.replace("</main>", `<script>window.injected = true</script><img src="http://127.0.0.1:${server.address().port}/x.png"></main>`));
+  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch(); const pg = await b.newPage();
+  try {
+    await pg.goto("file://" + join(d, "tampered.html"), { waitUntil: "load" }); await pg.waitForTimeout(300);
+    const r = await pg.evaluate(() => ({ injected: window.injected === true, poster: typeof window.poster === "object" }));
+    eq(r.injected, false, "the added script ran"); eq(r.poster, true, "the plugin's own script did not run");
+    eq(hits, 0, "requests that reached the web server");
+  } finally { await b.close(); server.close(); }
+}, ["browser"]);
+test("portable: one HTML file, copied alone to an empty folder, opens offline, edits and saves with its images", async () => {
+  const d = workdir();
+  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-pdf", "--no-png", "--portable", "--json"]);
+  ok(r.json.outputs.portable, "no portable file reported");
+  const alone = mkdtempSync(join(tmpdir(), "ap-eval-alone-")); temps.push(alone);
+  cpSync(join(d, "poster-portable.html"), join(alone, "p.html"));
+  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch();
+  try {
+    const open = async (file) => { const pg = await lib.offline(await b.newPage()); await pg.goto("file://" + file, { waitUntil: "load" }); await pg.waitForTimeout(200); return pg; };
+    const imgs = (pg) => pg.evaluate(() => [...document.images].map((i) => i.complete && i.naturalWidth > 0));
+    let pg = await open(join(alone, "p.html"));
+    let st = await imgs(pg); ok(st.length >= 4 && st.every(Boolean), `images loaded: ${st}`);
+    // Edit a title, switch the style, save, and open the saved file.
+    const saved = await pg.evaluate(() => { document.querySelector(".panel h2").lastChild.textContent = "Edited title"; window.poster.applyStyle("editorial"); return window.poster.savedHtml(); });
+    writeFileSync(join(alone, "saved.html"), saved);
+    pg = await open(join(alone, "saved.html"));
+    st = await imgs(pg); ok(st.length >= 4 && st.every(Boolean), "images lost after saving");
+    const after = await pg.evaluate(() => ({ title: document.querySelector(".panel h2").textContent, style: window.poster.styleName() }));
+    ok(after.title.includes("Edited title"), "edit lost"); eq(after.style, "editorial", "style after saving");
+  } finally { await b.close(); }
+}, ["browser"]);
+test("sandbox: when not root, Chromium runs with its sandbox", () => {
+  const root = typeof process.getuid === "function" && process.getuid() === 0;
+  const r = run("render.mjs", [join(FIX, "poster.html"), "--layout", "keep", "--dry-run", "--no-pdf", "--no-png", "--json"]);
+  if (root || !argv.includes("--require-sandbox")) { ok(typeof r.json.browserSandbox === "boolean", "sandbox state not reported"); return; }
+  eq(r.json.browserSandbox, true, "browserSandbox");
 }, ["browser"]);
 test("render: every style and named palette renders and fits", () => {
   const d = workdir();
@@ -311,13 +468,37 @@ test("render: round 4 is refused; bad options exit 2", () => {
 });
 
 /* ---------- 5. Verdicts: health.mjs ---------- */
-test("health: the fixture is PRINT_READY with full coverage", () => {
-  const r = run("health.mjs", [join(FIX, "poster.html"), "--json"]);
+test("health: PRINT_READY only for the exported PDF, and only while poster and PDF are unchanged", () => {
+  const d = workdir();
+  let r = run("health.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.json.verdict, "DRAFT", "verdict before any PDF is exported"); eq(r.json.stages.PDF_EXPORTED, false, "PDF_EXPORTED");
+  run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png"]);
+  r = run("health.mjs", [join(d, "poster.html"), "--json"]);
   eq(r.json.verdict, "PRINT_READY", "verdict"); eq(r.json.coverage, 1, "coverage"); eq(r.code, 0, "exit code");
+  eq(r.json.deliverable.pdf, "poster.pdf", "the verdict names the delivered PDF");
+  ok(!readFileSync(join(d, "poster-report.json"), "utf8").includes(d), "the report file holds a machine path");
+  // The folder still checks out after it is moved.
+  const moved = mkdtempSync(join(tmpdir(), "ap-eval-moved-")); temps.push(moved); cpSync(d, moved, { recursive: true });
+  eq(run("health.mjs", [join(moved, "poster.html"), "--json"]).json.verdict, "PRINT_READY", "verdict after moving the folder");
+  // Change the PDF, then the poster: either way the verdict is withdrawn.
+  const pdf = readFileSync(join(d, "poster.pdf")); writeFileSync(join(d, "poster.pdf"), Buffer.concat([pdf, Buffer.from("\n")]));
+  eq(run("health.mjs", [join(d, "poster.html"), "--json"]).json.verdict, "DRAFT", "verdict after the PDF changed");
+  writeFileSync(join(d, "poster.pdf"), pdf);
+  eq(run("health.mjs", [join(d, "poster.html"), "--json"]).json.verdict, "PRINT_READY", "verdict with the PDF restored");
+  edit(join(d, "poster.html"), "Motivation</h2>", "Motivation, edited</h2>");
+  eq(run("health.mjs", [join(d, "poster.html"), "--json"]).json.verdict, "DRAFT", "verdict after the poster changed");
 }, ["browser"]);
+test("example: the committed BioEvidenceBench example is PRINT_READY as shipped", () => {
+  const d = mkdtempSync(join(tmpdir(), "ap-example-"));
+  cpSync(join(ROOT, "examples", "bioevidencebench"), d, { recursive: true });
+  const r = run("health.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.json.verdict, "PRINT_READY", "verdict"); eq(r.json.stages.PDF_VERIFIED, true, "PDF_VERIFIED"); eq(r.json.coverage, 1, "coverage");
+  ok(!JSON.stringify(readFileSync(join(d, "poster-report.json"), "utf8")).includes("/home/"), "machine path in the example report");
+}, ["browser", "poppler"]);
 test("health: an unreadable source makes a DRAFT, not a pass", () => {
   const d = workdir();
   rmSync(join(d, "source"), { recursive: true });
+  run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png"]);
   const r = run("health.mjs", [join(d, "poster.html"), "--json"]);
   eq(r.json.verdict, "DRAFT", "verdict"); ok(r.json.coverage < 1, "coverage below 100%"); eq(r.code, 3, "exit code");
 }, ["browser"]);
@@ -337,6 +518,42 @@ test("variants: looks are made; unrelated files in --out survive; pick removes t
   ok(existsSync(join(d, "keep-me.txt")), "unrelated file deleted");
   const p = run("variants.mjs", ["pick", join(d, "poster.html"), "A", "--out", d]);
   eq(p.code, 0, "pick"); ok(!/data-variant-base/.test(readFileSync(join(d, "poster.html"), "utf8")), "base tag left in poster");
+}, ["browser"]);
+test("variants: a file it did not write is never overwritten", () => {
+  const d = workdir(), out = join(d, "looks");
+  cpSync(join(d, "poster.html"), join(d, "x.html")); // make the folder and a foreign A.html
+  run("variants.mjs", [join(d, "poster.html"), "--count", "2", "--out", out, "--json"]);
+  eq(run("variants.mjs", [join(d, "poster.html"), "--count", "2", "--out", out, "--json"]).code, 0, "rerun over its own files");
+  const other = join(d, "other"); cpSync(join(d, "fig"), other, { recursive: true }); writeFileSync(join(other, "A.html"), "mine");
+  eq(run("variants.mjs", [join(d, "poster.html"), "--count", "2", "--out", other]).code, 2, "exit code");
+  eq(readFileSync(join(other, "A.html"), "utf8"), "mine", "foreign A.html");
+}, ["browser"]);
+test("figures: a folder scan does not follow links or read hidden files", () => {
+  const d = workdir(), ws = join(d, "ws"), outside = join(d, "outside");
+  cpSync(join(d, "fig"), join(ws, "figures"), { recursive: true }); cpSync(join(d, "fig"), outside, { recursive: true });
+  cpSync(join(d, "fig", "link-recall.png"), join(ws, ".secret.png"));
+  symlinkSync(outside, join(ws, "linked"));
+  const r = run("figures.mjs", [ws, "--out", join(d, "o"), "--json"]);
+  const files = r.json.figures.map((f) => f.origin.file);
+  ok(files.length >= 4, "no figures found"); ok(files.every((f) => f.startsWith("figures")), `read outside the folder: ${files.join(", ")}`);
+});
+test("clean install: the plugin folder alone works, with no path from the development machine", () => {
+  const home = mkdtempSync(join(tmpdir(), "ap-eval-install-")); temps.push(home);
+  const inst = join(home, "academic-poster"); cpSync(PLUGIN, inst, { recursive: true });
+  // No absolute paths from a developer's machine anywhere in the installed files.
+  const walkFiles = (dir) => readdirSync(dir).flatMap((n) => { const f = join(dir, n); return statSync(f).isDirectory() ? walkFiles(f) : [f]; });
+  for (const f of walkFiles(inst).filter((f) => /\.(mjs|md|json|html|svg)$/.test(f))) ok(!/\/home\/[a-z]|\/Users\/|\/tmp\/claude|C:\\\\Users/.test(readFileSync(f, "utf8")), `${f} has a machine path`);
+  // From a research folder with no paper: new poster, render, evidence check, all with the copied plugin.
+  const ws = workdir(), sc = join(inst, "skills", "academic-poster", "scripts");
+  const node = (script, a) => spawnSync(process.execPath, [join(sc, script), ...a], { cwd: ws, encoding: "utf8", env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":") } });
+  eq(node("render.mjs", ["new", "fresh.html", "--size", "A1-portrait"]).status, 0, "new poster from the installed template");
+  eq(node("claims.mjs", ["poster.html"]).status, 0, "claims.mjs from the installed copy");
+  const r = node("render.mjs", ["poster.html", "--layout", "keep", "--no-png"]);
+  ok(r.status === 0, `render from the installed copy: ${r.stderr.slice(-200)}`); ok(existsSync(join(ws, "poster.pdf")), "PDF written");
+  eq(node("health.mjs", ["poster.html"]).status, 0, "health.mjs from the installed copy: PRINT_READY");
+  // The official validator, when it is on this machine.
+  const v = spawnSync("agy", ["plugin", "validate", "--strict", "--json", inst], { encoding: "utf8" });
+  if (!v.error) ok(/"findings":\s*\[\]/.test(v.stdout), `agy validate: ${v.stdout.slice(0, 300)}`);
 }, ["browser"]);
 test("drafts: two identical drafts fail --require-distinct", () => {
   const d = workdir();
@@ -371,12 +588,8 @@ async function makePdf(out, dir) {
   <section>${para(3)}<img src="fig/f1-by-text.png"><p class="cap">Figure 1: Value F1 by input text on the locked test pages.</p>${para(3)}<p>As Figure 3 shows in the appendix, the results hold.</p></section>
   <section><img src="fig/link-recall.png"><p class="cap">Figure 2: Link recall with a plain lookup.</p>${para(4)}</section>
   </body></html>`);
-  if (pw) {
-    const b = await pw.chromium.launch(); const p = await b.newPage();
-    await p.goto("file://" + html); await p.pdf({ path: out, format: "A4" }); await b.close();
-  } else {
-    execFileSync(lib.findChrome(), ["--headless", "--no-sandbox", "--disable-gpu", `--print-to-pdf=${out}`, "--no-pdf-header-footer", "file://" + html], { stdio: "ignore" });
-  }
+  const b = await pw.chromium.launch(); const p = await b.newPage();
+  await p.goto("file://" + html); await p.pdf({ path: out, format: "A4" }); await b.close();
 }
 
 /* ---------- run ---------- */

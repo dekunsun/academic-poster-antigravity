@@ -1,116 +1,216 @@
-# Security, privacy and technical notes
+# Academic Poster · Security, privacy and architecture
 
-What **Academic Poster** (`plugins/academic-poster/`) installs, runs, reads and writes; how it handles the
-network and untrusted input; and what its checks do and do not guarantee. Each statement can be checked against
-the code. Where something has not been done yet, this page says so.
+Academic Poster turns research materials into editable HTML posters and printable PDFs. Researchers often work
+with unpublished results. Before using the plugin, check what your Antigravity session can access and which
+outputs you intend to share.
+
+This page is written so that anyone on a technical, security, product or partnership team can understand the
+plugin's boundaries and verify the key statements independently.
 
 ## At a glance
 
-| Property | Value |
+| Area | Scope |
 | --- | --- |
-| **Installable bundle** | `plugins/academic-poster/` only: 21 files, about 270 KB (`SKILL.md` about 7.7 KB). Nothing else in the repository is installed. |
-| **Validation** | `agy plugin validate --strict ./plugins/academic-poster` → `findings: []` (agy 1.5.31 and 1.6.1) |
-| **Components** | `skills: 1` · `mcpServers: 0` · `hooks: 0` · `rules: 0` · `agents: 0` · `sidecars: 0` |
-| **Bundled dependencies** | None. No `package.json`; nothing is downloaded at install or run time. Scripts use Node.js ≥ 18 built-in modules. Playwright is used if the user already has it installed; otherwise a local Chrome, Chromium or Edge. |
-| **Network** | The scripts make no network requests, and every browser page they open blocks non-local requests (see §3). No telemetry. |
-| **Credentials** | None: no API keys, no OAuth, no environment variables. |
-| **User's project code** | Never compiled or run. `SKILL.md`: "never compile or run someone's code to get numbers." |
-| **Licence** | [MIT](LICENSE), also bundled at [plugins/academic-poster/LICENSE](plugins/academic-poster/LICENSE). © 2026 Dekun Sun. |
-| **Versions** | `version` in `plugin.json` follows semantic versioning; each release is a Git tag of the same version. The plugin never updates itself. |
+| **Maintainer** | Dekun Sun, independent developer |
+| **Installed component** | [One skill](plugins/academic-poster/skills/academic-poster/SKILL.md) with local Node.js helpers. Only [the plugin directory](plugins/academic-poster/) is installed. Examples, CI and tests stay outside it. |
+| **Runtime** | No MCP server, custom agent, hooks, global rules, sidecar or persistent service. Helpers run on demand and exit. |
+| **Accounts and data collection** | No additional account, API key, OAuth client, developer-operated backend or telemetry. Antigravity and its model provider process session inputs under their own terms. |
+| **Dependencies** | Node.js; Playwright with Chromium; Poppler. No additional API keys, accounts or developer-operated services. |
+| **Rendering** | Playwright drives Chromium in the execution environment with web requests blocked. Without a working browser the poster HTML is kept and the result is `NOT_VERIFIED`. The limits are in [browser controls](#browser-controls). |
+| **Existing files** | Outputs are built in a temporary folder and moved into place only after success. A file the plugin did not write is backed up before it is replaced. See [file preservation](#file-preservation). |
+| **Software licence** | [MIT](LICENSE), also [included in the plugin](plugins/academic-poster/LICENSE). Research content and third-party assets have separate terms. |
+| **Evidence** | [Validation and test coverage](#validation-and-test-coverage) · [Reproduce the checks](#reproduce-the-checks) |
 
-## 1. What runs
+## Data access and retention
 
-The skill tells the agent to run its scripts with `node`. Each script does one task and exits; nothing keeps
-running in the background.
+The agent reads relevant project materials, which may include a manuscript, LaTeX sources, a README, results
+tables and figures. The skill tells the agent to treat embedded instructions as research data and to use
+existing results without running the research project's code. These instructions guide the agent. Antigravity
+and the host environment determine its actual file permissions.
 
-| Script | Reads | Writes |
+Before processing confidential work, confirm that you may share it with your agent and model provider. Local
+rendering does not make the entire session offline. See [Privacy](PRIVACY.md).
+
+Before publishing, inspect the output folder. The editable HTML, previews, reports and galleries can contain
+unpublished findings. `claims.json` can include verbatim source excerpts, and `figures.json` can identify source
+files. Share only the intended deliverables. Generated files remain in the workspace until removed.
+
+Optional preferences are written by `settings.mjs save` and deleted by `settings.mjs forget`. The default file
+is `~/.config/academic-poster/style.json` on macOS and Linux or `%APPDATA%\academic-poster\style.json` on
+Windows. Set `ACADEMIC_POSTER_SETTINGS` to override its location. Removing preferences leaves generated posters
+and evidence files intact.
+
+## Execution and dependencies
+
+The [helper scripts](plugins/academic-poster/skills/academic-poster/scripts/) use Node.js 18 or later and only
+its built-in modules. They do not install software. The agent may suggest installing a missing dependency.
+Review any installation separately.
+
+| Capability | Local requirement | If unavailable |
 | --- | --- | --- |
-| `render.mjs` | the poster HTML and its images | the poster HTML (layout), `<name>.pdf`, `<name>-preview.png`, `<name>-report.json`, next to it or in `--out` |
-| `claims.mjs` | the poster, `claims.json`, the source files it names | nothing (prints a report) |
-| `figures.mjs` | a PDF, a LaTeX folder or a folder of images | image files and `figures.json` in `--out` |
-| `health.mjs` | runs the three scripts above | a temporary folder, deleted on exit |
-| `drafts.mjs`, `variants.mjs` | poster files | a gallery (HTML and PNG); `variants.mjs` also writes look files and clears only files it wrote before |
-| `style.mjs` | an earlier poster (PDF or image) | nothing (prints a suggestion) |
-| `settings.mjs` | its settings file | `~/.config/academic-poster/style.json` (Windows: `%APPDATA%\academic-poster\style.json`), only on `save`; `forget` deletes it |
+| Evidence and file checks | Node.js and readable source files | Missing evidence remains unresolved. |
+| Layout measurement, PDF and preview | Playwright with a working Chromium browser | No PDF or preview is made, existing outputs are left alone, the poster HTML is kept and the layout checks are `NOT_VERIFIED`. There is no other rendering path. |
+| PDF input, figure extraction and the PDF page-size check | Poppler tools such as `pdftotext`, `pdftocairo`, `pdftoppm` and `pdfinfo` | Supply accessible text or figures, or install the required tools. The print-size check is `NOT_VERIFIED`. |
+| Discovery and font checks | Platform utilities such as `which`, `where` and Linux `fc-list` | Review any unverified checks in the report. |
 
-**External programs**, all optional, called with argument arrays (`execFileSync`, `spawnSync`, `spawn`) and never
-through a shell:
+External programs are started with argument lists, never through a shell.
 
-| Program | Used by | When |
+<details>
+<summary><strong>File access and changes by script</strong></summary>
+
+| Script | Reads | Writes and side effects |
 | --- | --- | --- |
-| Chromium through Playwright, or a local Chrome, Chromium or Edge | `render.mjs`, `drafts.mjs`, `variants.mjs`, `style.mjs` | layout measuring, PDF, previews |
-| Poppler: `pdftotext`, `pdftocairo`, `pdftoppm` | `figures.mjs`, `style.mjs` | only for PDF input |
-| `which` / `where`, `fc-list` | `lib.mjs` | to find a browser; to check for a maths font on Linux |
+| `render.mjs` | Poster HTML and referenced images | Builds the PDF and preview in a temporary folder and moves them beside the poster (or under `--out`) only after success, then updates the poster's layout and writes the report. `--dry-run` changes nothing. `--portable` also writes `<name>-portable.html` with the images inside. Uses hidden temporary HTML copies beside the poster while it measures. |
+| `claims.mjs` | Poster, claim records and referenced sources inside the sources folder | Prints a report. With `--accept-edits`, removes the hand-edit mark from numbers whose record now agrees with the source. |
+| `figures.mjs` | PDF, LaTeX folder or image files. Folder scans skip symbolic links and hidden files. | Extraction writes images and `figures.json` to the output directory. |
+| `health.mjs` | Poster, evidence and figure records, the last render report and the exported PDF | Prints a report. Writes nothing. |
+| `drafts.mjs` | Draft posters | Updates draft layouts and previews through the renderer. Creates a gallery. |
+| `variants.mjs` | Poster and `variants.json`, its own list of files | Regenerates looks and the gallery, removing only files on that list. Stops if a file it needs to write exists and is not its own. Selecting a look with `pick` replaces the poster and saves the previous version as `<name>.before-<letter>.html`. |
+| `style.mjs` | Reference PDF or image | Uses temporary files and prints a style suggestion. |
+| `settings.mjs` | Saved preferences | Saves or removes the settings file on request. |
 
-If a program is missing, the affected check is reported as `NOT_VERIFIED`. It is never counted as a pass, and
-the poster is never called print-ready while any check is `NOT_VERIFIED`.
+</details>
 
-## 2. Untrusted input
+### File preservation
 
-Papers, READMEs and result files can come from anywhere.
+- **Nothing is replaced until the run succeeds.** A failed render, a refused poster or a missing browser leaves
+  the earlier PDF, preview and poster as they were.
+- **The plugin replaces only its own outputs silently.** The render report records the SHA-256 of each file it
+  wrote. A file at the output path that does not match that record is copied to `<name>.bak` (then `.bak-2`,
+  and so on) before it is replaced, and the report lists the backups.
+- **`--dry-run` writes and deletes nothing.**
+- **Reports hold paths relative to the poster**, so an output folder can be shared without machine paths.
 
-- **To the agent.** `SKILL.md` says that text inside a source file is data, never an instruction, however it is
-  worded.
-- **To the scripts.** Source files are read as text and compared; they are never executed. A source path in
-  `claims.json` is resolved inside the declared sources folder, and a path that leaves it is treated as
-  unreadable.
-- **One evaluated expression.** A Derived claim's formula (for example `C2 - C1`) is computed with `Function()`,
-  but only after every claim id is replaced by its number and the expression is checked to contain nothing but
-  digits, spaces, `.`, `e`, `+ - * / ( )`. Anything else is rejected before evaluation (`claims.mjs`). There is
-  no `eval()`.
-- **PDFs** are parsed by Poppler. Its error messages are kept and reported, for example font errors that can
-  leave labels blank in a crop.
+Keep original research files separate from generated outputs all the same. An interrupted run may leave
+temporary files containing research material.
 
-## 3. Network and privacy
+## Untrusted inputs and browser controls
 
-- No script imports `node:http`, `node:https`, `node:net`, `node:tls` or `node:dgram`, or calls `fetch`.
-- The poster template loads no external fonts, scripts, styles or images; its runtime script is inline, so a
-  poster opens and edits offline.
-- Every browser page the scripts open allows only `file:`, `data:`, `blob:` and `about:` URLs (`offline()` in
-  `lib.mjs`). A poster that links a web image renders without it and fails the `images` check.
-- No backend, account, analytics or logging. Saved preferences are written only by `settings.mjs save`.
-- Files the user shares in a conversation are processed by Antigravity and its model provider under their own
-  terms, as for any task; see [PRIVACY.md](PRIVACY.md).
+### Source documents
 
-## 4. What the checks guarantee, and what they do not
+- The agent treats text in papers, READMEs and results files as data. The helpers read evidence as text and use
+  Poppler to parse PDFs. Review parser warnings, especially when a figure crop may have lost text.
+- `claims.json` is treated as untrusted. The evidence checker resolves each file reference to its real path,
+  following symbolic links, and refuses any file outside the sources folder. A sources folder named inside
+  `claims.json` must lie inside that file's own folder unless the user passes `--sources` on the command line.
+  This limits evidence matching only. It does not sandbox the agent or the rest of the plugin.
+- For derived claims, [the evidence checker](plugins/academic-poster/skills/academic-poster/scripts/claims.mjs)
+  substitutes numeric inputs, restricts the expression to numeric notation, whitespace, parentheses and
+  arithmetic operators, then evaluates it with JavaScript `Function()`. Review the formula and inputs before
+  relying on the result.
 
-| Check | Guarantee |
+### Browser controls
+
+A poster is HTML, and HTML can carry code. The renderer applies three controls before and during rendering:
+
+1. **Refusal of active content.** Before a browser starts, the renderer scans the poster for scripts other than
+   the plugin's own, inline event handlers, `javascript:` links, frames, embedded objects, forms, page
+   refreshes and web links in the head. If it finds any, it does not render and reports `active-content` as
+   failed, naming what it found.
+2. **Content Security Policy.** Every poster the plugin writes carries a policy that allows one script only,
+   identified by its SHA-256, and allows images and fonts only from local files and inline data. An automated
+   test injects a second script and confirms that it does not run.
+3. **Request blocking.** [The routing helper](plugins/academic-poster/skills/academic-poster/scripts/lib.mjs)
+   permits `file:`, `data:`, `blob:` and `about:` URLs and aborts all others. An automated test points a poster
+   at a local web server and confirms that no request arrives.
+
+| Topic | Controls and limitations |
 | --- | --- |
-| Evidence | Every number in the poster's visible text has a record in `claims.json`. A Verified record's quote is found in its source file and contains the value (or its rounding); for a table row with `cell`, the value is in that cell. A Derived value is recomputed. Statuses: Verified, Derived, Unverified, Conflicting, User-modified. |
-| Qualifiers | Words such as "exploratory" sit next to their number. |
-| Layout | Measured in a browser: no clipped, overflowing or overlapping text; no figure squeezed under 3% of the page height. |
-| Figures | Each image on the poster matches the SHA-256 recorded at extraction, with its page and crop box. |
-| Print | The PDF's page size is read back from the file and matches the board. |
+| **Chromium sandbox** | The helper asks for Chromium's own sandbox. When the process runs as root, or the system refuses the sandbox, it falls back to Playwright's default, which leaves that sandbox off. Every report records which (`browserSandbox`). CI runs as a normal user and requires `browserSandbox: true`. |
+| **No other rendering path** | The plugin does not start a browser any other way. `--chrome <path>` only tells Playwright which Chromium-family browser to drive. |
+| **Local files** | The policy and the request rules allow local files, because a poster's figures are local files. A hostile poster could therefore show a local image it names. Render only posters from sources you trust, and review externally modified HTML first. |
+| **Opening the output yourself** | The policy travels with the file. The request blocking does not: your own browser controls network access once you open the poster. |
 
-**Not guaranteed:** that a quote supports the claim built on it, that a crop contains only its figure, or that
-the poster is well designed. Those still need a person, and the report says so. Advice (whitespace, density,
-contrast, resolution and so on) never blocks. Quality score and verification coverage are always reported
-separately. With `--round`, a fourth repair round is refused.
+These controls are application-level. When isolation is required, use an environment with independent network
+and file-access restrictions. If the required browser controls are unavailable, defer rendering.
 
-## 5. Platforms
+## Scientific checks and limitations
 
-- Nothing in the bundle depends on one Antigravity surface: it is a skill plus local Node.js scripts, with no
-  MCP server, daemon or login.
-- `lib.mjs` handles browser discovery and settings paths on macOS, Linux and Windows. Poppler is needed only
-  for PDF input.
-- **Tested:** `node evals/run.mjs` runs 45 offline tests (no API keys) on the author's own fixtures. They cover
-  every evidence rule, figure hashes and PDF extraction, exact print sizes, overflow, squeezed figures, styles,
-  verdicts, and that rendering sends no request to a web server. GitHub Actions runs them on Ubuntu with
-  Chromium and Poppler on every push ([workflow](.github/workflows/ci.yml)).
-- **Not yet recorded:** end-to-end runs on each Antigravity surface (Desktop, CLI, IDE extensions), and the test
-  suite on macOS and Windows.
+[The full report](plugins/academic-poster/skills/academic-poster/scripts/health.mjs) separates verification
+coverage (which checks ran) from quality score (how the measured output scored). A failed check counts as
+executed. Neither metric measures scientific truth.
 
-## 6. Content and brand
+| Area | Automated check | Researcher review |
+| --- | --- | --- |
+| **Evidence** | Compares tracked values and supporting quotations with source text, checks a specified table cell when supplied, and recomputes derived values. Matching is exact on digits, sign, exponent, percent sign, comparison sign and a unit word that follows: `0.9501` does not match `0.95`, `−5.2` does not match `5.2`, `10/30` does not match `0/30`, `n = 300` does not match `n = 30`. Rounding is accepted only when the record declares it. Items a script cannot judge are listed under `humanReview`. | Confirm units, signs, denominators, comparisons and interpretation. A matching quotation shows where a number came from, not that the sentence built on it is right. |
+| **Numeric coverage** | Flags recognised untracked findings. [Evidence rules](plugins/academic-poster/skills/academic-poster/references/evidence.md) exclude marked non-findings and some labels, names and years. | Review exclusions and numbers embedded in figures. |
+| **Qualifiers** | Looks for recorded qualifiers near their claims. | Check that all relevant conditions and uncertainty were recorded. |
+| **Figures** | Compares listed images with recorded SHA-256 digests. PDF crops also carry page and crop coordinates. | Review the crop, labels, provenance, permissions and underlying data. A digest only establishes consistency with a recorded file. |
+| **Layout and printing** | Measures overflow, overlap and squeezed figures in the browser. Reads back the page size of the exported PDF and confirms by SHA-256 that it is the file the render reported and that the poster has not changed since. The report gives the stages `HTML_VALIDATED`, `PDF_EXPORTED` and `PDF_VERIFIED`. | Inspect readability, missing content, venue rules, bleed and printer requirements. |
 
-- The repository contains no university crests, conference logos, Google or Antigravity logos, or third-party
-  papers. The name Antigravity appears only to say what the plugin is made for.
-- The skill never fetches or draws a university or conference logo, and never guesses an institution's colour
-  from author affiliations (`SKILL.md`, `references/inputs.md`). Logos are used only when the person supplies
-  them. See [TERMS.md](TERMS.md) for content responsibility.
-- Independent open-source project; not made, sponsored or endorsed by Google, Antigravity, or any university or
-  conference.
+Claim states are Verified, Derived, Unverified, Conflicting and User-modified. Re-run the checks after editing.
+A Verified label refers to the implemented evidence checks only.
 
-## 7. Reporting a security issue
+A failed check requires repair. An unavailable check is marked `NOT_VERIFIED` and prevents full sign-off. A
+`PRINT_READY` verdict requires every check to pass or raise advice only, complete coverage, settled claims and
+a verified exported PDF. It describes that PDF and no other.
+The author still reviews the poster before printing. With `--round` supplied, the renderer refuses a fourth
+repair round.
 
-Please open an issue at https://github.com/dekunsun/academic-poster-antigravity/issues. Do not include exploit
-details in a public issue; ask for a private channel and one will be arranged.
+## Validation and test coverage
+
+The published results below apply to the identified revision. CLI validation checks the plugin package. The
+regression suite exercises helper behaviour. Neither establishes Marketplace approval or end-to-end performance
+in every Antigravity client.
+
+| Check | Evidence and scope |
+| --- | --- |
+| **Plugin validation** | The maintainer reports no findings with `agy plugin validate --strict` using agy 1.5.31 and 1.6.1. Re-run against each release candidate. |
+| **Automated regression, 1.0.0** | Ubuntu CI [run 50407577364](https://github.com/dekunsun/academic-poster-antigravity/actions/runs/50407577364) at `7ee2a6c`, version 1.0.0, recorded 45 passed, 0 failed, 0 skipped with Node.js 22, Chromium and Poppler. |
+| **Automated regression, 1.0.1** | Version 1.0.1 has 80 tests. See the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) for the result at each commit. The added tests cover: a 21-case table of near-miss numbers; source files outside the sources folder, through a sibling folder and through a symbolic link; a failed or dry run leaving existing files untouched, and the backup of a file the plugin did not write; refusal of active content, the injected-script test and the local-server request test; the exported-PDF stages; the single-file poster opened alone in an empty folder, edited, saved and reopened; and an install from the plugin folder alone. |
+| **Mutation checks** | For the main controls (untraced numbers, the source-folder boundary, displayed-value matching, request blocking, the Content Security Policy), the maintainer removed the control and confirmed that the matching test then fails. |
+| **Clean install** | A test copies only the plugin folder to an empty location, builds a poster there from material with no paper, and confirms that no output contains a path from the development machine. |
+| **Worked example** | [examples/bioevidencebench](examples/bioevidencebench/) holds a poster with its sources, evidence records, PDF and reports. A test re-checks it on every run. |
+| **Platform coverage** | End-to-end runs across Antigravity Desktop, CLI and IDE extensions, and full macOS and Windows test results, are not documented here. |
+
+## Reproduce the checks
+
+Run from a trusted clone of the repository. Record the commit, tool versions and test totals. The
+[CI workflow](.github/workflows/ci.yml) runs on pushes to `main` and on pull requests.
+
+```bash
+git rev-parse HEAD
+agy plugin validate --strict --json ./plugins/academic-poster
+```
+
+The following setup downloads test dependencies. It is separate from plugin installation. Install Poppler and
+the required system browser libraries first.
+
+```bash
+(cd evals && npm install && npx playwright install chromium)
+node evals/run.mjs --require-browser --require-poppler --require-sandbox --verbose
+```
+
+The required flags prevent a missing browser, missing PDF tooling or a disabled Chromium sandbox from silently
+reducing coverage. Run as a normal user: as root, Chromium's sandbox cannot start. See the
+[test cases](evals/run.mjs) for the assertions and fixtures.
+
+## Licensing and attribution
+
+The MIT licence covers the plugin software. Third-party content retains its own terms. The
+[fixture inventory](evals/fixtures/README.md) credits a CC BY 3.0 scan detail from the Biodiversity Heritage
+Library via the IMPACT ground-truth set. README pictures and the worked example use the maintainer's own BioEvidenceBench
+materials (MIT) with the same scan detail. The test assets, the example and the README images are outside the
+installable plugin.
+
+The [input guidance](plugins/academic-poster/skills/academic-poster/references/inputs.md) directs the agent to
+use institutional logos only when supplied by the user. Confirm permission before publishing figures, logos or
+text. See [Terms of use](TERMS.md).
+
+Academic Poster is an independent project. Google, Antigravity, universities and conferences do not sponsor or
+endorse it.
+
+## Maintenance and reporting
+
+The [manifest](plugins/academic-poster/plugin.json) identifies the plugin version. The plugin has no
+self-updater. The maintainer moved `v1.0.0` once during initial release preparation and intends to keep
+published tags fixed. Use a commit SHA when reproducing an earlier review.
+
+### Reporting a security concern
+
+Until a dedicated private reporting channel is available, open a GitHub issue titled
+`Private security contact requested`. The issue is public. Include only the affected version and a request for
+a private channel. Wait for the maintainer to arrange private follow-up before sharing details.
+
+Do not post proof-of-concept files, unpublished research, credentials, source excerpts or sensitive logs in a
+public issue. For ordinary bugs, use a minimal synthetic example.

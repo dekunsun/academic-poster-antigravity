@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fert1kLohLghXwRDj586lg1KXQPuU9eoJQ+x8coJVLQ='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -556,7 +557,11 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
           const mid = +((lo + hi) / 2).toFixed(3);
           body.style.setProperty("--scale", String(mid));
           const t = searchGrid(4);
-          if (t.over === 0 && t.wastePct <= before.wastePct + 25 && t.collapsed <= base.collapsed && t.figurePct >= 0.92 * base.figurePct) lo = mid; else hi = mid;
+          // Figures keep their room: total area within 8%, unless every main figure is already tall (over 26%
+          // of the page height, as on wide boards), where larger type serves the page better.
+          const main = t.figures.filter((f) => f.hPct > 9.5);
+          const tallEnough = main.length > 0 && main.every((f) => f.hPct >= 26);
+          if (t.over === 0 && t.wastePct <= before.wastePct + 25 && t.collapsed <= base.collapsed && (t.figurePct >= 0.92 * base.figurePct || tallEnough)) lo = mid; else hi = mid;
         }
         body.style.setProperty("--scale", String(lo));
         m = searchGrid();

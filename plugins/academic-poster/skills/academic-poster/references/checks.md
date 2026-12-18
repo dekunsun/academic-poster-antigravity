@@ -19,7 +19,8 @@ Every check ends in one of four states:
 | `images` | `render.mjs` | An image fails to load |
 | `figure-size` | `render.mjs` | A figure is drawn under 3% of the page height (advice under 8%, or when paper lettering would print under about 12 pt) |
 | `figure-provenance` | `figures.mjs --check` | An image's SHA-256 differs from `figures.json`, or a paper-derived image is not listed |
-| `print-size` | `render.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance |
+| `print-size` | `render.mjs`, `health.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance. In `health.mjs` it passes only for the PDF that `render.mjs` exported, matched by SHA-256, while the poster is unchanged since; otherwise `NOT_VERIFIED` |
+| `active-content` | `render.mjs` | The poster holds a script other than the plugin's own, an inline event handler, a `javascript:` link, a frame, an embedded object, a form, a page refresh or a web link in its head. Nothing is rendered |
 | `fonts` | `render.mjs` | A character on the poster has no font |
 
 ## Advice
@@ -54,8 +55,9 @@ Every check ends in one of four states:
 | print size | 6 |
 | fonts | 4 |
 | whitespace, alignment | 4 + 4 |
-| density | 6 |
-| type | 8 |
+| active content | 4 |
+| density | 4 |
+| type | 6 |
 | contrast | 10 |
 | key finding | 4 |
 | figures, colours, resolution | 1.5 + 1 + 1.5 |
@@ -66,9 +68,13 @@ A high score with low coverage is not a verified poster; the report says so on i
 
 | Verdict | When |
 |---|---|
-| `PRINT_READY` | No `FAIL`; coverage 100%; no claim Unverified, Conflicting or User-modified |
+| `PRINT_READY` | No `FAIL`; coverage 100%; no claim Unverified, Conflicting or User-modified. It describes the exported PDF named in the report, and no other file |
 | `DRAFT` | No `FAIL`, but some check was `NOT_VERIFIED` or some claim is not settled |
 | `NEEDS_REPAIR` | At least one `FAIL` |
+
+The report also gives three stages: `HTML_VALIDATED` (the page checks ran and none failed), `PDF_EXPORTED`
+(`render.mjs` wrote a PDF for this poster) and `PDF_VERIFIED` (that PDF is unchanged and its page size is
+right).
 
 ## Repair rounds
 

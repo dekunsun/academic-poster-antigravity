@@ -1,13 +1,16 @@
 # Academic Poster
 
 **Academic Poster** is an open-source Antigravity plugin that helps researchers turn papers, drafts, figures and
-work-in-progress research into editable, print-ready academic posters, with every number checked against its
-source.
+work-in-progress research into editable, print-ready academic posters.
+
+[Installation](#install) · [Security & Privacy](SECURITY.md) · [License](LICENSE)
+
+Skills-only · MIT licensed · No additional API keys · No MCP servers
 
 Researchers often work with unpublished results, preliminary findings and materials that cannot be shared
-publicly. The plugin's scripts run on your own machine and make no network requests, and the poster is a single
-HTML file you can open and edit offline. (Whatever you share in a conversation is still seen by the agent's
-model; see [PRIVACY.md](PRIVACY.md).)
+publicly. The plugin's scripts run on your own machine. Rendering blocks web requests, and the poster is an
+HTML file you can open and edit offline. Whatever you share in a conversation is still seen by the agent's
+model; see [PRIVACY.md](PRIVACY.md).
 
 By Dekun Sun.
 
@@ -22,18 +25,19 @@ By Dekun Sun.
 /academic-poster Build an A1 poster from this repo's README, results/ and figures/
 ```
 
-![Eight clean looks of the same checked BioEvidenceBench poster](docs/images/looks.png)
+![Eight looks of the same checked BioEvidenceBench poster](docs/images/looks.png)
 
-<sub>Eight looks of the author's own BioEvidenceBench poster (A1 portrait, 19 source-checked numbers, 4 figures at 150+ ppi, 3.8% empty space). One command builds a dozen styles, palettes and grids of the same checked content; pick one by letter.</sub>
+<sub>Eight looks of the author's own BioEvidenceBench poster (A1 portrait, 34 numbers traced to the source). One command builds styles, palettes and grids of the same checked content; pick one by letter. The poster, its sources and its reports are in [examples/bioevidencebench](examples/bioevidencebench/).</sub>
 
-**How it works:** ask for the board size and colour first → check every number and figure against your source files → show three narrative drafts and up to a dozen looks side by side → export an exact-size PDF alongside one editable HTML file.
+**How it works:** ask for the board size and colour first → trace numbers and figures back to your source files → show three narrative drafts and up to a dozen looks side by side → export an exact-size PDF alongside an editable HTML file.
 
 ## What it fixes
 
-**1. Numbers that drift from the paper.** Every number on the poster has a record in `claims.json` with an
-exact quote, and a script checks the quote against the source file. A number with no record is blocked.
+**1. Numbers that drift from the paper.** The plugin traces numerical findings back to source files and flags
+missing or inconsistent evidence. Where a script cannot judge, the report lists the item for the author to
+confirm.
 
-![Every number traced to its source](docs/images/numbers.png)
+![Numbers traced to their sources](docs/images/numbers.png)
 
 **2. Figures with no provenance.** Figures come from the work itself (LaTeX, PDF or workspace files) at print
 resolution, each recorded with its source, page, crop box and SHA-256.
@@ -57,23 +61,13 @@ boards (with optional `--bleed 3mm`) and printed at its exact physical size.
 
 ## Stays editable in any browser
 
-The delivered `poster.html` is one self-contained file with a screen-only toolbar: edit text inline, swap
-panels, drag yellow dividers, switch presets or styles, pick a colour (keeping 4.5:1 title contrast), undo,
-save and print. If you edit a traced number by hand, it is underlined and flagged until `claims.mjs`
-re-verifies it against the source.
+The delivered `poster.html` carries a screen-only toolbar: edit text inline, swap panels, drag the yellow
+dividers, switch presets or styles, pick a colour (keeping 4.5:1 title contrast), undo, save and print. It
+needs only its `fig/` folder beside it; `--portable` also writes a single file with the images inside. If you
+edit a traced number by hand, it is underlined and reported as user-modified. Update its record and run
+`claims.mjs --accept-edits`: the mark clears only when the new value agrees with the source.
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
-
-## How it compares
-
-| | Manual slides / LaTeX | Direct image generation | Multi-agent `.pptx` pipelines | **Academic Poster (`/academic-poster`)** |
-| :--- | :--- | :--- | :--- | :--- |
-| **Works before a paper exists** | Manual re-layout | May invent results | Finished `paper.pdf` only | **Paper PDF, LaTeX, abstract or repo** |
-| **Numbers checked against sources** | Manual proofreading | Garbled or fabricated text | Summarised without quote checks | **`claims.json` exact-quote verification** |
-| **Figures & provenance** | Manual crops | AI-synthesised plots | Auto-cropped; external logo search | **Source files / crops with SHA-256** |
-| **Boards over 56 in & print size** | Slides cap at 56 in; LaTeX overflows silently | Low print sharpness | Bound to `.pptx` canvas | **Any board size, exact PDF + bleed** |
-| **Editing after generation** | Co-authors may not know LaTeX | Not editable | Requires Office or LibreOffice | **One offline HTML file with toolbar** |
-| **Setup, keys & network** | Heavy local toolchain | Hosted model | Python, Docker, LibreOffice, API keys | **Node 18+, zero npm deps, no network** |
 
 ## Install
 
@@ -85,23 +79,35 @@ cd academic-poster-antigravity
 agy plugin install ./plugins/academic-poster
 ```
 
-Then type `/academic-poster` in any session. The scripts need Node 18 or later. PDF export and the layout
-checks need Playwright, or a Chrome, Chromium or Edge on your machine; Poppler is needed only for PDF inputs.
+Then type `/academic-poster` in any session.
+
+### Prerequisites
+
+| Need | For |
+|---|---|
+| Node.js 18 or later | Every script. No npm packages are installed by the plugin. |
+| Playwright with Chromium | Layout checks, the PDF and the preview. Without it the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
+| Poppler (`pdftotext`, `pdftocairo`, `pdfinfo`) | Reading PDF inputs and checking the exported PDF's page size. |
+
+No additional API keys, accounts or developer-operated services.
 
 ## Repository
 
 | Path | Contents |
 |---|---|
 | `plugins/academic-poster/` | The plugin: the only part that is installed |
+| `examples/bioevidencebench/` | A poster built with the plugin, with its sources, evidence records and reports |
+| `evals/` | The offline test suite and its fixtures; run on every push by [CI](.github/workflows/ci.yml) |
+| `docs/images/` | The pictures on this page |
 
-**Status:** early version. Coming next: an offline test suite with CI (`evals/`), demonstration posters built
-with the plugin from the author's public projects (`examples/`), and the evaluation plan (`docs/`).
+**Status:** version 1.0.1. The test suite runs on Ubuntu with Node.js 22, Chromium and Poppler. End-to-end
+runs across Antigravity clients, and macOS and Windows test results, are not yet documented.
 
 ## Security, privacy and terms
 
 - **Security:** what runs, what it reads and writes, network, untrusted input, and what the checks guarantee.
   See [SECURITY.md](SECURITY.md).
-- **Privacy:** the plugin makes no network requests and collects no data. See [PRIVACY.md](PRIVACY.md) and
+- **Privacy:** the plugin collects no data and has no backend; rendering blocks web requests. See [PRIVACY.md](PRIVACY.md) and
   [TERMS.md](TERMS.md).
 - **Independence:** Academic Poster is an independent project. It is not made, sponsored or endorsed by Google
   or Antigravity.
