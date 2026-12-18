@@ -116,6 +116,16 @@ node "$SKILL_DIR/scripts/drafts.mjs" drafts/a.html drafts/b.html drafts/c.html -
 
 The person picks one by letter.
 
+**Then offer looks.** Once the content is settled and `claims.mjs` passes, show many looks of the same poster
+(styles, palettes and grids; never different content):
+
+```bash
+node "$SKILL_DIR/scripts/variants.mjs" poster.html --count 12
+node "$SKILL_DIR/scripts/variants.mjs" pick poster.html <letter>
+```
+
+Looks that do not fit are dropped before the person sees them. Show `variants/index.png` and let them choose.
+
 ### 4. Render and check
 
 ```bash

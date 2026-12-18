@@ -32,7 +32,8 @@ its source.
   - rows and columns set for the least empty space;
   - a PDF at the board's exact size (A0, A1, `48x36in`, `140x90cm`, …), with optional print bleed.
 - **Looks like your work, not a template.** Six styles (classic, editorial, bold, minimal, scholarly, split),
-  named palettes or your lab's own colour, and an optional research-question line across the top.
+  named palettes or your lab's own colour, and an optional research-question line across the top. One
+  command shows a dozen looks of the same checked poster side by side; pick one by letter.
 - **Stays editable.** The poster is one HTML file with its own toolbar: edit text, swap panels, drag
   dividers, change the colour, undo, save. Then check again.
 - **Reports honestly.** A quality score and a verification coverage figure, always separately. The poster is

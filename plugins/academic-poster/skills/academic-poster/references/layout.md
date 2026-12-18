@@ -122,6 +122,15 @@ whenever its title is a claim ("Better OCR was not enough"), or a preset may pro
   number in it unless that number has a claim.
 - No style changes the content, and all of them pass the same checks.
 
+## Many looks at once
+
+`variants.mjs poster.html --count 12` renders about twice as many combinations of style, palette and grid as
+asked, drops those that fail a hard layout gate, ranks the rest (small figures and empty space count most
+against a look), and shows the best, round-robin by style, lettered in `variants/index.html` and `index.png`.
+`--keep-grid` changes only style and palette; `--colour "#hex"` puts the person's own colour first.
+`variants.mjs pick poster.html C` applies look C and keeps the previous file as `poster.before-C.html`; then
+render with `--layout keep` and run `health.mjs` again.
+
 ## Drafts
 
 - Make each of the three drafts from a **different preset, a different style and a different opening panel**.
