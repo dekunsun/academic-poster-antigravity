@@ -585,8 +585,9 @@ test("variants: looks are made; unrelated files in --out survive; pick removes t
 }, ["browser"]);
 test("variants: no look is shown with a panel left part empty when fuller looks exist", () => {
   const d = workdir();
-  const r = run("variants.mjs", [join(d, "poster.html"), "--count", "8", "--json"]);
-  eq(r.code, 0, "exit code"); ok(r.json.looks.length >= 6, `only ${r.json.looks.length} looks`);
+  // Four of the sixteen candidates: there are always enough full ones to choose from, whatever the fonts.
+  const r = run("variants.mjs", [join(d, "poster.html"), "--count", "4", "--json"]);
+  eq(r.code, 0, "exit code"); eq(r.json.looks.length, 4, "looks");
   for (const k of r.json.looks) ok(typeof k.hole === "number" && k.hole <= 2, `look ${k.letter} (${k.style}, ${k.preset}) leaves ${k.hole}% of the page blank inside one panel`);
 }, ["browser"]);
 test("toolbar: the Check dialog shows text as written and never parses it as HTML", async () => {

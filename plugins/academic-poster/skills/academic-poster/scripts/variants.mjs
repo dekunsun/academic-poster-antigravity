@@ -126,16 +126,20 @@ for (const o of ok) { const k = plan[o.i].style; if (!byStyle.has(k)) byStyle.se
 // Within a style, prefer a grid not shown yet, so the looks differ in layout as well as colour and type.
 const gridOf = (o) => (o.r.rep.skeleton || "").split("|")[0];
 const gridsSeen = new Map();
-while (chosen.length < count && [...byStyle.values()].some((l) => l.length)) for (const l of byStyle.values()) {
-  if (!l.length || chosen.length >= count) continue;
-  // Only a clean look (no small figures, no empty space) earns its place by being a new grid.
-  const clean = (o) => !o.advice.includes("figure-size") && !o.advice.includes("whitespace") && o.hole <= HOLE_MAX;
-  let k = l.findIndex((o) => clean(o) && !gridsSeen.has(gridOf(o)));
-  if (k < 0) k = l.findIndex(clean);
-  if (k < 0) k = l.reduce((bi, o, i) => (gridsSeen.get(gridOf(o)) < gridsSeen.get(gridOf(l[bi])) ? i : bi), 0);
-  const [o] = l.splice(k, 1);
-  gridsSeen.set(gridOf(o), (gridsSeen.get(gridOf(o)) || 0) + 1);
-  chosen.push(o);
+// Only a clean look (no small figures, no empty space, no part-empty panel) earns its place by being a new
+// grid. Clean looks from every style are used up first; the rest fill in only if there are too few.
+const clean = (o) => !o.advice.includes("figure-size") && !o.advice.includes("whitespace") && o.hole <= HOLE_MAX;
+for (const pass of ["clean", "rest"]) {
+  const left = (l) => l.filter((o) => (pass === "clean" ? clean(o) : true));
+  while (chosen.length < count && [...byStyle.values()].some((l) => left(l).length)) for (const l of byStyle.values()) {
+    const c = left(l);
+    if (!c.length || chosen.length >= count) continue;
+    let o = c.find((x) => !gridsSeen.has(gridOf(x)));
+    if (!o) o = c.reduce((best, x) => ((gridsSeen.get(gridOf(x)) || 0) < (gridsSeen.get(gridOf(best)) || 0) ? x : best), c[0]);
+    l.splice(l.indexOf(o), 1);
+    gridsSeen.set(gridOf(o), (gridsSeen.get(gridOf(o)) || 0) + 1);
+    chosen.push(o);
+  }
 }
 const unused = ok.filter((o) => !chosen.includes(o));
 for (const o of unused) { rmSync(tmpNames[o.i], { force: true }); rmSync(join(outDir, `look-${process.pid}-${o.i + 1}-preview.png`), { force: true }); }
