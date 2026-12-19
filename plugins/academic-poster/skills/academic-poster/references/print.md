@@ -25,8 +25,13 @@
 
 ## Browser
 
-- `render.mjs` renders with Playwright and Chromium, with web requests blocked and, where the system allows
-  it, Chromium's sandbox on. `--chrome <path>` makes Playwright drive another Chrome, Chromium or Edge.
+- `render.mjs` renders with Playwright and Chromium, with web requests blocked and Chromium's sandbox on.
+  `--chrome <path>` makes Playwright drive another Chrome, Chromium or Edge.
+- **If the sandbox cannot start** (the process is root, or the system refuses it), nothing is rendered: same
+  result as having no browser. The person can run as a normal user, or point `--chrome` at a browser installed
+  from their system's packages. Only the person may decide to render without the sandbox, by setting
+  `ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1` in an environment that is already isolated; the report then records
+  `browserSandbox: false`. Never set it for them.
 - **Without Playwright:**
   - nothing is rendered and no existing file is changed;
   - every measured check is reported **NOT VERIFIED**;
@@ -52,8 +57,14 @@
 
 ## Files
 
-- `render.mjs` changes nothing until the render has succeeded. Then it updates the poster's layout, and puts
-  `<name>.pdf`, `<name>-preview.png` and `<name>-report.json` beside it (or in `--out`).
+- `render.mjs` changes nothing until the render is done and its checks have passed. Then it updates the
+  poster's layout, and puts `<name>.pdf`, `<name>-preview.png` and `<name>-report.json` beside it (or in
+  `--out`).
+- **When a check fails**, those files are left as they were. The failed version is saved as
+  `<name>-draft.pdf`, `<name>-draft-preview.png`, `<name>-draft-report.json` and, if the layout changed,
+  `<name>-draft.html`. Look at the draft preview, repair `<name>.html`, and render again; a run that passes
+  removes the drafts.
+- With `--out <folder>`, tell `health.mjs` where the report is: `--report <folder>/<name>-report.json`.
 - A file with one of those names that it did not write itself is kept as `<name>.pdf.bak` first.
 - `--dry-run` checks only: no file is changed or written.
 - `--portable` also writes `<name>-portable.html`, one file with its images embedded, for sending or

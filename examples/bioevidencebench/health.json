@@ -8,7 +8,7 @@
   },
   "deliverable": {
     "pdf": "poster.pdf",
-    "sha256": "37d9c6df4ad7649d1be47bb14b20af294fd97ca9f05055b5b2a26f1e1f1a104b"
+    "sha256": "3bef43a4bff58b7612e202d3e0e7d1b305677fb5b7ac9f632f4b145f1f8313ec"
   },
   "qualityScore": 92,
   "coverage": 1,
@@ -122,9 +122,28 @@
       "detail": "under 150 ppi at print size: fig/hook-scan-grey.png 81 ppi, fig/f1-by-text.png 124 ppi, fig/names-vs-f1.png 129 ppi, fig/link-recall.png 124 ppi"
     }
   ],
+  "optional": {
+    "qr": {
+      "id": "qr",
+      "state": "NOT_VERIFIED",
+      "detail": "QR codes not decoded: npm i jsqr pngjs beside the poster to decode them"
+    }
+  },
   "qr": {
     "id": "qr",
     "state": "NOT_VERIFIED",
     "detail": "QR codes not decoded: npm i jsqr pngjs beside the poster to decode them"
+  },
+  "run": {
+    "browserSandbox": true,
+    "exportedWithSandbox": true
+  },
+  "summary": {
+    "requiredChecks": "18/18",
+    "numericEvidence": "34/34",
+    "figureProvenance": "PASS",
+    "pdfDimensions": "verified",
+    "qrDecoding": "not verified",
+    "browserSandbox": "on"
   }
 }

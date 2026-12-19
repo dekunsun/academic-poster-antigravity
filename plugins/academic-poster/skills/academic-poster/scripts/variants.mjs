@@ -86,7 +86,7 @@ const baseTag = `<base href="${back ? back + "/" : "./"}" data-variant-base>`;
 const withBase = source.replace(/<head>/i, (h) => `${h}\n${baseTag}`);
 
 const runRender = (file, look) => new Promise((done) => {
-  const a = [join(SCRIPT_DIR, "render.mjs"), file, "--style", look.style, "--palette", look.palette, "--no-pdf", "--json", "--out", outDir];
+  const a = [join(SCRIPT_DIR, "render.mjs"), file, "--style", look.style, "--palette", look.palette, "--no-pdf", "--draft", "--json", "--out", outDir];
   if (look.preset) a.push("--preset", look.preset);
   if (args.get("chrome")) a.push("--chrome", args.get("chrome"));
   const child = spawn(process.execPath, a, { stdio: ["ignore", "pipe", "pipe"] });
@@ -171,11 +171,13 @@ const indexHtml = join(outDir, "index.html"), indexPng = join(outDir, "index.png
 writeFileSync(indexHtml, html);
 const pw = loadPlaywright([dirname(poster)]);
 if (pw && kept.length) {
-  const browser = await launchBrowser(pw, args.get("chrome"));
-  const page = await offline(await browser.newPage({ viewport: { width: cols * 480 + 60, height: 900 }, deviceScaleFactor: 1 }));
-  await page.goto("file://" + indexHtml, { waitUntil: "load" });
-  await page.screenshot({ path: indexPng, fullPage: true });
-  await browser.close();
+  try {
+    const browser = await launchBrowser(pw, args.get("chrome"));
+    const page = await offline(await browser.newPage({ viewport: { width: cols * 480 + 60, height: 900 }, deviceScaleFactor: 1 }));
+    await page.goto("file://" + indexHtml, { waitUntil: "load" });
+    await page.screenshot({ path: indexPng, fullPage: true });
+    await browser.close();
+  } catch (e) { if (!e.launch) throw e; console.error(e.message); }
 }
 
 writeFileSync(manifestFile, JSON.stringify({ files: ["variants.json", "index.html", ...(existsSync(indexPng) ? ["index.png"] : []), ...kept.flatMap((k) => [`${k.letter}.html`, ...(k.preview ? [`${k.letter}.png`] : [])])] }, null, 2));

@@ -1,31 +1,30 @@
-# Academic Poster
+# <img src="plugins/academic-poster/assets/icon.png" width="36" height="36" align="absmiddle" alt=""> Academic Poster
 
-**Academic Poster** is an open-source Antigravity plugin that helps researchers turn papers, drafts, figures and
-work-in-progress research into editable, print-ready academic posters.
+Turn papers, drafts, figures, and research in progress into editable, print-ready academic posters.
 
-[Installation](#install) · [Security & Privacy](SECURITY.md) · [License](LICENSE)
+Researchers often work with unpublished results, preliminary findings, and materials that cannot be shared
+publicly. This open-source Antigravity plugin supports local rendering, source traceability, and offline
+editing, with no additional API keys or hosted backend.
 
-Skills-only · MIT licensed · No additional API keys · No MCP servers
-
-Researchers often work with unpublished results, preliminary findings and materials that cannot be shared
-publicly. The plugin's scripts run on your own machine. Rendering blocks web requests, and the poster is an
-HTML file you can open and edit offline. Whatever you share in a conversation is still seen by the agent's
-model; see [PRIVACY.md](PRIVACY.md).
-
-```text
-# 1. From a paper PDF, formatted for a venue board
-/academic-poster Make a NeurIPS 140x90cm poster from paper.pdf
-
-# 2. From a LaTeX or Overleaf folder, with print bleed
-/academic-poster Build a 48x36in poster from ./overleaf-src with 3mm bleed
-
-# 3. Before a paper exists: straight from a research repository
-/academic-poster Build an A1 poster from this repo's README, results/ and figures/
-```
+[Installation](#install) · [Examples](examples/bioevidencebench/) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [MIT License](LICENSE)
 
 ![Eight looks of the same checked BioEvidenceBench poster](docs/images/looks.png)
 
 <sub>Eight looks of the author's own BioEvidenceBench poster (A1 portrait, 34 numbers traced to the source). One command builds styles, palettes and grids of the same checked content; pick one by letter. The poster, its sources and its reports are in [examples/bioevidencebench](examples/bioevidencebench/).</sub>
+
+```text
+# From research in progress
+/academic-poster Build an A1 poster from this repo's README, results/ and figures/
+
+# From a paper
+/academic-poster Make a NeurIPS 2026 poster from paper.pdf
+
+# From a LaTeX project
+/academic-poster Build a 48x36in poster from ./overleaf-src with 3mm bleed
+```
+
+Local rendering does not make the whole session offline: whatever you share in a conversation is still seen by
+the agent's model. See [PRIVACY.md](PRIVACY.md).
 
 **How it works:** ask for the board size and colour first → trace numbers and figures back to your source files → show three narrative drafts and up to a dozen looks side by side → export an exact-size PDF alongside an editable HTML file.
 
@@ -48,7 +47,8 @@ browser, and the PDF is read back to check its exact page size.
 ![Laid out and measured in a real browser](docs/images/layout.png)
 
 **4. "Looks done" without being checked.** Quality and verification coverage are always reported apart; a
-check that could not run is never counted as a pass.
+check that could not run is never counted as a pass. Optional checks, such as decoding the QR code, are listed on their own and do
+not count towards coverage.
 
 ![Honest about what was checked](docs/images/verdict.png)
 
@@ -84,8 +84,8 @@ Then type `/academic-poster` in any session.
 | Need | For |
 |---|---|
 | Node.js 18 or later | Every script. No npm packages are installed by the plugin. |
-| Playwright with Chromium | Layout checks, the PDF and the preview. Without it the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
-| Poppler (`pdftotext`, `pdftocairo`, `pdfinfo`) | Reading PDF inputs and checking the exported PDF's page size. |
+| Playwright with Chromium | Layout checks, the PDF and the preview, with Chromium's sandbox on. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
+| Poppler (`pdftotext`, `pdftoppm`, `pdftocairo`) | Reading PDF inputs: text, page images and figure crops. Not needed when the input is LaTeX, text or image files. |
 
 No additional API keys, accounts or developer-operated services.
 

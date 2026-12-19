@@ -27,6 +27,9 @@ options:
   --out <dir>           where the PDF, preview and report go (default: next to the poster)
   --portable            also write <name>-portable.html: one file with its images embedded, to send or archive
   --dry-run             check only: change no file and write no PDF, preview or report
+  --draft               a working draft: write the usual file names even when a check fails
+                        (without it, a failed version is saved under "-draft" names and the files
+                        that were there are left as they were)
   --no-pdf, --no-png    skip an output
   --chrome <path>       a Chrome, Chromium or Edge binary for Playwright to drive, instead of its own
   --json                print the report as JSON
@@ -126,7 +129,7 @@ const scriptChanged = upgraded !== source;
 async function withPlaywright(pw) {
   let browser;
   try { browser = await launchBrowser(pw, args.get("chrome")); }
-  catch (e) { const err = new Error(String(e.message).split("\n")[0]); err.launch = true; throw err; }
+  catch (e) { const err = new Error(String(e.message).split("\n")[0]); err.launch = true; err.sandbox = !!e.sandbox; throw err; }
   try {
     sandboxed = browser.sandboxed;
     const page = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] } }));
@@ -232,7 +235,7 @@ const pw = args.has("no-playwright") || active.length ? null : loadPlaywright([d
 let browserNote = null;
 if (pw) {
   try { await withPlaywright(pw); engine = "playwright"; }
-  catch (e) { if (!e.launch) { console.error(e.message); process.exit(2); } browserNote = `Playwright could not start Chromium: ${e.message}`; }
+  catch (e) { if (!e.launch) { console.error(e.message); process.exit(2); } browserNote = e.sandbox ? e.message : `Playwright could not start Chromium: ${e.message}`; }
 }
 
 /* ---------- Checks ---------- */
@@ -302,10 +305,16 @@ notVerified("evidence", "numbers are checked against their sources by claims.mjs
 add("active-content", active.length ? "FAIL" : "PASS", active.length ? `not rendered: the file contains ${active.join(", ")}. A poster may run only the plugin's own script; remove the rest` : "no scripts, handlers, frames or forms besides the plugin's own script");
 
 /* ---------- Put the results in place ---------- */
-// Only now, with the render done, are existing files replaced. A file this plugin wrote before (its hash is in
-// the last report) is replaced; any other file with the same name is kept as a .bak copy first.
-const previous = (() => { try { return JSON.parse(readFileSync(reportPath, "utf8")); } catch { return null; } })();
-const ours = new Set(Object.values(previous?.outputs || {}).map((o) => o?.sha256).filter(Boolean));
+// Only now are files written, and which files depends on the checks. When every hard gate this script owns
+// passed, the poster, PDF and preview are replaced. When one failed, the files that were there are left as they
+// were, and this failed version is saved beside them under "-draft" names, so a good version is never replaced
+// by a failed one. --draft (used for galleries of working drafts) writes the usual names either way.
+// A file this plugin wrote before (its hash is in its last report) is replaced; any other file with the same
+// name is kept as a .bak copy first.
+const draftReportPath = join(outDir, `${stem}-draft-report.json`);
+const readReport = (p) => { try { return JSON.parse(readFileSync(p, "utf8")); } catch { return null; } };
+const previous = readReport(reportPath), previousDraft = readReport(draftReportPath);
+const ours = new Set([previous, previousDraft].flatMap((r) => Object.values(r?.outputs || {})).map((o) => o?.sha256).filter(Boolean));
 const backups = [], outputs = {};
 function place(from, to, key) {
   if (!existsSync(from)) return;
@@ -316,30 +325,46 @@ function place(from, to, key) {
   copyFileSync(from, to);
   outputs[key] = { path: to, sha256: sha256File(to) };
 }
-if (!dryRun && facts) {
-  if (newHtml !== null) { writeFileSync(htmlPath, newHtml); wrote = true; }
-  if (!args.has("no-pdf")) place(wPdf, pdfPath, "pdf");
-  if (!args.has("no-png")) place(wPng, pngPath, "preview");
-  if (args.has("portable")) {
-    // One file that opens anywhere: every local image becomes a data: URL. The checked poster stays the
-    // poster.html beside its fig/ folder; this copy is for sending and archiving.
-    const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
-    const missing = [];
-    const html = readFileSync(htmlPath, "utf8").replace(/(<img\b[^>]*?\bsrc=")([^"]+)(")/gi, (all, a, src, z) => {
-      if (/^(data:|https?:|blob:)/i.test(src)) return all;
-      const file = resolve(dirname(htmlPath), decodeURIComponent(src)), mime = MIME[extname(file).toLowerCase()];
-      if (!mime || !existsSync(file)) { missing.push(src); return all; }
-      return `${a}data:${mime};base64,${readFileSync(file).toString("base64")}${z}`;
-    });
-    const wPortable = join(workDir, `${stem}-portable.html`);
-    writeFileSync(wPortable, html);
-    place(wPortable, join(outDir, `${stem}-portable.html`), "portable");
-    if (missing.length) add("portable", "FAIL", `could not embed: ${missing.join(", ")}`);
-  }
+let wPortable = null;
+if (!dryRun && facts && args.has("portable")) {
+  // One file that opens anywhere: every local image becomes a data: URL. The checked poster stays the
+  // poster.html beside its fig/ folder; this copy is for sending and archiving.
+  const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
+  const missing = [];
+  const html = (newHtml ?? readFileSync(htmlPath, "utf8")).replace(/(<img\b[^>]*?\bsrc=")([^"]+)(")/gi, (all, a, src, z) => {
+    if (/^(data:|https?:|blob:)/i.test(src)) return all;
+    const file = resolve(dirname(htmlPath), decodeURIComponent(src)), mime = MIME[extname(file).toLowerCase()];
+    if (!mime || !existsSync(file)) { missing.push(src); return all; }
+    return `${a}data:${mime};base64,${readFileSync(file).toString("base64")}${z}`;
+  });
+  wPortable = join(workDir, `${stem}-portable.html`);
+  writeFileSync(wPortable, html);
+  if (missing.length) add("portable", "FAIL", `could not embed: ${missing.join(", ")}`);
 }
 
 const failed = checks.filter((c) => c.state === "FAIL");
 const verdict = failed.length ? "NEEDS_REPAIR" : "DRAFT";
+// A failed version goes to "-draft" names unless this run is itself a working draft.
+const asDraft = failed.length > 0 && !args.has("draft");
+const tag = asDraft ? "-draft" : "";
+const writtenReportPath = asDraft ? draftReportPath : reportPath;
+let draftHtml = null;
+if (!dryRun && facts) {
+  if (asDraft) {
+    if (newHtml !== null) { const w = join(workDir, `${stem}-draft.html`); writeFileSync(w, newHtml); place(w, join(dirname(htmlPath), `${stem}-draft.html`), "html"); draftHtml = outputs.html.path; }
+  } else {
+    if (newHtml !== null) { writeFileSync(htmlPath, newHtml); wrote = true; }
+    // The run passed: drafts left by earlier failed runs are stale. Remove the ones this plugin wrote.
+    for (const o of Object.values(previousDraft?.outputs || {})) {
+      const f = o?.path && resolve(dirname(draftReportPath), o.path);
+      if (f && existsSync(f) && sha256File(f) === o.sha256) rmSync(f, { force: true });
+    }
+    if (previousDraft) rmSync(draftReportPath, { force: true });
+  }
+  if (!args.has("no-pdf")) place(wPdf, join(outDir, `${stem}${tag}.pdf`), "pdf");
+  if (!args.has("no-png")) place(wPng, join(outDir, `${stem}${tag}-preview.png`), "preview");
+  if (wPortable) place(wPortable, join(outDir, `${stem}${tag}-portable.html`), "portable");
+}
 const report = {
   verdict,
   note: "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
@@ -350,6 +375,8 @@ const report = {
   layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
   dryRun,
+  // True when a hard gate failed: the files that were there were left alone and this version has "-draft" names.
+  savedAsDraft: asDraft && !dryRun && !!facts,
   skeleton: facts?.skeleton ?? null,
   style: facts?.style ?? null,
   figures: facts ? (facts.figures || []).map((x) => ({ ...x, ppi: facts.images.find((i) => i.src === x.src)?.ppi ?? null })) : null,
@@ -365,9 +392,9 @@ if (round === 3 && failed.length) report.stop = "This was round 3. Stop patching
 // The report file names its files relative to itself, so a shared folder shows no machine paths and still
 // checks out after it is moved.
 if (!dryRun && facts) {
-  const rel = (p) => (p ? relative(dirname(reportPath), p).split("\\").join("/") : p);
+  const rel = (p) => (p ? relative(dirname(writtenReportPath), p).split("\\").join("/") : p);
   const onDisk = { ...report, source: { ...report.source, path: rel(report.source.path) }, outputs: Object.fromEntries(Object.entries(outputs).map(([k, o]) => [k, { ...o, path: rel(o.path) }])), backups: backups.map(rel), files: Object.fromEntries(Object.entries(report.files).map(([k, v]) => [k, rel(v)])) };
-  writeFileSync(reportPath, JSON.stringify(onDisk, null, 2));
+  writeFileSync(writtenReportPath, JSON.stringify(onDisk, null, 2));
 }
 
 if (args.has("json")) console.log(JSON.stringify(report, null, 2));
@@ -377,7 +404,8 @@ else {
   for (const k of ["pdf", "preview"]) if (report.files[k]) console.log(`wrote ${report.files[k]}`);
   if (outputs.portable) console.log(`wrote ${outputs.portable.path}`);
   for (const b of backups) console.log(`kept the file that was there as ${b}`);
+  if (report.savedAsDraft) console.log(`a check failed: ${basename(htmlPath)} and its earlier PDF and preview were left as they were; this version is saved under "-draft" names`);
   printChecks(checks);
-  console.log(`${verdict}${report.stop ? ` · ${report.stop}` : ""}${!dryRun && facts ? ` (report: ${reportPath})` : dryRun ? " (dry run: nothing written)" : ""}`);
+  console.log(`${verdict}${report.stop ? ` · ${report.stop}` : ""}${!dryRun && facts ? ` (report: ${writtenReportPath})` : dryRun ? " (dry run: nothing written)" : ""}`);
 }
 process.exit(!facts ? 3 : failed.length ? 1 : 0);

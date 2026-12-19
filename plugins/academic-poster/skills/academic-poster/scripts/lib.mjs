@@ -153,13 +153,20 @@ export async function offline(page) {
 }
 
 /* ---------- Launching the browser ---------- */
-// Ask for Chromium's own sandbox. Playwright leaves it off by default; as root (containers) Chromium cannot
-// use it, and some Linux systems refuse it, so fall back to Playwright's default rather than fail.
+// Chromium's own sandbox is required. Playwright leaves it off by default, so it is asked for here; when it
+// cannot start (the process is root, or the system refuses it) nothing is rendered. The one way round is for
+// the person to say so themselves: ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1, for an environment that is already
+// isolated, such as a disposable container. The report records which way the browser ran.
+export const SANDBOX_HELP = "Chromium's sandbox could not start, so nothing was rendered. Run as a normal user (not root) on a system that lets Chromium use its sandbox. In an environment that is already isolated, such as a disposable container, set ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1 to render without it; the report will say so.";
 export async function launchBrowser(pw, executablePath) {
   const opts = executablePath ? { executablePath } : {};
-  const asRoot = typeof process.getuid === "function" && process.getuid() === 0;
-  if (!asRoot) {
-    try { const b = await pw.chromium.launch({ ...opts, chromiumSandbox: true }); b.sandboxed = true; return b; } catch {}
+  let first;
+  try { const b = await pw.chromium.launch({ ...opts, chromiumSandbox: true }); b.sandboxed = true; return b; } catch (e) { first = e; }
+  if (process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1") {
+    // Tell a missing or broken browser apart from a refused sandbox: only the second is worth the advice above.
+    const text = String(first?.message || "");
+    const missing = /Executable doesn't exist|ENOENT|EACCES|Failed to launch.*spawn/i.test(text) && !/sandbox|root/i.test(text);
+    const err = new Error(missing ? text.split("\n")[0] : SANDBOX_HELP); err.launch = true; err.sandbox = !missing; throw err;
   }
   const b = await pw.chromium.launch(opts); b.sandboxed = false; return b;
 }

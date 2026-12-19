@@ -16,8 +16,8 @@ plugin's boundaries and verify the key statements independently.
 | **Runtime** | No MCP server, custom agent, hooks, global rules, sidecar or persistent service. Helpers run on demand and exit. |
 | **Accounts and data collection** | No additional account, API key, OAuth client, developer-operated backend or telemetry. Antigravity and its model provider process session inputs under their own terms. |
 | **Dependencies** | Node.js; Playwright with Chromium; Poppler. No additional API keys, accounts or developer-operated services. |
-| **Rendering** | Playwright drives Chromium in the execution environment with web requests blocked. Without a working browser the poster HTML is kept and the result is `NOT_VERIFIED`. The limits are in [browser controls](#browser-controls). |
-| **Existing files** | Outputs are built in a temporary folder and moved into place only after success. A file the plugin did not write is backed up before it is replaced. See [file preservation](#file-preservation). |
+| **Rendering** | Playwright drives Chromium in the execution environment with its sandbox on and web requests blocked. Without a working browser, or when the sandbox cannot start, nothing is rendered, the poster HTML is kept and the result is `NOT_VERIFIED`. The limits are in [browser controls](#browser-controls). |
+| **Existing files** | Outputs are built in a temporary folder and moved into place only when the run and its checks pass. A failed version is saved under separate `-draft` names. A file the plugin did not write is backed up before it is replaced. See [file preservation](#file-preservation). |
 | **Software licence** | [MIT](LICENSE), also [included in the plugin](plugins/academic-poster/LICENSE). Research content and third-party assets have separate terms. |
 | **Evidence** | [Validation and test coverage](#validation-and-test-coverage) · [Reproduce the checks](#reproduce-the-checks) |
 
@@ -50,7 +50,7 @@ Review any installation separately.
 | --- | --- | --- |
 | Evidence and file checks | Node.js and readable source files | Missing evidence remains unresolved. |
 | Layout measurement, PDF and preview | Playwright with a working Chromium browser | No PDF or preview is made, existing outputs are left alone, the poster HTML is kept and the layout checks are `NOT_VERIFIED`. There is no other rendering path. |
-| PDF input, figure extraction and the PDF page-size check | Poppler tools such as `pdftotext`, `pdftocairo`, `pdftoppm` and `pdfinfo` | Supply accessible text or figures, or install the required tools. The print-size check is `NOT_VERIFIED`. |
+| PDF input and figure extraction | Poppler: `pdftotext`, `pdftoppm` and `pdftocairo` | Supply accessible text or figures, or install the required tools. The exported PDF's page size is read from the PDF file directly and needs no tool. |
 | Discovery and font checks | Platform utilities such as `which`, `where` and Linux `fc-list` | Review any unverified checks in the report. |
 
 External programs are started with argument lists, never through a shell.
@@ -60,10 +60,10 @@ External programs are started with argument lists, never through a shell.
 
 | Script | Reads | Writes and side effects |
 | --- | --- | --- |
-| `render.mjs` | Poster HTML and referenced images | Builds the PDF and preview in a temporary folder and moves them beside the poster (or under `--out`) only after success, then updates the poster's layout and writes the report. `--dry-run` changes nothing. `--portable` also writes `<name>-portable.html` with the images inside. Uses hidden temporary HTML copies beside the poster while it measures. |
+| `render.mjs` | Poster HTML and referenced images | Builds the PDF and preview in a temporary folder and moves them beside the poster (or under `--out`) only when its checks pass, then updates the poster's layout and writes the report. `--dry-run` changes nothing. `--portable` also writes `<name>-portable.html` with the images inside. Uses hidden temporary HTML copies beside the poster while it measures. |
 | `claims.mjs` | Poster, claim records and referenced sources inside the sources folder | Prints a report. With `--accept-edits`, removes the hand-edit mark from numbers whose record now agrees with the source. |
 | `figures.mjs` | PDF, LaTeX folder or image files. Folder scans skip symbolic links and hidden files. | Extraction writes images and `figures.json` to the output directory. |
-| `health.mjs` | Poster, evidence and figure records, the last render report and the exported PDF | Prints a report. Writes nothing. |
+| `health.mjs` | Poster, evidence and figure records, the last render report (beside the poster, or named with `--report`) and the exported PDF | Prints a report. Writes nothing. |
 | `drafts.mjs` | Draft posters | Updates draft layouts and previews through the renderer. Creates a gallery. |
 | `variants.mjs` | Poster and `variants.json`, its own list of files | Regenerates looks and the gallery, removing only files on that list. Stops if a file it needs to write exists and is not its own. Selecting a look with `pick` replaces the poster and saves the previous version as `<name>.before-<letter>.html`. |
 | `style.mjs` | Reference PDF or image | Uses temporary files and prints a style suggestion. |
@@ -73,8 +73,12 @@ External programs are started with argument lists, never through a shell.
 
 ### File preservation
 
-- **Nothing is replaced until the run succeeds.** A failed render, a refused poster or a missing browser leaves
-  the earlier PDF, preview and poster as they were.
+- **Nothing is replaced until the run succeeds and its checks pass.** A missing browser, a refused sandbox or a
+  refused poster writes nothing. A render that completes but fails a hard check (overflow, a missing image, a
+  squeezed figure, a missing font, the wrong page size) leaves the earlier poster, PDF, preview and report as
+  they were, and saves the failed version as `<name>-draft.pdf`, `<name>-draft-preview.png`,
+  `<name>-draft-report.json` and, if the layout changed, `<name>-draft.html`. A later run that passes removes
+  those drafts. The gallery scripts render working drafts with `--draft`, which keeps the usual names.
 - **The plugin replaces only its own outputs silently.** The render report records the SHA-256 of each file it
   wrote. A file at the output path that does not match that record is copied to `<name>.bak` (then `.bak-2`,
   and so on) before it is replaced, and the report lists the backups.
@@ -116,7 +120,8 @@ A poster is HTML, and HTML can carry code. The renderer applies three controls b
 
 | Topic | Controls and limitations |
 | --- | --- |
-| **Chromium sandbox** | The helper asks for Chromium's own sandbox. When the process runs as root, or the system refuses the sandbox, it falls back to Playwright's default, which leaves that sandbox off. Every report records which (`browserSandbox`). CI runs as a normal user and requires `browserSandbox: true`. |
+| **Chromium sandbox** | Required. The helper asks for Chromium's own sandbox, and when it cannot start (the process is root, or the system refuses it) nothing is rendered: the poster HTML is kept and the checks are `NOT_VERIFIED`. There is no automatic fallback. A person can choose to render without it by setting `ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1`, meant for an environment that is already isolated, such as a disposable container; the skill tells the agent not to set it. Every report records how the browser ran (`browserSandbox`), and the full report prints it. An automated test uses a stand-in browser that refuses its sandbox and confirms that nothing is written. |
+| **Systems that restrict the sandbox** | Some Linux systems (Ubuntu 23.10 and later) stop unpackaged browsers from creating the namespaces the sandbox needs. The plugin does not ask users to lower a system-wide setting. Use a browser installed from the system's packages through `--chrome`, or grant that one browser binary the permission with an AppArmor profile, as the [CI workflow](.github/workflows/ci.yml) does. |
 | **No other rendering path** | The plugin does not start a browser any other way. `--chrome <path>` only tells Playwright which Chromium-family browser to drive. |
 | **Local files** | The policy and the request rules allow local files, because a poster's figures are local files. A hostile poster could therefore show a local image it names. Render only posters from sources you trust, and review externally modified HTML first. |
 | **Opening the output yourself** | The policy travels with the file. The request blocking does not: your own browser controls network access once you open the poster. |
@@ -129,6 +134,11 @@ and file-access restrictions. If the required browser controls are unavailable, 
 [The full report](plugins/academic-poster/skills/academic-poster/scripts/health.mjs) separates verification
 coverage (which checks ran) from quality score (how the measured output scored). A failed check counts as
 executed. Neither metric measures scientific truth.
+
+Coverage counts the 18 required checks only. Optional checks are reported beside it and never counted: today
+that is QR decoding, which needs an optional decoder. "Coverage 100%" therefore does not mean a QR code was
+read. The report's summary gives each measure on its own line: required checks, numeric evidence, figure
+provenance, PDF dimensions, QR decoding and the browser sandbox.
 
 | Area | Automated check | Researcher review |
 | --- | --- | --- |
@@ -157,7 +167,7 @@ in every Antigravity client.
 | --- | --- |
 | **Plugin validation** | The maintainer reports no findings with `agy plugin validate --strict` using agy 1.5.31 and 1.6.1. Re-run against each release candidate. |
 | **Automated regression, 1.0.0** | Ubuntu CI [run 50407577364](https://github.com/dekunsun/academic-poster-antigravity/actions/runs/50407577364) at `7ee2a6c`, version 1.0.0, recorded 45 passed, 0 failed, 0 skipped with Node.js 22, Chromium and Poppler. |
-| **Automated regression, 1.0.1** | Ubuntu CI [run 50414065532](https://github.com/dekunsun/academic-poster-antigravity/actions/runs/50414065532) at `9d78247`, version 1.0.1, recorded 80 passed, 0 failed, 0 skipped with Node.js 22, Chromium and Poppler, as a normal user with Chromium's sandbox on. See the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) for later commits. The added tests cover: a 21-case table of near-miss numbers; source files outside the sources folder, through a sibling folder and through a symbolic link; a failed or dry run leaving existing files untouched, and the backup of a file the plugin did not write; refusal of active content, the injected-script test and the local-server request test; the exported-PDF stages; the single-file poster opened alone in an empty folder, edited, saved and reopened; and an install from the plugin folder alone. |
+| **Automated regression, 1.0.1** | Ubuntu CI [run 50414065532](https://github.com/dekunsun/academic-poster-antigravity/actions/runs/50414065532) at `9d78247` recorded 80 passed, 0 failed, 0 skipped with Node.js 22, Chromium and Poppler, as a normal user with Chromium's sandbox on. The release has 84 tests; see the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) for the result at each later commit. The added tests cover: a 21-case table of near-miss numbers; source files outside the sources folder, through a sibling folder and through a symbolic link; a failed or dry run leaving existing files untouched, a failed check never replacing the version that passed, a refused sandbox rendering nothing, a report in another folder (`--report`), optional checks kept out of coverage, and the backup of a file the plugin did not write; refusal of active content, the injected-script test and the local-server request test; the exported-PDF stages; the single-file poster opened alone in an empty folder, edited, saved and reopened; and an install from the plugin folder alone. |
 | **Mutation checks** | For the main controls (untraced numbers, the source-folder boundary, displayed-value matching, request blocking, the Content Security Policy), the maintainer removed the control and confirmed that the matching test then fails. |
 | **Clean install** | A test copies only the plugin folder to an empty location, builds a poster there from material with no paper, and confirms that no output contains a path from the development machine. |
 | **Worked example** | [examples/bioevidencebench](examples/bioevidencebench/) holds a poster with its sources, evidence records, PDF and reports. A test re-checks it on every run. |

@@ -29,7 +29,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const LETTERS = "ABCDEF";
 
 const rows = drafts.map((file, i) => {
-  const r = spawnSync(process.execPath, [join(SCRIPT_DIR, "render.mjs"), file, "--layout", layout, "--no-pdf", "--json", ...(args.get("chrome") ? ["--chrome", args.get("chrome")] : [])], { encoding: "utf8", maxBuffer: 1 << 26 });
+  const r = spawnSync(process.execPath, [join(SCRIPT_DIR, "render.mjs"), file, "--layout", layout, "--no-pdf", "--draft", "--json", ...(args.get("chrome") ? ["--chrome", args.get("chrome")] : [])], { encoding: "utf8", maxBuffer: 1 << 26 });
   let rep = null;
   try { rep = JSON.parse(r.stdout); } catch {}
   if (r.status === 3 || (rep && rep.engine === "none")) { console.error("drafts.mjs needs a browser: install Playwright (npm i playwright) or Chrome."); process.exit(3); }
@@ -68,13 +68,15 @@ writeFileSync(outHtml, html);
 let png = null;
 const pw = loadPlaywright([dirname(drafts[0])]);
 if (pw) {
-  const browser = await launchBrowser(pw, args.get("chrome"));
-  const page = await offline(await browser.newPage({ viewport: { width: 500 * Math.min(3, rows.length) + 60, height: 900 }, deviceScaleFactor: 1 }));
-  await page.goto("file://" + outHtml);
-  await page.waitForLoadState("load");
-  await page.screenshot({ path: outPng, fullPage: true });
-  await browser.close();
-  png = outPng;
+  try {
+    const browser = await launchBrowser(pw, args.get("chrome"));
+    const page = await offline(await browser.newPage({ viewport: { width: 500 * Math.min(3, rows.length) + 60, height: 900 }, deviceScaleFactor: 1 }));
+    await page.goto("file://" + outHtml);
+    await page.waitForLoadState("load");
+    await page.screenshot({ path: outPng, fullPage: true });
+    await browser.close();
+    png = outPng;
+  } catch (e) { if (!e.launch) throw e; console.error(e.message); }
 }
 
 const distinctFail = args.has("require-distinct") && dupes.length > 0;

@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, printChecks, sha256File } from "./lib.mjs";
 
-const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--chrome <path>] [--json]";
-const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome"]);
+const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--report <poster-report.json>] [--chrome <path>] [--json]\n  --report  the report render.mjs wrote, when it is not beside the poster (render.mjs --out <folder>)";
+const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome", "report"]);
 if (args.has("help")) { console.log(USAGE); process.exit(0); }
 const poster = args.positional[0];
 if (!poster || !existsSync(poster)) { console.error(USAGE); process.exit(2); }
@@ -37,13 +37,17 @@ else for (const id of ["overflow", "images", "figure-size", "fonts", "active-con
 // The PDF that will be printed is the file render.mjs exported, not a fresh render made for this check. It
 // counts only if it is still the file that was exported and the poster has not changed since.
 const posterAbs = resolve(poster), stemName = posterAbs.replace(/\.html?$/i, "");
-const lastReport = (() => { try { return JSON.parse(readFileSync(`${stemName}-report.json`, "utf8")); } catch { return null; } })();
-const delivered = lastReport?.outputs?.pdf && { ...lastReport.outputs.pdf, path: resolve(dirname(posterAbs), lastReport.outputs.pdf.path) };
+// The report sits beside the poster unless render.mjs was given --out; then --report names it. The files a
+// report lists are named relative to the report itself.
+const reportFile = args.get("report") ? resolve(args.get("report")) : `${stemName}-report.json`;
+const lastReport = (() => { try { return JSON.parse(readFileSync(reportFile, "utf8")); } catch { return null; } })();
+const delivered = lastReport?.outputs?.pdf && { ...lastReport.outputs.pdf, path: resolve(dirname(reportFile), lastReport.outputs.pdf.path) };
 const shortName = (p) => relative(dirname(posterAbs), p).split("\\").join("/");
 const stages = { HTML_VALIDATED: false, PDF_EXPORTED: false, PDF_VERIFIED: false };
 {
   let state = "NOT_VERIFIED", detail;
-  if (!delivered || !existsSync(delivered.path)) detail = "no exported PDF: run render.mjs to export it, then run this check again";
+  if (args.get("report") && !lastReport) detail = `no report at ${args.get("report")}`;
+  else if (!delivered || !existsSync(delivered.path)) detail = `no exported PDF: run render.mjs to export it, then run this check again${args.get("report") ? "" : " (if render.mjs was given --out, pass --report <folder>/<name>-report.json)"}`;
   else {
     stages.PDF_EXPORTED = true;
     if (sha256File(delivered.path) !== delivered.sha256) detail = `${shortName(delivered.path)} is not the file render.mjs exported (it changed afterwards): export it again`;
@@ -114,14 +118,27 @@ const report = {
   board: render.out?.board || null,
   claims: counts,
   checks: list,
+  // Checks outside the required set. They do not count towards coverage, so they are shown on their own.
+  optional: { qr: qr || { id: "qr", state: "NOT_VERIFIED", detail: "no QR code found on the poster, or the page was not rendered" } },
   qr: qr || null,
+  // How the checks were run, apart from what they found.
+  run: { browserSandbox: render.out?.browserSandbox ?? null, exportedWithSandbox: lastReport?.browserSandbox ?? null },
+  summary: {
+    requiredChecks: `${ran.length}/${list.length}`,
+    numericEvidence: counts ? `${counts.verified + counts.derived}/${counts.verified + counts.derived + unsettled}` : "not checked",
+    figureProvenance: checks.get("figure-provenance")?.state ?? "NOT_VERIFIED",
+    pdfDimensions: stages.PDF_VERIFIED ? "verified" : "not verified",
+    qrDecoding: qr ? (qr.state === "PASS" ? "verified" : qr.state === "FAIL" ? "failed" : "not verified") : "no QR code checked",
+    browserSandbox: render.out?.browserSandbox === true ? "on" : render.out?.browserSandbox === false ? "off (allowed by ACADEMIC_POSTER_ALLOW_UNSANDBOXED)" : "not started",
+  },
 };
 if (args.has("json")) console.log(JSON.stringify(report, null, 2));
 else {
   if (report.warning) console.log(`! ${report.warning}`);
-  console.log(`${verdict} · quality ${qualityScore ?? "n/a"}/100 · coverage ${Math.round(coverage * 100)}% (${ran.length}/${list.length} checks ran)`);
+  console.log(`${verdict} · quality ${qualityScore ?? "n/a"}/100 · required checks ${ran.length}/${list.length} ran (coverage ${Math.round(coverage * 100)}%)`);
   printChecks(list);
-  if (qr) printChecks([qr]);
+  console.log(`optional, not part of coverage: QR decoding ${report.summary.qrDecoding}${qr ? ` (${qr.detail})` : ""}`);
+  console.log(`browser sandbox: ${report.summary.browserSandbox}`);
   if (counts) console.log(`claims: ${counts.verified} verified · ${counts.derived} derived · ${counts.unverified} unverified · ${counts.conflicting} conflicting · ${counts.userModified} user-modified · ${counts.notVerified} source not checked`);
   console.log(`stages: ${Object.entries(stages).map(([k, v]) => `${v ? "✓" : "·"} ${k}`).join("  ")}${report.deliverable ? `\n   final PDF: ${report.deliverable.pdf}` : ""}`);
   if (claims.out?.humanReview?.length) console.log(`confirm by hand: the unit, baseline and conditions of ${claims.out.humanReview.length} claim(s) (listed in claims.mjs --json, humanReview)`);

@@ -2,7 +2,7 @@
   "verdict": "DRAFT",
   "note": "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
   "engine": "playwright",
-  "browserSandbox": false,
+  "browserSandbox": true,
   "board": {
     "name": "A1-portrait",
     "mm": [
@@ -18,6 +18,7 @@
   },
   "wroteLayout": false,
   "dryRun": false,
+  "savedAsDraft": false,
   "skeleton": "2-1-2-1|motivation>method>results>beyond english>proposed framework>conclusion",
   "style": {
     "name": "classic",
@@ -63,7 +64,7 @@
   "outputs": {
     "pdf": {
       "path": "poster.pdf",
-      "sha256": "37d9c6df4ad7649d1be47bb14b20af294fd97ca9f05055b5b2a26f1e1f1a104b"
+      "sha256": "3bef43a4bff58b7612e202d3e0e7d1b305677fb5b7ac9f632f4b145f1f8313ec"
     },
     "preview": {
       "path": "poster-preview.png",

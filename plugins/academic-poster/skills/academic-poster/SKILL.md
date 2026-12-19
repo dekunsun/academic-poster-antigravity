@@ -1,12 +1,12 @@
 ---
 name: academic-poster
-description: Build a print-ready academic or conference poster from research material — a paper PDF, a LaTeX or Overleaf folder, a preprint, an abstract, or a research workspace (README, results files, figures) with no finished paper — as one editable HTML file and an exact-size PDF, with every number checked against its source. Use when someone asks for a research or conference poster, wants a paper or project turned into a poster, wants a poster's layout or numbers checked, or wants a poster exported for print, even if they only say "海报" or "poster for my talk". Do not use for slides or slide decks, a single figure or chart, an event flyer or social-media graphic, a plain summary of a paper, or to fill in results that do not exist.
+description: Build a print-ready academic or conference poster from research material — a paper PDF, a LaTeX or Overleaf folder, a preprint, an abstract, or a research workspace (README, results files, figures) with no finished paper — as an editable HTML poster and an exact-size PDF, with source-traceable numerical findings and explicit reporting of unresolved evidence. Use when someone asks for a research or conference poster, wants a paper or project turned into a poster, wants a poster's layout or numbers checked, or wants a poster exported for print, even if they only say "海报" or "poster for my talk". Do not use for slides or slide decks, a single figure or chart, an event flyer or social-media graphic, a plain summary of a paper, or to fill in results that do not exist.
 ---
 
 # Academic Poster
 
-Make a conference poster from whatever research material exists, and prove that every number on it comes
-from that material.
+Make a conference poster from whatever research material exists. Trace each numerical finding on it back to
+that material, and report plainly whatever could not be traced or checked.
 
 **Strict on scientific content. Flexible on design. Honest about what was checked.**
 
@@ -179,11 +179,19 @@ layout or board.
 ### 7. Deliver
 
 Give the person:
-- `poster.html` (editable in any browser, with its own toolbar);
+- `poster.html` **together with its `fig/` folder** (editable in any browser, with its own toolbar). The
+  poster loads its figures from that folder: sent alone, it shows no images. To send one file, render with
+  `--portable` and give `poster-portable.html`, which has the images inside;
 - `poster.pdf`;
 - the preview;
-- a short report: hard gates, the quality score, coverage, every claim that is not Verified or Derived, and
-  every check that was NOT VERIFIED.
+- a short report: hard gates, the quality score, required-check coverage, every claim that is not Verified or
+  Derived, every check that was NOT VERIFIED, and the optional checks (QR decoding) with their own state.
+
+If a check failed, `render.mjs` left the earlier poster, PDF and preview as they were and saved the failed
+version under `-draft` names. Say which files are the drafts; never present a `-draft` file as the poster.
+
+If Chromium's sandbox could not start, `render.mjs` rendered nothing. Tell the person what it printed. Do not
+set `ACADEMIC_POSTER_ALLOW_UNSANDBOXED` yourself: that is the person's decision about their own machine.
 
 Call the poster **print-ready** only when all three hold:
 - every hard gate passes;

@@ -21,6 +21,11 @@ const FIX = join(HERE, "fixtures", "bio");
 const argv = process.argv.slice(2);
 const only = argv.includes("--only") ? argv[argv.indexOf("--only") + 1] : null;
 const verbose = argv.includes("--verbose");
+// Chromium's sandbox cannot start for root. The plugin then renders nothing unless told otherwise, so a root
+// run of this suite (a disposable container) says so explicitly. --require-sandbox never does.
+const AS_ROOT = typeof process.getuid === "function" && process.getuid() === 0;
+if (AS_ROOT && !argv.includes("--require-sandbox")) { process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED = "1"; console.log("! running as root: browser tests run without Chromium's sandbox (ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1)"); }
+else delete process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED;
 
 const lib = await import(join(SCRIPTS, "lib.mjs"));
 const HAS_BROWSER = !!lib.loadPlaywright([ROOT, HERE]);
@@ -442,9 +447,67 @@ test("portable: one HTML file, copied alone to an empty folder, opens offline, e
 }, ["browser"]);
 test("sandbox: when not root, Chromium runs with its sandbox", () => {
   const root = typeof process.getuid === "function" && process.getuid() === 0;
-  const r = run("render.mjs", [join(FIX, "poster.html"), "--layout", "keep", "--dry-run", "--no-pdf", "--no-png", "--json"]);
+  const r = run("render.mjs", [join(workdir(), "poster.html"), "--layout", "keep", "--dry-run", "--no-pdf", "--no-png", "--json"]);
   if (root || !argv.includes("--require-sandbox")) { ok(typeof r.json.browserSandbox === "boolean", "sandbox state not reported"); return; }
   eq(r.json.browserSandbox, true, "browserSandbox");
+}, ["browser"]);
+test("sandbox: when Chromium's sandbox cannot start, nothing is rendered unless the person allows it", () => {
+  // A stand-in browser that starts only when told to run without its sandbox: what a system that refuses the
+  // sandbox looks like to the plugin.
+  const d = workdir(), real = lib.loadPlaywright([ROOT, HERE]).chromium.executablePath(), fake = join(d, "refuses-sandbox.sh");
+  writeFileSync(fake, `#!/bin/sh\nfor a in "$@"; do [ "$a" = "--no-sandbox" ] && exec "${real}" "$@"; done\necho "No usable sandbox!" >&2\nexit 1\n`, { mode: 0o755 });
+  writeFileSync(join(d, "poster.pdf"), "the person's own file");
+  const before = readFileSync(join(d, "poster.html"), "utf8");
+  let r = run("render.mjs", [join(d, "poster.html"), "--chrome", fake, "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "" } });
+  eq(r.code, 3, "exit code"); eq(r.json.engine, "none", "engine"); eq(check(r, "overflow").state, "NOT_VERIFIED", "overflow");
+  ok(/sandbox/i.test(check(r, "overflow").detail) && /ACADEMIC_POSTER_ALLOW_UNSANDBOXED/.test(check(r, "overflow").detail), "the report does not say what is needed");
+  eq(readFileSync(join(d, "poster.pdf"), "utf8"), "the person's own file", "existing PDF"); eq(readFileSync(join(d, "poster.html"), "utf8"), before, "poster HTML");
+  ok(!existsSync(join(d, "poster-preview.png")) && !existsSync(join(d, "poster-report.json")), "something was written");
+  r = run("health.mjs", [join(d, "poster.html"), "--chrome", fake, "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "" } });
+  eq(r.json.verdict, "DRAFT", "health verdict with no sandbox"); eq(r.json.summary.browserSandbox, "not started", "health summary");
+  r = run("render.mjs", [join(d, "poster.html"), "--chrome", fake, "--layout", "keep", "--no-png", "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "1" } });
+  eq(r.json.engine, "playwright", "engine when allowed"); eq(r.json.browserSandbox, false, "browserSandbox when allowed");
+}, ["browser"]);
+test("render: a failed check never replaces the version that passed", () => {
+  const d = workdir(), sha = (f) => lib.sha256File(join(d, f));
+  let r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--json"]);
+  eq(r.code, 0, "first render"); eq(r.json.savedAsDraft, false, "savedAsDraft");
+  const good = { html: sha("poster.html"), pdf: sha("poster.pdf"), png: sha("poster-preview.png"), report: sha("poster-report.json") };
+  // An edit that makes the text overflow.
+  const p = join(d, "poster.html"), original = readFileSync(p, "utf8");
+  writeFileSync(p, original.replace(/(<body[^>]*--scale:\s*)[\d.]+/, "$12.2")); good.html = sha("poster.html");
+  r = run("render.mjs", [p, "--layout", "keep", "--json"]);
+  eq(r.code, 1, "exit code of the failed render"); eq(r.json.verdict, "NEEDS_REPAIR", "verdict"); eq(r.json.savedAsDraft, true, "savedAsDraft");
+  eq(sha("poster.html"), good.html, "poster.html"); eq(sha("poster.pdf"), good.pdf, "poster.pdf"); eq(sha("poster-preview.png"), good.png, "preview"); eq(sha("poster-report.json"), good.report, "report");
+  for (const f of ["poster-draft.pdf", "poster-draft-preview.png", "poster-draft-report.json"]) ok(existsSync(join(d, f)), `${f} not written`);
+  // The gallery scripts ask for working drafts: those keep their usual names.
+  const e = workdir();
+  writeFileSync(join(e, "poster.html"), readFileSync(p, "utf8"));
+  r = run("render.mjs", [join(e, "poster.html"), "--layout", "keep", "--no-pdf", "--draft", "--json"]);
+  eq(r.code, 1, "--draft exit code"); ok(existsSync(join(e, "poster-preview.png")) && !existsSync(join(e, "poster-draft-preview.png")), "--draft names");
+  // A later run that passes clears the drafts this plugin wrote.
+  writeFileSync(p, original);
+  r = run("render.mjs", [p, "--layout", "keep", "--json"]);
+  eq(r.code, 0, "render after repair"); eq(run("health.mjs", [p, "--json"]).json.stages.PDF_VERIFIED, true, "PDF_VERIFIED after repair");
+  for (const f of ["poster-draft.pdf", "poster-draft-preview.png", "poster-draft-report.json", "poster-draft.html"]) ok(!existsSync(join(d, f)), `${f} left behind`);
+}, ["browser"]);
+test("health: --report finds the PDF when render.mjs wrote to another folder", () => {
+  const d = workdir();
+  let r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png", "--out", join(d, "output"), "--json"]);
+  eq(r.code, 0, "render --out");
+  r = run("health.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.json.stages.PDF_EXPORTED, false, "without --report"); ok(/--report/.test(check(r, "print-size").detail), "no hint to pass --report");
+  r = run("health.mjs", [join(d, "poster.html"), "--report", join(d, "output", "poster-report.json"), "--json"]);
+  eq(r.json.stages.PDF_VERIFIED, true, "PDF_VERIFIED with --report"); eq(r.json.verdict, "PRINT_READY", "verdict"); eq(r.json.deliverable.pdf, "output/poster.pdf", "deliverable");
+}, ["browser"]);
+test("health: optional checks are reported apart from required coverage", () => {
+  const d = workdir();
+  run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png"]);
+  const r = run("health.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.json.summary.requiredChecks, "18/18", "required checks"); ok(r.json.optional?.qr?.state, "optional.qr missing");
+  ok(!r.json.checks.some((c) => c.id === "qr"), "qr counted among required checks"); ok(["verified", "not verified", "failed"].includes(r.json.summary.qrDecoding), "qrDecoding");
+  const t = run("health.mjs", [join(d, "poster.html")]).out;
+  ok(/optional, not part of coverage: QR decoding/.test(t) && /browser sandbox: /.test(t), "text report lacks the optional and sandbox lines");
 }, ["browser"]);
 test("render: every style and named palette renders and fits", () => {
   const d = workdir();
@@ -494,6 +557,7 @@ test("example: the committed BioEvidenceBench example is PRINT_READY as shipped"
   const r = run("health.mjs", [join(d, "poster.html"), "--json"]);
   eq(r.json.verdict, "PRINT_READY", "verdict"); eq(r.json.stages.PDF_VERIFIED, true, "PDF_VERIFIED"); eq(r.json.coverage, 1, "coverage");
   ok(!JSON.stringify(readFileSync(join(d, "poster-report.json"), "utf8")).includes("/home/"), "machine path in the example report");
+  eq(JSON.parse(readFileSync(join(d, "poster-report.json"), "utf8")).browserSandbox, true, "the example was not rendered with Chromium's sandbox on");
 }, ["browser", "poppler"]);
 test("health: an unreadable source makes a DRAFT, not a pass", () => {
   const d = workdir();

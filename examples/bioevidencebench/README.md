@@ -17,10 +17,19 @@ to repeat the checks is in this folder.
 
 ## Result
 
-`PRINT_READY`, quality 92/100, coverage 100% (18 of 18 checks ran). 33 numbers verified against the source and
-1 derived, 6 of 6 qualifiers kept, every figure matches its recorded hash, and the PDF checked is the PDF in
-this folder (its SHA-256 is in `health.json`). Advice only, not failures: alignment, word density, body type
-size at A1, and image resolution.
+`PRINT_READY`, quality 92/100.
+
+| Measure | Result |
+|---|---|
+| Required checks | 18 of 18 ran |
+| Numeric evidence | 34 of 34 settled (33 verified against the source, 1 derived) |
+| Qualifiers | 6 of 6 kept beside their numbers |
+| Figure provenance | Every listed figure matches its recorded SHA-256 |
+| PDF dimensions | Verified on the PDF in this folder (its SHA-256 is in `health.json`) |
+| QR decoding (optional, not part of coverage) | Not verified: no QR decoder was installed |
+| Browser sandbox | On (`browserSandbox: true` in `poster-report.json`) |
+
+Advice only, not failures: alignment, word density, body type size at A1, and image resolution.
 
 ## Repeat it
 
@@ -29,7 +38,7 @@ From the repository root, with Node.js, Playwright with Chromium, and Poppler in
 ```bash
 S=plugins/academic-poster/skills/academic-poster/scripts
 cp -r examples/bioevidencebench /tmp/bio && cd /tmp/bio
-node "$OLDPWD/$S/claims.mjs" poster.html              # every number against source/README.md
+node "$OLDPWD/$S/claims.mjs" poster.html              # the recorded numbers against source/README.md
 node "$OLDPWD/$S/render.mjs" poster.html --layout keep --portable
 node "$OLDPWD/$S/health.mjs" poster.html              # the full report
 ```

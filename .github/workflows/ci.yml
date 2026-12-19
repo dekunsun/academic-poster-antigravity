@@ -24,7 +24,19 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Allow Chromium's own sandbox (Ubuntu 24.04 restricts unprivileged user namespaces by default)
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # Ubuntu 24.04 stops unpackaged programs from creating user namespaces, which Chromium's sandbox needs.
+      # Rather than lower that system-wide setting, grant it to the one browser Playwright installed.
+      - name: AppArmor profile for Playwright's Chromium only
+        run: |
+          sudo tee /etc/apparmor.d/playwright-chromium >/dev/null <<EOF
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile playwright-chromium $HOME/.cache/ms-playwright/chromium*/**/{chrome,headless_shell,chrome-headless-shell} flags=(unconfined) {
+            userns,
+            include if exists <local/playwright-chromium>
+          }
+          EOF
+          sudo apparmor_parser -r /etc/apparmor.d/playwright-chromium
+          sysctl kernel.apparmor_restrict_unprivileged_userns
       - name: Tests (no network use by the plugin, no API keys, Chromium sandbox required)
         run: node evals/run.mjs --require-browser --require-poppler --require-sandbox --verbose
