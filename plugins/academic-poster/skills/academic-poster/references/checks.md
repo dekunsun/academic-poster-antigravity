@@ -104,12 +104,23 @@ print checks only; its verdict is never PRINT_READY, because it does not check t
 ```json
 {
   "verdict": "DRAFT",
-  "why": "1 check(s) could not run (figure-provenance)",
-  "qualityScore": 92,
-  "coverage": 0.938,
+  "why": "1 check(s) could not run (print-size)",
+  "stages": { "HTML_VALIDATED": true, "PDF_EXPORTED": false, "PDF_VERIFIED": false },
+  "deliverable": null,
+  "qualityScore": 94,
+  "coverage": 0.944,
   "warning": "Coverage is 94%: the quality score covers only the checks that ran. This poster is not verified.",
   "board": { "name": "A1-portrait", "mm": [594, 841], "bleedMm": 0 },
+  "claims": { "verified": 33, "derived": 1, "unverified": 0, "conflicting": 0, "userModified": 0, "notVerified": 0 },
   "checks": [{ "id": "overflow", "state": "PASS", "detail": "…" }],
-  "claims": { "verified": 9, "derived": 1, "unverified": 0, "conflicting": 0, "userModified": 0, "notVerified": 0 }
+  "optional": { "qr": { "id": "qr", "state": "NOT_VERIFIED", "detail": "…" } },
+  "summary": {
+    "requiredChecks": "17/18",
+    "numericEvidence": "34/34",
+    "figureProvenance": "PASS",
+    "pdfDimensions": "not verified",
+    "qrDecoding": "not verified",
+    "browserSandbox": "on"
+  }
 }
 ```
