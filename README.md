@@ -28,7 +28,7 @@ the agent's model. See [PRIVACY.md](PRIVACY.md).
 
 **How it works:** ask for the board size and colour first → trace numbers and figures back to your source files → show three narrative drafts and up to a dozen looks side by side → export an exact-size PDF alongside an editable HTML file.
 
-## Problems it solves
+## What it takes care of
 
 **1. Numbers that drift from the paper.** The plugin traces numerical findings back to source files and flags
 missing or inconsistent evidence. Where a script cannot judge, the report lists the item for the author to
