@@ -1,4 +1,4 @@
-# <img src="plugins/academic-poster/assets/icon.png" width="36" height="36" align="absmiddle" alt=""> Academic Poster
+# Academic Poster
 
 Turn papers, drafts, figures, and research in progress into editable, print-ready academic posters.
 
