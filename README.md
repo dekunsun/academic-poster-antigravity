@@ -109,8 +109,7 @@ runs across Antigravity clients, and macOS and Windows test results, are not yet
   See [SECURITY.md](SECURITY.md).
 - **Privacy:** the plugin collects no data and has no backend; rendering blocks web requests. See [PRIVACY.md](PRIVACY.md) and
   [TERMS.md](TERMS.md).
-- **Independence:** Academic Poster is an independent project. It is not made, sponsored or endorsed by Google
-  or Antigravity.
+- **Independence:** Academic Poster is an independent project, not affiliated with or endorsed by Google.
 
 ## Licence
 
