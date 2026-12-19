@@ -4,8 +4,8 @@ Academic Poster turns research materials into editable HTML posters and printabl
 with unpublished results. Before using the plugin, check what your Antigravity session can access and which
 outputs you intend to share.
 
-This page is written so that anyone on a technical, security, product or partnership team can understand the
-plugin's boundaries and verify the key statements independently.
+Each statement on this page points to the code, test or workflow run behind it, so it can be checked
+independently.
 
 ## At a glance
 
