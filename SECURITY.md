@@ -1,4 +1,4 @@
-# Academic Poster · Security, privacy and architecture
+# Academic Poster · Security and architecture
 
 Academic Poster turns research materials into editable HTML posters and printable PDFs. Researchers often work
 with unpublished results. Before using the plugin, check what your Antigravity session can access and which
@@ -6,6 +6,9 @@ outputs you intend to share.
 
 Each statement on this page points to the code, test or workflow run behind it, so it can be checked
 independently.
+
+This page covers how the plugin runs and what it can touch. What happens to your data is stated in
+[PRIVACY.md](PRIVACY.md), and the conditions of use in [TERMS.md](TERMS.md).
 
 ## At a glance
 
