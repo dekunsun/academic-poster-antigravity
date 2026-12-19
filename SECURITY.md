@@ -195,20 +195,31 @@ The required flags prevent a missing browser, missing PDF tooling or a disabled 
 reducing coverage. Run as a normal user: as root, Chromium's sandbox cannot start. See the
 [test cases](evals/run.mjs) for the assertions and fixtures.
 
-## Licensing and attribution
+## Licensing, attribution and disclaimer
 
-The MIT licence covers the plugin software. Third-party content retains its own terms. The
-[fixture inventory](evals/fixtures/README.md) credits a CC BY 3.0 scan detail from the Biodiversity Heritage
-Library via the IMPACT ground-truth set. README pictures and the worked example use the maintainer's own BioEvidenceBench
-materials (MIT) with the same scan detail. The test assets, the example and the README images are outside the
-installable plugin.
+Copyright 2026 Dekun Sun.
 
+| Material | Licence or terms |
+| --- | --- |
+| Plugin software (everything under [the plugin directory](plugins/academic-poster/)), tests and CI | [MIT](LICENSE) |
+| Bundled third-party code | None. The plugin ships no npm packages and no fonts. |
+| Tools the user installs: Node.js, Playwright, Chromium, Poppler | Each under its own licence. The plugin does not redistribute them. |
+| Test fixture and worked example: text, charts and QR code | The maintainer's own BioEvidenceBench project, MIT |
+| Scan detail in the fixture, the example and the README pictures | From the Biodiversity Heritage Library via the IMPACT ground-truth set, CC BY 3.0. Credited in the [fixture inventory](evals/fixtures/README.md). |
+| Posters you make, and the papers, figures and logos you supply | Yours, or their owners'. The MIT licence does not cover them. |
+
+The test assets, the example and the README images are outside the installable plugin.
+
+You are responsible for making sure that the figures, logos and text on a poster may be used and published.
 The [input guidance](plugins/academic-poster/skills/academic-poster/references/inputs.md) directs the agent to
-use institutional logos only when supplied by the user. Confirm permission before publishing figures, logos or
-text. See [Terms of use](TERMS.md).
+use institutional logos only when the user supplies them. See [Terms of use](TERMS.md).
 
-Academic Poster is an independent project. Google, Antigravity, universities and conferences do not sponsor or
-endorse it.
+The software is provided as is, without warranty of any kind, as the MIT licence states. The checks described
+on this page reduce errors. They do not certify a poster's scientific content, and the author remains
+responsible for it.
+
+Academic Poster is an independent project. It is not a Google or Antigravity product, and Google, Antigravity,
+universities and conferences do not sponsor or endorse it.
 
 ## Maintenance and reporting
 
