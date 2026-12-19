@@ -6,7 +6,7 @@ Researchers often work with unpublished results, preliminary findings, and mater
 publicly. This open-source Antigravity plugin supports local rendering, source traceability, and offline
 editing, with no additional API keys or hosted backend.
 
-[Installation](#install) · [Examples](examples/bioevidencebench/) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [MIT License](LICENSE)
+[Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Installation](#install) · [Examples](examples/bioevidencebench/) · [MIT License](LICENSE)
 
 ![Eight looks of the same checked BioEvidenceBench poster](docs/images/looks.png)
 
