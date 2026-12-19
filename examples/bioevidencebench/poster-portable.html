@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fert1kLohLghXwRDj586lg1KXQPuU9eoJQ+x8coJVLQ='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jGmYsCB08R279H5wupth4PRKejQSFeFqv/lO0pIfDs4='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -1012,18 +1012,23 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   function showReport(r) {
     doc.querySelector(".ap-report")?.remove();
     const d = doc.createElement("div"); d.className = "ap-report";
-    const li = (ok, t) => `<li>${ok ? "✓" : "✗"} ${t}</li>`;
+    // Built with textContent only: panel titles, file names and edited numbers are shown as written, never
+    // parsed as HTML (a hand-edited "<0.05" stays "<0.05").
+    const el = (tag, text, style) => { const e = doc.createElement(tag); if (text != null) e.textContent = text; if (style) e.setAttribute("style", style); return e; };
+    const ul = el("ul", null, "padding-left:16px;margin:0");
+    const li = (ok, t) => ul.appendChild(el("li", `${ok === null ? "•" : ok ? "✓" : "✗"} ${t}`));
     const edited = r.claims.filter((c) => c.edited).map((c) => c.id);
     const broken = r.images.filter((i) => !i.loaded).map((i) => i.src);
-    d.innerHTML = `<h3>Poster check (in this browser)</h3><ul style="padding-left:16px;margin:0">
-      ${li(!r.overflow.length && !r.gridOverflowPx, r.overflow.length || r.gridOverflowPx ? `Overflow: ${r.overflow.map((o) => `${o.panel} +${o.px}px`).join(", ") || `grid +${r.gridOverflowPx}px`}` : "No text overflows")}
-      ${li(!broken.length, broken.length ? `Images not loading: ${broken.join(", ")}` : "Every image loads")}
-      ${li(!r.untraced.length, r.untraced.length ? `Headline numbers without data-claim: ${r.untraced.join(", ")}` : "Every headline number names its claim")}
-      ${li(!edited.length, edited.length ? `Edited by hand, check against the source: ${edited.join(", ")}` : "No hand-edited numbers")}
-      ${li(!r.glyphs.missing.length, r.glyphs.missing.length ? `Characters with no font: ${r.glyphs.missing.join(" ")}` : "Every character has a font")}
-      <li>• ${r.words} words, ${r.wordsPerM2} per m²; body ${r.bodyPt} pt; empty space ${r.wastePct}%</li></ul>
-      <p style="margin:8px 0 0;color:#555">Sources and claims.json are checked by <code>claims.mjs</code>; print size by <code>render.mjs</code>.</p>
-      <p style="margin:6px 0 0"><button type="button">Close</button></p>`;
+    d.appendChild(el("h3", "Poster check (in this browser)"));
+    li(!r.overflow.length && !r.gridOverflowPx, r.overflow.length || r.gridOverflowPx ? `Overflow: ${r.overflow.map((o) => `${o.panel} +${o.px}px`).join(", ") || `grid +${r.gridOverflowPx}px`}` : "No text overflows");
+    li(!broken.length, broken.length ? `Images not loading: ${broken.join(", ")}` : "Every image loads");
+    li(!r.untraced.length, r.untraced.length ? `Headline numbers without data-claim: ${r.untraced.join(", ")}` : "Every headline number names its claim");
+    li(!edited.length, edited.length ? `Edited by hand, check against the source: ${edited.join(", ")}` : "No hand-edited numbers");
+    li(!r.glyphs.missing.length, r.glyphs.missing.length ? `Characters with no font: ${r.glyphs.missing.join(" ")}` : "Every character has a font");
+    li(null, `${r.words} words, ${r.wordsPerM2} per m²; body ${r.bodyPt} pt; empty space ${r.wastePct}%`);
+    d.appendChild(ul);
+    d.appendChild(el("p", "Sources and claims.json are checked by claims.mjs; print size by render.mjs.", "margin:8px 0 0;color:#555"));
+    const close = el("p", null, "margin:6px 0 0"); close.appendChild(el("button", "Close")).type = "button"; d.appendChild(close);
     d.querySelector("button").onclick = () => d.remove();
     body.appendChild(d);
   }

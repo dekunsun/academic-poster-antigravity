@@ -583,6 +583,27 @@ test("variants: looks are made; unrelated files in --out survive; pick removes t
   const p = run("variants.mjs", ["pick", join(d, "poster.html"), "A", "--out", d]);
   eq(p.code, 0, "pick"); ok(!/data-variant-base/.test(readFileSync(join(d, "poster.html"), "utf8")), "base tag left in poster");
 }, ["browser"]);
+test("variants: no look is shown with a panel left part empty when fuller looks exist", () => {
+  const d = workdir();
+  const r = run("variants.mjs", [join(d, "poster.html"), "--count", "8", "--json"]);
+  eq(r.code, 0, "exit code"); ok(r.json.looks.length >= 6, `only ${r.json.looks.length} looks`);
+  for (const k of r.json.looks) ok(typeof k.hole === "number" && k.hole <= 2, `look ${k.letter} (${k.style}, ${k.preset}) leaves ${k.hole}% of the page blank inside one panel`);
+}, ["browser"]);
+test("toolbar: the Check dialog shows text as written and never parses it as HTML", async () => {
+  const d = workdir();
+  edit(join(d, "poster.html"), "</main>", '<p class="stat-value">&lt;0.05 &lt;b&gt;bold&lt;/b&gt; &amp; more</p></main>');
+  // Rendering refreshes the poster's copy of the template script.
+  run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-pdf", "--no-png", "--draft"]);
+  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch();
+  try {
+    const pg = await lib.offline(await b.newPage()); await pg.goto("file://" + join(d, "poster.html") + "#tools", { waitUntil: "load" }); await pg.waitForTimeout(300);
+    await pg.locator('.ap-tools [data-act="check"]').click(); await pg.waitForSelector(".ap-report");
+    const rep = await pg.evaluate(() => ({ text: document.querySelector(".ap-report").textContent, bold: document.querySelectorAll(".ap-report b").length }));
+    ok(rep.text.includes("<0.05 <b>bold</b> & more"), `text lost or changed: ${rep.text.slice(0, 300)}`); eq(rep.bold, 0, "elements made from the text");
+    await pg.locator(".ap-report button").click(); eq(await pg.locator(".ap-report").count(), 0, "dialog still open after Close");
+  } finally { await b.close(); }
+  ok(!/\.innerHTML\s*=\s*`[^`]*\$\{(?!opts)/.test(readFileSync(join(SKILL, "assets", "poster.html"), "utf8").split("function showReport")[1].split("function savedHtml")[0]), "showReport builds HTML from values");
+}, ["browser"]);
 test("variants: a file it did not write is never overwritten", () => {
   const d = workdir(), out = join(d, "looks");
   cpSync(join(d, "poster.html"), join(d, "x.html")); // make the folder and a foreign A.html

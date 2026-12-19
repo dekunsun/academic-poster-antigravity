@@ -16,7 +16,7 @@
   "layout": {
     "mode": "keep"
   },
-  "wroteLayout": false,
+  "wroteLayout": true,
   "dryRun": false,
   "savedAsDraft": false,
   "skeleton": "2-1-2-1|motivation>method>results>beyond english>proposed framework>conclusion",
@@ -59,12 +59,12 @@
   ],
   "source": {
     "path": "poster.html",
-    "sha256": "2c8a9442a806977e5fba81c2ee8bd206fe257357327c11f82ef746d8dd3f6099"
+    "sha256": "755aa9ca97b33a847350f0858647e3fb17d21e56c42bce70b94cd60ef1badef0"
   },
   "outputs": {
     "pdf": {
       "path": "poster.pdf",
-      "sha256": "3bef43a4bff58b7612e202d3e0e7d1b305677fb5b7ac9f632f4b145f1f8313ec"
+      "sha256": "d4dbd3899b143f55c5996ec47e968367373cdeb6a044fc0f75b7c28c8c903d54"
     },
     "preview": {
       "path": "poster-preview.png",
@@ -72,7 +72,7 @@
     },
     "portable": {
       "path": "poster-portable.html",
-      "sha256": "4aeea6814d476225d35d733d7b1b8cc55339d33c3050c243c86dab6059ad85fa"
+      "sha256": "e3ff208da2e16661a80c5a39388e170bae04c30c217ad542e4748e4695b21c30"
     }
   },
   "backups": [],

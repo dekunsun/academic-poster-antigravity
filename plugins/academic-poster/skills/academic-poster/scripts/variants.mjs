@@ -109,12 +109,16 @@ if (results.every((r) => r.code === 3 || r.rep?.engine === "none")) { console.er
 // look. Then take them round-robin by style, so every style that fits is shown before any style twice.
 const HARD = ["overflow", "images", "figure-size", "fonts"];
 const PENALTY = { "figure-size": 4, whitespace: 3, alignment: 1, density: 1, type: 2, contrast: 2 };
+const HOLE_MAX = 2; // % of the page left blank inside a single panel
 const kept = [], dropped = [], ok = [];
 results.forEach((r, i) => {
   const fails = r.rep ? r.rep.checks.filter((c) => HARD.includes(c.id) && c.state === "FAIL") : [{ id: "render", detail: "render failed" }];
   if (fails.length) { dropped.push({ ...plan[i], why: fails.map((f) => f.id).join(", ") }); rmSync(tmpNames[i], { force: true }); return; }
   const advice = r.rep.checks.filter((c) => c.state === "ADVICE").map((c) => c.id);
-  ok.push({ i, r, advice, score: advice.reduce((t, a) => t + (PENALTY[a] || 0), 0) + (r.rep.layout?.wastePct?.after || 0) / 10 });
+  // The largest blank left inside any one panel, as a share of the page. A look can pass the whole-page
+  // whitespace check and still have one panel that is visibly half empty.
+  const hole = Math.max(0, ...(r.rep.facts?.panels || []).map((p) => p.unusedPct || 0));
+  ok.push({ i, r, advice, hole, score: advice.reduce((t, a) => t + (PENALTY[a] || 0), 0) + (r.rep.layout?.wastePct?.after || 0) / 10 + 2 * hole });
 });
 ok.sort((a, b) => a.score - b.score);
 const chosen = [], byStyle = new Map();
@@ -125,7 +129,7 @@ const gridsSeen = new Map();
 while (chosen.length < count && [...byStyle.values()].some((l) => l.length)) for (const l of byStyle.values()) {
   if (!l.length || chosen.length >= count) continue;
   // Only a clean look (no small figures, no empty space) earns its place by being a new grid.
-  const clean = (o) => !o.advice.includes("figure-size") && !o.advice.includes("whitespace");
+  const clean = (o) => !o.advice.includes("figure-size") && !o.advice.includes("whitespace") && o.hole <= HOLE_MAX;
   let k = l.findIndex((o) => clean(o) && !gridsSeen.has(gridOf(o)));
   if (k < 0) k = l.findIndex(clean);
   if (k < 0) k = l.reduce((bi, o, i) => (gridsSeen.get(gridOf(o)) < gridsSeen.get(gridOf(l[bi])) ? i : bi), 0);
@@ -135,14 +139,14 @@ while (chosen.length < count && [...byStyle.values()].some((l) => l.length)) for
 }
 const unused = ok.filter((o) => !chosen.includes(o));
 for (const o of unused) { rmSync(tmpNames[o.i], { force: true }); rmSync(join(outDir, `look-${process.pid}-${o.i + 1}-preview.png`), { force: true }); }
-for (const { i, r, advice } of chosen) {
+for (const { i, r, advice, hole } of chosen) {
   const letter = LETTERS[kept.length];
   const file = join(outDir, `${letter}.html`);
   copyFileSync(tmpNames[i], file); rmSync(tmpNames[i], { force: true });
   const prevSrc = r.rep.files.preview, prev = join(outDir, `${letter}.png`);
   if (prevSrc && existsSync(prevSrc)) { copyFileSync(prevSrc, prev); rmSync(prevSrc, { force: true }); }
   rmSync(join(outDir, `look-${process.pid}-${i + 1}-report.json`), { force: true });
-  kept.push({ letter, ...plan[i], file, preview: existsSync(prev) ? prev : null, emptyPct: r.rep.layout?.wastePct?.after ?? null, advice });
+  kept.push({ letter, ...plan[i], file, preview: existsSync(prev) ? prev : null, emptyPct: r.rep.layout?.wastePct?.after ?? null, advice, hole });
 }
 for (const f of readdirSync(outDir)) if (f.startsWith(`look-${process.pid}-`)) rmSync(join(outDir, f), { force: true });
 
@@ -164,7 +168,7 @@ const html = galleryHtml({
   cards: kept.map((k) => ({
     letter: k.letter, name: `${cap(k.style)}`, desc: STYLE_DESC[k.style],
     img: k.preview ? basename(k.preview) : null,
-    chips: [{ text: /^#/.test(k.palette) ? k.palette : cap(k.palette) }, { text: k.preset === "best" ? "best-fitting grid" : k.preset || "current grid" }, { text: "passes checks", tone: "ok" }, ...k.advice.filter((a) => ADVICE_CHIPS[a]).map((a) => ({ text: ADVICE_CHIPS[a] }))],
+    chips: [{ text: /^#/.test(k.palette) ? k.palette : cap(k.palette) }, { text: k.preset === "best" ? "best-fitting grid" : k.preset || "current grid" }, { text: "passes checks", tone: "ok" }, ...(k.hole > HOLE_MAX ? [{ text: "a panel is part empty" }] : []), ...k.advice.filter((a) => ADVICE_CHIPS[a]).map((a) => ({ text: ADVICE_CHIPS[a] }))],
   })),
 });
 const indexHtml = join(outDir, "index.html"), indexPng = join(outDir, "index.png");
