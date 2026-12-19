@@ -52,8 +52,10 @@ not count towards coverage.
 
 ![Honest about what was checked](docs/images/verdict.png)
 
-**5. Every venue has its own board.** The same checked poster is laid out again for ISO, US inch or custom
-boards (with optional `--bleed 3mm`) and printed at its exact physical size.
+**5. Every venue has its own board.** Pick a common size by name (`A0`, `A1` or `A2`, portrait or landscape),
+use a venue's board from the table below, or give any custom size such as `--size 140x90cm` or `48x36in`. The
+same checked poster is laid out again for that board, with optional `--bleed 3mm`, and printed at its exact
+physical size.
 
 ![One poster, every board](docs/images/sizes.png)
 
