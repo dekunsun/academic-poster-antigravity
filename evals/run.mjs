@@ -530,6 +530,18 @@ test("health: optional checks are reported apart from required coverage", () => 
   const t = run("health.mjs", [join(d, "poster.html")]).out;
   ok(/optional, not part of coverage: QR decoding/.test(t) && /browser sandbox: /.test(t), "text report lacks the optional and sandbox lines");
 }, ["browser"]);
+test("layout: figures are not capped unless their panel says data-figures=\"small\", and removing the mark removes the cap", () => {
+  const d = workdir(), p = join(d, "poster.html");
+  const height = (r, name) => r.json.figures.find((f) => f.src.includes(name)).hPct;
+  // As shipped, the opening scan is marked small and stays under 9% of the page height.
+  let r = run("render.mjs", [p, "--preset", "best", "--dry-run", "--no-png", "--json"]);
+  ok(height(r, "hook-scan") <= 9.1, `marked small, yet ${height(r, "hook-scan")}% tall`);
+  ok(height(r, "f1-by-text") >= 15, `a results chart is only ${height(r, "f1-by-text")}% tall`);
+  // Without the mark the same picture may grow, although an old limit is still written in the file.
+  edit(p, ' data-figures="small"', ""); ok(/--fig-max: \d+px/.test(readFileSync(p, "utf8")), "the fixture no longer carries an old limit");
+  r = run("render.mjs", [p, "--preset", "best", "--dry-run", "--no-png", "--json"]);
+  eq(check(r, "overflow").state, "PASS", "overflow"); ok(height(r, "hook-scan") > 9.5, `still capped under automatic layout: ${height(r, "hook-scan")}%`);
+}, ["browser"]);
 test("render: every style and named palette renders and fits", () => {
   const d = workdir();
   for (const [style, pal] of [["classic", "navy"], ["editorial", "forest"], ["bold", "teal"], ["minimal", "slate"], ["scholarly", "plum"], ["split", "ember"]]) {

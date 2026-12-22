@@ -156,6 +156,10 @@ render with `--layout keep` and run `health.mjs` again.
 - `render.mjs` fails a poster on which a figure is squeezed under 3% of the page height (`figure-size`), and
   advises when one is under 8%, or when lettering cropped from the paper would print under about 12 pt.
 - Layout grows the type only while no figure shrinks: when figures are small, cut words before anything else.
+- Every figure gets the room the layout can give it. For a picture that only sets the scene (an opening
+  photograph, a decorative strip), put `data-figures="small"` on its panel: its figures then stay under 9% of
+  the page height, so they do not compete with the results. Remove the mark and the limit goes with it.
+- `data-role="results"` on a panel tells the presets which panel holds the main results.
 
 - Measure each figure's aspect ratio first.
   - A wide figure goes in a wide panel; a tall one in a narrow panel.

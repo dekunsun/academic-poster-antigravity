@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jGmYsCB08R279H5wupth4PRKejQSFeFqv/lO0pIfDs4='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WdCCP7LprwxpiMjLeyYRH4r4hR3G++6c4wkH6A48Rro='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -426,6 +426,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   }
 
   function measure() {
+    capSupporting();
     unsnug();
     const zoom = poster.getBoundingClientRect().width / poster.offsetWidth || 1;
     const pageArea = poster.offsetWidth * poster.offsetHeight;
@@ -527,13 +528,15 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
 
   // Type may grow to fill spare space, up to 1.6x for text and headings (the title and big numbers grow half
   // as fast), and only while every figure keeps its room.
-  // Supporting figures (outside the results panel) stay small: at most 9% of the page height, so the results
-  // are what the eye lands on. Mark a panel data-role="results" to choose which one that is.
+  // Figures are content: by default every figure gets the room the layout can give it. A panel whose picture
+  // only sets the scene (an opening photograph, a decorative strip) can say so with data-figures="small"; its
+  // figures then stay under 9% of the page height. The mark is read on every layout and check, so removing it
+  // removes the limit.
+  const smallFigures = (p) => p.dataset.figures === "small";
   function capSupporting() {
-    const ps = panels(), r = ps[resultsIndex(ps)];
-    for (const p of ps) {
-      if (p === r || p.dataset.figures === "large") p.style.removeProperty("--fig-max");
-      else if (p.querySelector(".fig")) p.style.setProperty("--fig-max", `${Math.round(0.09 * poster.offsetHeight)}px`);
+    for (const p of panels()) {
+      if (smallFigures(p) && p.querySelector(".fig")) p.style.setProperty("--fig-max", `${Math.round(0.09 * poster.offsetHeight)}px`);
+      else p.style.removeProperty("--fig-max");
     }
   }
   function autoLayout({ fitType = true, minScale = 0.7, maxScale = 1.6 } = {}) {
@@ -604,15 +607,16 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   function bestPreset() {
     const start = { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" };
     const restore = (st) => { grid.innerHTML = st.grid; grid.setAttribute("style", st.gridStyle); body.setAttribute("style", st.bodyStyle); };
-    // The results figures should be the largest thing on the page: reward their area, and penalise any other
-    // figure (an opening example, a diagram) taller than 8% of the page or larger than 5% of its area.
+    // The results figures should be the largest thing on the page: reward their area. A figure in a panel
+    // marked data-figures="small" should stay small: penalise it above 8% of the page height or 5% of its area.
     const resTitle = titleOf(panels()[resultsIndex(panels())] || poster);
     const balance = () => {
       unsnug();
       const figs = measure().figures;
       const res = figs.filter((f) => f.panel === resTitle).reduce((t, f) => t + (f.hPct * f.wPct) / 100, 0);
       // Height and area both count: a wide opening image can be short and still fill a quarter of the page.
-      const over = figs.filter((f) => f.panel !== resTitle).reduce((t, f) => t + Math.max(0, f.hPct - 8) + Math.max(0, (f.hPct * f.wPct) / 100 - 5), 0);
+      const smallTitles = new Set(panels().filter(smallFigures).map(titleOf));
+      const over = figs.filter((f) => smallTitles.has(f.panel)).reduce((t, f) => t + Math.max(0, f.hPct - 8) + Math.max(0, (f.hPct * f.wPct) / 100 - 5), 0);
       snug();
       return { res, over };
     };

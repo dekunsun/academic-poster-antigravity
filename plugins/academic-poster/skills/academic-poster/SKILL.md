@@ -95,6 +95,11 @@ It writes `fig/figures.json`, recording each figure's source, page or file, crop
 work's own figures. Redraw a chart only from printed numbers, and say so in its caption. Open every crop
 before using it.
 
+- **Resolution:** crops are made at 300 dpi. For a board wider than about a metre, add `--dpi 600`, or the
+  render will advise that figures fall under 150 ppi.
+- **A figure it missed or cropped wrongly:** it says which figures it could not find. Crop those by hand:
+  `--crop <page>:<x0>,<y0>,<x1>,<y1>` in PDF points, with `--name` to choose the file name.
+
 ### 3. Drafts
 
 Start from the template:

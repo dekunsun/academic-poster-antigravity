@@ -3,6 +3,7 @@
   "note": "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
   "engine": "playwright",
   "browserSandbox": true,
+  "browser": "playwright",
   "board": {
     "name": "A1-portrait",
     "mm": [
@@ -59,12 +60,12 @@
   ],
   "source": {
     "path": "poster.html",
-    "sha256": "755aa9ca97b33a847350f0858647e3fb17d21e56c42bce70b94cd60ef1badef0"
+    "sha256": "b54082337dfbc3c894206d20dde37db57f2ed6b9d2cdf72281603ff024035f75"
   },
   "outputs": {
     "pdf": {
       "path": "poster.pdf",
-      "sha256": "d4dbd3899b143f55c5996ec47e968367373cdeb6a044fc0f75b7c28c8c903d54"
+      "sha256": "e48b2f0b0d169a7ced623cd36c80da0a46f85ac0acfd4c6fe0fe897285309007"
     },
     "preview": {
       "path": "poster-preview.png",
@@ -72,7 +73,7 @@
     },
     "portable": {
       "path": "poster-portable.html",
-      "sha256": "e3ff208da2e16661a80c5a39388e170bae04c30c217ad542e4748e4695b21c30"
+      "sha256": "46c975838107d85666e416bfc582163d0737b912da43011eeb13af4db410575f"
     }
   },
   "backups": [],
