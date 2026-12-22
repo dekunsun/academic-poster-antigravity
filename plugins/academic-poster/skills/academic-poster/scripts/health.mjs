@@ -122,7 +122,7 @@ const report = {
   optional: { qr: qr || { id: "qr", state: "NOT_VERIFIED", detail: "no QR code found on the poster, or the page was not rendered" } },
   qr: qr || null,
   // How the checks were run, apart from what they found.
-  run: { browserSandbox: render.out?.browserSandbox ?? null, exportedWithSandbox: lastReport?.browserSandbox ?? null },
+  run: { browser: render.out?.browser ?? null, browserSandbox: render.out?.browserSandbox ?? null, exportedWithSandbox: lastReport?.browserSandbox ?? null },
   summary: {
     requiredChecks: `${ran.length}/${list.length}`,
     numericEvidence: counts ? `${counts.verified + counts.derived}/${counts.verified + counts.derived + unsettled}` : "not checked",
@@ -138,7 +138,7 @@ else {
   console.log(`${verdict} · quality ${qualityScore ?? "n/a"}/100 · required checks ${ran.length}/${list.length} ran (coverage ${Math.round(coverage * 100)}%)`);
   printChecks(list);
   console.log(`optional, not part of coverage: QR decoding ${report.summary.qrDecoding}${qr ? ` (${qr.detail})` : ""}`);
-  console.log(`browser sandbox: ${report.summary.browserSandbox}`);
+  console.log(`browser sandbox: ${report.summary.browserSandbox}${report.run.browser ? ` (${report.run.browser})` : ""}`);
   if (counts) console.log(`claims: ${counts.verified} verified · ${counts.derived} derived · ${counts.unverified} unverified · ${counts.conflicting} conflicting · ${counts.userModified} user-modified · ${counts.notVerified} source not checked`);
   console.log(`stages: ${Object.entries(stages).map(([k, v]) => `${v ? "✓" : "·"} ${k}`).join("  ")}${report.deliverable ? `\n   final PDF: ${report.deliverable.pdf}` : ""}`);
   if (claims.out?.humanReview?.length) console.log(`confirm by hand: the unit, baseline and conditions of ${claims.out.humanReview.length} claim(s) (listed in claims.mjs --json, humanReview)`);

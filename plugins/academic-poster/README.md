@@ -13,7 +13,8 @@ a research workspace. The skill:
 Instructions are in `skills/academic-poster/SKILL.md` and the scripts are in
 `skills/academic-poster/scripts/`.
 
-- **Requirements:** Node 18 or later; Playwright with Chromium for rendering, PDF export and layout checks;
+- **Requirements:** Node 18 or later; Playwright (with its own Chromium, or driving a Chrome, Chromium or Edge already installed) for rendering,
+  PDF export and layout checks;
   Poppler only for PDF inputs. No extra accounts or API keys.
 - **Privacy:** no developer-operated service and no telemetry. Rendering blocks web requests. Whatever you
   share in a session is still processed by Antigravity and its model provider.

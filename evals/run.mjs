@@ -7,7 +7,7 @@
 // Tests that need a browser or Poppler are skipped when those are missing, unless --require-* says otherwise.
 // Exit: 0 all ran tests passed · 1 a test failed, or a required tool is missing.
 import { spawn, spawnSync, execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -467,6 +467,27 @@ test("sandbox: when Chromium's sandbox cannot start, nothing is rendered unless 
   eq(r.json.verdict, "DRAFT", "health verdict with no sandbox"); eq(r.json.summary.browserSandbox, "not started", "health summary");
   r = run("render.mjs", [join(d, "poster.html"), "--chrome", fake, "--layout", "keep", "--no-png", "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "1" } });
   eq(r.json.engine, "playwright", "engine when allowed"); eq(r.json.browserSandbox, false, "browserSandbox when allowed");
+}, ["browser"]);
+test("sandbox: a browser wrapper that quietly turns the sandbox off is not reported as sandboxed", () => {
+  const d = workdir(), real = lib.loadPlaywright([ROOT, HERE]).chromium.executablePath(), sly = join(d, "adds-no-sandbox.sh");
+  writeFileSync(sly, `#!/bin/sh\nexec "${real}" --no-sandbox "$@"\n`, { mode: 0o755 });
+  let r = run("render.mjs", [join(d, "poster.html"), "--chrome", sly, "--layout", "keep", "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "" } });
+  eq(r.code, 3, "exit code"); eq(r.json.engine, "none", "rendered with the sandbox off"); ok(!existsSync(join(d, "poster.pdf")), "a PDF was written");
+  r = run("render.mjs", [join(d, "poster.html"), "--chrome", sly, "--layout", "keep", "--no-png", "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "1" } });
+  eq(r.json.engine, "playwright", "engine when allowed"); eq(r.json.browserSandbox, false, "reported as sandboxed");
+}, ["browser"]);
+test("browser: with no Chromium of Playwright's own, a browser installed on the machine is driven through Playwright", () => {
+  // Playwright's browser folder is pointed at nothing, and a "chromium" is put on the PATH: what a cloud
+  // workspace with a system browser and the small playwright-core package looks like.
+  const d = workdir(), real = lib.loadPlaywright([ROOT, HERE]).chromium.executablePath(), bin = join(d, "bin");
+  mkdirSync(bin); writeFileSync(join(bin, "chromium"), `#!/bin/sh\nexec "${real}" "$@"\n`, { mode: 0o755 });
+  const env = { PLAYWRIGHT_BROWSERS_PATH: join(d, "no-browsers-here"), PATH: `${bin}:${process.env.PATH}` };
+  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png", "--json"], { env });
+  eq(r.json.engine, "playwright", "engine"); ok(String(r.json.browser).startsWith("system: "), `browser was ${r.json.browser}`);
+  eq(check(r, "overflow").state, "PASS", "overflow"); ok(existsSync(join(d, "poster.pdf")), "no PDF");
+  if (argv.includes("--require-sandbox")) eq(r.json.browserSandbox, true, "browserSandbox with a system browser");
+  // The usual case is unchanged: Playwright's own Chromium is used when it is there.
+  eq(run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"]).json.browser, "playwright", "default browser");
 }, ["browser"]);
 test("render: a failed check never replaces the version that passed", () => {
   const d = workdir(), sha = (f) => lib.sha256File(join(d, f));

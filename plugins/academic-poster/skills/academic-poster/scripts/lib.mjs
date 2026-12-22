@@ -158,17 +158,50 @@ export async function offline(page) {
 // the person to say so themselves: ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1, for an environment that is already
 // isolated, such as a disposable container. The report records which way the browser ran.
 export const SANDBOX_HELP = "Chromium's sandbox could not start, so nothing was rendered. Run as a normal user (not root) on a system that lets Chromium use its sandbox. In an environment that is already isolated, such as a disposable container, set ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1 to render without it; the report will say so.";
+// Which browser Playwright drives, in order: the one named with --chrome; Playwright's own Chromium; a Chrome or
+// Edge already installed on the machine; a chromium on the PATH. Every one is started by Playwright with the
+// sandbox asked for, so the checks and the request blocking are the same whichever browser it is. A machine that
+// has Chrome but not Playwright's Chromium (many cloud workspaces) therefore needs only the small
+// playwright-core package and no browser download.
+function browsersOnPath() {
+  const names = ["chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "microsoft-edge"];
+  const found = [];
+  for (const dir of (process.env.PATH || "").split(platform() === "win32" ? ";" : ":").filter(Boolean))
+    for (const n of names) { const f = join(dir, n); if (existsSync(f) && !found.includes(f)) found.push(f); }
+  return found;
+}
+const NOT_INSTALLED = /Executable doesn't exist|is not found at|ENOENT|not installed/i;
+// Asking for the sandbox is not proof of getting it: a wrapper script around the browser can add the switch that
+// turns it off. So the running browser is asked for its real command line, and it counts as sandboxed only if that
+// can be read and does not turn the sandbox off.
+const AUTOMATION = ["--enable-automation"]; // lets the browser report its own command line
+async function reallySandboxed(browser) {
+  try {
+    const cdp = await browser.newBrowserCDPSession();
+    const { arguments: argv } = await cdp.send("Browser.getBrowserCommandLine");
+    await cdp.detach().catch(() => {});
+    return Array.isArray(argv) && !argv.some((a) => /^--(no|disable)-sandbox\b/.test(a));
+  } catch { return false; }
+}
 export async function launchBrowser(pw, executablePath) {
-  const opts = executablePath ? { executablePath } : {};
-  let first;
-  try { const b = await pw.chromium.launch({ ...opts, chromiumSandbox: true }); b.sandboxed = true; return b; } catch (e) { first = e; }
-  if (process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1") {
-    // Tell a missing or broken browser apart from a refused sandbox: only the second is worth the advice above.
-    const text = String(first?.message || "");
-    const missing = /Executable doesn't exist|ENOENT|EACCES|Failed to launch.*spawn/i.test(text) && !/sandbox|root/i.test(text);
-    const err = new Error(missing ? text.split("\n")[0] : SANDBOX_HELP); err.launch = true; err.sandbox = !missing; throw err;
+  const candidates = executablePath
+    ? [{ opts: { executablePath }, name: executablePath }]
+    : [{ opts: {}, name: "playwright" }, { opts: { channel: "chrome" }, name: "system: chrome" }, { opts: { channel: "msedge" }, name: "system: msedge" },
+      ...browsersOnPath().map((f) => ({ opts: { executablePath: f }, name: `system: ${f}` }))];
+  const present = [], errors = [];
+  for (const c of candidates) {
+    try {
+      const b = await pw.chromium.launch({ ...c.opts, chromiumSandbox: true, args: AUTOMATION });
+      if (await reallySandboxed(b)) { b.sandboxed = true; b.source = c.name; return b; }
+      await b.close().catch(() => {}); errors.push("started, but with its sandbox turned off"); present.push(c);
+    } catch (e) { const text = String(e?.message || ""); errors.push(text); if (!NOT_INSTALLED.test(text) || /sandbox/i.test(text)) present.push(c); }
   }
-  const b = await pw.chromium.launch(opts); b.sandboxed = false; return b;
+  // No browser at all is a different problem from a browser whose sandbox was refused.
+  if (!present.length) { const err = new Error(executablePath ? errors[0].split("\n")[0] : "no browser found: Playwright's Chromium is not installed, and no Chrome, Chromium or Edge is on this machine"); err.launch = true; err.sandbox = false; throw err; }
+  if (process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1") { const err = new Error(SANDBOX_HELP); err.launch = true; err.sandbox = true; throw err; }
+  let last;
+  for (const c of present) { try { const b = await pw.chromium.launch({ ...c.opts, args: AUTOMATION }); b.sandboxed = false; b.source = c.name; return b; } catch (e) { last = e; } }
+  const err = new Error(String(last?.message || "the browser did not start").split("\n")[0]); err.launch = true; err.sandbox = false; throw err;
 }
 
 /* ---------- Active content ---------- */

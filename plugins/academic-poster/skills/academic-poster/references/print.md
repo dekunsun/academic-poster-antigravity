@@ -25,8 +25,11 @@
 
 ## Browser
 
-- `render.mjs` renders with Playwright and Chromium, with web requests blocked and Chromium's sandbox on.
-  `--chrome <path>` makes Playwright drive another Chrome, Chromium or Edge.
+- `render.mjs` renders through Playwright, with web requests blocked and the browser's sandbox on. It uses, in
+  order: the browser named with `--chrome <path>`; Playwright's own Chromium; a Chrome or Edge already installed
+  on the machine; a `chromium` on the PATH. The report says which (`browser`).
+- So a machine that already has Chrome, Chromium or Edge (many cloud workspaces do) needs only the small driver:
+  `npm i -D playwright-core`. No browser is downloaded.
 - **If the sandbox cannot start** (the process is root, or the system refuses it), nothing is rendered: same
   result as having no browser. The person can run as a normal user, or point `--chrome` at a browser installed
   from their system's packages. Only the person may decide to render without the sandbox, by setting
@@ -37,7 +40,8 @@
   - every measured check is reported **NOT VERIFIED**;
   - the exit code is 3.
 
-  Tell the person, and suggest `npm i -D playwright && npx playwright install chromium`.
+  Tell the person. If Chrome, Chromium or Edge is installed, suggest `npm i -D playwright-core`; otherwise
+  `npm i -D playwright && npx playwright install chromium`.
 
 ## Fonts
 

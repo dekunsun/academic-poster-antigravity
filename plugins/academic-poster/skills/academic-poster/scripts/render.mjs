@@ -109,7 +109,7 @@ const sheetIn = bleedMm
 
 const checks = [];
 const add = (id, state, detail, extra = {}) => checks.push({ id, state, detail, ...extra });
-let facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, newHtml = null;
+let facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, browserSource = null, newHtml = null;
 
 // The layout code and the checks always come from this skill's template, never from the poster file: an old
 // or hand-edited copy of the script inside a poster must not decide whether that poster passes.
@@ -131,7 +131,7 @@ async function withPlaywright(pw) {
   try { browser = await launchBrowser(pw, args.get("chrome")); }
   catch (e) { const err = new Error(String(e.message).split("\n")[0]); err.launch = true; err.sandbox = !!e.sandbox; throw err; }
   try {
-    sandboxed = browser.sandboxed;
+    sandboxed = browser.sandboxed; browserSource = browser.source || null;
     const page = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] } }));
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -241,7 +241,7 @@ if (pw) {
 /* ---------- Checks ---------- */
 const notVerified = (id, why) => add(id, "NOT_VERIFIED", why);
 const noBrowser = !facts;
-const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright with Chromium is needed to render and measure: npm i -D playwright && npx playwright install chromium";
+const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm i -D playwright-core. Otherwise: npm i -D playwright && npx playwright install chromium";
 
 if (noBrowser) {
   for (const id of ["overflow", "images", "figure-size", "fonts", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
@@ -370,6 +370,8 @@ const report = {
   note: "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
   engine: engine || "none",
   browserSandbox: sandboxed,
+  // Which browser Playwright drove: its own Chromium, one installed on the machine, or the one named with --chrome.
+  browser: browserSource,
   board: { name: boardName, mm: board.mm.map((v) => +v.toFixed(2)), bleedMm: bleedMm || 0, sheetIn: bleedMm ? sheetIn : null },
   round,
   layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },

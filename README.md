@@ -86,7 +86,7 @@ Then type `/academic-poster` in any session.
 | Need | For |
 |---|---|
 | Node.js 18 or later | Every script. No npm packages are installed by the plugin. |
-| Playwright with Chromium | Layout checks, the PDF and the preview, with Chromium's sandbox on. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
+| Playwright, driving its own Chromium or a Chrome, Chromium or Edge already on the machine | Layout checks, the PDF and the preview, with the browser's sandbox on. With a browser already installed, the small `playwright-core` package is enough. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
 | Poppler (`pdftotext`, `pdftoppm`, `pdftocairo`) | Reading PDF inputs: text, page images and figure crops. Not needed when the input is LaTeX, text or image files. |
 
 No additional API keys, accounts or developer-operated services.

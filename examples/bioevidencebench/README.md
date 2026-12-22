@@ -33,7 +33,7 @@ Advice only, not failures: alignment, word density, body type size at A1, and im
 
 ## Repeat it
 
-From the repository root, with Node.js, Playwright with Chromium, and Poppler installed:
+From the repository root, with Node.js, Playwright and a browser for it, and Poppler installed:
 
 ```bash
 S=plugins/academic-poster/skills/academic-poster/scripts
