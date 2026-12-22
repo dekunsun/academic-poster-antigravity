@@ -542,6 +542,16 @@ test("layout: figures are not capped unless their panel says data-figures=\"smal
   r = run("render.mjs", [p, "--preset", "best", "--dry-run", "--no-png", "--json"]);
   eq(check(r, "overflow").state, "PASS", "overflow"); ok(height(r, "hook-scan") > 9.5, `still capped under automatic layout: ${height(r, "hook-scan")}%`);
 }, ["browser"]);
+test("layout: a headline number too wide for its card is set smaller, and one that cannot fit is reported", () => {
+  const d = workdir(), p = join(d, "poster.html");
+  edit(p, '<span class="stat-value" data-claim="N-mentions">607</span>', '<span class="stat-value" data-claim="N-mentions">1,234,567.89%</span>');
+  let r = run("render.mjs", [p, "--layout", "keep", "--no-pdf", "--no-png", "--draft", "--json"]);
+  eq(check(r, "overflow").state, "PASS", `overflow (${check(r, "overflow").detail})`);
+  ok(/class="stat-value"[^>]*data-fit/.test(readFileSync(p, "utf8")), "the number was not set smaller");
+  edit(p, ">1,234,567.89%</span>", ">1,234,567,890,123,456,789,012,345.67%</span>");
+  r = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  eq(check(r, "overflow").state, "FAIL", "a number far too wide for its card");
+}, ["browser"]);
 test("render: every style and named palette renders and fits", () => {
   const d = workdir();
   for (const [style, pal] of [["classic", "navy"], ["editorial", "forest"], ["bold", "teal"], ["minimal", "slate"], ["scholarly", "plum"], ["split", "ember"]]) {

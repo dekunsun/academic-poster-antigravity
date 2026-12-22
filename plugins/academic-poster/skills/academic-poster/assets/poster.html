@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WdCCP7LprwxpiMjLeyYRH4r4hR3G++6c4wkH6A48Rro='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9ZFb3ua/2Z6hNwPUrVO4mQjuBKPzqyKvk5/FGOgQ3A='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -148,7 +148,7 @@ body[data-masthead="plain"] .masthead { background: transparent; }
 /* Headline numbers */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--t-stat) * 3.2)), 1fr)); gap: calc(var(--gap) * 0.6); }
 .stat { background: var(--tint); border-radius: calc(var(--radius) * 0.8); padding: 0.45em 0.6em 0.55em; display: flex; flex-direction: column; gap: 0.15em; min-width: 0; }
-.stat-value { font-size: var(--t-stat); line-height: 1.02; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat-value { font-size: var(--t-stat); min-width: 0; overflow-wrap: normal; line-height: 1.02; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stat-label { font-size: var(--t-note); color: var(--muted); line-height: 1.25; }
 
 /* Figures */
@@ -425,8 +425,30 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     for (const [i, d, h] of sizes) if (d.h > 2 && d.h < h - 1) { i.style.height = `${d.h.toFixed(1)}px`; i.style.flex = "none"; i.setAttribute("data-snug", ""); }
   }
 
+  // A headline number must stay inside its card. One that is too wide for it (a long value in a narrow column)
+  // is set smaller, together with the other numbers in the same row so they still match, down to 55% of the
+  // normal size. Past that it is left to overflow, and the overflow check reports it.
+  function fitStats() {
+    const groups = new Map();
+    for (const v of poster.querySelectorAll(".stat-value")) {
+      v.style.removeProperty("font-size"); v.removeAttribute("data-fit");
+      const g = v.closest(".stats") || v.parentElement;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(v);
+    }
+    for (const vs of groups.values()) {
+      let ratio = 1;
+      for (const v of vs) if (v.scrollWidth > v.clientWidth + 1) ratio = Math.min(ratio, v.clientWidth / v.scrollWidth);
+      if (ratio >= 1) continue;
+      const k = Math.max(0.55, ratio * 0.97);
+      for (const v of vs) { v.style.fontSize = `${(parseFloat(getComputedStyle(v).fontSize) * k).toFixed(1)}px`; v.setAttribute("data-fit", ""); }
+    }
+  }
+  const statOverflow = (pb) => [...pb.querySelectorAll(".stat-value")].reduce((t, v) => t + Math.max(0, v.scrollWidth - v.clientWidth - 1), 0);
+
   function measure() {
     capSupporting();
+    fitStats();
     unsnug();
     const zoom = poster.getBoundingClientRect().width / poster.offsetWidth || 1;
     const pageArea = poster.offsetWidth * poster.offsetHeight;
@@ -439,7 +461,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       // Blocks that sit on top of each other (text over a figure in a .split, a table over a note) overflow too.
       const ov = overlapIn(pb) / zoom;
       overlapPx += ov;
-      const o = Math.max(0, pb.scrollHeight - pb.clientHeight, p.scrollHeight - p.clientHeight) + Math.max(0, pb.scrollWidth - pb.clientWidth) + ov;
+      const o = Math.max(0, pb.scrollHeight - pb.clientHeight, p.scrollHeight - p.clientHeight) + Math.max(0, pb.scrollWidth - pb.clientWidth) + ov + statOverflow(pb);
       over += o * pb.clientWidth;
       let unused = 0, letterbox = 0, figs = 0;
       const imgs = [...pb.querySelectorAll(".fig img, .fig svg")];
