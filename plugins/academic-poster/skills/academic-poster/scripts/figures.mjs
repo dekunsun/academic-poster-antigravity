@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The work's own figures, at print quality, each with where it came from and its SHA-256.
 //
-//   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out fig [--dpi 300] [--json]
+//   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out fig [--dpi 600] [--json]
 //   node figures.mjs <paper.pdf> --crop <page>:<x0>,<y0>,<x1>,<y1> [--name fig-3] --out fig
 //   node figures.mjs --check <poster.html> [--manifest fig/figures.json] [--json]
 //
@@ -16,7 +16,7 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { parseArgs } from "./lib.mjs";
 
 const USAGE = `usage:
-  node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out <dir> [--dpi 300] [--json]
+  node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out <dir> [--dpi 600] [--json]
   node figures.mjs <paper.pdf> --crop <page>:<x0>,<y0>,<x1>,<y1> [--name fig-3] --out <dir>
   node figures.mjs --check <poster.html> [--manifest <dir>/figures.json] [--json]`;
 const args = parseArgs(process.argv.slice(2), ["out", "dpi", "manifest", "crop", "name"]);
@@ -96,7 +96,7 @@ if (!inputs.length || !args.get("out")) bad(USAGE);
 for (const i of inputs) if (!existsSync(i)) bad(`no such file or folder: ${i}`);
 const outDir = resolve(args.get("out"));
 mkdirSync(outDir, { recursive: true });
-const dpi = Math.max(72, Math.min(1200, parseInt(args.get("dpi") || "300", 10) || 300));
+const dpi = Math.max(72, Math.min(1200, parseInt(args.get("dpi") || "600", 10) || 600));
 const figures = [];
 const used = new Set();
 const uniqueName = (base, ext) => { let n = `${base}${ext}`, k = 2; while (used.has(n)) n = `${base}-${k++}${ext}`; used.add(n); return n; };
