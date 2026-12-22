@@ -53,5 +53,10 @@ repository. The scan detail is from *Conchologia iconica* (1849) via the Biodive
 IMPACT ground-truth set, CC BY 3.0. The layout is the plugin's `--preset best`; no measurements were adjusted
 by hand.
 
+Model names are written neutrally on the poster: the two LLM readers are labelled "large" and "small" in the
+text and on the x axis of the link-recall chart, which was relabelled for this example (values unchanged; noted
+in `fig/figures.json`). The source file and the quotes in `claims.json` are kept word for word, so they still
+name the models the study used.
+
 A matching quote shows where a number came from. It does not show that the sentence built on it is right; the
 author still reads the poster before printing.

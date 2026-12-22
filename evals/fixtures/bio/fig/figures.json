@@ -12,7 +12,7 @@
     },
     {
       "path": "link-recall.png",
-      "sha256": "8ba8087cf1fe05d30c3eac01825e8e5f8ed06ca0c0c483c03efd8bd750e870e9"
+      "sha256": "4238262590bfce61b646d8b59333bc2ce076594dc1993c1ca0fcfeac8ca752d7"
     },
     {
       "path": "hook-scan-grey.png",
@@ -50,7 +50,7 @@
     {
       "id": "F3",
       "file": "link-recall.png",
-      "sha256": "8ba8087cf1fe05d30c3eac01825e8e5f8ed06ca0c0c483c03efd8bd750e870e9",
+      "sha256": "4238262590bfce61b646d8b59333bc2ce076594dc1993c1ca0fcfeac8ca752d7",
       "kind": "file",
       "pixels": [
         900,
@@ -58,7 +58,8 @@
       ],
       "origin": {
         "file": "link-recall.png"
-      }
+      },
+      "note": "Relabelled for this example: the two model names on the x axis were replaced by 'LLM small' and 'LLM large'. Values are unchanged."
     },
     {
       "id": "F4",

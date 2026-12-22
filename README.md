@@ -100,7 +100,7 @@ No additional API keys, accounts or developer-operated services.
 | `evals/` | The offline test suite and its fixtures; run on every push by [CI](.github/workflows/ci.yml) |
 | `docs/images/` | The pictures on this page |
 
-**Status:** version 1.0.2. The test suite runs on Ubuntu with Node.js 22, Chromium and Poppler. End-to-end
+**Status:** version 1.0.3. The test suite runs on Ubuntu with Node.js 22, Chromium and Poppler. End-to-end
 runs across Antigravity clients, and macOS and Windows test results, are not yet documented.
 
 ## Security, privacy and terms
