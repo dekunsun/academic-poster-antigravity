@@ -266,7 +266,10 @@ if (noBrowser) {
       : mathOk === false ? "MathML on a machine with no maths font: equations will print in mixed fonts (apt install fonts-stix)"
         : `every character has a font (${f.glyphs.checked} non-ASCII characters checked)`);
   // Advice.
-  add("whitespace", f.wastePct > 12 ? "ADVICE" : "PASS", `${f.wastePct}% of the page carries nothing (aim for 12% or less)`);
+  // A bare patch inside one panel: 2.5% of the page, or over a third of its panel and 1.5% of the page.
+  const bare = (f.holes || []).filter((h) => h.holePct >= 2.5 || (h.holePct >= 1.5 && h.ofPanelPct >= 35));
+  add("whitespace", f.wastePct > 12 || bare.length ? "ADVICE" : "PASS", `${f.wastePct}% of the page carries nothing (aim for 12% or less)`
+    + (bare.length ? `; bare patch inside ${bare.map((h) => `"${h.title}" (${h.ofPanelPct}% of the panel, ${h.holePct}% of the page)`).join(", ")}: give that panel less room, more content, or a larger figure` : ""));
   add("alignment", f.bandSpreadPct > 1 ? "ADVICE" : "PASS", `column bottoms within a row differ by ${f.bandSpreadPct}% of the page height`);
   add("density", f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600)`);
   const bodyFloor = +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);

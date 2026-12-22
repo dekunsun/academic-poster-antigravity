@@ -109,7 +109,7 @@ if (results.every((r) => r.code === 3 || r.rep?.engine === "none")) { console.er
 // look. Then take them round-robin by style, so every style that fits is shown before any style twice.
 const HARD = ["overflow", "images", "figure-size", "fonts"];
 const PENALTY = { "figure-size": 4, whitespace: 3, alignment: 1, density: 1, type: 2, contrast: 2 };
-const HOLE_MAX = 2; // % of the page left blank inside a single panel
+const HOLE_MAX = 2.5; // % of the page left bare inside a single panel
 const kept = [], dropped = [], ok = [];
 results.forEach((r, i) => {
   const fails = r.rep ? r.rep.checks.filter((c) => HARD.includes(c.id) && c.state === "FAIL") : [{ id: "render", detail: "render failed" }];
@@ -117,7 +117,7 @@ results.forEach((r, i) => {
   const advice = r.rep.checks.filter((c) => c.state === "ADVICE").map((c) => c.id);
   // The largest blank left inside any one panel, as a share of the page. A look can pass the whole-page
   // whitespace check and still have one panel that is visibly half empty.
-  const hole = Math.max(0, ...(r.rep.facts?.panels || []).map((p) => p.unusedPct || 0));
+  const hole = Math.max(0, ...(r.rep.facts?.panels || []).map((p) => p.unusedPct || 0), ...(r.rep.facts?.holes || []).map((h) => h.holePct || 0));
   ok.push({ i, r, advice, hole, score: advice.reduce((t, a) => t + (PENALTY[a] || 0), 0) + (r.rep.layout?.wastePct?.after || 0) / 10 + 2 * hole });
 });
 ok.sort((a, b) => a.score - b.score);
@@ -134,7 +134,9 @@ for (const pass of ["clean", "rest"]) {
   while (chosen.length < count && [...byStyle.values()].some((l) => left(l).length)) for (const l of byStyle.values()) {
     const c = left(l);
     if (!c.length || chosen.length >= count) continue;
-    let o = c.find((x) => !gridsSeen.has(gridOf(x)));
+    // Among the looks that are not clean, the best-scoring one goes first: a new grid is no reason to show a
+    // look with a bare panel.
+    let o = pass === "clean" ? c.find((x) => !gridsSeen.has(gridOf(x))) : c[0];
     if (!o) o = c.reduce((best, x) => ((gridsSeen.get(gridOf(x)) || 0) < (gridsSeen.get(gridOf(best)) || 0) ? x : best), c[0]);
     l.splice(l.indexOf(o), 1);
     gridsSeen.set(gridOf(o), (gridsSeen.get(gridOf(o)) || 0) + 1);

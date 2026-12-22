@@ -610,6 +610,21 @@ test("layout: the figure-led preset keeps the reading order and fits; best does 
   ok(b.json.layout.tried.every((t) => typeof t.score === "number"), "each tried layout reports its score");
 }, ["browser"]);
 
+test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const before = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  ok(!/"Method"/.test(check(before, "whitespace").detail), "the Method panel is full to begin with");
+  // Empty one panel of everything but a short line; the grid is kept, so the panel keeps its room.
+  let n = 0;
+  writeFileSync(p, readFileSync(p, "utf8").replace(/(<div class="panel-body">)([\s\S]*?)(<\/div>\s*<\/section>)/g, (m, a, body, z) => (++n === 2 ? `${a}<p>One short line.</p>${z}` : m)));
+  const r = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  const w = check(r, "whitespace");
+  eq(w.state, "ADVICE", "whitespace");
+  ok(/bare patch inside [^:]*"Method"/.test(w.detail), `names the panel: ${w.detail}`);
+  ok(r.json.facts.holes.some((h) => h.title === "Method" && h.holePct >= 2.5), "the patch is measured");
+}, ["browser"]);
+
 test("layout: figures are not capped unless their panel says data-figures=\"small\", and removing the mark removes the cap", () => {
   const d = workdir(), p = join(d, "poster.html");
   const height = (r, name) => r.json.figures.find((f) => f.src.includes(name)).hPct;
@@ -711,7 +726,7 @@ test("variants: no look is shown with a panel left part empty when fuller looks 
   // Four of the sixteen candidates: there are always enough full ones to choose from, whatever the fonts.
   const r = run("variants.mjs", [join(d, "poster.html"), "--count", "4", "--json"]);
   eq(r.code, 0, "exit code"); eq(r.json.looks.length, 4, "looks");
-  for (const k of r.json.looks) ok(typeof k.hole === "number" && k.hole <= 2, `look ${k.letter} (${k.style}, ${k.preset}) leaves ${k.hole}% of the page blank inside one panel`);
+  for (const k of r.json.looks) ok(typeof k.hole === "number" && k.hole <= 2.5, `look ${k.letter} (${k.style}, ${k.preset}) leaves ${k.hole}% of the page blank inside one panel`);
 }, ["browser"]);
 test("toolbar: the Check dialog shows text as written and never parses it as HTML", async () => {
   const d = workdir();

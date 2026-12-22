@@ -95,9 +95,10 @@ It writes `fig/figures.json`, recording each figure's source, page or file, crop
 work's own figures. Redraw a chart only from printed numbers, and say so in its caption. Open every crop
 before using it.
 
-- **Resolution:** crops from a PDF are made at 600 dpi, which keeps a paper figure above 150 ppi when it fills a
-  column of an A0 board. If the render still advises that a figure falls under 150 ppi, crop it again with
-  `--dpi 1200`; use `--dpi 300` only to keep files small for a draft.
+- **Resolution:** crops from a PDF are made at 600 dpi. That is enough for a figure in a column, but a figure
+  that fills the width of an A0 or 48 in board can still fall under 150 ppi, and the render will say so. Crop
+  that figure again at `--dpi 1200` with the same box: `--crop <page>:<x0>,<y0>,<x1>,<y1>` using the `bbox_pt`
+  recorded for it in `figures.json`. Use `--dpi 300` only to keep files small for a draft.
 - **A figure it missed or cropped wrongly:** it says which figures it could not find. Crop those by hand:
   `--crop <page>:<x0>,<y0>,<x1>,<y1>` in PDF points, with `--name` to choose the file name.
 

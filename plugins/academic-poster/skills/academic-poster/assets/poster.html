@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8hlxIKAwrK3UKYS50eAeyfUZG2o95nEC93mW84OyImM='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UT7rXNq95CotPCMrugQhZeFfaZGzJ/f1+QVJcc+/Dro='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -507,6 +507,61 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     return total;
   }
 
+  /* ---------- Blank space inside panels ---------- */
+  // The largest blank rectangle inside each panel, as a share of the page. The whole-page figure for empty
+  // space cannot see a panel that is half bare beside a small figure, inside a .split, or a short text panel
+  // stretched across the page; this can. It reads every line of text, so it runs once per layout, not inside
+  // the search.
+  function panelHoles() {
+    const N = 40, pageArea = poster.offsetWidth * poster.offsetHeight;
+    const zoom = poster.getBoundingClientRect().width / poster.offsetWidth || 1;
+    const out = [];
+    for (const p of panels()) {
+      const pb = p.querySelector(":scope > .panel-body") || p;
+      const cs = getComputedStyle(pb), box = pb.getBoundingClientRect();
+      const L = box.left + parseFloat(cs.paddingLeft) * zoom, T = box.top + parseFloat(cs.paddingTop) * zoom;
+      const W = box.width - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) * zoom, H = box.height - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * zoom;
+      if (W < 4 || H < 4) continue;
+      const em = (parseFloat(cs.fontSize) || 16) * zoom, rects = [];
+      const walker = doc.createTreeWalker(pb, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.nodeValue.trim()) continue;
+        const r = doc.createRange(); r.selectNodeContents(n);
+        for (const q of r.getClientRects()) if (q.width > 1 && q.height > 1) rects.push([q.left, q.top, q.right, q.bottom]);
+      }
+      for (const el of pb.querySelectorAll("*")) {
+        const q = el.getBoundingClientRect();
+        if (q.width < 2 || q.height < 2) continue;
+        if (el.matches("img, svg, canvas, math")) {
+          let [l, t, r, b] = [q.left, q.top, q.right, q.bottom];
+          const nw = el.naturalWidth, nh = el.naturalHeight;
+          if (nw && nh) { const k = Math.min(q.width / nw, q.height / nh), w = nw * k, h = nh * k; l += (q.width - w) / 2; r = l + w; t += (q.height - h) / 2; b = t + h; }
+          rects.push([l, t, r, b]); continue;
+        }
+        const s = getComputedStyle(el);
+        const filled = s.backgroundColor !== "rgba(0, 0, 0, 0)" && s.backgroundColor !== "transparent";
+        const framed = ["Top", "Right", "Bottom", "Left"].filter((k) => parseFloat(s[`border${k}Width`]) > 0 && s[`border${k}Style`] !== "none").length >= 3;
+        // A filled or framed box (a card, a callout, a bar, a node) is an object on the page, blank inside or not.
+        if ((filled || framed) && q.width * q.height < 0.9 * W * H) rects.push([q.left, q.top, q.right, q.bottom]);
+      }
+      const g = new Uint8Array(N * N), pad = 0.7 * em;
+      for (const [l, t, r, b] of rects) {
+        const x0 = Math.max(0, Math.floor(((l - pad - L) / W) * N)), x1 = Math.min(N - 1, Math.ceil(((r + pad - L) / W) * N) - 1);
+        const y0 = Math.max(0, Math.floor(((t - pad - T) / H) * N)), y1 = Math.min(N - 1, Math.ceil(((b + pad - T) / H) * N) - 1);
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y * N + x] = 1;
+      }
+      // Largest all-empty rectangle of cells.
+      let best = 0, bx = 0, by = 0, bw = 0, bh = 0; const hgt = new Int32Array(N);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) hgt[x] = g[y * N + x] ? 0 : hgt[x] + 1;
+        for (let x = 0; x < N; x++) { let m = hgt[x]; for (let x2 = x; x2 < N && m > 0; x2++) { m = Math.min(m, hgt[x2]); const a = m * (x2 - x + 1); if (a > best) { best = a; bx = x; bw = x2 - x + 1; bh = m; by = y - m + 1; } } }
+      }
+      const area = (best / (N * N)) * (W / zoom) * (H / zoom);
+      out.push({ title: titleOf(p), holePct: +(100 * area / pageArea).toFixed(2), ofPanelPct: +(100 * best / (N * N)).toFixed(0), at: [bx, by, bw, bh].map((v) => +(v / N).toFixed(2)) });
+    }
+    return out;
+  }
+
   /* ---------- Automatic layout ---------- */
   // Coordinate search over row heights, column widths and (optionally) the type scale.
   function searchGrid(maxPasses = 12) {
@@ -701,16 +756,18 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       const over = figs.filter((f) => smallTitles.has(f.panel)).reduce((t, f) => t + Math.max(0, f.hPct - 8) + Math.max(0, (f.hPct * f.wPct) / 100 - 5), 0);
       snug();
       const main = figs.filter((f) => !smallTitles.has(f.panel));
-      return { res, over, minH: main.length ? Math.min(...main.map((f) => f.hPct)) : null };
+      // Blank inside panels: each panel's largest bare rectangle, beyond the first 1% of the page.
+      const holes = panelHoles().reduce((t, h) => t + Math.max(0, h.holePct - 1), 0);
+      return { res, over, holes, minH: main.length ? Math.min(...main.map((f) => f.hPct)) : null };
     };
     // The author's reading order matters: a layout that moves panels out of it pays for that.
     const order0 = panels().map(titleOf).join(">");
     const reordered = () => (panels().map(titleOf).join(">") === order0 ? 0 : 1);
     // What a layout is judged on, in points of page area: empty space costs; figure area earns, the results
-    // figures twice; a main figure under 12% of the page height costs, as does type shrunk below 0.9; and the
+    // figures twice; a main figure under 12% of the page height costs, as do type shrunk below 0.9 and bare patches inside panels; and the
     // author's own grid and reading order are kept unless another layout is clearly better.
     const score = (r, name) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.35 * r.after.figurePct - 0.35 * r.bal.res
-      + 1.5 * Math.max(0, 12 - (r.bal.minH ?? 12)) + 30 * Math.max(0, 0.9 - (r.scale || 1)) + 3 * r.bal.over + 8 * r.moved + (name ? 1.5 : 0);
+      + 1.5 * Math.max(0, 12 - (r.bal.minH ?? 12)) + 30 * Math.max(0, 0.9 - (r.scale || 1)) + 3 * r.bal.over + 1.5 * r.bal.holes + 8 * r.moved + (name ? 1.5 : 0);
     const tried = [];
     const oneColumn = bands().length > 2 && bands().every((b) => b.querySelectorAll(":scope > .panel").length === 1);
     if (!(oneColumn && poster.querySelector(".fig"))) { const cur = autoLayout(); cur.bal = balance(); cur.moved = reordered(); tried.push({ name: null, r: cur, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } }); }
@@ -724,7 +781,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     tried.sort((a, b) => score(a.r, a.name) - score(b.r, b.name));
     snapshot();
     restore(tried[0].st); renumber(); placeGrips();
-    return { preset: tried[0].name || "current", ...tried[0].r, tried: tried.map((t) => ({ preset: t.name || "current", score: +score(t.r, t.name).toFixed(1), wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, smallestFigurePct: t.r.bal.minH, resultsFigurePct: +t.r.bal.res.toFixed(1), scale: t.r.scale, reordered: !!t.r.moved, fits: t.r.fits })) };
+    return { preset: tried[0].name || "current", ...tried[0].r, tried: tried.map((t) => ({ preset: t.name || "current", score: +score(t.r, t.name).toFixed(1), wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, smallestFigurePct: t.r.bal.minH, blankInPanelsPct: +t.r.bal.holes.toFixed(1), resultsFigurePct: +t.r.bal.res.toFixed(1), scale: t.r.scale, reordered: !!t.r.moved, fits: t.r.fits })) };
   }
   function applyPreset(name) {
     if (name === "best") return bestPreset();
@@ -934,6 +991,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       board: { name: board.name, mm: pageMm, px: [poster.offsetWidth, poster.offsetHeight] },
       layout: getLayout(),
       overflow, gridOverflowPx: Math.round(gridOver),
+      holes: panelHoles().filter((h) => h.holePct >= 1).sort((x, y) => y.holePct - x.holePct),
       wastePct: m.wastePct, figurePct: m.figurePct, panels: m.panels, figures: m.figures, collapsed: m.collapsed, overlapPx: m.overlapPx,
       images,
       claims, untraced,
@@ -1147,7 +1205,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     version: "1.0.0",
     get board() { return board; }, parseBoard, applyBoard,
     panels, bands, renumber, getLayout, setLayout,
-    measure, autoLayout, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.label])), applyPreset, skeleton,
+    measure, panelHoles, autoLayout, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.label])), applyPreset, skeleton,
     setPalette, check, missingGlyphs, undo, fit, savedHtml,
     styles: Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.label])), applyStyle, styleName,
   };
