@@ -57,7 +57,7 @@ const plain = (s) => String(s)
   .replace(/\$([^$]*)\$/g, "$1").replace(/\\(?:rightarrow|to)\b/g, "→")
   .replace(/\s+/g, " ").trim().toLowerCase();
 // Numbers as written. 1,234 is 1234 (commas or thin spaces only, so table cells "1.76 312.0" stay apart).
-// A minus counts only when it is not a hyphen inside a name: "GPT-4" and "rank-256" are 4 and 256.
+// A minus counts only when it is not a hyphen inside a name: "ResNet-50" and "rank-256" are 50 and 256.
 // Number words (one … twenty, thirty … ninety, hundred) count as numbers, so "nine" never matches "eight".
 const WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, twice: 2, thrice: 3, half: 0.5, single: 1, double: 2, triple: 3 };
 const WORD_RE = new RegExp(`\\b(${Object.keys(WORDS).join("|")})\\b`, "g");
@@ -72,7 +72,7 @@ function numberTokens(raw) {
     let num = m[2].replace(/^0+(?=\d)/, "");
     const exp = m[3] ?? m[4];
     if (exp !== undefined) num += "e" + String(+exp); else if (m[5] !== undefined) num += "^" + String(+m[5]);
-    const named = /[\p{L}@#_]/u.test(before); // GPT-4, L2, x86, rank-256, hit@50
+    const named = /[\p{L}@#_]/u.test(before); // ResNet-50, L2, x86, rank-256, hit@50
     // What qualifies the number: a comparison sign before it, a percent sign or a unit word after it.
     const lead = s.slice(Math.max(0, m.index - 3), m.index + (m[1] && !minus ? 0 : 0));
     const cmp = (lead.match(/(<=|>=|<|>|≈|~)\s?$/) || [])[1] || "";
@@ -277,7 +277,7 @@ if (ledger) {
 }
 
 // Every other number in the poster's visible text must be the value of some claim. Exempt: panel numbers,
-// figure and table labels ("Fig. 3", "Table 2"), names with digits (GPT-4, L2, 3D), maths, and anything inside
+// figure and table labels ("Fig. 3", "Table 2"), names with digits (ResNet-50, L2, 3D), maths, and anything inside
 // an element marked data-noclaim (use it only for numbers that are not findings: dates, section numbers).
 if (ledger) {
   const claimValues = new Set((ledger.claims || []).flatMap((c) => numbers(c.value || "")));

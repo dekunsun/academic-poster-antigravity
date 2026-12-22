@@ -6,7 +6,7 @@ number to its record with `data-claim="<id>"`.
 `claims.mjs` reads **all** visible text, not just the tagged numbers. Any other number must equal the value of
 some claim, or it fails as UNTRACED_NUMBER. Not counted:
 - panel numbers, and labels such as "Fig. 3", "Table 2", "§5.6" or "arXiv:2603.12612";
-- names with digits: GPT-4, Llama-3 70B, L2, 3D, hit@50;
+- names with digits: ResNet-50, T5-11B, L2, 3D, hit@50;
 - years, subscripts, affiliation marks in the masthead, and maths in `<math>`.
 
 For anything else that is not a finding (a model called "Gemma 4", "Fix 1", an RTX 4090, a licence version),

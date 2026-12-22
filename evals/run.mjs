@@ -120,7 +120,7 @@ test("claims: a number with no record in the text fails", () => {
 });
 test("claims: model names with digits are not numbers", () => {
   const d = workdir();
-  edit(join(d, "poster.html"), "Where does reliability break down?", "Where does reliability break down? Unlike GPT-4, Llama-3 70B or hit@50 lookups.");
+  edit(join(d, "poster.html"), "Where does reliability break down?", "Where does reliability break down? Unlike ResNet-50, T5 11B or hit@50 lookups.");
   eq(run("claims.mjs", [join(d, "poster.html"), "--json"]).code, 0, "exit code");
 });
 test("claims: a paraphrased quote fails", () => {
@@ -628,7 +628,7 @@ test("clean install: the plugin folder alone works, with no path from the develo
   const inst = join(home, "academic-poster"); cpSync(PLUGIN, inst, { recursive: true });
   // No absolute paths from a developer's machine anywhere in the installed files.
   const walkFiles = (dir) => readdirSync(dir).flatMap((n) => { const f = join(dir, n); return statSync(f).isDirectory() ? walkFiles(f) : [f]; });
-  for (const f of walkFiles(inst).filter((f) => /\.(mjs|md|json|html|svg)$/.test(f))) ok(!/\/home\/[a-z]|\/Users\/|\/tmp\/claude|C:\\\\Users/.test(readFileSync(f, "utf8")), `${f} has a machine path`);
+  for (const f of walkFiles(inst).filter((f) => /\.(mjs|md|json|html|svg)$/.test(f))) ok(!/\/home\/[a-z]|\/Users\/|\/tmp\/[a-z]+-[0-9]+\/|C:\\\\Users/.test(readFileSync(f, "utf8")), `${f} has a machine path`);
   // From a research folder with no paper: new poster, render, evidence check, all with the copied plugin.
   const ws = workdir(), sc = join(inst, "skills", "academic-poster", "scripts");
   const node = (script, a) => spawnSync(process.execPath, [join(sc, script), ...a], { cwd: ws, encoding: "utf8", env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":") } });
