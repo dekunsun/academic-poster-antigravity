@@ -353,6 +353,31 @@ test("figures: PDF figures found by caption, with page and box; hand crop record
   ok(all.filter((f) => f.kind === "pdf-crop").length === got.length, "earlier records kept");
 }, ["browser", "poppler"]);
 
+test("figures: a wrapped figure keeps to its own width; a caption without a colon is found; a heading above a figure is left out", async () => {
+  const d = workdir();
+  const pw = lib.loadPlaywright([ROOT, HERE]);
+  const para = (n) => `<p>${"This paragraph of running text describes the evaluation of entity extraction from historical pages in some detail. ".repeat(n)}</p>`;
+  writeFileSync(join(d, "paper.html"), `<!doctype html><html><head><meta charset="utf-8"><style>
+    body { font: 10pt/1.4 "DejaVu Serif", Georgia, serif; margin: 0; text-align: justify; } section { padding: 1in; break-after: page; }
+    img { width: 100%; display: block; } .cap { font-size: 10pt; margin: 4pt 0 0; } h2 { font: bold 12pt "DejaVu Serif", serif; margin: 14pt 0 8pt; }
+    .wrap { float: right; width: 42%; margin: 0 0 6pt 14pt; } .full { width: 70%; margin: 0 auto; }
+  </style></head><body>
+  <section>${para(2)}<div class="wrap"><img src="fig/f1-by-text.png"><p class="cap">Figure 1: Value F1 by input text on the locked test pages, shown beside the text.</p></div>${para(7)}</section>
+  <section>${para(2)}<h2>4.4&emsp;Efficiency Trade-Offs</h2><div class="full"><img src="fig/link-recall.png"></div><p class="cap">Figure 2 Link recall with a plain lookup, set without a colon after the number.</p>${para(3)}</section>
+  </body></html>`);
+  const b = await pw.chromium.launch(); const pg = await b.newPage();
+  await pg.goto("file://" + join(d, "paper.html")); await pg.pdf({ path: join(d, "paper.pdf"), format: "A4" }); await b.close();
+  const r = run("figures.mjs", [join(d, "paper.pdf"), "--out", join(d, "out"), "--json"]);
+  eq(r.code, 0, "exit code");
+  const fig = (n) => r.json.figures.find((f) => f.origin.number === n);
+  ok(fig(1), "the wrapped Figure 1 is found");
+  const [x0, , x1] = fig(1).origin.bbox_pt;
+  ok(x0 > 250 && x1 - x0 < 260, `Figure 1 is cropped to its own column, not the page width (x ${x0}..${x1})`);
+  ok(fig(2), "Figure 2, whose caption has no colon, is found");
+  const text = execFileSync("pdftotext", ["-f", "2", "-l", "2", "-x", "0", "-y", String(Math.round(fig(2).origin.bbox_pt[1])), "-W", "600", "-H", String(Math.round(fig(2).origin.bbox_pt[3] - fig(2).origin.bbox_pt[1])), join(d, "paper.pdf"), "-"], { encoding: "utf8" });
+  ok(!/Efficiency Trade-Offs|running text/.test(text), `Figure 2's crop holds neither the heading nor the paragraph above it: "${text.trim().slice(0, 80)}"`);
+}, ["browser", "poppler"]);
+
 /* ---------- 4. Layout and print: render.mjs ---------- */
 const mm = (r) => (r.json.checks.find((c) => c.id === "print-size").detail.match(/([\d.]+) × ([\d.]+) mm/) || []).slice(1).map(Number);
 for (const [size, w, h] of [["A1-portrait", 594, 841], ["48x36in", 1219.2, 914.4], ["140x90cm", 1400, 900]]) {

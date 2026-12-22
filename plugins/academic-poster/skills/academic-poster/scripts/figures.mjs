@@ -122,9 +122,18 @@ function readPdfPages(pdf) {
     for (const bm of pm[3].matchAll(/<block xMin="[\d.]+" yMin="[\d.]+" xMax="[\d.]+" yMax="[\d.]+">([\s\S]*?)<\/block>/g)) {
       const block = [];
       for (const lm of bm[1].matchAll(/<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([\s\S]*?)<\/line>/g)) {
-        const words = [...lm[5].matchAll(/<word xMin="[\d.]+" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">([^<]*)<\/word>/g)];
-        const text = words.map((w) => w[3]).join(" ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-        block.push({ x0: +lm[1], y0: +lm[2], x1: +lm[3], y1: +lm[4], text, words: words.length, h: words.length ? words.reduce((t, w) => t + (+w[2] - +w[1]), 0) / words.length : 0 });
+        const words = [...lm[5].matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g)]
+          .map((w) => ({ x0: +w[1], y0: +w[2], x1: +w[3], y1: +w[4], t: w[5].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'") }));
+        if (!words.length) continue;
+        // pdftotext joins a caption set beside running text into one line with it. A gap wider than any word space
+        // separates the two, so each side is read on its own.
+        const lh = words.reduce((t, w) => t + (w.y1 - w.y0), 0) / words.length;
+        const parts = [[words[0]]];
+        for (let i = 1; i < words.length; i++) { // The space after a section number ("4.4   Trade-offs") is wide too, and is not such a gap.
+          const sectionNumber = parts.length === 1 && parts[0].length === 1 && /^\d+(\.\d+)*\.?$/.test(parts[0][0].t);
+          if (!sectionNumber && words[i].x0 - words[i - 1].x1 > Math.max(7, lh * 0.85)) parts.push([]); parts.at(-1).push(words[i]); }
+        for (const ws of parts) block.push({ x0: Math.min(...ws.map((w) => w.x0)), y0: Math.min(...ws.map((w) => w.y0)), x1: Math.max(...ws.map((w) => w.x1)), y1: Math.max(...ws.map((w) => w.y1)),
+          text: ws.map((w) => w.t).join(" "), words: ws.length, h: ws.reduce((t, w) => t + (w.y1 - w.y0), 0) / ws.length });
       }
       block.forEach((l, i) => { l.block = block; l.index = i; });
       lines.push(...block);
@@ -150,6 +159,37 @@ function trimBox(pdf, page, box) {
   const m = 4, nb = [X0 + Math.max(0, minX - m), Y0 + Math.max(0, minY - m), X0 + Math.min(w, maxX + 1 + m), Y0 + Math.min(h, maxY + 1 + m)];
   const saved = 1 - ((nb[2] - nb[0]) * (nb[3] - nb[1])) / ((X1 - X0) * (Y1 - Y0));
   return saved > 0.08 ? nb : null;
+}
+
+// Horizontal rules on a page, from a grey render: long thin dark runs. Used to find where a ruled table ends.
+const ruleCache = new Map();
+function pageRules(pdf, page) {
+  const key = `${pdf}#${page}`;
+  if (ruleCache.has(key)) return ruleCache.get(key);
+  const r = 144, k = r / 72, tmp = join(outDir, `.rules-${process.pid}`), rules = [];
+  ruleCache.set(key, rules);
+  const ok = runPoppler("pdftoppm", ["-gray", "-r", String(r), "-singlefile", "-f", String(page), "-l", String(page), pdf, tmp], "trim probe");
+  const file = `${tmp}.pgm`;
+  if (ok === null || !existsSync(file)) return rules;
+  let buf; try { buf = readFileSync(file); } finally { try { unlinkSync(file); } catch {} }
+  const head = buf.toString("latin1", 0, 64).match(/^P5\s+(?:#.*\s+)*(\d+)\s+(\d+)\s+(\d+)\s/);
+  if (!head) return rules;
+  const [w, h] = [+head[1], +head[2]], off = head[0].length;
+  for (let y = 0; y < h; y++) {
+    let best = null, start = -1;
+    for (let x = 0; x <= w; x++) {
+      const dark = x < w && buf[off + y * w + x] < 190;
+      if (dark && start < 0) start = x;
+      if (!dark && start >= 0) { if (!best || x - start > best[1] - best[0]) best = [start, x]; start = -1; }
+    }
+    if (!best || best[1] - best[0] < 60 * k) continue;
+    const last = rules.at(-1), rule = { y0: y / k, y1: (y + 1) / k, x0: best[0] / k, x1: best[1] / k };
+    if (last && rule.y0 - last.y1 < 0.6 && Math.abs(last.x0 - rule.x0) < 2 && Math.abs(last.x1 - rule.x1) < 2) last.y1 = rule.y1; else rules.push(rule);
+  }
+  // A rule is thin; a filled bar or a dark picture is not.
+  const thin = rules.filter((x) => x.y1 - x.y0 <= 2.5);
+  rules.length = 0; rules.push(...thin);
+  return rules;
 }
 
 function cropPage(pdf, page, box, name, origin) {
@@ -179,11 +219,17 @@ function fromPdf(pdf) {
   const allH = (mainPages.length ? mainPages : pages).flatMap((p) => p.lines.filter((l) => l.words >= 6).map((l) => l.h)).sort((a, b) => a - b);
   const bodyH = allH[Math.floor(allH.length / 2)] || 10;
   const isBody = (l) => l.words >= 6 && Math.abs(l.h - bodyH) <= bodyH * 0.18;
-  // The document's usual top margin, for figures that start at the top of a page.
-  const bodyTops = pages.flatMap((p) => p.lines.filter(isBody).map((l) => l.y0)).sort((a, b) => a - b);
-  const docTop = bodyTops[Math.floor(bodyTops.length * 0.05)] ?? 50;
+  // The document's usual top margin, for figures that start at the top of a page: the highest running text on
+  // the pages that open with text.
+  const pageTops = pages.map((p) => Math.min(...p.lines.filter(isBody).map((l) => l.y0))).filter(Number.isFinite).sort((a, b) => a - b);
+  const docTop = pageTops[Math.floor(pageTops.length * 0.1)] ?? 50;
   const candidates = new Map(); // figure number -> [{page, box, caption, textCover}]
   const mentioned = new Set();
+  const captionOf = (l) => {
+    const m = l.text.match(/^(?:Figure|Fig\.?)\s*(\d+)\s*([:.|])?\s*(.*)$/i);
+    // "Figure 2 During training, ..." is a caption set without a colon; "Figure 2 shows ..." is a sentence.
+    return m && (m[2] || /^[A-Z]/.test(m[3])) ? m[1] : null;
+  };
   for (const p of pages) {
     for (const l of p.lines) for (const m of l.text.matchAll(/\b(?:Figure|Fig\.?)\s*(\d+)/gi)) if (p.n < refPage) mentioned.add(m[1]);
     const text = p.lines.filter(isBody);
@@ -191,39 +237,89 @@ function fromPdf(pdf) {
     const left = Math.min(...text.map((l) => l.x0)), right = Math.max(...text.map((l) => l.x1));
     const mid = (left + right) / 2, width = right - left;
     const twoCol = text.filter((l) => l.x1 < mid + 4 || l.x0 > mid - 4).length > text.length * 0.6;
+    const colW = twoCol ? width / 2 : width;
+    const byY = [...p.lines].sort((a, b) => a.y0 - b.y0);
+    const tableCaps = p.lines.filter((l) => /^(?:Table\s*\d+\s*[:.|]|Algorithm\s*\d+\b)/i.test(l.text));
     for (const cap of p.lines) {
-      const m = cap.text.match(/^(?:Figure|Fig\.?)\s*(\d+)\s*[:.|]/i);
-      if (!m) continue;
-      // The caption runs on from its first line while the lines keep the same left edge.
+      const num = captionOf(cap);
+      if (!num) continue;
+      // The caption runs on from its first line while the lines keep the same left edge and spacing. Text set
+      // beside it (a wrapped figure) is passed over.
       const capLines = [cap];
-      for (const n of cap.block.slice(cap.index + 1)) { if (Math.abs(n.x0 - cap.x0) > 14) break; capLines.push(n); }
-      const cx0 = Math.min(...capLines.map((l) => l.x0)), cx1 = Math.max(...capLines.map((l) => l.x1));
+      for (const n of byY) {
+        const last = capLines.at(-1), cr = Math.max(...capLines.map((l) => l.x1));
+        if (n === cap || n.y0 <= last.y0 + 1) continue;
+        if (n.y0 - last.y1 > last.h * 0.9) break;
+        if (n.x1 < cap.x0 - 4 || n.x0 > cr + 4) continue;
+        if (Math.abs(n.x0 - cap.x0) > 14) break;
+        capLines.push(n);
+      }
+      const cx0 = Math.min(...capLines.map((l) => l.x0)), cx1 = Math.max(...capLines.map((l) => l.x1)), cy1 = capLines.at(-1).y1;
       const wide = cx1 - cx0 > width * 0.55 || (twoCol && cx0 < mid - 20 && cx1 > mid + 20);
       // A short centred caption still belongs to a figure as wide as its column.
-      const [x0, x1] = wide || !twoCol ? [left, right] : cx1 <= mid + 6 ? [left, mid] : [mid, right];
-      // Up from the caption to the nearest running text, heading or title line across the figure's column.
-      // Stops: a sentence of running text (even a short last line of a paragraph), a heading or title, a table
-      // row, a link or address line. Labels inside a figure are short, smaller, or not sentences.
-      // Sub-figure labels such as "(c) Auto-labeled vs. human-labeled" sit inside the figure.
-      const sentence = (l) => isBody(l) && !/^\(?[a-h]\)|\s\([a-h]\)\s/.test(l.text) && (l.text.match(/\b[a-z]{3,}\b/g) || []).length >= 4;
-      // A table row: pdftotext gives each cell as its own line, so join the lines at the same height.
-      const rowOf = (l) => p.lines.filter((o) => Math.abs((o.y0 + o.y1) / 2 - (l.y0 + l.y1) / 2) < 2.5 && Math.min(o.x1, x1) - Math.max(o.x0, x0) > 0).map((o) => o.text).join(" ");
-      const tableRow = (l) => { if (l.h < bodyH * 0.6) return false; const t = rowOf(l); return t.split(/\s+/).length >= 4 && (t.match(/(?<![\w.])-?\d+\.\d+(?![\w.])/g) || []).length >= 3; };
+      let [x0, x1] = wide || !twoCol ? [left, right] : cx1 <= mid + 6 ? [left, mid] : [mid, right];
+      // Text or another caption beside this caption: the figure shares the width with it, so it is as wide as its
+      // own caption and no wider than the space up to its neighbour.
+      if (!twoCol) {
+        const beside = p.lines.filter((l) => !capLines.includes(l) && l.words >= 3 && l.y1 > cap.y0 + 1 && l.y0 < cy1 - 1);
+        const onLeft = beside.filter((l) => l.x1 < cx0 - 4), onRight = beside.filter((l) => l.x0 > cx1 + 4);
+        if (onLeft.length) x0 = (Math.max(...onLeft.map((l) => l.x1)) + cx0) / 2;
+        if (onRight.length) x1 = (Math.min(...onRight.map((l) => l.x0)) + cx1) / 2;
+      }
       const overlapX = (l) => Math.min(l.x1, x1) - Math.max(l.x0, x0);
+      // Up from the caption to the nearest thing that is not part of the figure.
+      // Running text: a sentence that is as wide as its column, or sits next to a line that is. A sentence inside
+      // a figure (a callout, a text box) is short and stands alone. Sub-figure labels such as "(c) Auto-labeled
+      // vs. human-labeled" belong to the figure.
+      const sentence = (l) => isBody(l) && !/^\(?[a-h]\)|\s\([a-h]\)\s/.test(l.text) && (l.text.match(/\b[a-z]{3,}\b/g) || []).length >= 4;
+      const fullLine = (l) => l.x1 - l.x0 >= colW * 0.7;
+      const inParagraph = (l) => sentence(l) && (fullLine(l) || text.some((o) => o !== l && fullLine(o) && Math.abs(o.y0 - l.y0) < bodyH * 2.4 && Math.min(o.x1, l.x1) - Math.max(o.x0, l.x0) > 0));
+      // The short last line of a paragraph: body size, straight under a line of running text, same left edge.
+      const lastLine = (l) => Math.abs(l.h - bodyH) <= bodyH * 0.18 && text.some((o) => o !== l && inParagraph(o) && fullLine(o) && l.y0 >= o.y0 + 1 && l.y0 - o.y1 < bodyH * 0.9 && Math.abs(o.x0 - l.x0) < 3);
+      const running = (l) => inParagraph(l) || lastLine(l);
+      // A numbered equation: its number stands alone at the right margin.
+      const equationNumber = (l) => /^\(\d+[a-z]?\)$/.test(l.text) && right - l.x1 < 6;
+      // A heading starts where the running text starts; a large label inside a figure does not.
+      const atMargin = (l) => text.some((o) => Math.abs(o.x0 - l.x0) < 2.5);
+      // pdftotext often gives a heading's number ("4.4", "H") as a line of its own, to the left of the words.
+      const afterNumber = (l) => p.lines.some((o) => o !== l && o.x1 < l.x0 && l.x0 - o.x1 < 40 && Math.abs((o.y0 + o.y1) - (l.y0 + l.y1)) < 6 && o.h >= bodyH * 0.92 && /^(?:\d+(\.\d+)*|[A-Z](\.\d+)*)\.?$/.test(o.text) && atMargin(o));
+      const numbered = (l) => l.h >= bodyH * 0.92 && /^[A-Z][a-z]/.test(l.text) && afterNumber(l);
+      const heading = (l) => (atMargin(l) && ((l.h >= bodyH * 1.15 && l.words >= 2) || /^\d+(\.\d+)*\s+[A-Z]/.test(l.text) || /^abstract\b/i.test(l.text)))
+        || (p.n === 1 && l.h >= bodyH * 1.4 && l.words >= 3);
+      const otherCaption = (l) => /^(?:(?:Figure|Fig\.?|Table)\s*\d+\s*[:.|]|Algorithm\s*\d+\b)/i.test(l.text);
+      // A table above the figure ends where its rows stop following one another. Number rows alone are not a
+      // sign of a table: the tick labels of a chart look the same.
+      const tableEnd = Math.max(0, ...tableCaps.filter((t) => t.y1 <= cap.y0 && overlapX(t) > 0).map((t) => {
+        // A ruled table: the rules under its caption that are exactly as wide as the first one. The last is its foot.
+        const rules = pageRules(pdf, p.n).filter((r) => r.y0 > t.y0 && r.y1 < cap.y0);
+        const sameWidth = rules.filter((r) => Math.abs(r.x0 - rules[0].x0) < 1.5 && Math.abs(r.x1 - rules[0].x1) < 1.5);
+        if (sameWidth.length >= 2 && rules[0].y0 - t.y1 < bodyH * 8) return sameWidth.at(-1).y1;
+        let end = t.y1, inCaption = true;
+        for (const l of byY) {
+          if (l.y0 < t.y1 - 1 || l.y1 >= cap.y0 || overlapX(l) <= 0) continue;
+          if (l.y0 - end > bodyH * 1.6) break;
+          if (inCaption && sentence(l)) { end = Math.max(end, l.y1); continue; }
+          inCaption = false;
+          if (running(l)) break;
+          end = Math.max(end, l.y1);
+        }
+        return end;
+      }));
       const stop = (l) => l.y1 <= cap.y0 - 1 && !capLines.includes(l) && overlapX(l) > 0
-        && (sentence(l) || tableRow(l) || /https?:|www\.|@|github\.|project page/i.test(l.text)
-          || (overlapX(l) > (x1 - x0) * 0.3 && ((l.h >= bodyH * 1.15 && l.words >= 2) || /^(abstract|table\s*\d+|\d+(\.\d+)*\s+[A-Z])/i.test(l.text))));
+        && (running(l) || otherCaption(l) || equationNumber(l) || numbered(l) || /https?:|www\.|\S@\S+\.\w|github\.|project page/i.test(l.text)
+          || (overlapX(l) > (x1 - x0) * 0.3 && heading(l)));
       const above = p.lines.filter(stop).sort((a, b) => b.y1 - a.y1)[0];
-      const y0 = above ? above.y1 + 2 : Math.max(0, Math.min(docTop, ...p.lines.filter((l) => l.y1 <= cap.y0).map((l) => l.y0)) - 4);
+      const edge = Math.max(above ? above.y1 : 0, tableEnd);
+      const y0 = edge ? edge + 2 : Math.max(0, docTop - 8);
       const y1 = cap.y0 - 2;
       if (y1 - y0 < 36) continue;
       // How much of the region is running text: a real figure has little; an in-text "Figure 2." has a lot.
       const area = (x1 - x0) * (y1 - y0);
       const covered = text.filter((l) => l.y0 >= y0 && l.y1 <= y1 && l.x0 >= x0 - 2 && l.x1 <= x1 + 2).reduce((t, l) => t + (l.x1 - l.x0) * (l.y1 - l.y0), 0);
       const pad = 3, X = Math.max(0, x0 - pad), X1 = Math.min(p.w, x1 + pad);
-      const list = candidates.get(m[1]) || [];
+      const list = candidates.get(num) || [];
       list.push({ page: p.n, box: [X, y0, X1, y1], caption: capLines.map((l) => l.text).join(" ").slice(0, 300), textCover: covered / area });
-      candidates.set(m[1], list);
+      candidates.set(num, list);
     }
   }
   const got = new Set();
