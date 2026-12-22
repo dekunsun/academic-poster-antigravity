@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9ZFb3ua/2Z6hNwPUrVO4mQjuBKPzqyKvk5/FGOgQ3A='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z9AsqEciYVXfLGCijR7DMtRB34r+Ipl2VwZzgaLB8OM='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -489,7 +489,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const evenFig = nFig ? (rootSum * rootSum) / nFig : 0;
     // A figure squeezed below 12% of the page height costs more than the blank space it would fill.
     const cost = waste + 40 * over + 4 * small - 0.25 * evenFig;
-    return { cost, over: Math.round(over / Math.max(1, grid.clientWidth)), wastePct: +(100 * waste / pageArea).toFixed(2), figurePct: +(100 * figArea / pageArea).toFixed(2), collapsed, overlapPx: Math.round(overlapPx), figures: figList, panels: per };
+    return { cost, over: Math.ceil(over / Math.max(1, grid.clientWidth)), wastePct: +(100 * waste / pageArea).toFixed(2), figurePct: +(100 * figArea / pageArea).toFixed(2), collapsed, overlapPx: Math.round(overlapPx), figures: figList, panels: per };
   }
 
   // Overlap between sibling blocks in a panel body, its .split halves and .fig-row items, in px of height.
@@ -624,8 +624,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       return out;
     } },
   };
-  // Try the presets (and the current grid) and keep the one with the least empty space and no collapsed
-  // or overflowing content; bigger figures break ties.
+  // Try the presets (and the current grid) and keep the one that scores best: nothing collapsed or
+  // overflowing, then little empty space, large figures and readable type together.
   function bestPreset() {
     const start = { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" };
     const restore = (st) => { grid.innerHTML = st.grid; grid.setAttribute("style", st.gridStyle); body.setAttribute("style", st.bodyStyle); };
@@ -640,12 +640,17 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       const smallTitles = new Set(panels().filter(smallFigures).map(titleOf));
       const over = figs.filter((f) => smallTitles.has(f.panel)).reduce((t, f) => t + Math.max(0, f.hPct - 8) + Math.max(0, (f.hPct * f.wPct) / 100 - 5), 0);
       snug();
-      return { res, over };
+      const main = figs.filter((f) => !smallTitles.has(f.panel));
+      return { res, over, minH: main.length ? Math.min(...main.map((f) => f.hPct)) : null };
     };
     // The author's reading order matters: a layout that moves panels out of it pays for that.
     const order0 = panels().map(titleOf).join(">");
     const reordered = () => (panels().map(titleOf).join(">") === order0 ? 0 : 1);
-    const score = (r) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.5 * r.bal.res + 3 * r.bal.over + 8 * r.moved;
+    // What a layout is judged on, in points of page area: empty space costs; figure area earns, the results
+    // figures twice; a main figure under 12% of the page height costs, as does type shrunk below 0.9; and the
+    // author's own grid and reading order are kept unless another layout is clearly better.
+    const score = (r, name) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.35 * r.after.figurePct - 0.35 * r.bal.res
+      + 1.5 * Math.max(0, 12 - (r.bal.minH ?? 12)) + 30 * Math.max(0, 0.9 - (r.scale || 1)) + 3 * r.bal.over + 8 * r.moved + (name ? 1.5 : 0);
     const tried = [];
     const oneColumn = bands().length > 2 && bands().every((b) => b.querySelectorAll(":scope > .panel").length === 1);
     if (!(oneColumn && poster.querySelector(".fig"))) { const cur = autoLayout(); cur.bal = balance(); cur.moved = reordered(); tried.push({ name: null, r: cur, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } }); }
@@ -655,10 +660,10 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       const r = applyPreset(name); undoStack.pop(); r.bal = balance(); r.moved = reordered();
       tried.push({ name, r, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } });
     }
-    tried.sort((a, b) => score(a.r) - score(b.r));
+    tried.sort((a, b) => score(a.r, a.name) - score(b.r, b.name));
     snapshot();
     restore(tried[0].st); renumber(); placeGrips();
-    return { preset: tried[0].name || "current", ...tried[0].r, tried: tried.map((t) => ({ preset: t.name || "current", wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, fits: t.r.fits })) };
+    return { preset: tried[0].name || "current", ...tried[0].r, tried: tried.map((t) => ({ preset: t.name || "current", score: +score(t.r, t.name).toFixed(1), wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, smallestFigurePct: t.r.bal.minH, resultsFigurePct: +t.r.bal.res.toFixed(1), scale: t.r.scale, reordered: !!t.r.moved, fits: t.r.fits })) };
   }
   function applyPreset(name) {
     if (name === "best") return bestPreset();
