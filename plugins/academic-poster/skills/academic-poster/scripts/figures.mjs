@@ -13,7 +13,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { parseArgs } from "./lib.mjs";
+import { parseArgs, finish } from "./lib.mjs";
 
 const USAGE = `usage:
   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out <dir> [--dpi 600] [--json]
@@ -87,7 +87,7 @@ if (args.has("check")) {
   const out = { check: "figure-provenance", state, detail, manifest: manifest ? manifestPath : null, items };
   if (args.has("json")) console.log(JSON.stringify(out, null, 2));
   else { console.log(`${state === "PASS" ? "✓" : state === "FAIL" ? "✗" : "?"} figure-provenance: ${detail}`); }
-  process.exit(state === "FAIL" ? 1 : state === "NOT_VERIFIED" ? 3 : 0);
+  await finish(state === "FAIL" ? 1 : state === "NOT_VERIFIED" ? 3 : 0);
 }
 
 /* ---------- Extraction ---------- */

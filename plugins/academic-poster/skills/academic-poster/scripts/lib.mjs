@@ -12,6 +12,12 @@ export const SKILL_DIR = resolve(SCRIPT_DIR, "..");
 export const TEMPLATE = join(SKILL_DIR, "assets", "poster.html");
 
 /* ---------- Arguments ---------- */
+// End the run only after everything printed has been written. process.exit() right after a large report can
+// cut it short when the reader is a pipe.
+export function finish(code) {
+  return new Promise(() => { process.exitCode = code; process.stdout.write("", () => process.stderr.write("", () => process.exit(code))); });
+}
+
 export function parseArgs(argv, valued = []) {
   const flags = new Set(), values = {}, positional = [];
   for (let i = 0; i < argv.length; i++) {

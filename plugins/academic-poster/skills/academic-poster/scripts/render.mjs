@@ -8,7 +8,7 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
-  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser } from "./lib.mjs";
+  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -410,4 +410,4 @@ else {
   printChecks(checks);
   console.log(`${verdict}${report.stop ? ` · ${report.stop}` : ""}${!dryRun && facts ? ` (report: ${writtenReportPath})` : dryRun ? " (dry run: nothing written)" : ""}`);
 }
-process.exit(!facts ? 3 : failed.length ? 1 : 0);
+await finish(!facts ? 3 : failed.length ? 1 : 0);

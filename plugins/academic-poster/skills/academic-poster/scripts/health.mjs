@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, printChecks, sha256File } from "./lib.mjs";
+import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, printChecks, sha256File, finish } from "./lib.mjs";
 
 const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--report <poster-report.json>] [--chrome <path>] [--json]\n  --report  the report render.mjs wrote, when it is not beside the poster (render.mjs --out <folder>)";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome", "report"]);
@@ -144,4 +144,4 @@ else {
   if (claims.out?.humanReview?.length) console.log(`confirm by hand: the unit, baseline and conditions of ${claims.out.humanReview.length} claim(s) (listed in claims.mjs --json, humanReview)`);
   console.log(`→ ${why}`);
 }
-process.exit(verdict === "PRINT_READY" ? 0 : verdict === "NEEDS_REPAIR" ? 1 : 3);
+await finish(verdict === "PRINT_READY" ? 0 : verdict === "NEEDS_REPAIR" ? 1 : 3);

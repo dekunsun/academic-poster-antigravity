@@ -12,7 +12,7 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser, finish } from "./lib.mjs";
 
 const USAGE = `usage:
   node variants.mjs <poster.html> [--count 12] [--out variants] [--keep-grid] [--colour "#hex"] [--json]
@@ -197,4 +197,4 @@ else {
   console.log(`→ ${indexHtml}${result.image ? `\n→ ${result.image}` : ""}`);
   console.log(`Pick one: node variants.mjs pick ${basename(poster)} <letter>`);
 }
-process.exit(kept.length ? 0 : 1);
+await finish(kept.length ? 0 : 1);
