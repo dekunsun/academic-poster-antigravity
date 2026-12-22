@@ -9,6 +9,7 @@
 // Exit: 0 pass · 1 a check failed · 2 usage error · 3 nothing failed but something could not be verified.
 import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
 import { parseArgs } from "./lib.mjs";
 
 const USAGE = "usage: node claims.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--accept-edits] [--json]";
@@ -67,7 +68,11 @@ function numberTokens(raw) {
   // A number, with an exponent if it has one: 1e-3, 2 × 10^-3, 10^-3 (superscripts were turned into ^).
   for (const m of s.matchAll(/(-?)(\d+(?:\.\d+)?)(?:e(?=[+-]?\d)([+-]?\d+)|\s?[x×]\s?10\^([+-]?\d+)|\^([+-]?\d+))?/g)) {
     const before = s[m.index - 1] || " ", after = s[m.index + m[0].length] || " ";
-    if (/[\d.^]/.test(before)) continue; // the tail of something else: a version 1.2.3, an exponent
+    // A dash straight after a digit joins a range (7-27, 99-100%): the second number is a number in its own
+    // right, not the tail of the first. Without the dash, a digit, dot or caret before it means it is the tail
+    // of something else: a version 1.2.3, an exponent.
+    const range = m[1] && /\d/.test(before);
+    if (!range && /[\d.^]/.test(before)) continue;
     const minus = m[1] && !/[\p{L}\d)\]]/u.test(before);
     let num = m[2].replace(/^0+(?=\d)/, "");
     const exp = m[3] ?? m[4];
@@ -127,7 +132,13 @@ if (ledger) {
     const inside = relative(realpathSync(sourceRoot), p);
     if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return null;
     if (!fileCache.has(p)) {
-      const raw = statSync(p).isFile() ? readFileSync(p, "utf8") : null;
+      // A PDF is read through pdftotext, so a claim can cite the paper itself and not a text copy that nobody
+      // checked against it. Without Poppler the source counts as unreadable.
+      let raw = null;
+      if (statSync(p).isFile()) {
+        if (/\.pdf$/i.test(p)) { try { raw = execFileSync("pdftotext", ["-layout", p, "-"], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); } catch { raw = null; } }
+        else raw = readFileSync(p, "utf8");
+      }
       // A word broken across lines ("evalu-\nation") matches either way.
       fileCache.set(p, raw === null ? null : [plain(raw), plain(raw.replace(/(\p{L})-[ \t]*\r?\n\s*(?=\p{L})/gu, "$1"))]);
     }
@@ -276,11 +287,12 @@ if (ledger) {
   }
 }
 
-// Every other number in the poster's visible text must be the value of some claim. Exempt: panel numbers,
+// Every other number in the poster's visible text is untraced, also when it happens to equal the value of some
+// claim: "16 seeds" is not covered by a claim about 16 pages. A number repeated from a claim carries that claim's
+// id again. Exempt: panel numbers,
 // figure and table labels ("Fig. 3", "Table 2"), names with digits (ResNet-50, L2, 3D), maths, and anything inside
 // an element marked data-noclaim (use it only for numbers that are not findings: dates, section numbers).
 if (ledger) {
-  const claimValues = new Set((ledger.claims || []).flatMap((c) => numbers(c.value || "")));
   const SKIP_TAGS = new Set(["script", "style", "math", "svg", "img", "title", "head", "template", "noscript"]);
   const skip = (n) => (n.tag && SKIP_TAGS.has(n.tag)) || n.tag === "sub" || (n.tag === "sup" && textOf(n).trim().length <= 3 && closest(n, (p) => hasClass(p, "masthead") || hasClass(p, "authors"))) || (n.attrs && ("data-claim" in n.attrs || "data-noclaim" in n.attrs || hasClass(n, "num") || hasClass(n, "toolbar") || hasClass(n, "qr") || (n.attrs["aria-hidden"] === "true")));
   const LABEL = /(?:§|\b(?:arxiv|doi|isbn)\s*:?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|§|app(?:endix)?|alg(?:orithm)?|thm|theorem|lemma|corollary|prop(?:osition)?|def(?:inition)?|step|stage|level|track|panel|phase|part|round|ref|chapter|line|row|col(?:umn)?|version)\.?)\s*$/;
@@ -294,8 +306,6 @@ if (ledger) {
         const lead = text.slice(Math.max(0, t.index - 14), t.index);
         if (LABEL.test(lead)) continue;
         if (/^(1[89]|20)\d\d$/.test(t.value) && !/[%x×]/.test(t.unitAfter)) continue; // a year
-        const v = t.value.replace(/^-/, "");
-        if (claimValues.has(t.value) || claimValues.has(v)) continue;
         untraced.push({ value: t.value, context: text.slice(Math.max(0, t.index - 30), t.index + t.length + 20).trim() });
       }
       return;
@@ -304,7 +314,7 @@ if (ledger) {
     for (const c of n.children || []) visit(c);
   };
   visit(bodyNode);
-  for (const u of untraced) add("FAIL", "UNTRACED_NUMBER", `"${u.value}" has no claim: …${u.context}… (add it to claims.json and wrap it in data-claim, or mark a non-finding data-noclaim)`);
+  for (const u of untraced) add("FAIL", "UNTRACED_NUMBER", `"${u.value}" has no claim: …${u.context}… (wrap it in data-claim with its claim's id, adding the claim to claims.json if it is new; or mark a non-finding data-noclaim)`);
   if (untraced.length) counts.untraced = untraced.length;
 }
 

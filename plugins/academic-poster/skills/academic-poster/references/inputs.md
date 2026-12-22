@@ -4,7 +4,8 @@ Read sources; do not compile LaTeX or run code to get numbers: running someone's
 contains. Record every file you take a number from in `claims.json`.
 
 ## Paper PDF
-- Take the text with `pdftotext -layout`, and the figures with `figures.mjs paper.pdf --out fig`.
+- Read the text with `pdftotext -layout`, and take the figures with `figures.mjs paper.pdf --out fig`. In
+  `claims.json` cite the PDF itself as the source file; `claims.mjs` reads it the same way.
 - `figures.mjs` lists the figures the text mentions but it could not find, and Poppler font errors that can
   leave labels blank. Crop a missing one by hand, with its provenance recorded:
   `figures.mjs paper.pdf --crop <page>:<x0>,<y0>,<x1>,<y1> --name fig-3 --out fig` (PDF points from the

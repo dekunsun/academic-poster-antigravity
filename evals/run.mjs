@@ -118,6 +118,36 @@ test("claims: a number with no record in the text fails", () => {
   const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
   eq(r.code, 1, "exit code"); ok(codes(r).includes("UNTRACED_NUMBER"), "UNTRACED_NUMBER");
 });
+test("claims: an untagged number is untraced even when it equals some claim's value", () => {
+  const d = workdir();
+  // 607 and 16 are values of claims about mentions and pages; here they are said of something else.
+  edit(join(d, "poster.html"), "Where does reliability break down?", "Where does reliability break down? Across 607 runs and 16 seeds.");
+  const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.code, 1, "exit code"); eq(codes(r).filter((c) => c === "UNTRACED_NUMBER").length, 2, "untraced numbers");
+});
+test("claims: both ends of a range are checked against the quote", () => {
+  const d = workdir();
+  const before = run("claims.mjs", [join(d, "poster.html"), "--json"]); eq(before.code, 0, "as shipped");
+  // The record and the poster say 99–100%; change the upper end in both, leaving the quote as it is.
+  editClaims(d, (c) => { claim(c, "Agreepct").value = "99–97%"; });
+  edit(join(d, "poster.html"), "99–100%", "99–97%");
+  const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.code, 1, "exit code"); ok(codes(r).includes("VALUE_NOT_IN_QUOTE"), `codes were ${codes(r).join(" ")}`);
+});
+test("claims: a claim may cite a PDF, which is read through pdftotext", async () => {
+  const d = workdir(), pw = lib.loadPlaywright([ROOT, HERE]), b = await pw.chromium.launch();
+  try {
+    const pg = await b.newPage();
+    await pg.setContent(`<p style="font:12px sans-serif">A human annotator identified 607 mentions on 22 pages before any model ran.</p>`);
+    await pg.pdf({ path: join(d, "source", "paper.pdf"), width: "210mm", height: "297mm" });
+  } finally { await b.close(); }
+  editClaims(d, (c) => { claim(c, "N-mentions").source = { file: "paper.pdf", locator: "p. 1", quote: "identified 607 mentions on 22 pages" }; });
+  let r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.code, 0, `exit code (${codes(r).join(" ")})`); eq(r.json.counts.verified, 33, "verified");
+  editClaims(d, (c) => { claim(c, "N-mentions").source.quote = "identified 609 mentions on 22 pages"; });
+  r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  eq(r.code, 1, "a quote that is not in the PDF"); ok(codes(r).includes("QUOTE_NOT_IN_SOURCE"), `codes were ${codes(r).join(" ")}`);
+}, ["browser", "poppler"]);
 test("claims: model names with digits are not numbers", () => {
   const d = workdir();
   edit(join(d, "poster.html"), "Where does reliability break down?", "Where does reliability break down? Unlike ResNet-50, T5 11B or hit@50 lookups.");

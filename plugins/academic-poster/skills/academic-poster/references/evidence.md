@@ -3,8 +3,9 @@
 Every number that can appear on the poster is listed here before any layout. The poster binds each displayed
 number to its record with `data-claim="<id>"`.
 
-`claims.mjs` reads **all** visible text, not just the tagged numbers. Any other number must equal the value of
-some claim, or it fails as UNTRACED_NUMBER. Not counted:
+`claims.mjs` reads **all** visible text, not just the tagged numbers. Any number outside a `data-claim` fails as
+UNTRACED_NUMBER, also when it happens to equal some claim's value: "16 seeds" is not covered by a claim about
+16 pages. When a claimed number appears a second time, wrap it again with the same id. Not counted:
 - panel numbers, and labels such as "Fig. 3", "Table 2", "§5.6" or "arXiv:2603.12612";
 - names with digits: ResNet-50, T5-11B, L2, 3D, hit@50;
 - years, subscripts, affiliation marks in the masthead, and maths in `<math>`.
@@ -46,6 +47,9 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 
 ### `sources`
 - `root` is the folder the source files live in, relative to `claims.json`.
+- A source file may be the PDF itself (`"file": "paper.pdf"`): `claims.mjs` reads it with `pdftotext -layout`.
+  Copy quotes from that output (`pdftotext -layout paper.pdf -`), where a table row comes out as one line.
+  Do not cite a text copy you made of the PDF: nobody checks that copy against the paper.
 - `repository` and `commit` record where a public source can be fetched, so anyone can check it.
 - `claims.mjs --sources <dir>` overrides `root`.
 
@@ -69,8 +73,10 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 - To skip words in the middle, use `...`. The parts must be in the file in that order, within about 3,000
   characters of each other.
 - A word broken across lines with a hyphen (`evalu-` / `ation`) matches either way.
-- Numbers are read as numbers: `1,234` is 1234, but `1.76 312.0` stays two numbers. Number words count:
-  `nine` never matches a quote that says `eight`.
+- Numbers are read as numbers: `1,234` is 1234, but `1.76 312.0` stays two numbers. Number words count
+  inside a claim (`nine` never matches a quote that says `eight`). A number word in running text ("three
+  seeds") is not required to have a claim: write a finding as a digit so it is checked.
+- Both ends of a range are checked: `7–27` needs 7 and 27 in the quote.
 - **Exact match.** Every number in `value` must be in the quote as written: same digits, same sign, same
   exponent (`10⁻³`, `10^-3` and `1e-3` each match only themselves), the same comparison sign (`<`, `>`, `≤`,
   `≥`, `≈`) and the same `%` or unit word right after it (`5 mg` is not `5 g`; `95%` is not `95`). The poster
