@@ -596,6 +596,20 @@ test("health: optional checks are reported apart from required coverage", () => 
   const t = run("health.mjs", [join(d, "poster.html")]).out;
   ok(/optional, not part of coverage: QR decoding/.test(t) && /browser sandbox: /.test(t), "text report lacks the optional and sandbox lines");
 }, ["browser"]);
+test("layout: the figure-led preset keeps the reading order, fits, and is among the layouts best tries", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const titles = (html) => [...html.matchAll(/<section class="panel"[^>]*>\s*<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim());
+  const before = titles(readFileSync(p, "utf8"));
+  const r = run("render.mjs", [p, "--preset", "figure-led", "--no-png", "--json"]);
+  ok(r.json.layout.fits, "fits");
+  eq(check(r, "overflow").state, "PASS", "overflow");
+  eq(titles(readFileSync(p, "utf8")).join(" > "), before.join(" > "), "reading order");
+  const b = run("render.mjs", [p, "--preset", "best", "--dry-run", "--no-png", "--json"]);
+  ok(b.json.layout.tried.some((t) => t.preset === "figure-led"), "best tries it");
+  ok(b.json.layout.tried.every((t) => typeof t.score === "number"), "each tried layout reports its score");
+}, ["browser"]);
+
 test("layout: figures are not capped unless their panel says data-figures=\"small\", and removing the mark removes the cap", () => {
   const d = workdir(), p = join(d, "poster.html");
   const height = (r, name) => r.json.figures.find((f) => f.src.includes(name)).hPct;

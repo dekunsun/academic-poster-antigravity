@@ -17,7 +17,7 @@ const USAGE = `usage:
 options:
   --size <board>        A0-portrait, A1-landscape, ... or width x height with a unit: 48x36in, 140x90cm
   --layout auto|keep    auto (default) sets rows, columns and type for the least empty space; keep leaves them
-  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, or best (tries all)
+  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best (tries all)
   --style <name>        classic, editorial, bold, minimal, scholarly, split (masthead, panels, type, page tone)
   --palette <colours>   "#band[,#accent]", or a name: navy, teal, forest, plum, ember, slate, ochre, ink
   --masthead band|plain|split|centered     --panels card|open|bar|side
