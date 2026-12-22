@@ -358,9 +358,9 @@
       ]
     },
     {
-      "id": "Zh-llm-large",
+      "id": "Zh-opus",
       "value": "0.87",
-      "unit": "value F1, large LLM reading the scan",
+      "unit": "value F1, Opus reading the scan",
       "status": "Verified",
       "source": {
         "file": "README.md",
@@ -374,9 +374,9 @@
       ]
     },
     {
-      "id": "Zh-llm-small",
+      "id": "Zh-haiku",
       "value": "0.68",
-      "unit": "value F1, small LLM reading the scan",
+      "unit": "value F1, Haiku reading the scan",
       "status": "Verified",
       "source": {
         "file": "README.md",
@@ -406,7 +406,7 @@
       ]
     },
     {
-      "id": "Zh-cer-llm-large",
+      "id": "Zh-cer-opus",
       "value": "0.03",
       "unit": "CER",
       "status": "Verified",
@@ -420,7 +420,7 @@
       "qualifiers": []
     },
     {
-      "id": "Zh-cer-llm-small",
+      "id": "Zh-cer-haiku",
       "value": "0.15",
       "unit": "CER",
       "status": "Verified",

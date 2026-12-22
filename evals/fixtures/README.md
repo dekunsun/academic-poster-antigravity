@@ -11,6 +11,3 @@ Everything here is the author's own work or openly licensed, and is used only by
 
 The test that reads a PDF builds its own small PDF from the figures above while it runs; no third-party paper is
 stored here.
-
-The link-recall chart was relabelled for the fixture: the two model names on its x axis read "LLM small" and
-"LLM large". Its values are unchanged. The source text and the quotes in `claims.json` are verbatim.

@@ -8,7 +8,7 @@
   },
   "deliverable": {
     "pdf": "poster.pdf",
-    "sha256": "a197a99b482d4c384afe1167b7b64425d32e4047d9dfd45baae5237aa5e3ac01"
+    "sha256": "d4dbd3899b143f55c5996ec47e968367373cdeb6a044fc0f75b7c28c8c903d54"
   },
   "qualityScore": 92,
   "coverage": 1,
@@ -99,7 +99,7 @@
     {
       "id": "contrast",
       "state": "PASS",
-      "detail": "all 118 text elements meet WCAG AA, also under simulated colour blindness"
+      "detail": "all 120 text elements meet WCAG AA, also under simulated colour blindness"
     },
     {
       "id": "key-finding",

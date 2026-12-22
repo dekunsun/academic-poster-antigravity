@@ -16,7 +16,7 @@
   "layout": {
     "mode": "keep"
   },
-  "wroteLayout": false,
+  "wroteLayout": true,
   "dryRun": false,
   "savedAsDraft": false,
   "skeleton": "2-1-2-1|motivation>method>results>beyond english>proposed framework>conclusion",
@@ -59,20 +59,20 @@
   ],
   "source": {
     "path": "poster.html",
-    "sha256": "00bf471aa61e2e0fcbda5fcb80cec9c08f86e7bf0b310abbb9dd758acbc0d620"
+    "sha256": "755aa9ca97b33a847350f0858647e3fb17d21e56c42bce70b94cd60ef1badef0"
   },
   "outputs": {
     "pdf": {
       "path": "poster.pdf",
-      "sha256": "a197a99b482d4c384afe1167b7b64425d32e4047d9dfd45baae5237aa5e3ac01"
+      "sha256": "d4dbd3899b143f55c5996ec47e968367373cdeb6a044fc0f75b7c28c8c903d54"
     },
     "preview": {
       "path": "poster-preview.png",
-      "sha256": "7df1bd7f86ab5a0c06253d13ae1cb012d6a6520f0462ade2f16fd4ec8b28061c"
+      "sha256": "0015b17f3f7ece6e3df2ebaad06072508edfa5754b9fc5aea9349593d73717db"
     },
     "portable": {
       "path": "poster-portable.html",
-      "sha256": "eff756c5898f1db7fae4ee97e31ff58d9f4f95e3ef7585410e83b9a568fac891"
+      "sha256": "e3ff208da2e16661a80c5a39388e170bae04c30c217ad542e4748e4695b21c30"
     }
   },
   "backups": [],
@@ -145,7 +145,7 @@
     {
       "id": "contrast",
       "state": "PASS",
-      "detail": "all 118 text elements meet WCAG AA, also under simulated colour blindness"
+      "detail": "all 120 text elements meet WCAG AA, also under simulated colour blindness"
     },
     {
       "id": "print-size",
@@ -481,56 +481,56 @@
         "text": "0.98",
         "edited": false,
         "panel": "Beyond English",
-        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 LLM reader (large), CER 0.030.87 LLM reader (small), CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
+        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 Opus 5.5 reading, CER 0.030.87 Haiku 5.5 reading, CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
       },
       {
-        "id": "Zh-cer-llm-large",
+        "id": "Zh-cer-opus",
         "text": "0.03",
         "edited": false,
         "panel": "Beyond English",
-        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 LLM reader (large), CER 0.030.87 LLM reader (small), CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
+        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 Opus 5.5 reading, CER 0.030.87 Haiku 5.5 reading, CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
       },
       {
-        "id": "Zh-llm-large",
+        "id": "Zh-opus",
         "text": "0.87",
         "edited": false,
         "panel": "Beyond English",
-        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 LLM reader (large), CER 0.030.87 LLM reader (small), CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
+        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 Opus 5.5 reading, CER 0.030.87 Haiku 5.5 reading, CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
       },
       {
-        "id": "Zh-cer-llm-small",
+        "id": "Zh-cer-haiku",
         "text": "0.15",
         "edited": false,
         "panel": "Beyond English",
-        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 LLM reader (large), CER 0.030.87 LLM reader (small), CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
+        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 Opus 5.5 reading, CER 0.030.87 Haiku 5.5 reading, CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
       },
       {
-        "id": "Zh-llm-small",
+        "id": "Zh-haiku",
         "text": "0.68",
         "edited": false,
         "panel": "Beyond English",
-        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 LLM reader (large), CER 0.030.87 LLM reader (small), CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
+        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 Opus 5.5 reading, CER 0.030.87 Haiku 5.5 reading, CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
       },
       {
         "id": "Zh-cer-paddle",
         "text": "0.26",
         "edited": false,
         "panel": "Beyond English",
-        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 LLM reader (large), CER 0.030.87 LLM reader (small), CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
+        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 Opus 5.5 reading, CER 0.030.87 Haiku 5.5 reading, CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
       },
       {
         "id": "Zh-paddle",
         "text": "0.72",
         "edited": false,
         "panel": "Beyond English",
-        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 LLM reader (large), CER 0.030.87 LLM reader (small), CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
+        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 Opus 5.5 reading, CER 0.030.87 Haiku 5.5 reading, CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
       },
       {
         "id": "Zh-ment",
         "text": "224",
         "edited": false,
         "panel": "Beyond English",
-        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 LLM reader (large), CER 0.030.87 LLM reader (small), CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
+        "context": "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory). Scan-checked reference0.98 Opus 5.5 reading, CER 0.030.87 Haiku 5.5 reading, CER 0.150.68 PaddleOCR 3.7, CER 0.260.72 Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept."
       },
       {
         "id": "Link-fail",
@@ -568,7 +568,7 @@
       "lowCount": 0,
       "cvdLow": [],
       "cvdLowCount": 0,
-      "checked": 118
+      "checked": 120
     },
     "hueFamilies": 1,
     "bandSpreadPct": 1.12,

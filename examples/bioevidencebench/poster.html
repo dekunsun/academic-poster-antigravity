@@ -321,8 +321,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
           <p class="lede">Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory).</p>
           <div class="bars">
             <span>Scan-checked reference</span><i class="bar" style="--v:0.98"></i><b data-claim="Zh-ref">0.98</b>
-            <span>LLM reader (large), CER <span data-claim="Zh-cer-llm-large">0.03</span></span><i class="bar muted" style="--v:0.87"></i><b data-claim="Zh-llm-large">0.87</b>
-            <span>LLM reader (small), CER <span data-claim="Zh-cer-llm-small">0.15</span></span><i class="bar muted" style="--v:0.68"></i><b data-claim="Zh-llm-small">0.68</b>
+            <span><span data-noclaim="">Opus 5.5</span> reading, CER <span data-claim="Zh-cer-opus">0.03</span></span><i class="bar muted" style="--v:0.87"></i><b data-claim="Zh-opus">0.87</b>
+            <span><span data-noclaim="">Haiku 5.5</span> reading, CER <span data-claim="Zh-cer-haiku">0.15</span></span><i class="bar muted" style="--v:0.68"></i><b data-claim="Zh-haiku">0.68</b>
             <span><span data-noclaim="">PaddleOCR 3.7</span>, CER <span data-claim="Zh-cer-paddle">0.26</span></span><i class="bar muted" style="--v:0.72"></i><b data-claim="Zh-paddle">0.72</b>
           </div>
           <p class="note">Value F1 on <span data-claim="Zh-ment">224</span> mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept.</p>
