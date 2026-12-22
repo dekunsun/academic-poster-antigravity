@@ -93,7 +93,7 @@ One range for every board: **400–600 words per square metre**. `render.mjs` gi
 | `results-first` | Results panel full width at the top |
 | `hero` | The panel with the largest figure gets the most space |
 | `side-by-side` | Figure panels alternate with text panels |
-| `figure-led` | Each panel gets the width its widest figure needs to be read (a 4:1 chart gets most of a portrait board; a square one a third); reading order is kept |
+| `figure-led` | Each panel gets the width its widest figure needs to be read (a 4:1 chart gets most of a portrait board; a square one a third); reading order is kept. Chosen by name only: `best` does not try it |
 | `rows` | One panel per band; for text-heavy posters |
 | `best` | Tries every preset and the current grid. Keeps the one that fits with the best balance of little empty space, large figures (results figures count double), no figure under 12% of the page height and type not shrunk below 0.9. The current grid and reading order win unless another layout is clearly better. The report lists what was tried, with scores |
 

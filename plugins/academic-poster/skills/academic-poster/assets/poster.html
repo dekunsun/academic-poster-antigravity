@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FlDygpkZmNBXDSTkbGXHZDrRqLuSa5z/A1Cm8nwRFiU='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8hlxIKAwrK3UKYS50eAeyfUZG2o95nEC93mW84OyImM='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -714,8 +714,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const tried = [];
     const oneColumn = bands().length > 2 && bands().every((b) => b.querySelectorAll(":scope > .panel").length === 1);
     if (!(oneColumn && poster.querySelector(".fig"))) { const cur = autoLayout(); cur.bal = balance(); cur.moved = reordered(); tried.push({ name: null, r: cur, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } }); }
-    // "rows" (one panel per row) is left out: it suits text-only posters and is chosen by name.
-    for (const name of Object.keys(PRESETS).filter((k) => k !== "rows" || !poster.querySelector(".fig"))) {
+    // "rows" (one panel per row) is left out: it suits text-only posters and is chosen by name. "figure-led" is
+    // chosen by name too: it can stretch a short text panel across the page, which the score does not yet see.
+    for (const name of Object.keys(PRESETS).filter((k) => k !== "figure-led" && (k !== "rows" || !poster.querySelector(".fig")))) {
       restore(start);
       const r = applyPreset(name); undoStack.pop(); r.bal = balance(); r.moved = reordered();
       tried.push({ name, r, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } });
