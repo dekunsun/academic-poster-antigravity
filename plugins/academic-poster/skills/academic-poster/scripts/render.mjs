@@ -16,8 +16,11 @@ const USAGE = `usage:
 
 options:
   --size <board>        A0-portrait, A1-landscape, ... or width x height with a unit: 48x36in, 140x90cm
-  --layout auto|keep    auto (default) sets rows, columns and type for the least empty space; keep leaves them
-  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best (tries all)
+  --layout auto|rows|keep   auto (default) sets rows, columns and type; rows keeps your columns and sets the
+                        row heights and type to fit; keep leaves everything
+  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best
+                        (tries them and the page as it stands; keeps your panel order)
+  --allow-reorder       let --preset best choose a layout that moves panels out of their order
   --style <name>        classic, editorial, bold, minimal, scholarly, split (masthead, panels, type, page tone)
   --palette <colours>   "#band[,#accent]", or a name: navy, teal, forest, plum, ember, slate, ochre, ink
   --masthead band|plain|split|centered     --panels card|open|bar|side
@@ -26,7 +29,8 @@ options:
   --round <n>           repair round (1-3); round 4 is refused
   --out <dir>           where the PDF, preview and report go (default: next to the poster)
   --portable            also write <name>-portable.html: one file with its images embedded, to send or archive
-  --dry-run             check only: change no file and write no PDF, preview or report
+  --dry-run             check only: change no file and write no PDF or report
+  --preview <file.png>  with --dry-run: write a picture of what the run would make, to look at before a round
   --draft               a working draft: write the usual file names even when a check fails
                         (without it, a failed version is saved under "-draft" names and the files
                         that were there are left as they were)
@@ -36,7 +40,7 @@ options:
 
 exit codes: 0 no failed check · 1 a check failed · 2 usage error · 3 could not verify (no browser)`;
 
-const args = parseArgs(process.argv.slice(2), ["size", "layout", "preset", "palette", "masthead", "panels", "type", "paper", "style", "bleed", "round", "out", "chrome"]);
+const args = parseArgs(process.argv.slice(2), ["size", "layout", "preset", "palette", "masthead", "panels", "type", "paper", "style", "bleed", "round", "out", "chrome", "preview"]);
 if (args.has("help") || !args.positional.length) { console.log(USAGE); process.exit(args.has("help") ? 0 : 2); }
 const fail = (msg) => { console.error(msg); process.exit(2); };
 
@@ -67,7 +71,7 @@ if (!args.get("size") && !boardFromHtml(source)) console.error(`note: ${basename
 const board = parseBoard(boardName);
 if (!board) fail(`unknown board "${boardName}": use ${boardNames().join(", ")} or width x height with a unit (48x36in)`);
 const layoutMode = args.get("layout") || "auto";
-if (!["auto", "keep"].includes(layoutMode)) fail("--layout is auto or keep");
+if (!["auto", "rows", "keep"].includes(layoutMode)) fail("--layout is auto, rows or keep");
 const bleedMm = args.get("bleed") ? parseLength(args.get("bleed")) : 0;
 if (args.get("bleed") && !(bleedMm > 0 && bleedMm <= 25)) fail("--bleed takes a length up to 25 mm, such as 3mm, 5mm or 0.125in");
 const round = args.get("round") ? parseInt(args.get("round"), 10) : null;
@@ -152,11 +156,11 @@ async function withPlaywright(pw) {
     if (Object.keys(styleParts).length) { await page.evaluate((p) => window.poster.applyStyle(p), styleParts); changed.layout = true; }
     if (palette) { await page.evaluate((p) => window.poster.setPalette(...p), palette); changed.layout = true; }
     if (args.get("preset")) {
-      layoutResult = await page.evaluate((n) => window.poster.applyPreset(n), args.get("preset"));
+      layoutResult = await page.evaluate(([n, o]) => window.poster.applyPreset(n, o), [args.get("preset"), { reorder: args.has("allow-reorder") }]);
       if (!layoutResult) fail(`unknown preset "${args.get("preset")}": ${Object.keys(await page.evaluate(() => window.poster.presets)).join(", ")}`);
       changed.layout = true;
-    } else if (layoutMode === "auto") {
-      layoutResult = await page.evaluate(() => window.poster.autoLayout());
+    } else if (layoutMode === "auto" || layoutMode === "rows") {
+      layoutResult = await page.evaluate((only) => window.poster.autoLayout({ only }), layoutMode === "rows" ? "rows" : null);
       changed.layout = true;
     }
     if (boardName !== boardFromHtml(source) || scriptChanged) changed.layout = true;
@@ -193,7 +197,7 @@ async function withPlaywright(pw) {
       await page.pdf({ path: wPdf, width: `${sheetIn[0]}in`, height: `${sheetIn[1]}in`, printBackground: true, preferCSSPageSize: false, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
     }
 
-    if (!args.has("no-png")) {
+    if (!args.has("no-png") || (dryRun && args.get("preview"))) {
       // The preview is a fresh load of the written file (or a temporary copy), at half scale.
       const temp = join(dirname(htmlPath), `.${stem}.preview-${process.pid}.html`);
       writeFileSync(temp, newHtml ?? withPolicy(await page.evaluate(() => window.poster.savedHtml())));
@@ -407,15 +411,28 @@ if (!dryRun && facts) {
   writeFileSync(writtenReportPath, JSON.stringify(onDisk, null, 2));
 }
 
+// A dry run may leave one thing behind: the picture asked for with --preview.
+let dryPreview = null;
+if (dryRun && facts && args.get("preview") && existsSync(wPng)) {
+  dryPreview = resolve(args.get("preview"));
+  if (!/\.png$/i.test(dryPreview)) fail("--preview takes a .png file name");
+  if (existsSync(dryPreview) && !/dry|preview|trial|scratch|tmp/i.test(basename(dryPreview))) fail(`--preview would overwrite ${basename(dryPreview)}: choose another name`);
+  writeFileSync(dryPreview, readFileSync(wPng));
+  report.dryRunPreview = relative(process.cwd(), dryPreview);
+}
 if (args.has("json")) console.log(JSON.stringify(report, null, 2));
 else {
   console.log(`engine: ${report.engine} · board: ${boardName} (${report.board.mm.join(" × ")} mm)${bleedMm ? ` · bleed ${+bleedMm.toFixed(2)} mm` : ""}${round ? ` · round ${round}` : ""}`);
   if (layoutResult) console.log(`layout: ${report.layout.mode}, empty space ${layoutResult.before?.wastePct}% → ${layoutResult.after?.wastePct}%, type scale ${layoutResult.scale}${wrote ? `; written to ${basename(htmlPath)}` : args.has("dry-run") ? " (dry run, not written)" : ""}`);
+  const passedOver = (report.layout?.tried || []).filter((t) => t.skipped);
+  if (passedOver.length) console.log(`layout: ${passedOver.map((t) => t.preset).join(", ")} would move panels out of their order and ${passedOver.length > 1 ? "were" : "was"} not used (--allow-reorder to let best choose ${passedOver.length > 1 ? "them" : "it"})`);
+  if (dryPreview) console.log(`wrote ${report.dryRunPreview} (a picture of this dry run)`);
   for (const k of ["pdf", "preview"]) if (report.files[k]) console.log(`wrote ${report.files[k]}`);
   if (outputs.portable) console.log(`wrote ${outputs.portable.path}`);
   for (const b of backups) console.log(`kept the file that was there as ${b}`);
   if (report.savedAsDraft) console.log(`a check failed: ${basename(htmlPath)} and its earlier PDF and preview were left as they were; this version is saved under "-draft" names`);
   printChecks(checks);
-  console.log(`${verdict === "DRAFT" ? "DRAFT: the layout and print checks passed; health.mjs gives the verdict" : verdict}${report.stop ? ` · ${report.stop}` : ""}${!dryRun && facts ? ` (report: ${writtenReportPath})` : dryRun ? " (dry run: nothing written)" : ""}`);
+  console.log(`${verdict === "DRAFT" ? "DRAFT: the layout and print checks passed; health.mjs gives the verdict" : verdict}${report.stop ? ` · ${report.stop}` : ""}${!dryRun && facts ? ` (report: ${writtenReportPath})` : dryRun ? (dryPreview ? " (dry run: only the preview picture was written)" : " (dry run: nothing written)") : ""}`);
 }
 await finish(!facts ? 3 : failed.length ? 1 : 0);
+

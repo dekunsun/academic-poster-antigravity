@@ -184,7 +184,9 @@ Fix what the reports name, then run steps 4–5 again; pass `--round <n>` to `re
 Each render saves `poster.html` again with the layout it chose, and the browser writes the markup its own
 way (`data-noclaim` becomes `data-noclaim=""`, track lists are reformatted). Read the file again before every
 edit; a search-and-replace prepared against the earlier text will not match, and the round is spent on an
-unchanged poster. `--dry-run` shows what a change would do without saving or using up a round.
+unchanged poster. `--dry-run` shows what a change would do without saving or using up a round; add `--preview trial-preview.png`
+to get a picture of it, the only file such a run writes. To keep your own columns and let the script fit only
+the row heights and type, use `--layout rows`.
 
 Do not keep adding one-off CSS. After round 3, stop. Report what still fails and suggest a different
 layout or board.

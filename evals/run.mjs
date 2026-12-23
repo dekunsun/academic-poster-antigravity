@@ -693,6 +693,37 @@ test("type: body size is read from running text, not from diagram labels", () =>
   ok(r.json.facts.minPt >= r.json.facts.notePt - 0.2, `a node's second line does not count as the smallest text (${r.json.facts.minPt} vs note ${r.json.facts.notePt})`);
 }, ["browser"]);
 
+test("layout: best keeps the panel order unless told otherwise, and a second run keeps a page that was fine", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const titles = (html) => [...html.matchAll(/<section class="panel"[^>]*>\s*<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim()).join(" > ");
+  const before = titles(readFileSync(p, "utf8"));
+  const r1 = run("render.mjs", [p, "--preset", "best", "--no-pdf", "--no-png", "--json"]);
+  eq(titles(readFileSync(p, "utf8")), before, "order kept");
+  ok(r1.json.layout.tried.filter((t) => t.reordered).every((t) => t.skipped), "layouts that move panels are tried, reported and passed over");
+  ok(!r1.json.layout.tried[0].reordered, "the chosen layout does not move panels");
+  const cols1 = JSON.stringify(r1.json.layout.cols), rows1 = r1.json.layout.rows;
+  const r2 = run("render.mjs", [p, "--preset", "best", "--no-pdf", "--no-png", "--json"]);
+  eq(r2.json.layout.chosen, "kept", "the second run keeps the page as it stands");
+  eq(JSON.stringify(r2.json.layout.cols), cols1, "same columns"); eq(r2.json.layout.rows, rows1, "same rows");
+}, ["browser"]);
+test("layout: --layout rows leaves the columns alone; a dry run with --preview writes that picture and nothing else", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const src = readFileSync(p, "utf8");
+  const colsOf = (html) => [...html.matchAll(/<div class="band"[^>]*style="([^"]*)"/g)].map((m) => (m[1].match(/--cols:\s*([^;]+)/) || [])[1]).join(" | ");
+  const r = run("render.mjs", [p, "--layout", "rows", "--no-pdf", "--no-png", "--json"]);
+  eq(check(r, "overflow").state, "PASS", "fits");
+  eq(JSON.stringify(r.json.layout.cols.map((c) => c.replace(/\s+/g, " ").trim())), JSON.stringify(colsOf(src).split(" | ").map((c) => c.replace(/\s+/g, " ").trim())), "columns as the author set them");
+  const now = readFileSync(p, "utf8"), listing = readdirSync(d).sort().join(",");
+  const pic = join(d, "trial-preview.png");
+  const dry = run("render.mjs", [p, "--preset", "columns-2", "--dry-run", "--preview", pic]);
+  ok(existsSync(pic) && statSync(pic).size > 20000, "the picture is written");
+  eq(readFileSync(p, "utf8"), now, "the poster is unchanged");
+  eq(readdirSync(d).filter((f) => f !== "trial-preview.png").sort().join(","), listing, "no other file appears");
+  ok(/only the preview picture was written/.test(dry.out), "and the run says so");
+}, ["browser"]);
+
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
   const d = workdir();
   const p = join(d, "poster.html");
