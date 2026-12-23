@@ -333,15 +333,27 @@ function fromPdf(pdf) {
           || (overlapX(l) > (x1 - x0) * 0.3 && heading(l)));
       const above = p.lines.filter(stop).sort((a, b) => b.y1 - a.y1)[0];
       const edge = Math.max(above ? above.y1 : 0, tableEnd);
-      const y0 = edge ? edge + 2 : Math.max(0, docTop - 8);
+      // "7.1" at the margin with a capitalised title beside it; not "0.5" on an axis.
+      const isSectionNumber = (l) => /^[1-9]\d?(\.\d{1,2})+\.?$/.test(l.text) && l.h >= bodyH * 0.92 && atMargin(l)
+        && p.lines.some((o) => o !== l && o.x0 > l.x1 && o.x0 - l.x1 < 40 && Math.abs((o.y0 + o.y1) - (l.y0 + l.y1)) < 6 && /^[A-Z][A-Za-z-]+/.test(o.text) && o.h >= bodyH * 0.92);
+      let y0 = edge ? edge + 2 : Math.max(0, docTop - 8);
       const y1 = cap.y0 - 2;
+      // A section number still inside the region means a heading was missed: the figure starts under its row.
+      const headRow = p.lines.filter((l) => l.y0 >= y0 && l.y1 <= y1 - 36 && l.x0 >= x0 - 2 && l.x1 <= x1 + 2 && isSectionNumber(l)).sort((a, b) => b.y1 - a.y1)[0];
+      if (headRow) y0 = Math.max(...p.lines.filter((l) => Math.abs((l.y0 + l.y1) - (headRow.y0 + headRow.y1)) < 6).map((l) => l.y1)) + 2;
       if (y1 - y0 < 36) { if (!captioned.has(num)) captioned.set(num, `page ${p.n}: only ${Math.max(0, Math.round(y1 - y0))} pt of room between its caption and the ${above ? `text above ("${above.text.slice(0, 40)}")` : "top of the page"}; the figure may sit below or beside its caption`); continue; }
       // How much of the region is running text: a real figure has little; an in-text "Figure 2." has a lot.
       const area = (x1 - x0) * (y1 - y0);
       const covered = text.filter((l) => l.y0 >= y0 && l.y1 <= y1 && l.x0 >= x0 - 2 && l.x1 <= x1 + 2).reduce((t, l) => t + (l.x1 - l.x0) * (l.y1 - l.y0), 0);
       const pad = 3, X = Math.max(0, x0 - pad), X1 = Math.min(p.w, x1 + pad);
       const list = candidates.get(num) || [];
-      list.push({ page: p.n, box: [X, y0, X1, y1], caption: capLines.map((l) => l.text).join(" ").slice(0, 300), textCover: covered / area });
+      // Signs that the box took in more than the figure: sentences of text, or a section number, inside it.
+      const within = p.lines.filter((l) => l.y0 >= y0 && l.y1 <= y1 && l.x0 >= x0 - 2 && l.x1 <= x1 + 2);
+      const sentences = within.filter((l) => isBody(l) && (l.text.match(/\b[a-z]{3,}\b/g) || []).length >= 4).length;
+      const sectionNo = within.find(isSectionNumber);
+      const doubt = sectionNo ? `a section number ("${sectionNo.text}") is inside the crop: a heading may have been taken in`
+        : sentences >= 2 ? `${sentences} lines of sentence text are inside the crop: sub-captions, or text that is not part of the figure` : null;
+      list.push({ page: p.n, box: [X, y0, X1, y1], caption: capLines.map((l) => l.text).join(" ").slice(0, 300), textCover: covered / area, doubt });
       candidates.set(num, list);
     }
   }
@@ -350,7 +362,7 @@ function fromPdf(pdf) {
     const best = list.sort((a, b) => a.textCover - b.textCover)[0];
     if (best.textCover > 0.35) { captioned.set(num, `page ${best.page}: the region above its caption is mostly running text`); continue; } // an in-text mention, not a figure
     const name = uniqueName(`figure-${num}`, "");
-    if (cropPage(pdf, best.page, best.box, name, { caption: best.caption, number: +num })) got.add(num);
+    if (cropPage(pdf, best.page, best.box, name, { caption: best.caption, number: +num, ...(best.doubt ? { doubt: best.doubt } : {}) })) got.add(num);
   }
   // Every figure that has a caption somewhere in the PDF but gave no crop is named, with the reason, wherever it
   // is: in the appendix as much as in the main text.
@@ -489,8 +501,9 @@ else {
   for (const f of figures) {
     if (f.missing) { console.log(`✗ ${f.origin.file}:${f.origin.line} ${f.origin.include}: ${f.origin.note || "file not found"}`); continue; }
     const where = f.origin.page ? `page ${f.origin.page}` : f.origin.source || f.origin.file;
-    console.log(`✓ ${f.file} ← ${where}${f.pixels ? ` · ${f.pixels.join("×")} px` : ""}${f.origin.caption ? ` · ${f.origin.caption.slice(0, 80)}` : ""}`);
+    console.log(`${f.origin.doubt ? "?" : "✓"} ${f.file} ← ${where}${f.pixels ? ` · ${f.pixels.join("×")} px` : ""}${f.origin.caption ? ` · ${f.origin.caption.slice(0, 80)}` : ""}`);
   }
+  for (const f of figures) if (f.origin?.doubt) console.log(`? ${f.file}: ${f.origin.doubt}. Open it; if it is wrong, crop by hand with --crop`);
   for (const w of warnings) console.log(`! ${w}`);
   const made = figures.filter((f) => !f.missing).length, listed = allFigures.filter((f) => !f.missing).length;
   console.log(`${made} figure file${made === 1 ? "" : "s"} written${listed > made ? `, ${listed} listed in all` : ""} in ${relative(process.cwd(), outDir) || "."}/ (list: figures.json). Open each crop before using it: a crop is a guess at where a figure starts.`);

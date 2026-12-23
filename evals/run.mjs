@@ -412,6 +412,28 @@ test("render --json: a report larger than a pipe's buffer arrives whole when the
   ok(parsed && parsed.checks, "the whole report parses");
 }, ["browser"]);
 
+test("figures: a crop that takes in sentences of text is marked for a look, not ticked", async () => {
+  const d = workdir();
+  const pw = lib.loadPlaywright([ROOT, HERE]);
+  const para = (n) => `<p>${"This paragraph of running text describes the evaluation of entity extraction from historical pages in some detail. ".repeat(n)}</p>`;
+  const sub = (k) => `<p>(${k}) We plot the validation loss across training steps on the speedrun across six different random seeds, computed on long context windows of tokens.</p>`;
+  writeFileSync(join(d, "paper.html"), `<!doctype html><html><head><meta charset="utf-8"><style>
+    body { font: 10pt/1.4 "DejaVu Serif", Georgia, serif; margin: 0; text-align: justify; } section { padding: 1in; break-after: page; }
+    img { width: 60%; display: block; margin: 12pt auto 6pt; } p { margin: 0 0 6pt; } .subs { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
+  </style></head><body>
+  <section>${para(2)}<img src="fig/f1-by-text.png"><div class="subs">${sub("a")}${sub("b")}</div><p>Figure 1: Training results across two tasks.</p>${para(3)}</section>
+  <section>${para(2)}<img src="fig/link-recall.png"><p>Figure 2: Link recall with a plain lookup.</p>${para(3)}</section>
+  </body></html>`);
+  const b = await pw.chromium.launch(); const pg = await b.newPage();
+  await pg.goto("file://" + join(d, "paper.html")); await pg.pdf({ path: join(d, "paper.pdf"), format: "A4" }); await b.close();
+  const r = run("figures.mjs", [join(d, "paper.pdf"), "--out", join(d, "out"), "--json"]);
+  const fig = (n) => r.json.figures.find((f) => f.origin.number === n);
+  ok(fig(1) && /sentence text/.test(fig(1).origin.doubt || ""), `Figure 1 carries a doubt: ${JSON.stringify(fig(1)?.origin).slice(0, 200)}`);
+  ok(fig(2) && !fig(2).origin.doubt, "Figure 2, a clean crop, carries none");
+  const out = run("figures.mjs", [join(d, "paper.pdf"), "--out", join(d, "out2")]).out;
+  ok(/^\? figure-1\.png/m.test(out) && /^✓ figure-2\.png/m.test(out), "the list shows ? for the first and a tick for the second");
+}, ["browser", "poppler"]);
+
 /* ---------- 4. Layout and print: render.mjs ---------- */
 const mm = (r) => (r.json.checks.find((c) => c.id === "print-size").detail.match(/([\d.]+) × ([\d.]+) mm/) || []).slice(1).map(Number);
 for (const [size, w, h] of [["A1-portrait", 594, 841], ["48x36in", 1219.2, 914.4], ["140x90cm", 1400, 900]]) {

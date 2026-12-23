@@ -100,7 +100,7 @@ before using it.
   that one figure again, sharper: `figures.mjs paper.pdf --redo figure-3 --dpi 1200 --out fig`. The box, caption,
   number and id stay as they were. A figure that was a small picture inside the PDF gains nothing from this:
   it only gets more pixels of the same blur. Use `--dpi 300` only to keep files small for a draft.
-- **A figure it missed or cropped wrongly:** it says which figures it could not find. Crop those by hand:
+- **A figure it missed or cropped wrongly:** it says which figures it could not find, and marks with `?` a crop that seems to hold more than the figure (sentences of text, a heading). Open every `?` crop. Crop those by hand:
   `--crop <page>:<x0>,<y0>,<x1>,<y1>` in PDF points, with `--name` to choose the file name.
 
 ### 3. Drafts
