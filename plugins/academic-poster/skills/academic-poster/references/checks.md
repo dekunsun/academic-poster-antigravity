@@ -30,7 +30,7 @@ Every check ends in one of four states:
 | `figures` | Fewer than two figures from the work |
 | `colours` | More than two main hue families besides neutrals |
 | `alignment` | Column bottoms in a band differ by more than 1% of the page height (text and figure panels alike) |
-| `whitespace` | More than 12% of the page is unused, or one panel has a bare patch: a blank rectangle of 2.5% of the page, or of over a third of its panel and 1.5% of the page (beside a small figure, inside a `.split`, under a short list). The advice names the panel |
+| `whitespace` | More than 12% of the page is unused, or one panel has a bare patch: a blank rectangle of 2.5% of the page, or of over a third of its panel and 1.5% of the page (beside a small figure, inside a `.split`, under a short list). Also when the blank strips around a figure that does not fill its box reach 2% of the page. The advice names the panel |
 | `density` | More than 600 words per square metre (aim for 400–600) |
 | `type` | Body text under 24 pt × √(board area ÷ A0 area) printed: 24 pt on A0, 17 pt on A1. Or any text under the note size, except maths, subscripts and superscripts |
 | `resolution` | An image under 150 ppi at print size |

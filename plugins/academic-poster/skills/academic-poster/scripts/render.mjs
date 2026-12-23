@@ -269,7 +269,11 @@ if (noBrowser) {
   // Advice.
   // A bare patch inside one panel: 2.5% of the page, or over a third of its panel and 1.5% of the page.
   const bare = (f.holes || []).filter((h) => h.holePct >= 2.5 || (h.holePct >= 1.5 && h.ofPanelPct >= 35));
-  add("whitespace", f.wastePct > 12 || bare.length ? "ADVICE" : "PASS", `${f.wastePct}% of the page carries nothing (aim for 12% or less)`
+  // A figure that cannot fill its box leaves a blank strip on each side (or above and below): neither strip is
+  // large alone, so the panel is named when the two together reach 2% of the page.
+  const loose = (f.panels || []).filter((p) => p.letterboxPct >= 2);
+  add("whitespace", f.wastePct > 12 || bare.length || loose.length ? "ADVICE" : "PASS", `${f.wastePct}% of the page carries nothing (aim for 12% or less)`
+    + (loose.length ? `; blank around the figure in ${loose.map((p) => `"${p.title}" (${p.letterboxPct}% of the page)`).join(", ")}: the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure` : "")
     + (bare.length ? `; bare patch inside ${bare.map((h) => `"${h.title}" (${h.ofPanelPct}% of the panel, ${h.holePct}% of the page)`).join(", ")}: give that panel less room, more content, or a larger figure` : ""));
   add("alignment", f.bandSpreadPct > 1 ? "ADVICE" : "PASS", `column bottoms within a row differ by ${f.bandSpreadPct}% of the page height`);
   add("density", f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600)`);
