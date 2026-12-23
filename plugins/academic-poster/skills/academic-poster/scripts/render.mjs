@@ -395,7 +395,8 @@ const report = {
   style: facts?.style ?? null,
   figures: facts ? (facts.figures || []).map((x) => ({ ...x, ppi: facts.images.find((i) => i.src === x.src)?.ppi ?? null })) : null,
   // The poster file these outputs were made from, so a later check can tell whether the PDF is still current.
-  source: { path: htmlPath, sha256: sha256File(htmlPath) },
+  // The pictures the page drew, as they were at this export: a picture replaced later makes the PDF stale.
+  source: { path: htmlPath, sha256: sha256File(htmlPath), images: [...new Set((facts?.images || []).map((i) => i.src).filter((x) => x && !/^(data|blob|https?):/i.test(x)))].map((src) => { const f = resolve(dirname(htmlPath), decodeURIComponent(src.split(/[?#]/)[0])); return { src, sha256: existsSync(f) ? sha256File(f) : null }; }) },
   outputs,
   backups,
   files: { html: htmlPath, pdf: outputs.pdf?.path ?? null, preview: outputs.preview?.path ?? null },

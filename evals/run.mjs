@@ -740,6 +740,25 @@ test("layout: --layout rows leaves the columns alone; a dry run with --preview w
   ok(/only the preview picture was written/.test(dry.out), "and the run says so");
 }, ["browser"]);
 
+test("health: a picture replaced after export makes the PDF stale, even when its record is brought up to date", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  eq(run("render.mjs", [p, "--layout", "keep", "--no-png"]).code, 0, "render");
+  const before = run("health.mjs", [p, "--json"]).json;
+  eq(before.stages.PDF_VERIFIED, true, "verified before the change");
+  // Replace one figure with another and correct its hash in the list, as a careful user would.
+  const list = join(d, "fig", "figures.json"), m = JSON.parse(readFileSync(list, "utf8"));
+  const [a, b] = m.figures.filter((f) => /\.png$/.test(f.file));
+  cpSync(join(d, "fig", b.file), join(d, "fig", a.file));
+  a.sha256 = b.sha256; writeFileSync(list, JSON.stringify(m));
+  const after = run("health.mjs", [p, "--json"]).json;
+  eq(after.stages.PDF_VERIFIED, false, "no longer verified");
+  ok(after.verdict !== "PRINT_READY", `verdict is ${after.verdict}`);
+  ok(JSON.stringify(after).includes("picture changed after the PDF was exported"), "and it says why");
+  eq(run("render.mjs", [p, "--layout", "keep", "--no-png"]).code, 0, "render again");
+  eq(run("health.mjs", [p, "--json"]).json.stages.PDF_VERIFIED, true, "verified again after a fresh export");
+}, ["browser", "poppler"]);
+
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
   const d = workdir();
   const p = join(d, "poster.html");

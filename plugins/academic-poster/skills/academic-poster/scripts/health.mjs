@@ -52,6 +52,8 @@ const stages = { HTML_VALIDATED: false, PDF_EXPORTED: false, PDF_VERIFIED: false
     stages.PDF_EXPORTED = true;
     if (sha256File(delivered.path) !== delivered.sha256) detail = `${shortName(delivered.path)} is not the file render.mjs exported (it changed afterwards): export it again`;
     else if (lastReport.source?.sha256 !== sha256File(posterAbs)) detail = "the poster changed after the PDF was exported: run render.mjs again";
+    else if ((lastReport.source?.images || []).some((i) => { const f = resolve(dirname(posterAbs), decodeURIComponent(String(i.src).split(/[?#]/)[0])); return i.sha256 && (!existsSync(f) || sha256File(f) !== i.sha256); }))
+      detail = `a picture changed after the PDF was exported (${(lastReport.source.images || []).filter((i) => { const f = resolve(dirname(posterAbs), decodeURIComponent(String(i.src).split(/[?#]/)[0])); return i.sha256 && (!existsSync(f) || sha256File(f) !== i.sha256); }).map((i) => i.src).join(", ")}): the PDF still shows the old one, so run render.mjs again`;
     else {
       const b = lastReport.board, { count, sizePt } = pdfPages(delivered.path);
       const want = b.bleedMm ? b.sheetIn.map((v) => v * 72) : b.mm.map(mmToPt);
