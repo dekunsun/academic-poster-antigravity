@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, printChecks, sha256File, finish, smallLettering } from "./lib.mjs";
 
-const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--report <poster-report.json>] [--chrome <path>] [--json]\n  --report  the report render.mjs wrote, when it is not beside the poster (render.mjs --out <folder>)";
-const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome", "report"]);
+const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--report <poster-report.json>] [--anonymous '<name>; <institution>; ...'] [--chrome <path>] [--json]\n  --report  the report render.mjs wrote, when it is not beside the poster (render.mjs --out <folder>)";
+const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome", "report", "anonymous"]);
 if (args.has("help")) { console.log(USAGE); process.exit(0); }
 const poster = args.positional[0];
 if (!poster || !existsSync(poster)) { console.error(USAGE); process.exit(2); }
@@ -93,9 +93,42 @@ const ran = list.filter((c) => c.state !== "NOT_VERIFIED");
 const wRan = ran.reduce((t, c) => t + WEIGHTS[c.id], 0);
 const qualityScore = wRan ? Math.round((100 * ran.reduce((t, c) => t + WEIGHTS[c.id] * VALUE[c.state], 0)) / wRan) : null;
 const coverage = +(ran.length / list.length).toFixed(3);
+// Anonymous submission, checked only when asked for with --anonymous. The terms are what would identify the
+// authors (names, institutions, lab, grant numbers, repository), separated by semicolons, or @file with one a line.
+// The poster's text, link targets, picture names and alternative text are searched, and the exported PDF's text
+// and document properties when there is one. Patterns that identify by themselves are searched too.
+let anonymity = null;
+if (args.get("anonymous") !== undefined && args.get("anonymous") !== null) {
+  const given = String(args.get("anonymous") || "");
+  const terms = (given.startsWith("@") && existsSync(given.slice(1)) ? readFileSync(given.slice(1), "utf8").split(/\r?\n/) : given.split(";")).map((t) => t.trim()).filter((t) => t.length >= 2);
+  const html = readFileSync(poster, "utf8");
+  const pageHtml = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ");
+  const attrs = [...pageHtml.matchAll(/\b(?:href|src|alt|title|content|data-[\w-]+)\s*=\s*"([^"]*)"/gi)].map((m) => m[1]).join(" \n ");
+  const visible = pageHtml.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ");
+  const places = [["the poster's text", visible], ["a link, picture name or alternative text", attrs]];
+  if (delivered && existsSync(delivered.path)) {
+    const r1 = spawnSync("pdftotext", [delivered.path, "-"], { encoding: "utf8", maxBuffer: 1 << 26 }), r2 = spawnSync("pdfinfo", [delivered.path], { encoding: "utf8" });
+    if (r1.status === 0) places.push(["the exported PDF's text", r1.stdout]);
+    if (r2.status === 0) places.push(["the exported PDF's document properties", r2.stdout.split("\n").filter((l) => /^(Title|Author|Subject|Keywords|Creator):/.test(l)).join(" \n ")]);
+  }
+  const squash = (t) => t.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+  const found = [], advice = [];
+  for (const term of terms) for (const [where, text] of places) if (squash(text).includes(squash(term))) { found.push(`"${term}" in ${where}`); break; }
+  const all = places.map(([, t]) => t).join(" \n ");
+  const email = all.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/); if (email) found.push(`an e-mail address (${email[0]})`);
+  const repo = all.match(/\b(?:github\.com|gitlab\.com|bitbucket\.org|huggingface\.co|orcid\.org)\/[\w.-]+/i); if (repo) found.push(`an address that names an account (${repo[0]})`);
+  if (/class="[^"]*\bqr\b/.test(pageHtml)) found.push("a QR code (it leads to a page that can identify the authors)");
+  const byline = (pageHtml.match(/<p class="byline"[^>]*>([\s\S]*?)<\/p>/) || [])[1];
+  if (byline && !/anonym|under review|double.blind|submission\s*#?\d*/i.test(byline.replace(/<[^>]+>/g, " ")) && byline.replace(/<[^>]+>/g, "").trim()) found.push(`an author line ("${byline.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60)}")`);
+  for (const [re, what] of [[/acknowledg/i, "an acknowledgement"], [/\b(?:funded|supported) by\b|\bgrant\s+(?:no\.?|number|#)?\s*[\w-]*\d/i, "a funding statement or grant number"], [/\b(?:our|my) (?:previous|prior|earlier|recent) (?:work|paper|study)\b|\bwe (?:previously|earlier) (?:showed|proposed|introduced)\b/i, "a self-citation in the first person"]]) { const m = visible.match(re); if (m) advice.push(`${what} ("${visible.slice(Math.max(0, m.index - 20), m.index + 50).replace(/\s+/g, " ").trim()}")`); }
+  anonymity = { id: "anonymity", state: found.length ? "FAIL" : advice.length ? "ADVICE" : "PASS", terms: terms.length,
+    detail: found.length ? `identifying content: ${found.join("; ")}${advice.length ? `; also check ${advice.join("; ")}` : ""}`
+      : advice.length ? `none of the ${terms.length} term(s) given was found; check by eye: ${advice.join("; ")}`
+        : `none of the ${terms.length} term(s) given, and no e-mail address, account address, QR code or author line, was found${delivered && existsSync(delivered.path) ? " in the poster or its PDF" : " in the poster (no exported PDF to search)"}. Pictures are not read: look at each figure for names, logos and watermarks` };
+}
 const counts = claims.out?.counts || null;
 const unsettled = counts ? counts.unverified + counts.conflicting + counts.userModified + counts.notVerified : null;
-const failed = list.filter((c) => c.state === "FAIL");
+const failed = [...list, ...(anonymity ? [anonymity] : [])].filter((c) => c.state === "FAIL");
 const verdict = failed.length ? "NEEDS_REPAIR" : coverage === 1 && unsettled === 0 ? "PRINT_READY" : "DRAFT";
 const why = verdict === "PRINT_READY" ? "every hard gate passed, every check ran and every claim is settled"
   : failed.length ? `${failed.length} check(s) failed: ${failed.map((c) => c.id).join(", ")}`
@@ -112,6 +145,7 @@ const report = {
   claims: counts,
   checks: list,
   // Checks outside the required set. They do not count towards coverage, so they are shown on their own.
+  ...(anonymity ? { anonymity } : {}),
   optional: { qr: qr || { id: "qr", state: "NOT_VERIFIED", detail: "no QR code found on the poster, or the page was not rendered" } },
   qr: qr || null,
   // How the checks were run, apart from what they found.
@@ -130,6 +164,7 @@ else {
   if (report.warning) console.log(`! ${report.warning}`);
   console.log(`${verdict} · quality ${qualityScore ?? "n/a"}/100 · required checks ${ran.length}/${list.length} ran (coverage ${Math.round(coverage * 100)}%)`);
   printChecks(list);
+  if (anonymity) console.log(`${anonymity.state === "PASS" ? "✓" : anonymity.state === "FAIL" ? "✗" : "!"} anonymity (asked for): ${anonymity.detail}`);
   console.log(`optional, not part of coverage: QR decoding ${report.summary.qrDecoding}${qr ? ` (${qr.detail})` : ""}`);
   console.log(`browser sandbox: ${report.summary.browserSandbox}${report.run.browser ? ` (${report.run.browser})` : ""}`);
   if (counts) console.log(`claims: ${counts.verified} verified · ${counts.derived} derived · ${counts.unverified} unverified · ${counts.conflicting} conflicting · ${counts.userModified} user-modified · ${counts.notVerified} source not checked`);

@@ -811,6 +811,21 @@ test("placeholders: a fresh template is not a finished poster, and one leftover 
   eq(check(one, "placeholders").state, "FAIL", "one leftover line"); ok(/Replace with the problem/.test(check(one, "placeholders").detail), "is named");
 }, ["browser"]);
 
+test("anonymity: asked for, the author line, a named institution, an address and a QR code each fail; a clean poster passes", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  eq(run("render.mjs", [p, "--layout", "keep", "--no-png"]).code, 0, "render");
+  const named = run("health.mjs", [p, "--anonymous", "Dekun Sun; University of Pennsylvania", "--json"]);
+  eq(named.json.anonymity.state, "FAIL", "the fixture names its author"); eq(named.json.verdict, "NEEDS_REPAIR", "and is not print-ready as an anonymous poster");
+  ok(/Dekun Sun/.test(named.json.anonymity.detail) && /QR code/.test(named.json.anonymity.detail), named.json.anonymity.detail.slice(0, 200));
+  eq(run("health.mjs", [p, "--json"]).json.anonymity, undefined, "not checked unless asked for");
+  // Blind it: no author line, no QR code, no address; then export again.
+  writeFileSync(p, readFileSync(p, "utf8").replace(/<p class="byline"[^>]*>[\s\S]*?<\/p>/, '<p class="byline">Anonymous submission</p>').replace(/<div class="marks">[\s\S]*?<\/div>\s*<\/header>/, "</header>").replace(/BioEvidenceBench repository/g, "project repository").replace(/github\.com\/[\w.\/-]+/g, "(link removed)"));
+  eq(run("render.mjs", [p, "--layout", "keep", "--no-png"]).code, 0, "render again");
+  const blind = run("health.mjs", [p, "--anonymous", "Dekun Sun; University of Pennsylvania", "--json"]);
+  ok(blind.json.anonymity.state !== "FAIL", `blinded: ${blind.json.anonymity.detail.slice(0, 240)}`);
+}, ["browser", "poppler"]);
+
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
   const d = workdir();
   const p = join(d, "poster.html");
