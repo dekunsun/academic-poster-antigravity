@@ -442,7 +442,7 @@ test("render --json: a report larger than a pipe's buffer arrives whole when the
   const p = join(d, "poster.html");
   // Many tagged numbers make a long report.
   writeFileSync(p, readFileSync(p, "utf8").replace(/<\/main>/, `<p hidden>${Array.from({ length: 700 }, (_, i) => `<span data-claim="Z${i}">${i}.5</span>`).join(" ")}</p></main>`));
-  const r = spawnSync("sh", ["-c", `node "${join(SKILL, "scripts", "render.mjs")}" "${p}" --layout keep --dry-run --no-png --json | (sleep 1; cat)`], { encoding: "utf8", maxBuffer: 1 << 26 });
+  const r = spawnSync("sh", ["-c", `node "${join(SKILL, "scripts", "render.mjs")}" "${p}" --layout keep --dry-run --no-png --json | (sleep 1; cat)`], { encoding: "utf8", maxBuffer: 1 << 26, cwd: ROOT, env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":") } });
   ok(r.stdout.length > 70000, `the report is long enough to test (${r.stdout.length} bytes)`);
   let parsed = null; try { parsed = JSON.parse(r.stdout); } catch {}
   ok(parsed && parsed.checks, "the whole report parses");
