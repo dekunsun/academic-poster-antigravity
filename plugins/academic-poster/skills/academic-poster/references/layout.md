@@ -74,6 +74,7 @@ One range for every board: **400–600 words per square metre**. `render.mjs` gi
 | 72 × 48 in | 2.23 m² | 900–1,340 |
 
 - Bullets of one line where possible.
+- The count is of the panels: their text, tables, diagram labels and bar labels. The masthead, the footer, figure captions and maths are not counted.
 - These are advice, not gates: an abstract-only poster may have far fewer words.
 
 ## Titles

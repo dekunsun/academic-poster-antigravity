@@ -51,7 +51,8 @@ const closest = (n, pred) => { for (let p = n; p; p = p.parent) if (p.tag && pre
 
 /* ---------- Normalising text and numbers ---------- */
 // Same text for matching: no Markdown emphasis, no table pipes or bullets, one kind of dash and minus, single spaces.
-const plain = (s) => String(s)
+// Composed first: a PDF's text can give "Å" as A plus a combining ring, which must equal the one-character form.
+const plain = (s) => String(s).normalize("NFC")
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, (m) => "^" + [...m].map((ch) => "0123456789+-"["⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻".indexOf(ch)]).join(""))
   .replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/[\u00a0\u2009\u202f\u2007]/g, " ").replace(/≤/g, "<=").replace(/≥/g, ">=")
   .replace(/[*_`]/g, "").replace(/\|/g, " ").replace(/^\s*[-+>#]+\s+/gm, " ")
@@ -83,7 +84,9 @@ function numberTokens(raw) {
     const cmp = (lead.match(/(<=|>=|<|>|≈|~)\s?$/) || [])[1] || "";
     const tail = s.slice(m.index + m[0].length, m.index + m[0].length + 14);
     const pct = /^\s?%/.test(tail);
-    const unit = pct ? "%" : (tail.match(/^\s?([\p{L}µ°][\p{L}µ°/]{0,11})/u) || [])[1] || "";
+    // The word after a number is its unit, unless it only joins it to what follows ("48, 64 and 96 frames").
+    const word = (tail.match(/^\s?([\p{L}µ°][\p{L}µ°/]{0,11})/u) || [])[1] || "";
+    const unit = pct ? "%" : /^(and|or|to|of|in|on|at|by|for|with|vs|versus|the|a|an|is|are|was|were|as|from|than|but)$/.test(word) ? "" : word;
     out.push({ value: (minus ? "-" : "") + num, index: m.index, length: m[0].length, named: !!named, unitAfter: after, cmp, pct, unit });
   }
   for (const m of s.matchAll(WORD_RE)) out.push({ value: String(WORDS[m[1]]), index: m.index, length: m[0].length, named: false, word: true, cmp: "", pct: false, unit: "" });
@@ -295,7 +298,7 @@ if (ledger) {
 if (ledger) {
   const SKIP_TAGS = new Set(["script", "style", "math", "svg", "img", "title", "head", "template", "noscript"]);
   const skip = (n) => (n.tag && SKIP_TAGS.has(n.tag)) || n.tag === "sub" || (n.tag === "sup" && /^\^?[\d,\s*†‡§¶#]{1,9}$/.test(textOf(n).trim()) && closest(n, (p) => hasClass(p, "masthead") || hasClass(p, "authors"))) || (n.attrs && ("data-claim" in n.attrs || "data-noclaim" in n.attrs || hasClass(n, "num") || hasClass(n, "toolbar") || hasClass(n, "qr") || (n.attrs["aria-hidden"] === "true")));
-  const LABEL = /(?:§|\b(?:arxiv|doi|isbn)\s*:?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|§|app(?:endix)?|alg(?:orithm)?|thm|theorem|lemma|corollary|prop(?:osition)?|def(?:inition)?|step|stage|level|track|panel|phase|part|round|ref|chapter|line|row|col(?:umn)?|version)\.?)\s*$/;
+  const LABEL = /(?:§|\b(?:arxiv|doi|isbn)\s*:?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|§|app(?:endix)?|alg(?:orithm)?|thm|theorem|lemma|corollary|prop(?:osition)?|def(?:inition)?|step|stage|level|track|panel|phase|part|round|ref|chapter|line|row|col(?:umn)?|version|assumption|remark|example|exp(?:eriment)?|case|setting|task|layer|block)s?\.?)\s*$/;
   const untraced = [];
   const visit = (n) => {
     if (n.text !== undefined) {
@@ -306,8 +309,8 @@ if (ledger) {
         const lead = text.slice(Math.max(0, t.index - 14), t.index);
         if (LABEL.test(lead)) continue;
         // The later numbers of a label that names several: "Tables 2-5", "Figs. 3 and 4", "Sections 1, 2 and 4".
-        const run = text.slice(Math.max(0, t.index - 48), t.index).match(/^(.*?)((?:\d+[a-z]?\s*(?:,\s*and|,|-|and|&|to)?\s*)+)$/s);
-        if (run && /(?:§§?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|app(?:endix|endices)?|alg(?:orithm)?s?|theorems|lemmas|steps|stages|levels|panels|rows|lines|refs)\.?)\s*$/.test(run[1])) continue;
+        const run = text.slice(Math.max(0, t.index - 48), t.index).match(/^(.*?)((?:\d+(?:\.\d+)*[a-z]?\s*(?:,\s*and|,|-|and|&|to)?\s*)+)$/s);
+        if (run && /(?:§§?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|app(?:endix|endices)?|alg(?:orithm)?s?|theorems|lemmas|propositions|corollaries|definitions|assumptions|steps|stages|levels|panels|rows|lines|refs)\.?)\s*$/.test(run[1])) continue;
         if (/^(1[89]|20)\d\d$/.test(t.value) && !/[%x×]/.test(t.unitAfter)) continue; // a year
         untraced.push({ value: t.value, context: text.slice(Math.max(0, t.index - 30), t.index + t.length + 20).trim() });
       }

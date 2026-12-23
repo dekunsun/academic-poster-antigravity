@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5oY/F9npLmrqPsxo7X+5kNAik3KveJxGW0gVMHmk0Do='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NVDxOEw++uZVObLormU2sstnHOWl7XffyQ2CUHi7LDE='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -78,7 +78,7 @@ body {
 }
 .masthead h1 { font-size: var(--t-title); line-height: 1.07; font-weight: 800; margin: 0 0 0.22em; letter-spacing: -0.01em; text-wrap: balance; }
 .eyebrow { font-size: var(--t-note); font-weight: 600; margin: 0 0 0.6em; opacity: 0.9; }
-.lead { font-size: var(--t-head); line-height: 1.3; margin: 0 0 0.55em; max-width: 46em; font-weight: 500; }
+.lead { font-size: var(--t-head); line-height: 1.3; margin: 0 0 0.55em; max-width: 64em; font-weight: 500; text-wrap: balance; }
 .lead strong { font-weight: 800; }
 .byline { font-size: var(--t-note); margin: 0; opacity: 0.92; }
 .marks { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: calc(var(--gap) * 0.6); }
@@ -188,7 +188,8 @@ math[display="block"] { display: block math; margin: 0.25em 0; font-size: 1.12em
 pre.code { margin: 0; font-size: var(--t-note); line-height: 1.35; background: var(--tint); border-radius: calc(var(--radius) * 0.6); padding: 0.5em 0.7em; white-space: pre-wrap; }
 .panel-body ol.chain, ol.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 0.35em 1.5em; font-size: var(--t-note); }
 ol.chain > li { position: relative; border: 2px solid var(--rule); border-radius: 999px; padding: 0.15em 0.9em; background: var(--paper); }
-ol.chain > li + li::before { content: "→"; position: absolute; left: -1.3em; color: var(--muted); font-weight: 700; }
+/* The arrow follows its step, so that when the chain wraps it ends a line and never starts one. */
+ol.chain > li:not(:last-child)::after { content: "→"; position: absolute; right: -1.3em; color: var(--muted); font-weight: 700; }
 ol.chain > li.lost { border-color: var(--alert); color: var(--alert); background: color-mix(in srgb, var(--alert) 7%, var(--paper)); font-weight: 700; }
 .bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 0.35em 0.6em; align-items: center; font-size: var(--t-note); }
 .bars > .bar { height: 1em; width: calc(var(--v, 0) * 100%); background: var(--accent); border-radius: 2px; }
@@ -452,7 +453,12 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   const innerOverflow = (pb) => [...pb.querySelectorAll(".split > *, .flow > .node, .stats > .stat, td, th")].reduce((t, el) => {
     const w = el.scrollWidth - el.clientWidth, h = el.matches(".flow > .node, .stats > .stat") ? el.scrollHeight - el.clientHeight : 0;
     return t + (w > 2 ? w : 0) + (h > 2 ? h : 0);
-  }, 0);
+  }, 0)
+    // A block squeezed shorter than its own text: the words spill out under it and print over what follows
+    // (notes on top of each other under a .split, a note across the last rows of a bar chart).
+    + [...pb.querySelectorAll(":scope > p, :scope > ul, :scope > ol, :scope > .note, :scope > .callout, :scope > .bars, :scope > table, .split > * > p, .split > * > ul, .split > * > ol, .split > * > .note, .split > * > .callout, .split > * > .bars, .split > * > table")]
+      // Raised and lowered characters and maths reach a little past their line; a spill counts from most of a line up.
+      .reduce((t, el) => { const h = el.scrollHeight - el.clientHeight; if (h <= 3) return t; const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; return t + (h >= 0.9 * lh ? h : 0); }, 0);
   // Text set too narrow to read: table cells broken over lines, paragraphs of two or three words a line. The
   // share of a panel's cells and text blocks in that state, 0 to 1.
   function cramped(pb) {
@@ -804,7 +810,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     // figures twice; a main figure under 12% of the page height costs, as do type shrunk below 0.9 and bare patches inside panels; and the
     // author's own grid and reading order are kept unless another layout is clearly better.
     const score = (r, name) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.35 * r.after.figurePct - 0.35 * r.bal.res
-      + 1.5 * Math.max(0, 12 - (r.bal.minH ?? 12)) + 30 * Math.max(0, 0.9 - (r.scale || 1)) + 3 * r.bal.over + 1.5 * r.bal.holes + 0.8 * (r.bal.cramp || 0) + 8 * r.moved + (name === "kept" ? -1 : name ? 1.5 : 0);
+      + 1.5 * Math.max(0, 12 - (r.bal.minH ?? 12)) + 30 * Math.max(0, 0.9 - (r.scale || 1)) + 3 * r.bal.over + 1.5 * r.bal.holes + 0.8 * (r.bal.cramp || 0) + 8 * r.moved + (name === "kept" ? -2.5 : name ? 1.5 : 0);
     const tried = [];
     const state = () => ({ grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" });
     // The page exactly as it stands, when it has tracks from an earlier layout and still fits. It is preferred to
@@ -991,7 +997,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ");
       const w = (own.match(/[A-Za-z0-9\u00C0-\u024F]+(?:['’.-][A-Za-z0-9]+)*/g) || []).length + (own.match(/[\u3400-\u9FFF\uF900-\uFAFF]/g) || []).length / 2;
       if (!own.trim()) continue;
-      words += w;
+      // The count is of what a reader reads in the panels: not the masthead or footer, captions, or maths.
+      if (el.closest(".panel") && !el.closest("figcaption, math")) words += w;
       const px = parseFloat(getComputedStyle(el).fontSize);
       if (!el.closest("math, sub, sup, .node .k") && px < minPx) { minPx = px; minWhere = `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).join(".") : ""} "${own.trim().slice(0, 30)}"`; } // indices and a node's second line are small by design
       // Body text is the running text of the panels: paragraphs and lists, a size for each word. Diagrams, maths,

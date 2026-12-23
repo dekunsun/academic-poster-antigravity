@@ -240,7 +240,14 @@ function fromPdf(pdf) {
   const mainPages = pages.filter((p) => p.n < refPage);
   const allH = (mainPages.length ? mainPages : pages).flatMap((p) => p.lines.filter((l) => l.words >= 6).map((l) => l.h)).sort((a, b) => a - b);
   const bodyH = allH[Math.floor(allH.length / 2)] || 10;
-  const isBody = (l) => l.words >= 6 && Math.abs(l.h - bodyH) <= bodyH * 0.18;
+  // Running headers: the same words near the top of many pages. They are not text of the page, and a figure at
+  // the top of a page starts under them (and under the rule that usually follows).
+  const headKey = (l) => l.text.replace(/\d+/g, "#").toLowerCase().trim();
+  const headCount = new Map();
+  for (const p of pages) for (const k of new Set(p.lines.filter((l) => l.y1 < p.h * 0.12 && l.text.length >= 4).map(headKey))) headCount.set(k, (headCount.get(k) || 0) + 1);
+  const isHeader = (p, l) => l.y1 < p.h * 0.12 && l.text.length >= 4 && (headCount.get(headKey(l)) || 0) >= Math.max(3, pages.length * 0.3);
+  for (const p of pages) for (const l of p.lines) if (isHeader(p, l)) l.header = true;
+  const isBody = (l) => !l.header && l.words >= 6 && Math.abs(l.h - bodyH) <= bodyH * 0.18;
   // The document's usual top margin, for figures that start at the top of a page: the highest running text on
   // the pages that open with text.
   const pageTops = pages.map((p) => Math.min(...p.lines.filter(isBody).map((l) => l.y0))).filter(Number.isFinite).sort((a, b) => a - b);
@@ -306,7 +313,7 @@ function fromPdf(pdf) {
       const atMargin = (l) => text.some((o) => Math.abs(o.x0 - l.x0) < 2.5);
       // pdftotext often gives a heading's number ("4.4", "H") as a line of its own, to the left of the words.
       const afterNumber = (l) => p.lines.some((o) => o !== l && o.x1 < l.x0 && l.x0 - o.x1 < 40 && Math.abs((o.y0 + o.y1) - (l.y0 + l.y1)) < 6 && o.h >= bodyH * 0.92 && /^(?:\d+(\.\d+)*|[A-Z](\.\d+)*)\.?$/.test(o.text) && atMargin(o));
-      const numbered = (l) => l.h >= bodyH * 0.92 && /^[A-Z][a-z]/.test(l.text) && afterNumber(l);
+      const numbered = (l) => l.h >= bodyH * 0.92 && /^[A-Z][\p{L}-]{2,}/u.test(l.text) && afterNumber(l);
       const heading = (l) => (atMargin(l) && ((l.h >= bodyH * 1.15 && l.words >= 2) || /^\d+(\.\d+)*\s+[A-Z]/.test(l.text) || /^abstract\b/i.test(l.text)))
         || (p.n === 1 && l.h >= bodyH * 1.4 && l.words >= 3);
       const otherCaption = (l) => /^(?:(?:Figure|Fig\.?|Table)\s*\d+\s*[:.|]|Algorithm\s*\d+\b)/i.test(l.text);
@@ -329,14 +336,15 @@ function fromPdf(pdf) {
         return end;
       }));
       const stop = (l) => l.y1 <= cap.y0 - 1 && !capLines.includes(l) && overlapX(l) > 0
-        && (running(l) || otherCaption(l) || equationNumber(l) || numbered(l) || /https?:|www\.|\S@\S+\.\w|github\.|project page/i.test(l.text)
+        && (l.header || running(l) || otherCaption(l) || equationNumber(l) || numbered(l) || /https?:|www\.|\S@\S+\.\w|github\.|project page/i.test(l.text)
           || (overlapX(l) > (x1 - x0) * 0.3 && heading(l)));
       const above = p.lines.filter(stop).sort((a, b) => b.y1 - a.y1)[0];
       const edge = Math.max(above ? above.y1 : 0, tableEnd);
       // "7.1" at the margin with a capitalised title beside it; not "0.5" on an axis.
       const isSectionNumber = (l) => /^[1-9]\d?(\.\d{1,2})+\.?$/.test(l.text) && l.h >= bodyH * 0.92 && atMargin(l)
         && p.lines.some((o) => o !== l && o.x0 > l.x1 && o.x0 - l.x1 < 40 && Math.abs((o.y0 + o.y1) - (l.y0 + l.y1)) < 6 && /^[A-Z][A-Za-z-]+/.test(o.text) && o.h >= bodyH * 0.92);
-      let y0 = edge ? edge + 2 : Math.max(0, docTop - 8);
+      const pageHead = Math.max(0, ...p.lines.filter((l) => l.header && l.y1 <= cap.y0).map((l) => l.y1));
+      let y0 = edge ? edge + 2 : Math.max(pageHead ? pageHead + 8 : 0, docTop - 8);
       const y1 = cap.y0 - 2;
       // A section number still inside the region means a heading was missed: the figure starts under its row.
       const headRow = p.lines.filter((l) => l.y0 >= y0 && l.y1 <= y1 - 36 && l.x0 >= x0 - 2 && l.x1 <= x1 + 2 && isSectionNumber(l)).sort((a, b) => b.y1 - a.y1)[0];
@@ -373,7 +381,7 @@ function fromPdf(pdf) {
   const HOW = "Crop it by hand: --crop <page>:<x0>,<y0>,<x1>,<y1> in PDF points";
   for (const [num, why] of [...captioned].filter(([n]) => !got.has(n)).sort((a, b) => +a[0] - +b[0])) warnings.push(`${basename(pdf)}: Figure ${num} not extracted (${why}). ${HOW}`);
   const lost = [...mentioned].filter((n) => !got.has(n) && !captioned.has(n)).sort((a, b) => a - b);
-  if (lost.length) warnings.push(`${basename(pdf)}: Figure ${lost.join(", ")} mentioned in the text but no caption found for it (a caption set as an image, or on a page of its own). ${HOW}`);
+  if (lost.length) warnings.push(`${basename(pdf)}: Figure ${lost.join(", ")} mentioned in the text but no caption line found for it (its caption may be mixed with other lettering in the PDF's text, set as a picture, or on a page of its own). ${HOW}`);
   // What this does not look for, said once so nothing is silently left out.
   const lettered = new Map(), tables = new Map();
   for (const p of pages) for (const l of p.lines) {
@@ -390,7 +398,13 @@ function manualCrop(pdf, spec, name) {
   if (!m) bad("--crop takes <page>:<x0>,<y0>,<x1>,<y1> in PDF points from the top-left, e.g. 4:72,90,540,380");
   const [page, ...box] = m.slice(1).map(Number);
   if (!(box[2] > box[0] && box[3] > box[1])) bad("--crop: x1 must exceed x0 and y1 must exceed y0");
-  if (!cropPage(pdf, page, box, uniqueName(slug(name || `page-${page}-crop`), ""), { manual: true })) bad(`could not crop page ${page}: ${warnings.at(-1) || "unknown error"}`);
+  // The small lettering inside the box, read from the page's text as for an automatic crop.
+  let lettering = null;
+  try {
+    const hs = (readPdfPages(pdf)[page - 1]?.lines || []).filter((l) => l.y0 >= box[1] && l.y1 <= box[3] && l.x0 >= box[0] - 2 && l.x1 <= box[2] + 2 && /[\p{L}\d]/u.test(l.text)).map((l) => l.h).sort((a, b) => a - b);
+    if (hs.length >= 3) lettering = +(hs[Math.floor(hs.length * 0.25)] / 0.89).toFixed(1);
+  } catch {}
+  if (!cropPage(pdf, page, box, uniqueName(slug(name || `page-${page}-crop`), ""), { manual: true, ...(lettering ? { lettering_pt: lettering } : {}) })) bad(`could not crop page ${page}: ${warnings.at(-1) || "unknown error"}`);
 }
 
 function texFiles(dir) {
@@ -498,7 +512,7 @@ const allFigures = [...before.map((f) => (byFile.has(f.file) ? { ...byFile.get(f
 // Input paths are stored relative to the output folder, so a shared poster folder does not reveal where
 // the author keeps their files.
 const newInputs = inputs.map((i) => ({ path: relative(outDir, resolve(i)).split("\\").join("/"), sha256: statSync(i).isFile() ? sha256(i) : null }));
-const manifest = { version: 1, created: new Date().toISOString(), inputs: [...(earlier?.inputs || []).filter((x) => !newInputs.some((n) => n.path === x.path)), ...newInputs], dpi, figures: allFigures, warnings };
+const manifest = { version: 1, created: new Date().toISOString(), inputs: [...(earlier?.inputs || []).filter((x) => !newInputs.some((n) => n.path === x.path)), ...newInputs], dpi: args.get("redo") || args.get("crop") ? earlier?.dpi ?? dpi : dpi, figures: allFigures, warnings };
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 if (args.has("json")) console.log(JSON.stringify(manifest, null, 2));
 else {
@@ -509,6 +523,8 @@ else {
   }
   for (const f of figures) if (f.origin?.doubt) console.log(`? ${f.file}: ${f.origin.doubt}. Open it; if it is wrong, crop by hand with --crop`);
   for (const w of warnings) console.log(`! ${w}`);
+  const blind = figures.filter((f) => f.origin?.page != null && !f.origin.lettering_pt && !f.missing).map((f) => f.file);
+  if (blind.length) console.log(`  lettering not readable in ${blind.join(", ")} (a picture inside the PDF, or too little text): no check can size it, so judge the small text in ${blind.length > 1 ? "these" : "this"} by eye`);
   const made = figures.filter((f) => !f.missing).length, listed = allFigures.filter((f) => !f.missing).length;
   console.log(`${made} figure file${made === 1 ? "" : "s"} written${listed > made ? `, ${listed} listed in all` : ""} in ${relative(process.cwd(), outDir) || "."}/ (list: figures.json). Open each crop before using it: a crop is a guess at where a figure starts.`);
 }

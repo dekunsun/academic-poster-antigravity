@@ -128,7 +128,7 @@ test("claims: an untagged number is untraced even when it equals some claim's va
 test("claims: affiliation marks and the later numbers of a label are not findings; a number after them still is", () => {
   const d = workdir();
   const p = join(d, "poster.html");
-  const byline = (extra) => writeFileSync(p, readFileSync(p, "utf8").replace(/<p class="byline">[\s\S]*?<\/p>/, `<p class="byline"><strong>Ann Lee</strong><sup>1,2</sup> · Bo Chen<sup>3</sup> · <sup>1</sup>Univ A, <sup>2</sup>Lab B. See Tables 2–5, Figs. 3 and 4 and Sections 1, 2 and 6.${extra}</p>`));
+  const byline = (extra) => writeFileSync(p, readFileSync(p, "utf8").replace(/<p class="byline">[\s\S]*?<\/p>/, `<p class="byline"><strong>Ann Lee</strong><sup>1,2</sup> · Bo Chen<sup>3</sup> · <sup>1</sup>Univ A, <sup>2</sup>Lab B. See Tables 2–5, Figs. 3 and 4, Sections 1, 2 and 6 and Theorems 3.2 and 3.3.${extra}</p>`));
   byline("");
   const r = run("claims.mjs", [p, "--json"]);
   ok(!JSON.stringify(r.json).includes("UNTRACED_NUMBER"), `nothing untraced: ${JSON.stringify(r.json.problems || r.json.checks || "").slice(0, 300)}`);
@@ -136,6 +136,20 @@ test("claims: affiliation marks and the later numbers of a label are not finding
   const r2 = run("claims.mjs", [p, "--json"]);
   const un = (JSON.stringify(r2.json).match(/UNTRACED_NUMBER/g) || []).length;
   eq(un, 3, "14, 7 and 9 are still untraced");
+}, []);
+
+test("claims: a joining word is not a unit, and composed and decomposed letters are the same letter", () => {
+  const d = workdir();
+  writeFileSync(join(d, "src.md"), "We sample 48, 64, and 96 frames. The map reaches 0.99 A\u030A resolution.\n");
+  const base = JSON.parse(readFileSync(join(d, "claims.json"), "utf8"));
+  const mk = (id, value, quote) => ({ id, value, unit: "", status: "Verified", source: { file: "src.md", quote }, conditions: "test" });
+  base.claims.push(mk("ZA", "64", "48, 64, and 96 frames"), mk("ZB", "0.99 \u00C5", "0.99 \u00C5 resolution"));
+  writeFileSync(join(d, "claims.json"), JSON.stringify(base));
+  const p = join(d, "poster.html");
+  writeFileSync(p, readFileSync(p, "utf8").replace(/<\/main>/, `<p hidden>budgets 48, <span data-claim="ZA">64</span> and 96; <span data-claim="ZB">0.99 \u00C5</span></p></main>`));
+  const r = run("claims.mjs", [p, "--json"]);
+  const text = JSON.stringify(r.json);
+  ok(!/UNIT_DIFFERS|QUOTE_NOT_IN_SOURCE/.test(text), `no unit or quote problem: ${(text.match(/"(UNIT_DIFFERS|QUOTE_NOT_IN_SOURCE)[^}]*/g) || []).join(" | ").slice(0, 300)}`);
 }, []);
 
 test("claims: both ends of a range are checked against the quote", () => {
@@ -659,6 +673,8 @@ test("overflow: an equation that runs out of its half of a split, or a word too 
   for (const [what, html] of [
     // The equation is wider than its half of the split but not wider than the panel: it runs under the other half.
     ["equation", `<div class="split" style="--split: 1fr 2fr"><div><p>Objective.</p><math display="block"><mrow><mi>L</mi><mo>=</mo>${"<mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>+</mo><mi>d</mi></mrow><mrow><mi>e</mi><mo>+</mo><mi>f</mi></mrow></mfrac><mo>+</mo>".repeat(2)}<mi>g</mi></mrow></math></div><div><div class="flow down"><span class="node">Collect</span><span class="node">Project</span><span class="node">Tune</span></div></div></div>`],
+    // A note squeezed shorter than its text prints over what follows it.
+    ["squeezed block", `<div class="split" style="height: 60px; flex: none"><div><p class="note" style="height: 1em; flex: none; min-height: 0">${"A long note that runs to several lines of text when the column is narrow. ".repeat(4)}</p><p>Next.</p></div><div><p>Beside.</p></div></div>`],
     ["flow node", `<div class="flow">${["Supercalifragilisticexpialidociousnessification", "b", "c", "d", "e", "f", "g", "h"].map((x) => `<span class="node">${x}</span>`).join("")}</div>`],
   ]) {
     const d = workdir();
