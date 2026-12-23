@@ -6,7 +6,7 @@ number to its record with `data-claim="<id>"`.
 `claims.mjs` reads **all** visible text, not just the tagged numbers. Any number outside a `data-claim` fails as
 UNTRACED_NUMBER, also when it happens to equal some claim's value: "16 seeds" is not covered by a claim about
 16 pages. When a claimed number appears a second time, wrap it again with the same id. Not counted:
-- panel numbers, and labels such as "Fig. 3", "Table 2", "§5.6" or "arXiv:2603.12612";
+- panel numbers, and labels such as "Fig. 3", "Table 2", "Tables 2–5", "Figs. 3 and 4", "§5.6" or "arXiv:2603.12612";
 - names with digits: ResNet-50, T5-11B, L2, 3D, hit@50;
 - years, subscripts, affiliation marks in the masthead, and maths in `<math>`.
 

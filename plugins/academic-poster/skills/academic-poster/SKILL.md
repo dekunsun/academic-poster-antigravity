@@ -96,9 +96,10 @@ work's own figures. Redraw a chart only from printed numbers, and say so in its 
 before using it.
 
 - **Resolution:** crops from a PDF are made at 600 dpi. That is enough for a figure in a column, but a figure
-  that fills the width of an A0 or 48 in board can still fall under 150 ppi, and the render will say so. Crop
-  that figure again at `--dpi 1200` with the same box: `--crop <page>:<x0>,<y0>,<x1>,<y1>` using the `bbox_pt`
-  recorded for it in `figures.json`. Use `--dpi 300` only to keep files small for a draft.
+  that fills the width of an A0 or 48 in board can still fall under 150 ppi, and the render will say so. Make
+  that one figure again, sharper: `figures.mjs paper.pdf --redo figure-3 --dpi 1200 --out fig`. The box, caption,
+  number and id stay as they were. A figure that was a small picture inside the PDF gains nothing from this:
+  it only gets more pixels of the same blur. Use `--dpi 300` only to keep files small for a draft.
 - **A figure it missed or cropped wrongly:** it says which figures it could not find. Crop those by hand:
   `--crop <page>:<x0>,<y0>,<x1>,<y1>` in PDF points, with `--name` to choose the file name.
 
@@ -179,6 +180,11 @@ Fix what the reports name, then run steps 4–5 again; pass `--round <n>` to `re
 - the grid;
 - the content balance;
 - the colours.
+
+Each render saves `poster.html` again with the layout it chose, and the browser writes the markup its own
+way (`data-noclaim` becomes `data-noclaim=""`, track lists are reformatted). Read the file again before every
+edit; a search-and-replace prepared against the earlier text will not match, and the round is spent on an
+unchanged poster. `--dry-run` shows what a change would do without saving or using up a round.
 
 Do not keep adding one-off CSS. After round 3, stop. Report what still fails and suggest a different
 layout or board.

@@ -3,6 +3,7 @@
 //
 //   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out fig [--dpi 600] [--json]
 //   node figures.mjs <paper.pdf> --crop <page>:<x0>,<y0>,<x1>,<y1> [--name fig-3] --out fig
+//   node figures.mjs <paper.pdf> --redo figure-3 --dpi 1200 --out fig     (same box, sharper; the record is kept)
 //   node figures.mjs --check <poster.html> [--manifest fig/figures.json] [--json]
 //
 // PDF: each "Figure N" / "Fig. N" caption is found, and the region above it, back to the text before it, is drawn
@@ -18,8 +19,9 @@ import { parseArgs, finish } from "./lib.mjs";
 const USAGE = `usage:
   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out <dir> [--dpi 600] [--json]
   node figures.mjs <paper.pdf> --crop <page>:<x0>,<y0>,<x1>,<y1> [--name fig-3] --out <dir>
+  node figures.mjs <paper.pdf> --redo <figure file or number> --dpi 1200 --out <dir>
   node figures.mjs --check <poster.html> [--manifest <dir>/figures.json] [--json]`;
-const args = parseArgs(process.argv.slice(2), ["out", "dpi", "manifest", "crop", "name"]);
+const args = parseArgs(process.argv.slice(2), ["out", "dpi", "manifest", "crop", "name", "redo"]);
 if (args.has("help")) { console.log(USAGE); process.exit(0); }
 const bad = (m) => { console.error(m); process.exit(2); };
 
@@ -117,21 +119,40 @@ function runPoppler(cmd, a, what) {
 }
 function readPdfPages(pdf) {
   const xml = run("pdftotext", ["-bbox-layout", pdf, "-"]);
+  const unescape = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   return [...xml.matchAll(/<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)<\/page>/g)].map((pm, pi) => {
-    const lines = [];
+    // First every line as pdftotext gives it, with the wide gaps between its words.
+    const blocks = [];
     for (const bm of pm[3].matchAll(/<block xMin="[\d.]+" yMin="[\d.]+" xMax="[\d.]+" yMax="[\d.]+">([\s\S]*?)<\/block>/g)) {
-      const block = [];
+      const raw = [];
       for (const lm of bm[1].matchAll(/<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([\s\S]*?)<\/line>/g)) {
         const words = [...lm[5].matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g)]
-          .map((w) => ({ x0: +w[1], y0: +w[2], x1: +w[3], y1: +w[4], t: w[5].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'") }));
+          .map((w) => ({ x0: +w[1], y0: +w[2], x1: +w[3], y1: +w[4], t: unescape(w[5]) }));
         if (!words.length) continue;
-        // pdftotext joins a caption set beside running text into one line with it. A gap wider than any word space
-        // separates the two, so each side is read on its own.
         const lh = words.reduce((t, w) => t + (w.y1 - w.y0), 0) / words.length;
-        const parts = [[words[0]]];
-        for (let i = 1; i < words.length; i++) { // The space after a section number ("4.4   Trade-offs") is wide too, and is not such a gap.
-          const sectionNumber = parts.length === 1 && parts[0].length === 1 && /^\d+(\.\d+)*\.?$/.test(parts[0][0].t);
-          if (!sectionNumber && words[i].x0 - words[i - 1].x1 > Math.max(7, lh * 0.85)) parts.push([]); parts.at(-1).push(words[i]); }
+        const gaps = [];
+        for (let i = 1; i < words.length; i++) {
+          // The space after a section number ("4.4   Trade-offs") is wide, and is not a gap between columns.
+          const sectionNumber = i === 1 && /^\d+(\.\d+)*\.?$/.test(words[0].t);
+          if (!sectionNumber && words[i].x0 - words[i - 1].x1 > Math.max(7, lh * 0.85)) gaps.push({ i, a: words[i - 1].x1, b: words[i].x0 });
+        }
+        raw.push({ words, gaps, x0: words[0].x0, x1: words.at(-1).x1, y: (+lm[2] + +lm[4]) / 2 });
+      }
+      blocks.push(raw);
+    }
+    // pdftotext joins a caption set beside running text into one line with it. The gap between the two is a
+    // gutter: it stands in the same place on the neighbouring lines, or a neighbouring line ends or starts at
+    // its edge. A wide word space in a narrow justified column has no such company and is left alone.
+    const all = blocks.flat();
+    const gutter = (l, g) => all.some((o) => o !== l && Math.abs(o.y - l.y) < 45
+      && (o.gaps.some((q) => Math.min(q.b, g.b) - Math.max(q.a, g.a) > 2) || Math.abs(o.x1 - g.a) < 4 || Math.abs(o.x0 - g.b) < 4));
+    const lines = [];
+    for (const raw of blocks) {
+      const block = [];
+      for (const l of raw) {
+        const cuts = new Set(l.gaps.filter((g) => gutter(l, g)).map((g) => g.i));
+        const parts = [[]];
+        l.words.forEach((w, i) => { if (cuts.has(i)) parts.push([]); parts.at(-1).push(w); });
         for (const ws of parts) block.push({ x0: Math.min(...ws.map((w) => w.x0)), y0: Math.min(...ws.map((w) => w.y0)), x1: Math.max(...ws.map((w) => w.x1)), y1: Math.max(...ws.map((w) => w.y1)),
           text: ws.map((w) => w.t).join(" "), words: ws.length, h: ws.reduce((t, w) => t + (w.y1 - w.y0), 0) / ws.length });
       }
@@ -198,7 +219,8 @@ function cropPage(pdf, page, box, name, origin) {
     "-x", String(Math.round(X0 * k)), "-y", String(Math.round(Y0 * k)), "-W", String(Math.round((X1 - X0) * k)), "-H", String(Math.round((Y1 - Y0) * k)), pdf, join(outDir, name)], `${name}.png (page ${page})`);
   if (out === null || !existsSync(join(outDir, `${name}.png`))) return false;
   // Trim white margins, found on a small grey render of the same box; redraw if they are worth removing.
-  const trimmed = origin.manual ? null : trimBox(pdf, page, box);
+  const fixed = origin.fixedBox; delete origin.fixedBox; if (origin.manual === undefined) delete origin.manual;
+  const trimmed = origin.manual || fixed ? null : trimBox(pdf, page, box);
   if (trimmed) {
     box = trimmed;
     const [T0, T1, T2, T3] = box;
@@ -225,6 +247,7 @@ function fromPdf(pdf) {
   const docTop = pageTops[Math.floor(pageTops.length * 0.1)] ?? 50;
   const candidates = new Map(); // figure number -> [{page, box, caption, textCover}]
   const mentioned = new Set();
+  const captioned = new Map(); // figure number -> why its caption did not give a crop (cleared when one does)
   const captionOf = (l) => {
     const m = l.text.match(/^(?:Figure|Fig\.?)\s*(\d+)\s*([:.|])?\s*(.*)$/i);
     // "Figure 2 During training, ..." is a caption set without a colon; "Figure 2 shows ..." is a sentence.
@@ -312,7 +335,7 @@ function fromPdf(pdf) {
       const edge = Math.max(above ? above.y1 : 0, tableEnd);
       const y0 = edge ? edge + 2 : Math.max(0, docTop - 8);
       const y1 = cap.y0 - 2;
-      if (y1 - y0 < 36) continue;
+      if (y1 - y0 < 36) { if (!captioned.has(num)) captioned.set(num, `page ${p.n}: only ${Math.max(0, Math.round(y1 - y0))} pt of room between its caption and the ${above ? `text above ("${above.text.slice(0, 40)}")` : "top of the page"}; the figure may sit below or beside its caption`); continue; }
       // How much of the region is running text: a real figure has little; an in-text "Figure 2." has a lot.
       const area = (x1 - x0) * (y1 - y0);
       const covered = text.filter((l) => l.y0 >= y0 && l.y1 <= y1 && l.x0 >= x0 - 2 && l.x1 <= x1 + 2).reduce((t, l) => t + (l.x1 - l.x0) * (l.y1 - l.y0), 0);
@@ -325,12 +348,24 @@ function fromPdf(pdf) {
   const got = new Set();
   for (const [num, list] of [...candidates].sort((a, b) => +a[0] - +b[0])) {
     const best = list.sort((a, b) => a.textCover - b.textCover)[0];
-    if (best.textCover > 0.35) continue; // mostly text: an in-text mention, not a figure
+    if (best.textCover > 0.35) { captioned.set(num, `page ${best.page}: the region above its caption is mostly running text`); continue; } // an in-text mention, not a figure
     const name = uniqueName(`figure-${num}`, "");
     if (cropPage(pdf, best.page, best.box, name, { caption: best.caption, number: +num })) got.add(num);
   }
-  const lost = [...mentioned].filter((n) => !got.has(n)).sort((a, b) => a - b);
-  if (lost.length) warnings.push(`${basename(pdf)}: Figure ${lost.join(", ")} mentioned in the text but not extracted (a wrap figure, a caption in an odd place, or a figure that is all text). Crop it by hand: --crop <page>:<x0>,<y0>,<x1>,<y1> in PDF points`);
+  // Every figure that has a caption somewhere in the PDF but gave no crop is named, with the reason, wherever it
+  // is: in the appendix as much as in the main text.
+  const HOW = "Crop it by hand: --crop <page>:<x0>,<y0>,<x1>,<y1> in PDF points";
+  for (const [num, why] of [...captioned].filter(([n]) => !got.has(n)).sort((a, b) => +a[0] - +b[0])) warnings.push(`${basename(pdf)}: Figure ${num} not extracted (${why}). ${HOW}`);
+  const lost = [...mentioned].filter((n) => !got.has(n) && !captioned.has(n)).sort((a, b) => a - b);
+  if (lost.length) warnings.push(`${basename(pdf)}: Figure ${lost.join(", ")} mentioned in the text but no caption found for it (a caption set as an image, or on a page of its own). ${HOW}`);
+  // What this does not look for, said once so nothing is silently left out.
+  const lettered = new Map(), tables = new Map();
+  for (const p of pages) for (const l of p.lines) {
+    const f = l.text.match(/^(?:Figure|Fig\.?)\s*([A-Z]\d*|S\d+)\s*[:.|]/); if (f && !lettered.has(f[1])) lettered.set(f[1], p.n);
+    const t = l.text.match(/^Table\s*(\d+)\s*[:.|]/i); if (t && !tables.has(t[1])) tables.set(t[1], p.n);
+  }
+  if (lettered.size) warnings.push(`${basename(pdf)}: figures with lettered numbers are not extracted: ${[...lettered].map(([k, n]) => `Figure ${k} (page ${n})`).join(", ")}. ${HOW}`);
+  if (tables.size) warnings.push(`${basename(pdf)}: tables are not extracted: ${[...tables].slice(0, 12).map(([k, n]) => `Table ${k} (page ${n})`).join(", ")}${tables.size > 12 ? ", …" : ""}. Retype a table's numbers in the poster where you can; to show one as a picture, use --crop`);
 }
 
 // A hand-made crop, recorded with the same provenance as an automatic one.
@@ -412,7 +447,17 @@ function fromWorkspace(dir) {
   walk(dir);
 }
 
-if (args.get("crop")) {
+if (args.get("redo")) {
+  // The same crop again at another resolution: same file name, same box, same caption, number and id.
+  if (inputs.length !== 1 || !/\.pdf$/i.test(inputs[0])) bad("--redo needs exactly one PDF");
+  needPoppler("pdftocairo");
+  let list = []; try { list = JSON.parse(readFileSync(join(outDir, "figures.json"), "utf8")).figures || []; } catch {}
+  const want = String(args.get("redo"));
+  const old = list.find((f) => f.origin?.bbox_pt && (f.file === want || f.file === `${want}.png` || String(f.origin.number) === want.replace(/^(figure|fig)[-. ]*/i, "")));
+  if (!old) bad(`--redo: no PDF crop called "${want}" in ${relative(process.cwd(), join(outDir, "figures.json"))}. Crops listed: ${list.filter((f) => f.origin?.bbox_pt).map((f) => f.file).join(", ") || "none"}`);
+  const { file: _f, page, bbox_pt, dpi: _d, ...rest } = old.origin;
+  if (!cropPage(resolve(inputs[0]), page, bbox_pt, old.file.replace(/\.png$/i, ""), { ...rest, manual: old.kind === "pdf-crop-manual" ? true : undefined, fixedBox: true })) bad(`could not crop page ${page}: ${warnings.at(-1) || "unknown error"}`);
+} else if (args.get("crop")) {
   if (inputs.length !== 1 || !/\.pdf$/i.test(inputs[0])) bad("--crop needs exactly one PDF");
   needPoppler("pdftocairo");
   manualCrop(resolve(inputs[0]), args.get("crop"), args.get("name"));
@@ -428,8 +473,12 @@ if (args.get("crop")) {
 const manifestPath = join(outDir, "figures.json");
 let earlier = null; try { earlier = JSON.parse(readFileSync(manifestPath, "utf8")); } catch {}
 const fresh = new Set(figures.map((f) => f.file).filter(Boolean));
-const kept = (earlier?.figures || []).filter((f) => f.file && !fresh.has(f.file) && existsSync(join(outDir, f.file)));
-const allFigures = [...kept, ...figures].map((f, i) => ({ ...f, id: `F${i + 1}` }));
+// A figure keeps its id and its place in the list when it is made again; new ones are numbered after the last.
+const byFile = new Map(figures.filter((f) => f.file).map((f) => [f.file, f]));
+const before = (earlier?.figures || []).filter((f) => f.file && existsSync(join(outDir, f.file)));
+const known = new Set(before.map((f) => f.file));
+let nextId = Math.max(0, ...before.map((f) => +String(f.id || "").replace(/\D/g, "") || 0)) + 1;
+const allFigures = [...before.map((f) => (byFile.has(f.file) ? { ...byFile.get(f.file), id: f.id } : f)), ...figures.filter((f) => !f.file || !known.has(f.file)).map((f) => ({ ...f, id: `F${nextId++}` }))];
 // Input paths are stored relative to the output folder, so a shared poster folder does not reveal where
 // the author keeps their files.
 const newInputs = inputs.map((i) => ({ path: relative(outDir, resolve(i)).split("\\").join("/"), sha256: statSync(i).isFile() ? sha256(i) : null }));
@@ -443,5 +492,6 @@ else {
     console.log(`✓ ${f.file} ← ${where}${f.pixels ? ` · ${f.pixels.join("×")} px` : ""}${f.origin.caption ? ` · ${f.origin.caption.slice(0, 80)}` : ""}`);
   }
   for (const w of warnings) console.log(`! ${w}`);
-  console.log(`${figures.filter((f) => !f.missing).length} figure files in ${relative(process.cwd(), outDir) || "."}/ (list: figures.json). Open each crop before using it: a crop is a guess at where a figure starts.`);
+  const made = figures.filter((f) => !f.missing).length, listed = allFigures.filter((f) => !f.missing).length;
+  console.log(`${made} figure file${made === 1 ? "" : "s"} written${listed > made ? `, ${listed} listed in all` : ""} in ${relative(process.cwd(), outDir) || "."}/ (list: figures.json). Open each crop before using it: a crop is a guess at where a figure starts.`);
 }

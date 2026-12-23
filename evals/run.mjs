@@ -125,6 +125,19 @@ test("claims: an untagged number is untraced even when it equals some claim's va
   const r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
   eq(r.code, 1, "exit code"); eq(codes(r).filter((c) => c === "UNTRACED_NUMBER").length, 2, "untraced numbers");
 });
+test("claims: affiliation marks and the later numbers of a label are not findings; a number after them still is", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const byline = (extra) => writeFileSync(p, readFileSync(p, "utf8").replace(/<p class="byline">[\s\S]*?<\/p>/, `<p class="byline"><strong>Ann Lee</strong><sup>1,2</sup> · Bo Chen<sup>3</sup> · <sup>1</sup>Univ A, <sup>2</sup>Lab B. See Tables 2–5, Figs. 3 and 4 and Sections 1, 2 and 6.${extra}</p>`));
+  byline("");
+  const r = run("claims.mjs", [p, "--json"]);
+  ok(!JSON.stringify(r.json).includes("UNTRACED_NUMBER"), `nothing untraced: ${JSON.stringify(r.json.problems || r.json.checks || "").slice(0, 300)}`);
+  byline(" Level 3 and 14 of them; we measured 7 and 9.");
+  const r2 = run("claims.mjs", [p, "--json"]);
+  const un = (JSON.stringify(r2.json).match(/UNTRACED_NUMBER/g) || []).length;
+  eq(un, 3, "14, 7 and 9 are still untraced");
+}, []);
+
 test("claims: both ends of a range are checked against the quote", () => {
   const d = workdir();
   const before = run("claims.mjs", [join(d, "poster.html"), "--json"]); eq(before.code, 0, "as shipped");
@@ -351,6 +364,16 @@ test("figures: PDF figures found by caption, with page and box; hand crop record
   const all = JSON.parse(readFileSync(join(d, "out", "figures.json"), "utf8")).figures;
   ok(all.some((f) => f.kind === "pdf-crop-manual" && f.origin.page === 1), "manual crop recorded");
   ok(all.filter((f) => f.kind === "pdf-crop").length === got.length, "earlier records kept");
+  // The same crop again at another resolution keeps its record: id, box, caption, number and kind.
+  const one = all.find((f) => f.origin.number === 1);
+  const r3 = run("figures.mjs", [pdf, "--out", join(d, "out"), "--redo", "figure-1", "--dpi", "300", "--json"]);
+  eq(r3.code, 0, "redo exit code");
+  const again = r3.json.figures.find((f) => f.file === one.file);
+  eq(again.id, one.id, "id kept"); eq(again.kind, "pdf-crop", "still an automatic crop"); eq(again.origin.caption, one.origin.caption, "caption kept");
+  eq(JSON.stringify(again.origin.bbox_pt), JSON.stringify(one.origin.bbox_pt), "same box"); eq(again.origin.dpi, 300, "new resolution recorded");
+  ok(again.pixels[0] < one.pixels[0] * 0.6, `fewer pixels at 300 dpi (${one.pixels[0]} to ${again.pixels[0]})`);
+  eq(r3.json.figures.length, all.length, "nothing else added or dropped");
+  eq(run("figures.mjs", [pdf, "--out", join(d, "out"), "--redo", "figure-9"]).code, 2, "an unknown figure is refused");
 }, ["browser", "poppler"]);
 
 test("figures: a wrapped figure keeps to its own width; a caption without a colon is found; a heading above a figure is left out", async () => {
