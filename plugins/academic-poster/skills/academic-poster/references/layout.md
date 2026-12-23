@@ -110,6 +110,7 @@ Explain with diagrams, not only bullets. They print sharp, stay editable, and an
 | Flow | `<div class="flow">` with `<div class="node">` children; `.flow.down` runs top to bottom | a pipeline or method; `.node.bad` marks a failure, `.node.good` the target, `.node.key` the outcome |
 | Parallel set | `<div class="flow set">` | inputs side by side, with no arrows |
 | Step chain | `<ol class="chain">` with `<li>`; `<li class="lost">` in red | where something breaks along a sequence |
+| Points across | `<ol class="across">` or `<ul class="across">` | three or four short points in a panel much wider than its text, such as takeaways across the foot of the page; they sit side by side instead of leaving half the panel bare |
 | Bars | `<div class="bars">`: label, `<i class="bar" style="--v:0.87"></i>`, value | a short comparison; `--v` is the value on a 0–1 scale |
 | Code | `<pre class="code" data-noclaim>` | a short output or format example |
 | Stat kicker | `<span class="stat-kicker">` inside a `.stat` | a small label above a headline number |

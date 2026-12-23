@@ -140,6 +140,8 @@ body[data-masthead="plain"] .masthead { background: transparent; }
 }
 .panel-body > * { margin: 0; }
 .panel-body ul, .panel-body ol { padding-left: 1.15em; display: flex; flex-direction: column; gap: 0.3em; }
+/* A few short points set side by side, for a panel much wider than its text (takeaways across the foot of the page). */
+.panel-body ul.across, .panel-body ol.across { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr)); gap: 0.3em 2.4em; }
 .lede { font-weight: 700; }
 .note { font-size: var(--t-note); color: var(--muted); line-height: 1.32; }
 .callout { border-left: calc(6px * var(--area)) solid var(--accent); background: var(--tint); padding: 0.55em 0.8em; border-radius: calc(var(--radius) * 0.6); font-weight: 600; }

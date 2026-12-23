@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WdCCP7LprwxpiMjLeyYRH4r4hR3G++6c4wkH6A48Rro='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UT7rXNq95CotPCMrugQhZeFfaZGzJ/f1+QVJcc+/Dro='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -139,6 +139,8 @@ body[data-masthead="plain"] .masthead { background: transparent; }
 }
 .panel-body > * { margin: 0; }
 .panel-body ul, .panel-body ol { padding-left: 1.15em; display: flex; flex-direction: column; gap: 0.3em; }
+/* A few short points set side by side, for a panel much wider than its text (takeaways across the foot of the page). */
+.panel-body ul.across, .panel-body ol.across { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr)); gap: 0.3em 2.4em; }
 .lede { font-weight: 700; }
 .note { font-size: var(--t-note); color: var(--muted); line-height: 1.32; }
 .callout { border-left: calc(6px * var(--area)) solid var(--accent); background: var(--tint); padding: 0.55em 0.8em; border-radius: calc(var(--radius) * 0.6); font-weight: 600; }
@@ -147,7 +149,7 @@ body[data-masthead="plain"] .masthead { background: transparent; }
 /* Headline numbers */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--t-stat) * 3.2)), 1fr)); gap: calc(var(--gap) * 0.6); }
 .stat { background: var(--tint); border-radius: calc(var(--radius) * 0.8); padding: 0.45em 0.6em 0.55em; display: flex; flex-direction: column; gap: 0.15em; min-width: 0; }
-.stat-value { font-size: var(--t-stat); line-height: 1.02; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat-value { font-size: var(--t-stat); min-width: 0; overflow-wrap: normal; line-height: 1.02; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stat-label { font-size: var(--t-note); color: var(--muted); line-height: 1.25; }
 
 /* Figures */
@@ -343,7 +345,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       </section></div><div class="band" style="--cols: 1.000fr;"><section class="panel">
         <h2><span class="num">06</span>Conclusion</h2>
         <div class="panel-body">
-          <ol>
+          <ol class="across">
             <li><strong>Gate reading on name survival</strong>, not average error: page CER did not predict F1.</li>
             <li><strong>Link once extraction holds.</strong> A plain lookup missed <span data-claim="Genus">8</span> names at genus level alone.</li>
             <li><strong>Verify against the source</strong>, not model consensus.</li>
@@ -473,8 +475,30 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     for (const [i, d, h] of sizes) if (d.h > 2 && d.h < h - 1) { i.style.height = `${d.h.toFixed(1)}px`; i.style.flex = "none"; i.setAttribute("data-snug", ""); }
   }
 
+  // A headline number must stay inside its card. One that is too wide for it (a long value in a narrow column)
+  // is set smaller, together with the other numbers in the same row so they still match, down to 55% of the
+  // normal size. Past that it is left to overflow, and the overflow check reports it.
+  function fitStats() {
+    const groups = new Map();
+    for (const v of poster.querySelectorAll(".stat-value")) {
+      v.style.removeProperty("font-size"); v.removeAttribute("data-fit");
+      const g = v.closest(".stats") || v.parentElement;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(v);
+    }
+    for (const vs of groups.values()) {
+      let ratio = 1;
+      for (const v of vs) if (v.scrollWidth > v.clientWidth + 1) ratio = Math.min(ratio, v.clientWidth / v.scrollWidth);
+      if (ratio >= 1) continue;
+      const k = Math.max(0.55, ratio * 0.97);
+      for (const v of vs) { v.style.fontSize = `${(parseFloat(getComputedStyle(v).fontSize) * k).toFixed(1)}px`; v.setAttribute("data-fit", ""); }
+    }
+  }
+  const statOverflow = (pb) => [...pb.querySelectorAll(".stat-value")].reduce((t, v) => t + Math.max(0, v.scrollWidth - v.clientWidth - 1), 0);
+
   function measure() {
     capSupporting();
+    fitStats();
     unsnug();
     const zoom = poster.getBoundingClientRect().width / poster.offsetWidth || 1;
     const pageArea = poster.offsetWidth * poster.offsetHeight;
@@ -487,7 +511,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       // Blocks that sit on top of each other (text over a figure in a .split, a table over a note) overflow too.
       const ov = overlapIn(pb) / zoom;
       overlapPx += ov;
-      const o = Math.max(0, pb.scrollHeight - pb.clientHeight, p.scrollHeight - p.clientHeight) + Math.max(0, pb.scrollWidth - pb.clientWidth) + ov;
+      const o = Math.max(0, pb.scrollHeight - pb.clientHeight, p.scrollHeight - p.clientHeight) + Math.max(0, pb.scrollWidth - pb.clientWidth) + ov + statOverflow(pb);
       over += o * pb.clientWidth;
       let unused = 0, letterbox = 0, figs = 0;
       const imgs = [...pb.querySelectorAll(".fig img, .fig svg")];
@@ -515,7 +539,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const evenFig = nFig ? (rootSum * rootSum) / nFig : 0;
     // A figure squeezed below 12% of the page height costs more than the blank space it would fill.
     const cost = waste + 40 * over + 4 * small - 0.25 * evenFig;
-    return { cost, over: Math.round(over / Math.max(1, grid.clientWidth)), wastePct: +(100 * waste / pageArea).toFixed(2), figurePct: +(100 * figArea / pageArea).toFixed(2), collapsed, overlapPx: Math.round(overlapPx), figures: figList, panels: per };
+    return { cost, over: Math.ceil(over / Math.max(1, grid.clientWidth)), wastePct: +(100 * waste / pageArea).toFixed(2), figurePct: +(100 * figArea / pageArea).toFixed(2), collapsed, overlapPx: Math.round(overlapPx), figures: figList, panels: per };
   }
 
   // Overlap between sibling blocks in a panel body, its .split halves and .fig-row items, in px of height.
@@ -533,6 +557,61 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     return total;
   }
 
+  /* ---------- Blank space inside panels ---------- */
+  // The largest blank rectangle inside each panel, as a share of the page. The whole-page figure for empty
+  // space cannot see a panel that is half bare beside a small figure, inside a .split, or a short text panel
+  // stretched across the page; this can. It reads every line of text, so it runs once per layout, not inside
+  // the search.
+  function panelHoles() {
+    const N = 40, pageArea = poster.offsetWidth * poster.offsetHeight;
+    const zoom = poster.getBoundingClientRect().width / poster.offsetWidth || 1;
+    const out = [];
+    for (const p of panels()) {
+      const pb = p.querySelector(":scope > .panel-body") || p;
+      const cs = getComputedStyle(pb), box = pb.getBoundingClientRect();
+      const L = box.left + parseFloat(cs.paddingLeft) * zoom, T = box.top + parseFloat(cs.paddingTop) * zoom;
+      const W = box.width - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) * zoom, H = box.height - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * zoom;
+      if (W < 4 || H < 4) continue;
+      const em = (parseFloat(cs.fontSize) || 16) * zoom, rects = [];
+      const walker = doc.createTreeWalker(pb, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.nodeValue.trim()) continue;
+        const r = doc.createRange(); r.selectNodeContents(n);
+        for (const q of r.getClientRects()) if (q.width > 1 && q.height > 1) rects.push([q.left, q.top, q.right, q.bottom]);
+      }
+      for (const el of pb.querySelectorAll("*")) {
+        const q = el.getBoundingClientRect();
+        if (q.width < 2 || q.height < 2) continue;
+        if (el.matches("img, svg, canvas, math")) {
+          let [l, t, r, b] = [q.left, q.top, q.right, q.bottom];
+          const nw = el.naturalWidth, nh = el.naturalHeight;
+          if (nw && nh) { const k = Math.min(q.width / nw, q.height / nh), w = nw * k, h = nh * k; l += (q.width - w) / 2; r = l + w; t += (q.height - h) / 2; b = t + h; }
+          rects.push([l, t, r, b]); continue;
+        }
+        const s = getComputedStyle(el);
+        const filled = s.backgroundColor !== "rgba(0, 0, 0, 0)" && s.backgroundColor !== "transparent";
+        const framed = ["Top", "Right", "Bottom", "Left"].filter((k) => parseFloat(s[`border${k}Width`]) > 0 && s[`border${k}Style`] !== "none").length >= 3;
+        // A filled or framed box (a card, a callout, a bar, a node) is an object on the page, blank inside or not.
+        if ((filled || framed) && q.width * q.height < 0.9 * W * H) rects.push([q.left, q.top, q.right, q.bottom]);
+      }
+      const g = new Uint8Array(N * N), pad = 0.7 * em;
+      for (const [l, t, r, b] of rects) {
+        const x0 = Math.max(0, Math.floor(((l - pad - L) / W) * N)), x1 = Math.min(N - 1, Math.ceil(((r + pad - L) / W) * N) - 1);
+        const y0 = Math.max(0, Math.floor(((t - pad - T) / H) * N)), y1 = Math.min(N - 1, Math.ceil(((b + pad - T) / H) * N) - 1);
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y * N + x] = 1;
+      }
+      // Largest all-empty rectangle of cells.
+      let best = 0, bx = 0, by = 0, bw = 0, bh = 0; const hgt = new Int32Array(N);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) hgt[x] = g[y * N + x] ? 0 : hgt[x] + 1;
+        for (let x = 0; x < N; x++) { let m = hgt[x]; for (let x2 = x; x2 < N && m > 0; x2++) { m = Math.min(m, hgt[x2]); const a = m * (x2 - x + 1); if (a > best) { best = a; bx = x; bw = x2 - x + 1; bh = m; by = y - m + 1; } } }
+      }
+      const area = (best / (N * N)) * (W / zoom) * (H / zoom);
+      out.push({ title: titleOf(p), holePct: +(100 * area / pageArea).toFixed(2), ofPanelPct: +(100 * best / (N * N)).toFixed(0), at: [bx, by, bw, bh].map((v) => +(v / N).toFixed(2)) });
+    }
+    return out;
+  }
+
   /* ---------- Automatic layout ---------- */
   // Coordinate search over row heights, column widths and (optionally) the type scale.
   function searchGrid(maxPasses = 12) {
@@ -548,7 +627,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const vars = [];
     rows.forEach((_, i) => vars.push(["r", i]));
     cols.forEach((c, bi) => c.length > 1 && c.forEach((_, j) => vars.push(["c", bi, j])));
-    for (let pass = 0; pass < maxPasses; pass++) {
+    const descend = (passes) => { for (let pass = 0; pass < passes; pass++) {
       let improved = false;
       for (const v of vars) {
         for (const f of [1.3, 1 / 1.3, 1.1, 1 / 1.1, 1.03, 1 / 1.03]) {
@@ -567,6 +646,26 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
         }
       }
       if (!improved) break;
+    } };
+    descend(maxPasses);
+    // A figure squeezed to nothing gives the search no slope to climb: a slightly taller band changes nothing
+    // until the text beside the figure fits. Give its band and its column a real push and search again from
+    // there; keep the result only if the figure came back and nothing overflows that did not before.
+    for (let round = 0; round < 3; round++) {
+      const m = measure();
+      if (!m.collapsed) break;
+      const saved = { rows: rows.slice(), cols: cols.map((c) => c.slice()), cost: best };
+      const gone = new Set(m.figures.filter((f) => f.hPct < 3).map((f) => f.panel));
+      bs.forEach((b, bi) => [...b.querySelectorAll(":scope > .panel")].forEach((p, ci) => {
+        if (!gone.has(titleOf(p))) return;
+        rows[bi] = Math.min(8, rows[bi] * 1.6);
+        if (cols[bi].length > 1) cols[bi][ci] = Math.min(8, cols[bi][ci] * 1.6);
+      }));
+      apply(); best = measure().cost; descend(4);
+      const after = measure();
+      if (after.collapsed < m.collapsed && after.over <= m.over) continue;
+      rows = saved.rows; cols = saved.cols; best = saved.cost; apply();
+      break;
     }
     // Normalise so the largest track is 1.
     const norm = (a) => { const m = Math.max(...a); return a.map((x) => x / m); };
@@ -616,6 +715,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
         }
         body.style.setProperty("--scale", String(lo));
         m = searchGrid();
+        // The last, fuller search can settle on tracks that no longer fit by a pixel or two: step the type down
+        // until the page it returns does fit.
+        for (let i = 0; i < 6 && m.over > 0 && lo > minScale; i++) { lo = Math.max(minScale, +(lo * 0.98).toFixed(3)); body.style.setProperty("--scale", String(lo)); m = searchGrid(6); }
       }
     }
     renumber(); placeGrips();
@@ -633,7 +735,44 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     });
     return best;
   }
+  // How much of the page width a panel needs for its widest figure to stand about 13% of the page height tall.
+  // A wide chart (4:1) needs most of the width on a portrait board; a square one needs a third.
+  function widthShare(p, target = 0.13) {
+    const land = poster.offsetWidth > poster.offsetHeight;
+    const aspects = smallFigures(p) ? [] : [...p.querySelectorAll(".fig img, .fig svg")].map((i) => {
+      const w = i.naturalWidth || i.viewBox?.baseVal?.width || 0, h = i.naturalHeight || i.viewBox?.baseVal?.height || 0;
+      return w && h ? (w / h) / (i.closest(".split") ? 0.55 : 1) : 0;
+    }).filter(Boolean);
+    const text = land ? 0.25 : 0.34;
+    if (!aspects.length) return text;
+    return Math.min(1, Math.max(text, Math.max(...aspects) * target * poster.offsetHeight / poster.offsetWidth));
+  }
+  let figureLedTarget = 0.13;
   const PRESETS = {
+    "figure-led": { label: "Width by figure shape", groups: (ps, land) => {
+      // Reading order is kept. Panels fill a band until their shares use up the width; a panel that needs most
+      // of the width gets a band to itself.
+      // With many wide figures the height aimed for comes down until the bands are few enough to fit the page.
+      const most = Math.max(land ? 3 : 4, Math.ceil(ps.length / (land ? 3 : 2)));
+      let out = [];
+      for (const target of [0.13, 0.11, 0.095, 0.08]) {
+        out = []; let sum = 0;
+        for (const p of ps) { const w = widthShare(p, target); if (!out.length || sum + w > 1.08) { out.push([]); sum = 0; } out.at(-1).push(p); sum += w; }
+        figureLedTarget = target;
+        if (out.length <= most) break;
+      }
+      return out;
+    }, weights: (g) => g.map((p) => widthShare(p, figureLedTarget)),
+      // Each band starts at the height its tallest panel needs: its figure at the width it was given, plus its text.
+      rows: (groups) => groups.map((g) => {
+        const total = g.reduce((t, p) => t + widthShare(p, figureLedTarget), 0);
+        return Math.max(...g.map((p) => {
+          const w = widthShare(p, figureLedTarget) / total;
+          const aspects = smallFigures(p) ? [] : [...p.querySelectorAll(".fig img, .fig svg")].map((i) => (i.naturalWidth || i.viewBox?.baseVal?.width || 0) / (i.naturalHeight || i.viewBox?.baseVal?.height || 1)).filter(Boolean);
+          const figs = aspects.reduce((t, a) => t + (100 * w * poster.offsetWidth) / a / poster.offsetHeight, 0);
+          return 3 + (0.037 * (p.innerText || "").split(/\s+/).length) / w + figs;
+        }));
+      }) },
     "columns-2": { label: "Two columns", groups: (ps) => chunk(ps, 2) },
     "columns-3": { label: "Three columns", groups: (ps) => chunk(ps, 3) },
     rows: { label: "One panel per row", groups: (ps) => ps.map((p) => [p]) },
@@ -650,8 +789,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       return out;
     } },
   };
-  // Try the presets (and the current grid) and keep the one with the least empty space and no collapsed
-  // or overflowing content; bigger figures break ties.
+  // Try the presets (and the current grid) and keep the one that scores best: nothing collapsed or
+  // overflowing, then little empty space, large figures and readable type together.
   function bestPreset() {
     const start = { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" };
     const restore = (st) => { grid.innerHTML = st.grid; grid.setAttribute("style", st.gridStyle); body.setAttribute("style", st.bodyStyle); };
@@ -666,25 +805,33 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       const smallTitles = new Set(panels().filter(smallFigures).map(titleOf));
       const over = figs.filter((f) => smallTitles.has(f.panel)).reduce((t, f) => t + Math.max(0, f.hPct - 8) + Math.max(0, (f.hPct * f.wPct) / 100 - 5), 0);
       snug();
-      return { res, over };
+      const main = figs.filter((f) => !smallTitles.has(f.panel));
+      // Blank inside panels: each panel's largest bare rectangle, beyond the first 1% of the page.
+      const holes = panelHoles().reduce((t, h) => t + Math.max(0, h.holePct - 1), 0);
+      return { res, over, holes, minH: main.length ? Math.min(...main.map((f) => f.hPct)) : null };
     };
     // The author's reading order matters: a layout that moves panels out of it pays for that.
     const order0 = panels().map(titleOf).join(">");
     const reordered = () => (panels().map(titleOf).join(">") === order0 ? 0 : 1);
-    const score = (r) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.5 * r.bal.res + 3 * r.bal.over + 8 * r.moved;
+    // What a layout is judged on, in points of page area: empty space costs; figure area earns, the results
+    // figures twice; a main figure under 12% of the page height costs, as do type shrunk below 0.9 and bare patches inside panels; and the
+    // author's own grid and reading order are kept unless another layout is clearly better.
+    const score = (r, name) => (r.fits ? 0 : 1000) + 200 * (r.collapsed || 0) + r.after.wastePct - 0.35 * r.after.figurePct - 0.35 * r.bal.res
+      + 1.5 * Math.max(0, 12 - (r.bal.minH ?? 12)) + 30 * Math.max(0, 0.9 - (r.scale || 1)) + 3 * r.bal.over + 1.5 * r.bal.holes + 8 * r.moved + (name ? 1.5 : 0);
     const tried = [];
     const oneColumn = bands().length > 2 && bands().every((b) => b.querySelectorAll(":scope > .panel").length === 1);
     if (!(oneColumn && poster.querySelector(".fig"))) { const cur = autoLayout(); cur.bal = balance(); cur.moved = reordered(); tried.push({ name: null, r: cur, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } }); }
-    // "rows" (one panel per row) is left out: it suits text-only posters and is chosen by name.
-    for (const name of Object.keys(PRESETS).filter((k) => k !== "rows" || !poster.querySelector(".fig"))) {
+    // "rows" (one panel per row) is left out: it suits text-only posters and is chosen by name. "figure-led" is
+    // chosen by name too: it can stretch a short text panel across the page, which the score does not yet see.
+    for (const name of Object.keys(PRESETS).filter((k) => k !== "figure-led" && (k !== "rows" || !poster.querySelector(".fig")))) {
       restore(start);
       const r = applyPreset(name); undoStack.pop(); r.bal = balance(); r.moved = reordered();
       tried.push({ name, r, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } });
     }
-    tried.sort((a, b) => score(a.r) - score(b.r));
+    tried.sort((a, b) => score(a.r, a.name) - score(b.r, b.name));
     snapshot();
     restore(tried[0].st); renumber(); placeGrips();
-    return { preset: tried[0].name || "current", ...tried[0].r, tried: tried.map((t) => ({ preset: t.name || "current", wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, fits: t.r.fits })) };
+    return { preset: tried[0].name || "current", ...tried[0].r, tried: tried.map((t) => ({ preset: t.name || "current", score: +score(t.r, t.name).toFixed(1), wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, smallestFigurePct: t.r.bal.minH, blankInPanelsPct: +t.r.bal.holes.toFixed(1), resultsFigurePct: +t.r.bal.res.toFixed(1), scale: t.r.scale, reordered: !!t.r.moved, fits: t.r.fits })) };
   }
   function applyPreset(name) {
     if (name === "best") return bestPreset();
@@ -701,7 +848,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       b.style.setProperty("--cols", toFr(pr.weights ? pr.weights(g, ps, resIdx) : g.map((p) => (hasFigure(p) ? 1.5 : 1))));
       grid.appendChild(b);
     }
-    grid.style.setProperty("--rows", toFr(groups.map((g) => (g.some(hasFigure) ? 1.5 : 1))));
+    grid.style.setProperty("--rows", toFr(pr.rows ? pr.rows(groups) : groups.map((g) => (g.some(hasFigure) ? 1.5 : 1))));
     renumber();
     const r = autoLayout();
     return { preset: name, label: pr.label, ...r };
@@ -894,6 +1041,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       board: { name: board.name, mm: pageMm, px: [poster.offsetWidth, poster.offsetHeight] },
       layout: getLayout(),
       overflow, gridOverflowPx: Math.round(gridOver),
+      holes: panelHoles().filter((h) => h.holePct >= 1).sort((x, y) => y.holePct - x.holePct),
       wastePct: m.wastePct, figurePct: m.figurePct, panels: m.panels, figures: m.figures, collapsed: m.collapsed, overlapPx: m.overlapPx,
       images,
       claims, untraced,
@@ -1107,7 +1255,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     version: "1.0.0",
     get board() { return board; }, parseBoard, applyBoard,
     panels, bands, renumber, getLayout, setLayout,
-    measure, autoLayout, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.label])), applyPreset, skeleton,
+    measure, panelHoles, autoLayout, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.label])), applyPreset, skeleton,
     setPalette, check, missingGlyphs, undo, fit, savedHtml,
     styles: Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.label])), applyStyle, styleName,
   };
