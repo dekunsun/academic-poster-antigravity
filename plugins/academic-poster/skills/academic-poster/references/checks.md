@@ -17,7 +17,7 @@ Every check ends in one of four states:
 | `qualifiers` | `claims.mjs` | A claim's qualifier is not beside its number (same sentence, item, card or row; or the sentence framing the table or cards; or the panel's lead) |
 | `overflow` | `render.mjs` | Text is clipped, overflows its panel, blocks in a panel overlap, or the grid overflows the page |
 | `images` | `render.mjs` | An image fails to load |
-| `figure-size` | `render.mjs` | A figure is drawn under 3% of the page height (advice under 8%, or when paper lettering would print under about 12 pt) |
+| `figure-size` | `render.mjs` | A figure is drawn under 3% of the page height (advice under 8%, or when the figure's own lettering would print under about 12 pt: `figures.mjs` records the size of the small lettering in each PDF crop, and both `render.mjs` and `health.mjs` use it) |
 | `figure-provenance` | `figures.mjs --check` | An image's SHA-256 differs from `figures.json`, or a paper-derived image is not listed |
 | `print-size` | `render.mjs`, `health.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance. In `health.mjs` it passes only for the PDF that `render.mjs` exported, matched by SHA-256, while the poster is unchanged since; otherwise `NOT_VERIFIED` |
 | `active-content` | `render.mjs` | The poster holds a script other than the plugin's own, an inline event handler, a `javascript:` link, a frame, an embedded object, a form, a page refresh or a web link in its head. Nothing is rendered |

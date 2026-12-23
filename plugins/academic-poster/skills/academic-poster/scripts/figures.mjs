@@ -353,7 +353,11 @@ function fromPdf(pdf) {
       const sectionNo = within.find(isSectionNumber);
       const doubt = sectionNo ? `a section number ("${sectionNo.text}") is inside the crop: a heading may have been taken in`
         : sentences >= 2 ? `${sentences} lines of sentence text are inside the crop: sub-captions, or text that is not part of the figure` : null;
-      list.push({ page: p.n, box: [X, y0, X1, y1], caption: capLines.map((l) => l.text).join(" ").slice(0, 300), textCover: covered / area, doubt });
+      // The small lettering inside the figure, in points on the paper: the lower quartile of its text heights
+      // (pdftotext's line boxes are about nine tenths of the font size).
+      const hs = within.filter((l) => /[\p{L}\d]/u.test(l.text)).map((l) => l.h).sort((a, b) => a - b);
+      const lettering = hs.length >= 3 ? +(hs[Math.floor(hs.length * 0.25)] / 0.89).toFixed(1) : null;
+      list.push({ page: p.n, box: [X, y0, X1, y1], caption: capLines.map((l) => l.text).join(" ").slice(0, 300), textCover: covered / area, doubt, lettering });
       candidates.set(num, list);
     }
   }
@@ -362,7 +366,7 @@ function fromPdf(pdf) {
     const best = list.sort((a, b) => a.textCover - b.textCover)[0];
     if (best.textCover > 0.35) { captioned.set(num, `page ${best.page}: the region above its caption is mostly running text`); continue; } // an in-text mention, not a figure
     const name = uniqueName(`figure-${num}`, "");
-    if (cropPage(pdf, best.page, best.box, name, { caption: best.caption, number: +num, ...(best.doubt ? { doubt: best.doubt } : {}) })) got.add(num);
+    if (cropPage(pdf, best.page, best.box, name, { caption: best.caption, number: +num, ...(best.doubt ? { doubt: best.doubt } : {}), ...(best.lettering ? { lettering_pt: best.lettering } : {}) })) got.add(num);
   }
   // Every figure that has a caption somewhere in the PDF but gave no crop is named, with the reason, wherever it
   // is: in the appendix as much as in the main text.

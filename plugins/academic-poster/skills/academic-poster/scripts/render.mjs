@@ -8,7 +8,7 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
-  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish } from "./lib.mjs";
+  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -254,8 +254,9 @@ if (noBrowser) {
   // A figure squeezed to a sliver is as broken as a missing one.
   const figs = f.figures || [];
   const gone = figs.filter((x) => x.hPct < 3), tiny = figs.filter((x) => x.hPct >= 3 && x.hPct < 8);
-  add("figure-size", gone.length ? "FAIL" : tiny.length ? "ADVICE" : figs.length ? "PASS" : "PASS",
-    gone.length ? `figure(s) squeezed to almost nothing: ${gone.map((x) => `${x.src} ${x.hPct}% of the page height`).join(", ")} (cut words, change preset, or drop a figure)`
+  const faint = gone.length || tiny.length ? [] : smallLettering(htmlPath, f.images);
+  add("figure-size", gone.length ? "FAIL" : tiny.length || faint.length ? "ADVICE" : "PASS",
+    faint.length ? `figure lettering likely under 12 pt in print: ${faint.join(", ")} (print the figure larger, or redraw it from its numbers)` : gone.length ? `figure(s) squeezed to almost nothing: ${gone.map((x) => `${x.src} ${x.hPct}% of the page height`).join(", ")} (cut words, change preset, or drop a figure)`
       : tiny.length ? `small figure(s): ${tiny.map((x) => `${x.src} ${x.hPct}%`).join(", ")} of the page height (aim for 8% or more)`
         : figs.length ? `every figure is ${Math.min(...figs.map((x) => x.hPct)).toFixed(1)}% of the page height or more` : "no figures");
   const broken = f.images.filter((i) => !i.loaded).map((i) => i.src);
@@ -274,7 +275,7 @@ if (noBrowser) {
   add("density", f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600)`);
   const bodyFloor = +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
   const typeBad = f.bodyPt < bodyFloor || f.minPt < f.notePt - 0.2;
-  add("type", typeBad ? "ADVICE" : "PASS", `body ${f.bodyPt} pt (aim for ${bodyFloor} pt or more on this board); smallest ${f.minPt} pt (note size ${f.notePt} pt)`);
+  add("type", typeBad ? "ADVICE" : "PASS", `body ${f.bodyPt} pt (aim for ${bodyFloor} pt or more on this board); smallest ${f.minPt} pt${f.minPt < f.notePt - 0.2 && f.minWhere ? ` in ${f.minWhere}` : ""} (note size ${f.notePt} pt)`);
   add("figures", f.figuresFromWork < 2 ? "ADVICE" : "PASS", `${f.figuresFromWork} figure${f.figuresFromWork === 1 ? "" : "s"} from the work (two or more reads as a research poster)`);
   add("colours", f.hueFamilies > 2 ? "ADVICE" : "PASS", `${f.hueFamilies} main hue famil${f.hueFamilies === 1 ? "y" : "ies"} besides neutrals (aim for two or fewer)`);
   const lowRes = f.images.filter((i) => i.role === "figure" && i.loaded && i.ppi && i.ppi < 150);

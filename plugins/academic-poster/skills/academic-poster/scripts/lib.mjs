@@ -99,6 +99,24 @@ export function mathFontAvailable() {
 /* ---------- Reports ---------- */
 export const STATES = ["PASS", "ADVICE", "FAIL", "NOT_VERIFIED"];
 export const MARK = { PASS: "✓", ADVICE: "!", FAIL: "✗", NOT_VERIFIED: "?" };
+// Lettering inside figures cropped from a PDF, at the size it will print. figures.mjs records how large the
+// small lettering of each crop is in the paper (lettering_pt); where it could not read any, about 7 pt is
+// assumed. The crop prints dpi / ppi times as large as in the paper.
+export function smallLettering(posterPath, images, manifestPath) {
+  const mPath = manifestPath || join(dirname(resolve(posterPath)), "fig", "figures.json");
+  let manifest = null; try { manifest = JSON.parse(readFileSync(mPath, "utf8")); } catch { return []; }
+  const base = dirname(mPath), byFile = new Map((manifest.figures || []).map((f) => [resolve(base, f.file || ""), f]));
+  const out = [];
+  for (const x of images || []) {
+    const f = byFile.get(resolve(dirname(resolve(posterPath)), x.src || ""));
+    const dpi = f?.origin?.page != null ? f.origin.dpi ?? manifest.dpi : null; // only crops from a PDF page have a paper size
+    if (!dpi || !x.ppi) continue;
+    const pt = (f.origin.lettering_pt || 7) * dpi / x.ppi;
+    if (pt < 12) out.push(`${x.src} ≈${pt.toFixed(0)} pt${f.origin.lettering_pt ? "" : " (assuming 7 pt in the paper)"}`);
+  }
+  return out;
+}
+
 export function printChecks(checks) {
   for (const c of checks) console.log(`${MARK[c.state] ?? "-"} ${c.id}: ${c.detail}`);
 }

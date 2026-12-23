@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, printChecks, sha256File, finish } from "./lib.mjs";
+import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, printChecks, sha256File, finish, smallLettering } from "./lib.mjs";
 
 const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--report <poster-report.json>] [--chrome <path>] [--json]\n  --report  the report render.mjs wrote, when it is not beside the poster (render.mjs --out <folder>)";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome", "report"]);
@@ -75,17 +75,8 @@ else put("figure-provenance", "NOT_VERIFIED", `figures.mjs failed: ${figs.err}`)
   let manifest = null; try { manifest = JSON.parse(readFileSync(mPath, "utf8")); } catch {}
   const fs = checks.get("figure-size");
   if (manifest && fs && fs.state === "PASS" && Array.isArray(render.out?.figures)) {
-    const base = dirname(mPath);
-    const byFile = new Map((manifest.figures || []).map((f) => [resolve(base, f.file), f]));
-    const small = [];
-    for (const x of render.out.figures) {
-      const f = byFile.get(resolve(dirname(resolve(poster)), x.src));
-      const dpi = f?.origin?.page != null ? f.origin.dpi ?? manifest.dpi : null; // only crops from a PDF page have a paper size
-      if (!dpi || !x.ppi) continue;
-      const pt = 7 * dpi / x.ppi;
-      if (pt < 12) small.push(`${x.src} ≈${pt.toFixed(0)} pt`);
-    }
-    if (small.length) put("figure-size", "ADVICE", `figure lettering likely under 12 pt in print: ${small.join(", ")} (paper figures use about 7 pt; print them larger or redraw from the numbers)`);
+    const small = smallLettering(resolve(poster), render.out.figures, mPath);
+    if (small.length) put("figure-size", "ADVICE", `figure lettering likely under 12 pt in print: ${small.join(", ")} (print the figure larger, or redraw it from its numbers)`);
   }
 }
 

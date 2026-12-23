@@ -670,6 +670,29 @@ test("overflow: an equation that runs out of its half of a split, or a word too 
   }
 }, ["browser"]);
 
+test("figure lettering: the size recorded for a crop decides the advice; 7 pt is assumed only when none was read", () => {
+  const d = workdir();
+  mkdirSync(join(d, "fig"), { recursive: true });
+  const fig = (file, lettering_pt) => ({ file, kind: "pdf-crop", origin: { file: "paper.pdf", page: 2, bbox_pt: [72, 72, 300, 200], dpi: 600, ...(lettering_pt ? { lettering_pt } : {}) } });
+  writeFileSync(join(d, "fig", "figures.json"), JSON.stringify({ version: 1, dpi: 600, figures: [fig("a.png", 4.5), fig("b.png", 10), fig("c.png"), { file: "d.png", kind: "workspace-file", origin: { file: "d.png" } }] }));
+  // Every crop prints twice as large as in the paper (600 dpi shown at 300 ppi).
+  const out = lib.smallLettering(join(d, "poster.html"), ["a", "b", "c", "d"].map((k) => ({ src: `fig/${k}.png`, ppi: 300 })));
+  eq(out.length, 1, `only the 4.5 pt crop prints under 12 pt: ${out.join("; ")}`);
+  ok(/a\.png ≈9 pt$/.test(out[0]), out[0]);
+  const tight = lib.smallLettering(join(d, "poster.html"), [{ src: "fig/c.png", ppi: 500 }]);
+  ok(/assuming 7 pt/.test(tight[0] || ""), `the guess is labelled as one: ${tight[0]}`);
+}, []);
+test("type: body size is read from running text, not from diagram labels", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const before = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]).json.facts.bodyPt;
+  let n = 0;
+  writeFileSync(p, readFileSync(p, "utf8").replace(/(<div class="panel-body">)/g, (m) => (++n === 2 ? `${m}<div class="flow">${Array.from({ length: 6 }, (_, i) => `<span class="node">Step ${"abcdef"[i]} of the long pipeline<span class="k">with a second line of detail here</span></span>`).join("")}</div>` : m)));
+  const r = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  eq(r.json.facts.bodyPt, before, "body size unchanged by flow nodes");
+  ok(r.json.facts.minPt >= r.json.facts.notePt - 0.2, `a node's second line does not count as the smallest text (${r.json.facts.minPt} vs note ${r.json.facts.notePt})`);
+}, ["browser"]);
+
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
   const d = workdir();
   const p = join(d, "poster.html");
