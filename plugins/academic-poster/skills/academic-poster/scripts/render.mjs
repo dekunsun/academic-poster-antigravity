@@ -71,6 +71,8 @@ const boardName = args.get("size") || boardFromHtml(source) || "A1-portrait";
 if (!args.get("size") && !boardFromHtml(source)) console.error(`note: ${basename(htmlPath)} has no data-board on <body>; using A1-portrait (pass --size to choose)`);
 const board = parseBoard(boardName);
 if (!board) fail(`unknown board "${boardName}": use ${boardNames().join(", ")} or width x height with a unit (48x36in)`);
+// The wording render.mjs new puts in a fresh poster. Kept in step with assets/poster.html by a test.
+const PLACEHOLDERS = ["Project name · context of this work", "The title states the main finding in one line or two", "one sentence with its number, for example", "Author Name", "One sentence a reader could stop at.", "Replace with the problem.", "Replace with what is missing.", "One sentence on the approach.", "Step one.", "Step two.", "Step three.", "main measure, test set", "Replace with a figure:", "What was not tested.", "First takeaway.", "Source and licence of figures"];
 const layoutMode = args.get("layout") || "auto";
 if (!["auto", "rows", "keep"].includes(layoutMode)) fail("--layout is auto, rows or keep");
 const bleedMm = args.get("bleed") ? parseLength(args.get("bleed")) : 0;
@@ -166,6 +168,8 @@ async function withPlaywright(pw) {
     }
     if (boardName !== boardFromHtml(source) || scriptChanged) changed.layout = true;
     facts = await page.evaluate(() => window.poster.check());
+    // Text the template ships with, still on the page: a poster with it is not finished, whatever else passes.
+    facts.placeholders = await page.evaluate((list) => { const t = (document.querySelector(".poster")?.innerText || "").replace(/\s+/g, " "); return list.filter((x) => t.includes(x)); }, PLACEHOLDERS);
 
     // Write the layout back, so the HTML, the PDF and the preview agree.
     if (changed.layout && !dryRun) {
@@ -249,7 +253,7 @@ const noBrowser = !facts;
 const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm i -D playwright-core. Otherwise: npm i -D playwright && npx playwright install chromium";
 
 if (noBrowser) {
-  for (const id of ["overflow", "images", "figure-size", "fonts", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
+  for (const id of ["overflow", "images", "figure-size", "fonts", "placeholders", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
     notVerified(id, why);
 } else {
   const f = facts;
@@ -275,6 +279,9 @@ if (noBrowser) {
     f.glyphs.missing.length ? `characters with no font: ${f.glyphs.missing.join(" ")} (Linux: apt install fonts-noto-cjk for CJK)`
       : mathOk === false ? "MathML on a machine with no maths font: equations will print in mixed fonts (apt install fonts-stix)"
         : `every character has a font (${f.glyphs.checked} non-ASCII characters checked)`);
+  add("placeholders", (f.placeholders || []).length ? "FAIL" : "PASS", (f.placeholders || []).length
+    ? `the template's own text is still on the poster: ${f.placeholders.slice(0, 4).map((x) => `"${x}"`).join(", ")}${f.placeholders.length > 4 ? ` and ${f.placeholders.length - 4} more` : ""}. Replace it with the work's content, or remove the element; where the content is not known yet, say so in words ("result pending"), never leave or invent a value`
+    : "no template placeholder text is left");
   // Advice.
   // A bare patch inside one panel: 2.5% of the page, or over a third of its panel and 1.5% of the page.
   const bare = (f.holes || []).filter((h) => h.holePct >= 2.5 || (h.holePct >= 1.5 && h.ofPanelPct >= 35));

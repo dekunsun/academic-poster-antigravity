@@ -650,7 +650,7 @@ test("health: optional checks are reported apart from required coverage", () => 
   const d = workdir();
   run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png"]);
   const r = run("health.mjs", [join(d, "poster.html"), "--json"]);
-  eq(r.json.summary.requiredChecks, "18/18", "required checks"); ok(r.json.optional?.qr?.state, "optional.qr missing");
+  eq(r.json.summary.requiredChecks, "19/19", "required checks"); ok(r.json.optional?.qr?.state, "optional.qr missing");
   ok(!r.json.checks.some((c) => c.id === "qr"), "qr counted among required checks"); ok(["verified", "not verified", "failed"].includes(r.json.summary.qrDecoding), "qrDecoding");
   const t = run("health.mjs", [join(d, "poster.html")]).out;
   ok(/optional, not part of coverage: QR decoding/.test(t) && /browser sandbox: /.test(t), "text report lacks the optional and sandbox lines");
@@ -792,6 +792,23 @@ test("images: a figure stretched out of its own shape fails; a vector figure is 
   const v = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
   ok(!/v\.svg/.test(check(v, "resolution").detail), `no pixel advice for the SVG: ${check(v, "resolution").detail}`);
   eq(check(v, "images").state, "PASS", "the SVG loads and keeps its shape");
+}, ["browser"]);
+
+test("placeholders: a fresh template is not a finished poster, and one leftover line is named", () => {
+  const d = workdir();
+  const fresh = join(d, "fresh.html");
+  eq(run("render.mjs", ["new", fresh, "--size", "A1-portrait"]).code, 0, "new");
+  const r = run("render.mjs", [fresh, "--dry-run", "--no-png", "--json"]);
+  eq(check(r, "placeholders").state, "FAIL", "a fresh template");
+  // Every visible line of the template is on the list, so none can slip through.
+  const body = readFileSync(fresh, "utf8").split('<article class="poster">')[1].split('<script id="poster-script">')[0];
+  ok((r.json.facts.placeholders || []).length >= 14, `most of the template's lines are recognised (${(r.json.facts.placeholders || []).length})`);
+  ok(/Replace with a figure/.test(body) && r.json.facts.placeholders.includes("Replace with a figure:"), "including the figure placeholder");
+  const p = join(d, "poster.html");
+  eq(check(run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]), "placeholders").state, "PASS", "the finished fixture");
+  writeFileSync(p, readFileSync(p, "utf8").replace(/<\/main>/, "<p hidden>x</p></main>").replace(/(<div class="panel-body">)/, "$1<p>Replace with the problem.</p>"));
+  const one = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  eq(check(one, "placeholders").state, "FAIL", "one leftover line"); ok(/Replace with the problem/.test(check(one, "placeholders").detail), "is named");
 }, ["browser"]);
 
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
