@@ -759,6 +759,41 @@ test("health: a picture replaced after export makes the PDF stale, even when its
   eq(run("health.mjs", [p, "--json"]).json.stages.PDF_VERIFIED, true, "verified again after a fresh export");
 }, ["browser", "poppler"]);
 
+test("layout: rendering a laid-out poster again changes nothing, four times over", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const seen = new Set();
+  for (let i = 0; i < 4; i++) { const r = run("render.mjs", [p, "--no-pdf", "--no-png", "--json"]); seen.add(JSON.stringify([r.json.layout.rows, r.json.layout.cols, r.json.layout.scale])); }
+  eq(seen.size, 1, `one layout across four runs: ${[...seen].join(" | ").slice(0, 300)}`);
+}, ["browser"]);
+test("layout: named presets keep the panel order too, and say when they were allowed to move panels", () => {
+  const titles = (html) => [...html.matchAll(/<section class="panel"[^>]*>\s*<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim()).join(" > ");
+  for (const preset of ["results-first", "story", "hero", "side-by-side"]) {
+    const d = workdir(), p = join(d, "poster.html"), before = titles(readFileSync(p, "utf8"));
+    const r = run("render.mjs", [p, "--preset", preset, "--no-pdf", "--no-png", "--draft", "--json"]);
+    eq(titles(readFileSync(p, "utf8")), before, `${preset}: order kept`);
+    eq(r.json.layout.reordered, false, `${preset}: reported as not reordered`);
+  }
+  const d = workdir(), p = join(d, "poster.html"), before = titles(readFileSync(p, "utf8"));
+  const r = run("render.mjs", [p, "--preset", "results-first", "--allow-reorder", "--no-pdf", "--no-png", "--draft", "--json"]);
+  ok(titles(readFileSync(p, "utf8")) !== before && r.json.layout.reordered === true, "with --allow-reorder the results panel moves first and the report says so");
+}, ["browser"]);
+test("images: a figure stretched out of its own shape fails; a vector figure is not asked for pixels", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const src = readFileSync(p, "utf8");
+  const firstImg = src.match(/<img[^>]*src="fig\/[^"]+\.png"[^>]*>/)[0];
+  writeFileSync(p, src.replace(firstImg, firstImg.replace("<img", '<img style="object-fit: fill; width: 100%; height: 60px; flex: none"')));
+  const r = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  eq(check(r, "images").state, "FAIL", "images"); ok(/out of shape/.test(check(r, "images").detail), check(r, "images").detail);
+  // The same poster with a small SVG in place of that picture: no resolution advice for it.
+  writeFileSync(join(d, "fig", "v.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20"><rect width="40" height="20" fill="#246"/></svg>');
+  writeFileSync(p, src.replace(firstImg, firstImg.replace(/src="[^"]+"/, 'src="fig/v.svg"')));
+  const v = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  ok(!/v\.svg/.test(check(v, "resolution").detail), `no pixel advice for the SVG: ${check(v, "resolution").detail}`);
+  eq(check(v, "images").state, "PASS", "the SVG loads and keeps its shape");
+}, ["browser"]);
+
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
   const d = workdir();
   const p = join(d, "poster.html");

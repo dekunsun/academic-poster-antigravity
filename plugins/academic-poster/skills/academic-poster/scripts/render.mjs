@@ -20,7 +20,8 @@ options:
                         row heights and type to fit; keep leaves everything
   --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best
                         (tries them and the page as it stands; keeps your panel order)
-  --allow-reorder       let --preset best choose a layout that moves panels out of their order
+  --allow-reorder       let a preset move panels out of their order (results-first, story, hero and
+                        side-by-side then put the results panel first or pair figures with text)
   --style <name>        classic, editorial, bold, minimal, scholarly, split (masthead, panels, type, page tone)
   --palette <colours>   "#band[,#accent]", or a name: navy, teal, forest, plum, ember, slate, ochre, ink
   --masthead band|plain|split|centered     --panels card|open|bar|side
@@ -264,7 +265,11 @@ if (noBrowser) {
       : tiny.length ? `small figure(s): ${tiny.map((x) => `${x.src} ${x.hPct}%`).join(", ")} of the page height (aim for 8% or more)`
         : figs.length ? `every figure is ${Math.min(...figs.map((x) => x.hPct)).toFixed(1)}% of the page height or more` : "no figures");
   const broken = f.images.filter((i) => !i.loaded).map((i) => i.src);
-  add("images", broken.length ? "FAIL" : "PASS", broken.length ? `images not loading: ${broken.join(", ")}` : `all ${f.images.length} images load`);
+  // A figure shown at a shape that is not its own misreports the data: a hard failure, like a missing one.
+  const bent = f.images.filter((i) => i.loaded && i.role === "figure" && (Math.abs((i.stretched || 1) - 1) > 0.03 || i.cropped));
+  add("images", broken.length || bent.length ? "FAIL" : "PASS", broken.length ? `images not loading: ${broken.join(", ")}`
+    : bent.length ? `drawn out of shape: ${bent.map((i) => `${i.src} (${i.cropped ? "cropped by object-fit: cover" : `${i.stretched > 1 ? "stretched" : "squashed"} to ${Math.round(i.stretched * 100)}% of its width`})`).join(", ")}: remove the width, height or object-fit set on it, so the picture keeps its own proportions`
+      : `all ${f.images.length} images load`);
   const mathOk = f.glyphs.hasMath ? mathFontAvailable() : true;
   add("fonts", f.glyphs.missing.length ? "FAIL" : mathOk === false ? "ADVICE" : "PASS",
     f.glyphs.missing.length ? `characters with no font: ${f.glyphs.missing.join(" ")} (Linux: apt install fonts-noto-cjk for CJK)`
@@ -286,7 +291,8 @@ if (noBrowser) {
   add("type", typeBad ? "ADVICE" : "PASS", `body ${f.bodyPt} pt (aim for ${bodyFloor} pt or more on this board); smallest ${f.minPt} pt${f.minPt < f.notePt - 0.2 && f.minWhere ? ` in ${f.minWhere}` : ""} (note size ${f.notePt} pt)`);
   add("figures", f.figuresFromWork < 2 ? "ADVICE" : "PASS", `${f.figuresFromWork} figure${f.figuresFromWork === 1 ? "" : "s"} from the work (two or more reads as a research poster)`);
   add("colours", f.hueFamilies > 2 ? "ADVICE" : "PASS", `${f.hueFamilies} main hue famil${f.hueFamilies === 1 ? "y" : "ies"} besides neutrals (aim for two or fewer)`);
-  const lowRes = f.images.filter((i) => i.role === "figure" && i.loaded && i.ppi && i.ppi < 150);
+  // A vector picture has no pixels to run short of.
+  const lowRes = f.images.filter((i) => i.role === "figure" && i.loaded && !i.vector && i.ppi && i.ppi < 150);
   add("resolution", lowRes.length ? "ADVICE" : "PASS", lowRes.length ? `under 150 ppi at print size: ${lowRes.map((i) => `${i.src} ${i.ppi} ppi`).join(", ")} (a crop from a PDF can be made again sharper: figures.mjs <paper.pdf> --redo <file> --dpi 1200 --out <fig folder>)` : "every figure has 150 ppi or more at print size");
   add("key-finding", !f.keyFinding.present || f.keyFinding.words > 35 ? "ADVICE" : "PASS", f.keyFinding.present ? `key finding: ${f.keyFinding.words} words (aim for 35 or fewer)` : "no key finding in the masthead (.lead)");
   const cLow = f.contrast.lowCount, cvd = f.contrast.cvdLowCount;
@@ -386,7 +392,7 @@ const report = {
   browser: browserSource,
   board: { name: boardName, mm: board.mm.map((v) => +v.toFixed(2)), bleedMm: bleedMm || 0, sheetIn: bleedMm ? sheetIn : null },
   round,
-  layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
+  layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, reordered: !!layoutResult.reordered || !!(layoutResult.tried?.[0]?.reordered), keptAsItWas: !!layoutResult.keptAsItWas, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
   dryRun,
   // True when a hard gate failed: the files that were there were left alone and this version has "-draft" names.

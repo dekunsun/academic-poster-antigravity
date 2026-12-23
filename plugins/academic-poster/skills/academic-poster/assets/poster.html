@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NVDxOEw++uZVObLormU2sstnHOWl7XffyQ2CUHi7LDE='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FkbupfodihKe3D7fmzcT8TokXa6G6hfWhZ7aTml66Wg='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -678,6 +678,11 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   function autoLayoutNow({ fitType, minScale, maxScale }) {
     capSupporting();
     const before = measure();
+    // Where the page starts from, when it already has a layout that fits. The search below begins from these
+    // tracks and can end a little way off each time it runs; unless it finds something better by 1% of the page,
+    // the page goes back to exactly where it was, so rendering twice gives the same poster.
+    const had = /--rows/.test(grid.getAttribute("style") || "") && before.over === 0 && before.collapsed === 0
+      ? { gridStyle: grid.getAttribute("style") || "", bands: bands().map((b) => b.getAttribute("style") || ""), scale: body.style.getPropertyValue("--scale") } : null;
     let m = searchGrid();
     if (fitType) {
       // Start from normal type (never from a scale an earlier run grew to), shrink until it fits, then grow
@@ -709,9 +714,14 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
         for (let i = 0; i < 6 && m.over > 0 && lo > minScale; i++) { lo = Math.max(minScale, +(lo * 0.98).toFixed(3)); body.style.setProperty("--scale", String(lo)); m = searchGrid(6); }
       }
     }
+    if (had && !(before.cost - m.cost > 0.01 * poster.offsetWidth * poster.offsetHeight)) {
+      grid.setAttribute("style", had.gridStyle); bands().forEach((b, i) => b.setAttribute("style", had.bands[i] ?? ""));
+      if (had.scale) body.style.setProperty("--scale", had.scale); else body.style.removeProperty("--scale");
+      m = measure(); m.keptAsItWas = true;
+    }
     renumber(); placeGrips();
     snug();
-    return { ...getLayout(), fits: m.over === 0, collapsed: m.collapsed, before: { wastePct: before.wastePct, figurePct: before.figurePct }, after: { wastePct: m.wastePct, figurePct: m.figurePct }, panels: m.panels };
+    return { ...getLayout(), keptAsItWas: !!m.keptAsItWas, fits: m.over === 0, collapsed: m.collapsed, before: { wastePct: before.wastePct, figurePct: before.figurePct }, after: { wastePct: m.wastePct, figurePct: m.figurePct }, panels: m.panels };
   }
 
   /* ---------- Presets ---------- */
@@ -825,7 +835,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     // chosen by name too: it can stretch a short text panel across the page, which the score does not yet see.
     for (const name of Object.keys(PRESETS).filter((k) => k !== "figure-led" && (k !== "rows" || !poster.querySelector(".fig")))) {
       restore(start);
-      const r = applyPreset(name); undoStack.pop(); r.bal = balance(); r.moved = reordered();
+      const r = applyPreset(name, { reorder }); undoStack.pop(); r.bal = balance(); r.moved = reordered();
       tried.push({ name, r, st: { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", bodyStyle: body.getAttribute("style") || "" } });
     }
     tried.sort((a, b) => score(a.r, a.name) - score(b.r, b.name));
@@ -837,14 +847,23 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     restore(tried[0].st); renumber(); placeGrips();
     return { preset: tried[0].name || "current", ...tried[0].r, tried: tried.map((t) => ({ preset: t.name || "current", score: +score(t.r, t.name).toFixed(1), wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, smallestFigurePct: t.r.bal.minH, blankInPanelsPct: +t.r.bal.holes.toFixed(1), crampedTextPct: t.r.bal.cramp || 0, resultsFigurePct: +t.r.bal.res.toFixed(1), scale: t.r.scale, reordered: !!t.r.moved, ...(t.r.moved && !reorder ? { skipped: "moves panels out of their order" } : {}), fits: t.r.fits })) };
   }
+  // The same presets with every panel left in the author's order: the results panel gets its wide place where it
+  // already stands, and the panels before and after it fill the bands around it.
+  const ORDERED = {
+    "results-first": (ps, land, r) => [...chunk(ps.slice(0, r), land ? 3 : 2), [ps[r]], ...chunk(ps.slice(r + 1), land ? 3 : 2)],
+    story: (ps, land, r) => (r > 1 ? [ps.slice(0, 2), ...chunk(ps.slice(2, r), land ? 3 : 2), [ps[r]], ...chunk(ps.slice(r + 1), land ? 3 : 2)] : chunk(ps, land ? 3 : 2)),
+    hero: (ps, land, r) => { const a = r === 0 ? 0 : r - 1; return [...chunk(ps.slice(0, a), land ? 4 : 3), ps.slice(a, a + 2), ...chunk(ps.slice(a + 2), land ? 4 : 3)]; },
+    "side-by-side": (ps) => chunk(ps, 2),
+  };
   function applyPreset(name, opts) {
     if (name === "best") return bestPreset(opts);
     const pr = PRESETS[name]; if (!pr) return null;
     snapshot();
     const ps = panels();
+    const order0 = ps.map(titleOf).join(">");
     const land = poster.offsetWidth > poster.offsetHeight;
     const resIdx = resultsIndex(ps);
-    const groups = pr.groups(ps, land, resIdx).filter((g) => g.length);
+    const groups = (!opts?.reorder && ORDERED[name] ? ORDERED[name] : pr.groups)(ps, land, resIdx).filter((g) => g.length);
     bands().forEach((b) => b.remove());
     for (const g of groups) {
       const b = doc.createElement("div"); b.className = "band";
@@ -855,7 +874,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     grid.style.setProperty("--rows", toFr(pr.rows ? pr.rows(groups) : groups.map((g) => (g.some(hasFigure) ? 1.5 : 1))));
     renumber();
     const r = autoLayout();
-    return { preset: name, label: pr.label, ...r };
+    return { preset: name, label: pr.label, reordered: panels().map(titleOf).join(">") !== order0, ...r };
   }
   function skeleton() {
     return bands().map((b) => b.querySelectorAll(":scope > .panel").length).join("-") + "|" + panels().map((p) => titleOf(p).toLowerCase()).join(">");
@@ -984,7 +1003,12 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const images = [...poster.querySelectorAll("img")].map((img) => {
       const d = drawnSize(img);
       const ppi = d.w ? img.naturalWidth / (d.w / 96) : 0;
-      return { src: img.getAttribute("src"), loaded: img.complete && img.naturalWidth > 0, ppi: Math.round(ppi), inFigure: !!img.closest(".fig"), role: img.closest(".qr") ? "qr" : img.classList.contains("logo") ? "logo" : "figure" };
+      // A picture drawn at another shape than its own: stretched or squashed by a style that overrides the
+      // template's "contain" (a fixed width and height, object-fit: fill or cover).
+      const fit = getComputedStyle(img).objectFit, box = img.clientWidth && img.clientHeight ? img.clientWidth / img.clientHeight : 0, own = img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0;
+      const stretched = fit === "fill" && box && own ? +(box / own).toFixed(3) : 1, cropped = fit === "cover" && box && own && Math.abs(box / own - 1) > 0.03;
+      const vector = /\.svg(?:[?#]|$)/i.test(img.getAttribute("src") || "") || /^data:image\/svg/i.test(img.getAttribute("src") || "");
+      return { src: img.getAttribute("src"), loaded: img.complete && img.naturalWidth > 0, ppi: Math.round(ppi), vector, stretched, cropped, inFigure: !!img.closest(".fig"), role: img.closest(".qr") ? "qr" : img.classList.contains("logo") ? "logo" : "figure" };
     });
     // Claims and headline numbers
     const claims = [...poster.querySelectorAll("[data-claim]")].map((el) => ({ id: el.dataset.claim, text: el.textContent.trim(), edited: el.dataset.edited === "true", panel: titleOf(el.closest(".panel") || poster) || "masthead", context: (el.closest(".panel-body, .masthead") || poster).textContent.replace(/\s+/g, " ").trim() }));

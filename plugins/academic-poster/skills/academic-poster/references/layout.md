@@ -90,13 +90,17 @@ One range for every board: **400–600 words per square metre**. `render.mjs` gi
 |---|---|
 | `columns-2` | Two panels per band |
 | `columns-3` | Three panels per band; suits landscape |
-| `story` | Opening two panels, then the results panel full width, then the rest |
-| `results-first` | Results panel full width at the top |
-| `hero` | The panel with the largest figure gets the most space |
-| `side-by-side` | Figure panels alternate with text panels |
+| `story` | Opening two panels, then the results panel full width where it stands, then the rest |
+| `results-first` | Results panel full width, where it stands in your order (at the top with `--allow-reorder`) |
+| `hero` | The results panel gets the most space, beside the panel before it |
+| `side-by-side` | Panels in pairs (figure panels paired with text panels with `--allow-reorder`) |
 | `figure-led` | Each panel gets the width its widest figure needs to be read (a 4:1 chart gets most of a portrait board; a square one a third); reading order is kept. Chosen by name only: `best` does not try it |
 | `rows` | One panel per band; for text-heavy posters |
 | `best` | Tries every preset and the current grid. Keeps the one that fits with the best balance of little empty space, large figures (results figures count double), no figure under 12% of the page height and type not shrunk below 0.9. Panels keep their order: a layout that would move them is tried and listed, and used only with `--allow-reorder`. A page that already has a layout and still fits is kept as it stands unless another is clearly better, so a small edit does not rearrange it. Text squeezed into a column too narrow to read (table cells breaking, two or three words a line) counts against a layout. The report lists what was tried, with scores; the lowest score wins |
+
+Every preset keeps your panels in the order you wrote them. `--allow-reorder` lets a preset move them, and the
+report then says `reordered: true`. Rendering a poster that already has a layout and still fits leaves it exactly
+as it is, unless the search finds a layout better by 1% of the page: the same input gives the same poster.
 
 The results panel is the one marked `data-role="results"` on its `<section class="panel">`; failing that,
 the one titled as results or findings; failing that, the one with the most figures and numbers. Mark it
