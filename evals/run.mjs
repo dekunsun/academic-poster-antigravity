@@ -633,6 +633,20 @@ test("layout: the figure-led preset keeps the reading order and fits; best does 
   ok(b.json.layout.tried.every((t) => typeof t.score === "number"), "each tried layout reports its score");
 }, ["browser"]);
 
+test("overflow: an equation that runs out of its half of a split, or a word too long for a flow node, is caught", () => {
+  for (const [what, html] of [
+    ["equation", `<div class="split"><div><math display="block"><mrow>${"<mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mi>z</mi><mo>+</mo>".repeat(14)}<mn data-noclaim>0</mn></mrow></math></div><div><p>Text beside the equation.</p></div></div>`],
+    ["flow node", `<div class="flow">${["Supercalifragilisticexpialidociousnessification", "b", "c", "d", "e", "f", "g", "h"].map((x) => `<span class="node">${x}</span>`).join("")}</div>`],
+  ]) {
+    const d = workdir();
+    const p = join(d, "poster.html");
+    let n = 0;
+    writeFileSync(p, readFileSync(p, "utf8").replace(/(<div class="panel-body">)([\s\S]*?)(<\/div>\s*<\/section>)/g, (m, a, body, z) => (++n === 2 ? `${a}${html}${z}` : m)));
+    const r = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+    eq(check(r, "overflow").state, "FAIL", `${what}: overflow`);
+  }
+}, ["browser"]);
+
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
   const d = workdir();
   const p = join(d, "poster.html");
