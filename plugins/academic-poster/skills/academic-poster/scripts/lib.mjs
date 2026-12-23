@@ -75,8 +75,11 @@ export const mmToPt = (mm) => (mm / 25.4) * 72;
 export const ptToMm = (pt) => (pt / 72) * 25.4;
 
 /* ---------- Browsers ---------- */
+// Playwright is looked for in the plugin's own folder, on NODE_PATH and in the folder the script is run from (and
+// the folders above each). Never in the poster's own folder: a poster folder received from someone else could carry
+// a node_modules of its own, and loading it would run that code outside the browser's sandbox.
 export function loadPlaywright(extraDirs = []) {
-  const bases = [process.cwd(), ...extraDirs, SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(":").filter(Boolean)];
+  const bases = [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(":").filter(Boolean), process.cwd(), ...extraDirs];
   for (const base of bases) {
     for (const mod of ["playwright", "playwright-core", "@playwright/test"]) {
       try {
@@ -257,3 +260,54 @@ export function activeContent(html) {
   return found;
 }
 export const sha256File = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
+
+/* ---------- PDF text with positions ---------- */
+// Every page of a PDF as pdftotext -bbox-layout gives it: `lines` (a line is cut where a gutter runs through it)
+// and `words` (each with its box, and `line`, a key shared by the words pdftotext put on one line). Positions
+// are PDF points from the top-left. Throws when Poppler is missing or the file cannot be read.
+export function readPdfPages(pdf) {
+  const xml = execFileSync("pdftotext", ["-bbox-layout", pdf, "-"], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
+  const unescape = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return [...xml.matchAll(/<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)<\/page>/g)].map((pm, pi) => {
+    // First every line as pdftotext gives it, with the wide gaps between its words.
+    const blocks = [], pageWords = [];
+    for (const bm of pm[3].matchAll(/<block xMin="[\d.]+" yMin="[\d.]+" xMax="[\d.]+" yMax="[\d.]+">([\s\S]*?)<\/block>/g)) {
+      const raw = [];
+      for (const lm of bm[1].matchAll(/<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([\s\S]*?)<\/line>/g)) {
+        const words = [...lm[5].matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g)]
+          .map((w) => ({ x0: +w[1], y0: +w[2], x1: +w[3], y1: +w[4], t: unescape(w[5]) }));
+        if (!words.length) continue;
+        for (const w of words) pageWords.push({ ...w, line: `${pi}:${blocks.length}:${raw.length}` });
+        const lh = words.reduce((t, w) => t + (w.y1 - w.y0), 0) / words.length;
+        const gaps = [];
+        for (let i = 1; i < words.length; i++) {
+          // The space after a section number ("4.4   Trade-offs") is wide, and is not a gap between columns.
+          const sectionNumber = i === 1 && /^\d+(\.\d+)*\.?$/.test(words[0].t);
+          if (!sectionNumber && words[i].x0 - words[i - 1].x1 > Math.max(7, lh * 0.85)) gaps.push({ i, a: words[i - 1].x1, b: words[i].x0 });
+        }
+        raw.push({ words, gaps, x0: words[0].x0, x1: words.at(-1).x1, y: (+lm[2] + +lm[4]) / 2 });
+      }
+      blocks.push(raw);
+    }
+    // pdftotext joins a caption set beside running text into one line with it. The gap between the two is a
+    // gutter: it stands in the same place on the neighbouring lines, or a neighbouring line ends or starts at
+    // its edge. A wide word space in a narrow justified column has no such company and is left alone.
+    const all = blocks.flat();
+    const gutter = (l, g) => all.some((o) => o !== l && Math.abs(o.y - l.y) < 45
+      && (o.gaps.some((q) => Math.min(q.b, g.b) - Math.max(q.a, g.a) > 2) || Math.abs(o.x1 - g.a) < 4 || Math.abs(o.x0 - g.b) < 4));
+    const lines = [];
+    for (const raw of blocks) {
+      const block = [];
+      for (const l of raw) {
+        const cuts = new Set(l.gaps.filter((g) => gutter(l, g)).map((g) => g.i));
+        const parts = [[]];
+        l.words.forEach((w, i) => { if (cuts.has(i)) parts.push([]); parts.at(-1).push(w); });
+        for (const ws of parts) block.push({ x0: Math.min(...ws.map((w) => w.x0)), y0: Math.min(...ws.map((w) => w.y0)), x1: Math.max(...ws.map((w) => w.x1)), y1: Math.max(...ws.map((w) => w.y1)),
+          text: ws.map((w) => w.t).join(" "), words: ws.length, h: ws.reduce((t, w) => t + (w.y1 - w.y0), 0) / ws.length });
+      }
+      block.forEach((l, i) => { l.block = block; l.index = i; });
+      lines.push(...block);
+    }
+    return { n: pi + 1, w: +pm[1], h: +pm[2], lines, words: pageWords };
+  });
+}

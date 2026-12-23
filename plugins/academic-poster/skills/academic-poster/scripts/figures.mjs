@@ -14,7 +14,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { parseArgs, finish } from "./lib.mjs";
+import { parseArgs, finish, readPdfPages } from "./lib.mjs";
 
 const USAGE = `usage:
   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out <dir> [--dpi 600] [--json]
@@ -117,52 +117,6 @@ function runPoppler(cmd, a, what) {
   if (fontErrs.length && !/trim probe/.test(what)) warnings.push(`${what}: ${fontErrs.length} font error(s) from Poppler (e.g. "${fontErrs[0].trim()}"): labels may be blank in this crop; open it, and install the missing fonts (poppler-data) or crop from another source`);
   return r.stdout;
 }
-function readPdfPages(pdf) {
-  const xml = run("pdftotext", ["-bbox-layout", pdf, "-"]);
-  const unescape = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  return [...xml.matchAll(/<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)<\/page>/g)].map((pm, pi) => {
-    // First every line as pdftotext gives it, with the wide gaps between its words.
-    const blocks = [];
-    for (const bm of pm[3].matchAll(/<block xMin="[\d.]+" yMin="[\d.]+" xMax="[\d.]+" yMax="[\d.]+">([\s\S]*?)<\/block>/g)) {
-      const raw = [];
-      for (const lm of bm[1].matchAll(/<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([\s\S]*?)<\/line>/g)) {
-        const words = [...lm[5].matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g)]
-          .map((w) => ({ x0: +w[1], y0: +w[2], x1: +w[3], y1: +w[4], t: unescape(w[5]) }));
-        if (!words.length) continue;
-        const lh = words.reduce((t, w) => t + (w.y1 - w.y0), 0) / words.length;
-        const gaps = [];
-        for (let i = 1; i < words.length; i++) {
-          // The space after a section number ("4.4   Trade-offs") is wide, and is not a gap between columns.
-          const sectionNumber = i === 1 && /^\d+(\.\d+)*\.?$/.test(words[0].t);
-          if (!sectionNumber && words[i].x0 - words[i - 1].x1 > Math.max(7, lh * 0.85)) gaps.push({ i, a: words[i - 1].x1, b: words[i].x0 });
-        }
-        raw.push({ words, gaps, x0: words[0].x0, x1: words.at(-1).x1, y: (+lm[2] + +lm[4]) / 2 });
-      }
-      blocks.push(raw);
-    }
-    // pdftotext joins a caption set beside running text into one line with it. The gap between the two is a
-    // gutter: it stands in the same place on the neighbouring lines, or a neighbouring line ends or starts at
-    // its edge. A wide word space in a narrow justified column has no such company and is left alone.
-    const all = blocks.flat();
-    const gutter = (l, g) => all.some((o) => o !== l && Math.abs(o.y - l.y) < 45
-      && (o.gaps.some((q) => Math.min(q.b, g.b) - Math.max(q.a, g.a) > 2) || Math.abs(o.x1 - g.a) < 4 || Math.abs(o.x0 - g.b) < 4));
-    const lines = [];
-    for (const raw of blocks) {
-      const block = [];
-      for (const l of raw) {
-        const cuts = new Set(l.gaps.filter((g) => gutter(l, g)).map((g) => g.i));
-        const parts = [[]];
-        l.words.forEach((w, i) => { if (cuts.has(i)) parts.push([]); parts.at(-1).push(w); });
-        for (const ws of parts) block.push({ x0: Math.min(...ws.map((w) => w.x0)), y0: Math.min(...ws.map((w) => w.y0)), x1: Math.max(...ws.map((w) => w.x1)), y1: Math.max(...ws.map((w) => w.y1)),
-          text: ws.map((w) => w.t).join(" "), words: ws.length, h: ws.reduce((t, w) => t + (w.y1 - w.y0), 0) / ws.length });
-      }
-      block.forEach((l, i) => { l.block = block; l.index = i; });
-      lines.push(...block);
-    }
-    return { n: pi + 1, w: +pm[1], h: +pm[2], lines };
-  });
-}
-
 // The content box inside a crop: rows and columns that hold anything darker than near-white, plus a margin.
 function trimBox(pdf, page, box) {
   const r = 72, [X0, Y0, X1, Y1] = box;
@@ -389,7 +343,7 @@ function fromPdf(pdf) {
     const t = l.text.match(/^Table\s*(\d+)\s*[:.|]/i); if (t && !tables.has(t[1])) tables.set(t[1], p.n);
   }
   if (lettered.size) warnings.push(`${basename(pdf)}: figures with lettered numbers are not extracted: ${[...lettered].map(([k, n]) => `Figure ${k} (page ${n})`).join(", ")}. ${HOW}`);
-  if (tables.size) warnings.push(`${basename(pdf)}: tables are not extracted: ${[...tables].slice(0, 12).map(([k, n]) => `Table ${k} (page ${n})`).join(", ")}${tables.size > 12 ? ", …" : ""}. Retype a table's numbers in the poster where you can; to show one as a picture, use --crop`);
+  if (tables.size) warnings.push(`${basename(pdf)}: ${tables.size} table${tables.size > 1 ? "s" : ""} (Table ${[...tables.keys()].slice(0, 12).join(", ")}${tables.size > 12 ? ", …" : ""}) are not pictures: read them as rows and cells with tables.mjs <paper.pdf> --out tables, and cite a row of the result; to show one as a picture, use --crop`);
 }
 
 // A hand-made crop, recorded with the same provenance as an automatic one.

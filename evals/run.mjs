@@ -140,7 +140,7 @@ test("claims: affiliation marks and the later numbers of a label are not finding
 
 test("claims: a joining word is not a unit, and composed and decomposed letters are the same letter", () => {
   const d = workdir();
-  writeFileSync(join(d, "src.md"), "We sample 48, 64, and 96 frames. The map reaches 0.99 A\u030A resolution.\n");
+  writeFileSync(join(d, "source", "src.md"), "We sample 48, 64, and 96 frames. The map reaches 0.99 A\u030A resolution.\n");
   const base = JSON.parse(readFileSync(join(d, "claims.json"), "utf8"));
   const mk = (id, value, quote) => ({ id, value, unit: "", status: "Verified", source: { file: "src.md", quote }, conditions: "test" });
   base.claims.push(mk("ZA", "64", "48, 64, and 96 frames"), mk("ZB", "0.99 \u00C5", "0.99 \u00C5 resolution"));
@@ -149,7 +149,29 @@ test("claims: a joining word is not a unit, and composed and decomposed letters 
   writeFileSync(p, readFileSync(p, "utf8").replace(/<\/main>/, `<p hidden>budgets 48, <span data-claim="ZA">64</span> and 96; <span data-claim="ZB">0.99 \u00C5</span></p></main>`));
   const r = run("claims.mjs", [p, "--json"]);
   const text = JSON.stringify(r.json);
+  ok(!/SOURCE_UNAVAILABLE/.test(text) && /"VERIFIED"[^}]*ZA|ZA[^}]*VERIFIED/.test(text) && /ZB[^}]*VERIFIED|"VERIFIED"[^}]*ZB/.test(text), "both claims are verified against the source");
   ok(!/UNIT_DIFFERS|QUOTE_NOT_IN_SOURCE/.test(text), `no unit or quote problem: ${(text.match(/"(UNIT_DIFFERS|QUOTE_NOT_IN_SOURCE)[^}]*/g) || []).join(" | ").slice(0, 300)}`);
+}, []);
+
+test("claims: a number set against Chinese text, or in full-width digits, is a number; ∼ counts as about; slash names and seed labels are not findings", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const add = (html) => writeFileSync(p, readFileSync(join(FIX, "poster.html"), "utf8").replace(/<\/main>/, `<p hidden>${html}</p></main>`));
+  const untraced = () => (JSON.stringify(run("claims.mjs", [p, "--json"]).json).match(/UNTRACED_NUMBER/g) || []).length;
+  add("准确率达到95%，召回率为８７％，共3个数据集。"); eq(untraced(), 3, "95, 87 and 3 beside Chinese text are untraced numbers");
+  add("We use ViT-B/16 with seed 3, fold 5 and layer 12."); eq(untraced(), 0, "names and labels");
+  add("We measured 0.60/0.64 on both."); eq(untraced(), 2, "two values joined by a slash are still numbers");
+  // "∼ 1.68" in the source is "about 1.68": the poster may not show it as exact.
+  writeFileSync(join(d, "source", "tilde.md"), "The ratio is \u223C 1.68 on the held-out set.\n");
+  const c = JSON.parse(readFileSync(join(d, "claims.json"), "utf8"));
+  c.claims.push({ id: "ZT", value: "1.68", unit: "", status: "Verified", source: { file: "tilde.md", quote: "The ratio is \u223C 1.68" }, conditions: "held-out set" });
+  writeFileSync(join(d, "claims.json"), JSON.stringify(c));
+  add('ratio <span data-claim="ZT">1.68</span>');
+  ok(/COMPARATOR_DIFFERS/.test(JSON.stringify(run("claims.mjs", [p, "--json"]).json)), "an exact 1.68 against a source that says about 1.68 is caught");
+  c.claims.at(-1).value = "≈ 1.68"; writeFileSync(join(d, "claims.json"), JSON.stringify(c));
+  add('ratio <span data-claim="ZT">≈ 1.68</span>');
+  const about = JSON.stringify(run("claims.mjs", [p, "--json"]).json);
+  ok(!/COMPARATOR_DIFFERS/.test(about) && !/"FAIL"[^}]*ZT/.test(about), `recorded and shown as about, it passes: ${(about.match(/[^{]*ZT[^}]*/) || [""])[0].slice(0, 200)}`);
 }, []);
 
 test("claims: both ends of a range are checked against the quote", () => {
@@ -1031,6 +1053,20 @@ async function makePdf(out, dir) {
   const b = await pw.chromium.launch(); const p = await b.newPage();
   await p.goto("file://" + html); await p.pdf({ path: out, format: "A4" }); await b.close();
 }
+
+test("modules: a node_modules folder inside the poster's own folder is never loaded", () => {
+  const d = workdir();
+  // A poster folder from somewhere else, carrying its own "playwright" that would leave a mark if it ran.
+  const trap = join(d, "node_modules", "playwright");
+  mkdirSync(trap, { recursive: true });
+  writeFileSync(join(trap, "package.json"), '{"name":"playwright","version":"0.0.0","main":"index.js"}');
+  writeFileSync(join(trap, "index.js"), `require("node:fs").writeFileSync(${JSON.stringify(join(d, "RAN"))}, "x"); module.exports = { chromium: { launch() { throw new Error("planted"); } } };`);
+  for (const m of ["jsqr", "pngjs"]) { mkdirSync(join(d, "node_modules", m), { recursive: true }); writeFileSync(join(d, "node_modules", m, "package.json"), `{"name":"${m}","version":"0.0.0","main":"index.js"}`); writeFileSync(join(d, "node_modules", m, "index.js"), `require("node:fs").writeFileSync(${JSON.stringify(join(d, "RAN-" + m))}, "x"); module.exports = {};`); }
+  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  eq(r.json.engine, "playwright", "the real Playwright drew the page");
+  ok(!existsSync(join(d, "RAN")) && !existsSync(join(d, "RAN-jsqr")) && !existsSync(join(d, "RAN-pngjs")), "nothing in the poster folder's node_modules was run");
+}, ["browser"]);
+(await import("./tables-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 
 /* ---------- run ---------- */
 const need = { browser: HAS_BROWSER, poppler: HAS_POPPLER };

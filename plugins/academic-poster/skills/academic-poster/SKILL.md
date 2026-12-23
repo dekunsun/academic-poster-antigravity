@@ -85,6 +85,16 @@ A number with no place in the source does not go on the poster. `claims.mjs` che
 poster's text, tagged or not. Schema and rules are in
 [references/evidence.md](references/evidence.md).
 
+**Tables in a PDF.** Do not retype a table by eye. Read the paper's tables into rows of cells first:
+
+```bash
+node "$SKILL_DIR/scripts/tables.mjs" paper.pdf --out <sources folder>/tables
+```
+
+It writes `table-N.md` for each table it can tell into columns, and lists the others with the reason. Compare
+each file with its page, then cite a row of it with `"cell": n` for the column, so a value from the wrong
+column fails. For a table it left out, cite the PDF itself.
+
 ### 2. Figures with provenance
 
 ```bash

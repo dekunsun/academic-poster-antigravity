@@ -8,7 +8,7 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
-  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering } from "./lib.mjs";
+  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -223,7 +223,8 @@ async function decodeQr(page) {
   let jsQR, PNG;
   try {
     const { createRequire } = await import("node:module");
-    for (const base of [process.cwd(), dirname(htmlPath)]) {
+    // As for Playwright: the plugin's folder, NODE_PATH and the working folder, never the poster's own folder.
+    for (const base of [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(":").filter(Boolean), process.cwd()]) {
       try { const req = createRequire(join(base, "noop.js")); jsQR = req("jsqr"); PNG = req("pngjs").PNG; break; } catch {}
     }
   } catch {}
@@ -240,7 +241,7 @@ async function decodeQr(page) {
 }
 
 /* ---------- Run ---------- */
-const pw = args.has("no-playwright") || active.length ? null : loadPlaywright([dirname(htmlPath)]);
+const pw = args.has("no-playwright") || active.length ? null : loadPlaywright();
 let browserNote = null;
 if (pw) {
   try { await withPlaywright(pw); engine = "playwright"; }
@@ -321,7 +322,7 @@ if (!args.has("no-pdf") && existsSync(wPdf) && engine) {
 // QR codes.
 if (facts && qr.length) {
   const unread = qr.filter((q) => !q.decoded);
-  if (unread.length && unread.every((q) => q.reason === "jsqr and pngjs not installed")) notVerified("qr", "QR codes not decoded: npm i jsqr pngjs beside the poster to decode them");
+  if (unread.length && unread.every((q) => q.reason === "jsqr and pngjs not installed")) notVerified("qr", "QR codes not decoded: npm i jsqr pngjs in the folder you run this from to decode them");
   else add("qr", unread.length ? "FAIL" : "PASS", unread.length ? `${unread.length} QR code(s) not readable` : `QR → ${qr.map((q) => q.decoded).join(", ")}`);
 }
 // Evidence is not this script's job; say so, so nobody mistakes a clean render for a checked poster.

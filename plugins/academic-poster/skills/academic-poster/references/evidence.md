@@ -50,6 +50,10 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 - A source file may be the PDF itself (`"file": "paper.pdf"`): `claims.mjs` reads it with `pdftotext -layout`.
   Copy quotes from that output (`pdftotext -layout paper.pdf -`), where a table row comes out as one line.
   Do not cite a text copy you made of the PDF: nobody checks that copy against the paper.
+- A table of the PDF is better cited from the file `tables.mjs` made of it (`"file": "tables/table-2.md"`,
+  with `tables.mjs paper.pdf --out <root>/tables`): in the PDF's text, table columns can stand one space
+  apart, so `cell` cannot tell them apart there. Cite the PDF itself for running text and for a table that
+  `tables.mjs` left out.
 - `repository` and `commit` record where a public source can be fetched, so anyone can check it.
 - `claims.mjs --sources <dir>` overrides `root`.
 
@@ -93,6 +97,10 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 - **Table rows.** A row holds several numbers, so a value from the wrong column would still be "in the
   quote". Give `"cell": n`, the 1-based position of the value among the row's non-empty cells (split by `|`
   or by two or more spaces). The check then requires the value in that cell.
+- **Rows of a Markdown table** (a `.md` file with `| a | b |` rows, such as `tables/table-2.md`): quote the
+  whole row. `cell` is then the column, counted from 1 in the file's own row between its pipes; an empty
+  cell and a `-` each count. So `"quote": "| Ours | 0.81 | 0.92 |", "cell": 3` pins 0.92, and `"cell": 2`
+  with the value 0.92 fails as WRONG_CELL.
 
 ## Statuses
 

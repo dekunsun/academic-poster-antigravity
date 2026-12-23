@@ -11,6 +11,13 @@ contains. Record every file you take a number from in `claims.json`.
   `figures.mjs paper.pdf --crop <page>:<x0>,<y0>,<x1>,<y1> --name fig-3 --out fig` (PDF points from the
   top-left; `pdftotext -bbox-layout` gives the caption's position). Reruns add to `figures.json`; they never
   erase other records.
+- Take the tables with `tables.mjs paper.pdf --out <sources folder>/tables` (`--table 3` for one). Each
+  table it can tell into columns becomes `table-N.md`, a pipe table with `-` for an empty cell; `tables.json`
+  lists each with its page, box, SHA-256 and warnings. A table it cannot trust (columns that run together,
+  formulas, a picture, running text beside it) is listed under `not_extracted` with the reason and gets no
+  file. Open each file next to its page before citing it, and read the warnings: a wrapped cell that was
+  joined, a header across columns, a row label that stands for several rows. Every cell is text from the
+  PDF; nothing is filled in. The files hold the paper's own text: keep them as private as the paper.
 - Cite tables and figures by their printed numbers ("Table 2", "Fig. 3b").
 - A scanned PDF has no text layer. Its numbers are Unverified unless the person gives a text source.
 

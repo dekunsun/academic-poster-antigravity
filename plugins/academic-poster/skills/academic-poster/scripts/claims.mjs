@@ -52,7 +52,10 @@ const closest = (n, pred) => { for (let p = n; p; p = p.parent) if (p.tag && pre
 /* ---------- Normalising text and numbers ---------- */
 // Same text for matching: no Markdown emphasis, no table pipes or bullets, one kind of dash and minus, single spaces.
 // Composed first: a PDF's text can give "Å" as A plus a combining ring, which must equal the one-character form.
+// Full-width digits and signs (９５％) are the same digits; "∼" and "≃" say "about", as "≈" does.
 const plain = (s) => String(s).normalize("NFC")
+  .replace(/[\uFF10-\uFF19]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\uFF05/g, "%").replace(/\uFF0E/g, ".").replace(/\uFF0C/g, ",")
+  .replace(/[\u223C\u2243\u2245\u2248]/g, "≈")
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, (m) => "^" + [...m].map((ch) => "0123456789+-"["⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻".indexOf(ch)]).join(""))
   .replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/[\u00a0\u2009\u202f\u2007]/g, " ").replace(/≤/g, "<=").replace(/≥/g, ">=")
   .replace(/[*_`]/g, "").replace(/\|/g, " ").replace(/^\s*[-+>#]+\s+/gm, " ")
@@ -63,6 +66,7 @@ const plain = (s) => String(s).normalize("NFC")
 // Number words (one … twenty, thirty … ninety, hundred) count as numbers, so "nine" never matches "eight".
 const WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, twice: 2, thrice: 3, half: 0.5, single: 1, double: 2, triple: 3 };
 const WORD_RE = new RegExp(`\\b(${Object.keys(WORDS).join("|")})\\b`, "g");
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 function numberTokens(raw) {
   const s = plain(String(raw).replace(/(\d)[\u2009\u202f](?=\d{3}\b)/g, "$1")).replace(/(?<![\d.])(\d{1,3})((?:,\d{3})+)(?![\d])/g, (_, a, b) => a + b.replace(/,/g, ""));
   const out = [];
@@ -78,7 +82,9 @@ function numberTokens(raw) {
     let num = m[2].replace(/^0+(?=\d)/, "");
     const exp = m[3] ?? m[4];
     if (exp !== undefined) num += "e" + String(+exp); else if (m[5] !== undefined) num += "^" + String(+m[5]);
-    const named = /[\p{L}@#_]/u.test(before); // ResNet-50, L2, x86, rank-256, hit@50
+    // ResNet-50, L2, x86, rank-256, hit@50, ViT-B/16 are names. A Chinese, Japanese or Korean character before a
+    // number is ordinary text, not part of a name: 准确率达到95% holds a number like any other.
+    const named = (/[\p{L}@#_]/u.test(before) && !CJK.test(before)) || (before === "/" && /\p{L}/u.test(s[m.index - 2] || "") && !CJK.test(s[m.index - 2] || ""));
     // What qualifies the number: a comparison sign before it, a percent sign or a unit word after it.
     const lead = s.slice(Math.max(0, m.index - 3), m.index + (m[1] && !minus ? 0 : 0));
     const cmp = (lead.match(/(<=|>=|<|>|≈|~)\s?$/) || [])[1] || "";
@@ -93,6 +99,15 @@ function numberTokens(raw) {
   return { text: s, tokens: out };
 }
 const numbers = (s) => numberTokens(s).tokens.map((t) => t.value);
+// The cells of the one Markdown table row that holds the quote, or null: not a .md file, no such row, or rows
+// that differ (then the quote alone decides, as for any other source).
+function pipeRow(file, quote, raw) {
+  if (!raw || !/\.(md|markdown)$/i.test(file) || /\.\.\.|…/.test(quote)) return null;
+  const want = plain(quote);
+  const rows = raw.split(/\r?\n/).filter((l) => /^\s*\|.*\|\s*$/.test(l) && !/^[\s|:-]+$/.test(l) && want && plain(l).includes(want));
+  if (!rows.length || new Set(rows.map((l) => l.trim())).size > 1) return null;
+  return rows[0].trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((x) => x.trim().replace(/\\\|/g, "|"));
+}
 
 /* ---------- Load ---------- */
 const html = readFileSync(posterPath, "utf8");
@@ -125,7 +140,7 @@ if (ledger) {
   // has to be chosen by the person running the check, with --sources.
   const declaredOutside = !args.get("sources") && sourceRoot && (() => { const rel = relative(dirname(claimsPath), sourceRoot); return rel.startsWith("..") || isAbsolute(rel); })();
   const rootOk = !declaredOutside && sourceRoot && existsSync(sourceRoot) && statSync(sourceRoot).isDirectory();
-  const fileCache = new Map();
+  const fileCache = new Map(), rawText = new Map();
   const readSource = (rel) => {
     if (!rootOk) return null;
     // The file must be inside the sources folder after resolving symbolic links: "../source2/x" and a link
@@ -145,6 +160,7 @@ if (ledger) {
       // A word broken across lines ("evalu-\nation") matches either way.
       fileCache.set(p, raw === null ? null : [plain(raw), plain(raw.replace(/(\p{L})-[ \t]*\r?\n\s*(?=\p{L})/gu, "$1"))]);
     }
+    rawText.set(rel, fileCache.get(p) && !/\.pdf$/i.test(p) ? readFileSync(p, "utf8") : null);
     return fileCache.get(p);
   };
 
@@ -205,8 +221,10 @@ if (ledger) {
           }
         };
         // For a table row, source.cell (1-based, counting non-empty cells split by | or 2+ spaces) pins the column.
+        // In a Markdown pipe table (a README table, a file written by tables.mjs) the cells are those of the
+        // source's own row, split at its pipes only: cell n is column n, whatever part of the row was quoted.
         if (Number.isInteger(src.cell)) {
-          const cells = String(src.quote).split(/\s*\|\s*|\s{2,}/).map((x) => x.trim()).filter(Boolean);
+          const cells = pipeRow(src.file, src.quote, rawText.get(src.file)) || String(src.quote).split(/\s*\|\s*|\s{2,}/).map((x) => x.trim()).filter(Boolean);
           const cell = cells[src.cell - 1];
           matchIn(have);
           if (!problems.length) {
@@ -298,14 +316,14 @@ if (ledger) {
 if (ledger) {
   const SKIP_TAGS = new Set(["script", "style", "math", "svg", "img", "title", "head", "template", "noscript"]);
   const skip = (n) => (n.tag && SKIP_TAGS.has(n.tag)) || n.tag === "sub" || (n.tag === "sup" && /^\^?[\d,\s*†‡§¶#]{1,9}$/.test(textOf(n).trim()) && closest(n, (p) => hasClass(p, "masthead") || hasClass(p, "authors"))) || (n.attrs && ("data-claim" in n.attrs || "data-noclaim" in n.attrs || hasClass(n, "num") || hasClass(n, "toolbar") || hasClass(n, "qr") || (n.attrs["aria-hidden"] === "true")));
-  const LABEL = /(?:§|\b(?:arxiv|doi|isbn)\s*:?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|§|app(?:endix)?|alg(?:orithm)?|thm|theorem|lemma|corollary|prop(?:osition)?|def(?:inition)?|step|stage|level|track|panel|phase|part|round|ref|chapter|line|row|col(?:umn)?|version|assumption|remark|example|exp(?:eriment)?|case|setting|task|layer|block)s?\.?)\s*$/;
+  const LABEL = /(?:§|\b(?:arxiv|doi|isbn)\s*:?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|§|app(?:endix)?|alg(?:orithm)?|thm|theorem|lemma|corollary|prop(?:osition)?|def(?:inition)?|step|stage|level|track|panel|phase|part|round|ref|chapter|line|row|col(?:umn)?|version|assumption|remark|example|exp(?:eriment)?|case|setting|task|layer|block|seed|fold|run|trial)s?\.?)\s*$/;
   const untraced = [];
   const visit = (n) => {
     if (n.text !== undefined) {
       const { text, tokens } = numberTokens(decode(n.text));
       for (const t of tokens) {
         if (t.named || t.word) continue;
-        if (/^\p{L}/u.test(t.unitAfter) && !/^[x×]\b/i.test(t.unitAfter + text.slice(t.index + t.length + 1, t.index + t.length + 2))) continue; // 3D, 27B, 4o are names; 2x counts
+        if (/^\p{L}/u.test(t.unitAfter) && !CJK.test(t.unitAfter) && !/^[x×]\b/i.test(t.unitAfter + text.slice(t.index + t.length + 1, t.index + t.length + 2))) continue; // 3D, 27B, 4o are names; 2x counts
         const lead = text.slice(Math.max(0, t.index - 14), t.index);
         if (LABEL.test(lead)) continue;
         // The later numbers of a label that names several: "Tables 2-5", "Figs. 3 and 4", "Sections 1, 2 and 4".
