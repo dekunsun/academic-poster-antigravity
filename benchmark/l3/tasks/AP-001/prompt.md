@@ -1,0 +1,1 @@
+/academic-poster Make an A1 portrait poster from inputs/paper.md. Use the figures in inputs/figures/ and the numbers as the paper prints them. Colour: #1f4e79. Board, colour and style are given above; there is no earlier poster to follow. Write poster.html, poster.pdf and the usual reports in this folder.

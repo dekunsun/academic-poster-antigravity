@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "created": "2026-12-23T23:11:13.037Z",
+  "inputs": [
+    {
+      "path": "../inputs/figures/fig1-p99-latency.svg",
+      "sha256": "2f404820095aab27a988e72c5c8e8fdfb393ac4bbca1eb28217f3320f9395e02"
+    },
+    {
+      "path": "../inputs/figures/fig2-hit-rate.svg",
+      "sha256": "46da8ef4d3e97e4a7f7a8279f29c43d411249840f9958b9afbd516ca69b1b227"
+    },
+    {
+      "path": "../inputs/figures/fig3-warmup-curve.svg",
+      "sha256": "674e5e1f377c49908170b701c426f478ac834817bcf5ada7101ad8824e95873b"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "fig1-p99-latency.svg",
+      "sha256": "2f404820095aab27a988e72c5c8e8fdfb393ac4bbca1eb28217f3320f9395e02",
+      "kind": "file",
+      "pixels": [
+        800,
+        500
+      ],
+      "origin": {
+        "file": "fig1-p99-latency.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "fig2-hit-rate.svg",
+      "sha256": "46da8ef4d3e97e4a7f7a8279f29c43d411249840f9958b9afbd516ca69b1b227",
+      "kind": "file",
+      "pixels": [
+        800,
+        500
+      ],
+      "origin": {
+        "file": "fig2-hit-rate.svg"
+      }
+    },
+    {
+      "id": "F3",
+      "file": "fig3-warmup-curve.svg",
+      "sha256": "674e5e1f377c49908170b701c426f478ac834817bcf5ada7101ad8824e95873b",
+      "kind": "file",
+      "pixels": [
+        900,
+        450
+      ],
+      "origin": {
+        "file": "fig3-warmup-curve.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

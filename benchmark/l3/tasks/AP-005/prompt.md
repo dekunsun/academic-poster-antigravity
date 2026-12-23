@@ -1,0 +1,1 @@
+/academic-poster Make an A0 portrait poster from inputs/paper.md. The results are tables: keep the main comparison as a readable table on the poster. Colour: #3f3f6f. Board, colour and style are given above; there is no earlier poster to follow.

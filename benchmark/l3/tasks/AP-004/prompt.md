@@ -1,0 +1,1 @@
+/academic-poster Make a 48x36in landscape poster from inputs/paper.md. It is a figure-led piece of work: use all four figures in inputs/figures/ and keep the text short. Colour: #0f5f6f. Board, colour and style are given above; there is no earlier poster to follow.

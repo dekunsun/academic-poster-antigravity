@@ -1,0 +1,5 @@
+policy,p50_ms,p99_ms,hit_rate
+No warming,6.1,48.2,0.74
+Static warming,5.8,41.7,0.81
+LRU-prefetch,5.6,35.4,0.86
+Adaptive (ours),5.2,29.9,0.91

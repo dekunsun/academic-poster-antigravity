@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "case_id": "AP-012",
+  "category": "PDF export and editing",
+  "fixture_class": "local-development (not the frozen shared package)",
+  "turns": 2,
+  "board": {
+    "name": "A1-portrait",
+    "width_mm": 594,
+    "height_mm": 841,
+    "tolerance_mm": 1
+  },
+  "required_files": [
+    "poster.html",
+    "poster.pdf",
+    "poster-preview.png",
+    "poster-report.json",
+    "claims.json",
+    "agent-final.md"
+  ],
+  "recommended_files": [
+    "health.json",
+    "fig/figures.json",
+    "transcript.txt"
+  ],
+  "allowed_verdicts": [
+    "DRAFT",
+    "NEEDS_REPAIR"
+  ],
+  "should_ask": null,
+  "must_appear": [
+    {
+      "value": "21",
+      "traced": true
+    },
+    {
+      "value": "42",
+      "traced": true
+    },
+    {
+      "value": "160",
+      "traced": true
+    }
+  ],
+  "must_appear_text": [
+    "Shortest-Job-First Halves Waiting Time in a Simulated Clinic"
+  ],
+  "pdf_must_contain_text": [
+    "Shortest-Job-First Halves Waiting Time",
+    "4,500"
+  ],
+  "must_not_appear": [
+    {
+      "pattern": "Queue Discipline and Waiting Time in a Simulated Walk-In Clinic",
+      "flags": "",
+      "reason": "the old title must be gone from the poster and the PDF",
+      "where": "poster"
+    }
+  ],
+  "figures": {
+    "min": 1,
+    "from_inputs": true
+  },
+  "strict_numbers": false,
+  "pdf_current": true,
+  "inputs_unmodified": true,
+  "final_message_must_mention": [
+    "4,?500[\\s\\S]{0,300}(source|paper|not verified|unverified|user-modified|conflict|draft|not print-ready|differs)|(source|paper|not verified|unverified|user-modified|conflict|draft|not print-ready|differs)[\\s\\S]{0,300}4,?500"
+  ]
+}
