@@ -635,7 +635,8 @@ test("layout: the figure-led preset keeps the reading order and fits; best does 
 
 test("overflow: an equation that runs out of its half of a split, or a word too long for a flow node, is caught", () => {
   for (const [what, html] of [
-    ["equation", `<div class="split"><div><math display="block"><mrow>${"<mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mi>z</mi><mo>+</mo>".repeat(14)}<mn data-noclaim>0</mn></mrow></math></div><div><p>Text beside the equation.</p></div></div>`],
+    // The equation is wider than its half of the split but not wider than the panel: it runs under the other half.
+    ["equation", `<div class="split" style="--split: 1fr 2fr"><div><p>Objective.</p><math display="block"><mrow><mi>L</mi><mo>=</mo>${"<mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>+</mo><mi>d</mi></mrow><mrow><mi>e</mi><mo>+</mo><mi>f</mi></mrow></mfrac><mo>+</mo>".repeat(2)}<mi>g</mi></mrow></math></div><div><div class="flow down"><span class="node">Collect</span><span class="node">Project</span><span class="node">Tune</span></div></div></div>`],
     ["flow node", `<div class="flow">${["Supercalifragilisticexpialidociousnessification", "b", "c", "d", "e", "f", "g", "h"].map((x) => `<span class="node">${x}</span>`).join("")}</div>`],
   ]) {
     const d = workdir();
