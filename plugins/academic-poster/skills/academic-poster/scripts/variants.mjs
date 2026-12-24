@@ -33,7 +33,7 @@ if (args.positional[0] === "pick") {
   const backup = join(dirname(poster), `${stem}.before-${letter}.html`);
   copyFileSync(poster, unlinked(backup));
   // The look's file points its images one folder up; the poster sits there, so the pointer goes.
-  writeFileSync(poster, readFileSync(src, "utf8").replace(/\s*<base\b[^>]*\bdata-variant-base\b[^>]*>/gi, ""));
+  writeFileSync(unlinked(poster), readFileSync(src, "utf8").replace(/\s*<base\b[^>]*\bdata-variant-base\b[^>]*>/gi, ""));
   console.log(`Look ${letter} applied to ${basename(poster)} (the previous file is ${basename(backup)}).`);
   console.log(`Next: node render.mjs ${basename(poster)} --layout keep, then health.mjs.`);
   process.exit(0);

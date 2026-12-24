@@ -363,7 +363,7 @@ if (!dryRun && facts) {
   if (asDraft) {
     if (newHtml !== null) { const w = join(workDir, `${stem}-draft.html`); writeFileSync(w, newHtml); place(w, join(dirname(htmlPath), `${stem}-draft.html`), "html"); draftHtml = outputs.html.path; }
   } else {
-    if (newHtml !== null) { writeFileSync(htmlPath, newHtml); wrote = true; }
+    if (newHtml !== null) { writeFileSync(unlinked(htmlPath), newHtml); wrote = true; }
     // The run passed: drafts left by earlier failed runs are stale. Remove the ones this plugin wrote.
     for (const o of Object.values(previousDraft?.outputs || {})) {
       const f = o?.path && resolve(dirname(draftReportPath), o.path);

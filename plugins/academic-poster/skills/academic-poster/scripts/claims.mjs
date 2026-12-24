@@ -9,7 +9,7 @@
 // Exit: 0 pass · 1 a check failed · 2 usage error · 3 nothing failed but something could not be verified.
 import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { parseArgs } from "./lib.mjs";
+import { parseArgs, unlinked } from "./lib.mjs";
 
 const USAGE = "usage: node claims.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--accept-edits] [--json]";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources"]);
@@ -320,7 +320,7 @@ if (accepted.length) {
     const esc = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     out = out.replace(new RegExp(`<[^<>]*\\bdata-claim="${esc}"[^<>]*>`, "g"), (tag) => tag.replace(/\s+data-edited="true"/, "").replace(/\s+data-original="[^"]*"/, ""));
   }
-  if (out !== html) writeFileSync(posterPath, out);
+  if (out !== html) writeFileSync(unlinked(posterPath), out);
 }
 const fails = items.filter((i) => i.state === "FAIL");
 const evidenceFails = fails.filter((i) => i.code !== "QUALIFIER_DROPPED");
