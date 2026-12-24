@@ -1,5 +1,34 @@
 # Current state of the plugin
 
+## Since this audit
+
+Added 2026-12-23, at `72d4c86` (`main` plus 28 commits). The audit below describes `88aa110` and is left as
+written; line numbers, counts and "RUN" results are for that commit. What has changed since:
+
+| Finding below | Now | Commit |
+| --- | --- | --- |
+| Known problem: the default layout drifts on every run | Fixed and tested: a laid-out poster that still fits is left exactly as it is unless a layout better by 1% of the page is found | `0214e94` |
+| Named presets move panels without saying | Fixed and tested: every preset keeps the panel order; `--allow-reorder` lets one move panels and the report says `reordered: true` | `0214e94` |
+| Known problem: untraced numbers are missed in Chinese text | Fixed and tested, with full-width digits | `72d4c86` |
+| Known problem: `1.68` passes against a quote that says `∼ 1.68` | Fixed and tested: `∼` means "about" | `72d4c86` |
+| Vector figures got resolution advice (workflow review); no check on a figure drawn out of shape (parity row 7) | Fixed and tested: vector figures are exempt; a figure drawn out of shape fails `images` | `0214e94` |
+| Promise 18: a figure replaced after export was not detected | Fixed and tested | `b61ea46` |
+| An unfilled template could read PRINT_READY (found by the workflow review) | Fixed and tested: hard check `placeholders`. Required checks are now 19, not 18 | `5897b6d` |
+| No anonymity instruction or check (workflow review) | `health.mjs --anonymous` added and tested; it searches text only and does not read pictures | `cdf5d7b` |
+| No table extraction | `tables.mjs` added (the tenth script), writing `table-N.md` and `tables.json`; tested | `72d4c86` |
+| Not examined in this audit: where Playwright and the QR modules are loaded from | Playwright, `jsqr` and `pngjs` are loaded from the plugin folder, `NODE_PATH` and the working folder only; tested | `72d4c86` |
+| Section 9, stale documents | `README.md`, `SECURITY.md`, `PRIVACY.md`, `SKILL.md` and the references were brought up to date after `72d4c86`; a `CHANGELOG.md` was added. Promises 9 (`.bak`) and 10 (dry run) are now stated in `SECURITY.md` as the code does them; the code for them did not change |
+
+Counts now: 124 tests (105 at `88aa110`); `SKILL.md` 335 lines (241); ten scripts (nine). `plugin.json` still
+says `1.0.3`. Validator: no findings with agy 1.6.3. Release state is unchanged: development and submission
+stage; submission and review outcome unknown, to be confirmed by the author.
+
+Still open: multi-hole reporting in the whitespace check; one-page PDF figures in a workspace folder; an
+evidence sheet; a CJK font in CI and a rendered Chinese test; the in-page Check dialog and `claims.mjs`
+disagreeing; and the other "Partly" and "code only" rows of section 7, which were not re-audited.
+
+## The audit as written
+
 Audit date: 2026-12-23. Audited tree: branch `feature/v1.1-evidence-layout` at commit `88aa110`
 (= `main` at `168afaa` plus 19 commits). **Line numbers below are for `88aa110`.** While the audit ran, two
 more commits landed on the branch: `b61ea46` (a stale-picture check in `render.mjs` and `health.mjs`, with one

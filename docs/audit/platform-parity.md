@@ -1,5 +1,35 @@
 # Parity with the sibling plugin
 
+## Since this audit
+
+Added 2026-12-23, at `72d4c86`. The audit below describes `88aa110` and is left as written; its line numbers
+and "RUN" results are for that commit. What the branch has done since, by row of the verdict table:
+
+| # | Feature | Verdict then | Now | Commit |
+| --- | --- | --- | --- | --- |
+| 1 | Layout stability | PORT | **Done and tested.** A laid-out poster that still fits is left exactly as it is unless a layout better by 1% of the page is found (`keptAsItWas` in the report). Test: "layout: rendering a laid-out poster again changes nothing, four times over" | `0214e94` |
+| 8, 9 | Order preservation, keep-order option | ADAPT | **Done and tested.** Every preset keeps the panel order, not only `best`; `--allow-reorder` lets a preset move panels and the report then has `reordered: true`. Test: "layout: named presets keep the panel order too, and say when they were allowed to move panels" | `0214e94` |
+| 4, 12 | Table extraction, evidence traceability | PORT, ADAPT | **Done and tested.** `tables.mjs` was written here (not copied); it writes `table-N.md` pipe tables and `tables.json`, refuses tables it cannot structure, and a claim can cite a row with `cell` meaning the column | `72d4c86` |
+| 10 | Claim checking | PORT | **Done and tested.** `∼` means "about"; names with a slash and seed, fold and layer labels are not findings | `72d4c86` |
+| 15 | CJK support | ADAPT | **Partly done.** The hole in the hard gate is closed: a number beside Chinese text, or in full-width digits, is a number. Still open: no test renders with a CJK font, and CI has none installed | `72d4c86` |
+| 7 | Figure aspect ratio | ADAPT | **Partly done.** A figure drawn out of shape fails `images`; vector figures get no resolution advice. No advice by figure area was added | `0214e94` |
+| 13 | PDF export | NOT APPLICABLE | Stale-export hole closed: a picture replaced after export makes the PDF stale | `b61ea46` |
+
+Also added since, outside the fifteen rows: a hard `placeholders` check for template text left on a poster
+(`5897b6d`); an asked-for `anonymity` check, `health.mjs --anonymous` (`cdf5d7b`); Playwright, `jsqr` and
+`pngjs` are never loaded from the poster's own folder (`72d4c86`). The suite has 124 tests at `72d4c86`
+(105 at `88aa110`).
+
+Still open from this audit:
+
+- Row 2: more than one blank rectangle per panel, with a page total and a position (multi-hole reporting).
+- Section 4: a one-page PDF figure found in a workspace folder is still copied as it is, not drawn as SVG and PNG.
+- An evidence sheet (a readable list of every claim with its source) has not been written.
+- Row 15: a CJK font in CI and a test that renders Chinese text.
+- The in-page Check dialog and `claims.mjs` still use different rules.
+
+## The audit as written
+
 Audit date: 2026-12-23. This plugin: branch `feature/v1.1-evidence-layout` at `88aa110` (line numbers are for that
 commit; two later commits on the branch, `b61ea46` and `923e3bc`, do not touch the features compared here). The sibling plugin was
 read from a fresh read-only clone of the sibling repository; nothing was written to it, and no code from it

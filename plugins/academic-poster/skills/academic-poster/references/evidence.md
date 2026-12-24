@@ -8,7 +8,11 @@ UNTRACED_NUMBER, also when it happens to equal some claim's value: "16 seeds" is
 16 pages. When a claimed number appears a second time, wrap it again with the same id. Not counted:
 - panel numbers, and labels such as "Fig. 3", "Table 2", "Tables 2–5", "Figs. 3 and 4", "§5.6" or "arXiv:2603.12612";
 - names with digits: ResNet-50, T5-11B, L2, 3D, hit@50;
+- names with a slash (ViT-B/16) and run labels ("seed 3", "fold 5", "layer 12");
 - years, subscripts, affiliation marks in the masthead, and maths in `<math>`.
+
+Two values joined by a slash ("0.60/0.64") are still two numbers. A number beside Chinese, Japanese or
+Korean text, or written in full-width digits (９５％), is a number like any other.
 
 For anything else that is not a finding (a model called "Gemma 4", "Fix 1", an RTX 4090, a licence version),
 wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-finding.
@@ -83,7 +87,8 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 - Both ends of a range are checked: `7–27` needs 7 and 27 in the quote.
 - **Exact match.** Every number in `value` must be in the quote as written: same digits, same sign, same
   exponent (`10⁻³`, `10^-3` and `1e-3` each match only themselves), the same comparison sign (`<`, `>`, `≤`,
-  `≥`, `≈`) and the same `%` or unit word right after it (`5 mg` is not `5 g`; `95%` is not `95`). The poster
+  `≥`, `≈`; a `∼` or `≃` before a number in the source means "about", so record and show it as `≈`) and the
+  same `%` or unit word right after it (`5 mg` is not `5 g`; `95%` is not `95`). The poster
   must then show `value` itself, character for character.
 - **Rounding only when declared.** To show `0.95` for a quoted `0.9512`, add `"rounded": true` to `source`.
   Without it the check fails. Rounding never changes a sign, and any other change is Derived.
@@ -101,6 +106,15 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
   whole row. `cell` is then the column, counted from 1 in the file's own row between its pipes; an empty
   cell and a `-` each count. So `"quote": "| Ours | 0.81 | 0.92 |", "cell": 3` pins 0.92, and `"cell": 2`
   with the value 0.92 fails as WRONG_CELL.
+
+## Checking a poster someone else made
+
+There is no `claims.json`. Build it from the poster: for each number, find the sentence or table row in the
+supplied sources that states that quantity, for that condition. Matching digits are not enough: "0.91" as an
+F1 score is not traced by a "0.91" that is a learning rate. A number you cannot place is reported as
+untraced; do not mark it `data-noclaim` and do not look for a looser quote. Numbers inside chart images are
+not checked by any script: compare each chart with its claims by eye and say that you did. No report lists
+`data-noclaim` spans, so list every one you added, with the reason, yourself.
 
 ## Statuses
 
@@ -142,3 +156,5 @@ Then run `claims.mjs` again.
 - Invent a number, a result, a figure, an error bar or a significance mark.
 - Fill a box with plausible results the work does not have. Leave it out and say so.
 - Invent affiliations, venues, acceptance or funding.
+- Settle a contradiction by picking the nicer number, by editing a source file, or by marking a result
+  `data-noclaim`. Ask once; with no answer, leave the item out and call the poster a draft.

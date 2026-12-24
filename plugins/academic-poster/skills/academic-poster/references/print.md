@@ -4,15 +4,28 @@
 
 | Name | Size |
 |---|---|
+| `A2-portrait` / `A2-landscape` | 420 × 594 mm / 594 × 420 mm |
 | `A1-portrait` / `A1-landscape` | 594 × 841 mm / 841 × 594 mm |
 | `A0-portrait` / `A0-landscape` | 841 × 1189 mm / 1189 × 841 mm |
 | Any other size | width × height with a unit: `48x36in`, `36x48in`, `72x48in`, `140x90cm`, `1000x700mm` |
 
-- Set it on `<body data-board="…">`. `render.mjs --size` overrides it for one render.
+- Set it on `<body data-board="…">`. `render.mjs --size` changes it and saves the new board in the poster.
 - **Exact size.** The PDF comes out at exactly the board's size: inch boards to Chromium's 0.01 in grid,
   metric boards within 0.2 mm. The check fails otherwise.
 - **Type** scales with the square root of the board's area relative to A1.
-- **Check the venue.** Ask the person to check the call for posters: a wrong size wastes a print.
+- **Check the venue.** Ask the person to check the call for posters: a wrong size wastes a print. Never
+  take a size from a venue's name: ask for width, height and unit.
+
+### A new board for an existing poster
+
+Copy `poster.html` first if the old size is still wanted (`cp poster.html poster-A1.html`).
+
+- **Same shape, new size** (A1 to A0): `render.mjs poster.html --size A0-portrait`, then verify. Read the
+  `resolution` advice: every figure is now printed larger.
+- **New shape** (portrait to landscape, or the reverse): try it first with
+  `--size <board> --preset best --dry-run --preview trial.png` and open the picture; only then render. If
+  `whitespace` names a figure whose shape no longer suits its box, regrid. A change of shape can pass every
+  gate and still look wrong: do not deliver on the strength of PRINT_READY alone.
 
 ## Bleed
 
@@ -42,6 +55,10 @@
 
   Tell the person. If Chrome, Chromium or Edge is installed, suggest `npm i -D playwright-core`; otherwise
   `npm i -D playwright && npx playwright install chromium`.
+- **Where modules are loaded from.** Playwright, and `jsqr` and `pngjs` for QR decoding, are looked for in
+  the plugin's folder, on `NODE_PATH` and in the folder the script is run from. A `node_modules` folder
+  inside the poster's own folder is never loaded, so run the scripts from your work folder, not from inside
+  material someone sent.
 
 ## Fonts
 
@@ -56,8 +73,12 @@
 ## Images
 
 - A figure should have about 150 pixels per inch at its printed width.
-- The render reports each image's effective resolution and flags any under 150 ppi as advice.
-- Use vector (SVG, PDF converted to SVG) where the source has it.
+- The render reports each pixel image's effective resolution and flags any under 150 ppi as advice. A crop
+  from a PDF can be made again sharper: `figures.mjs paper.pdf --redo <figure> --dpi 1200 --out fig`.
+- Use vector (SVG, PDF converted to SVG) where the source has it. A vector figure has no pixels to run short
+  of and gets no resolution advice.
+- A figure keeps its own proportions. One stretched, squashed or cropped by a width, height or `object-fit`
+  set on it fails the `images` check.
 
 ## Files
 
@@ -69,11 +90,16 @@
   `<name>-draft.html`. Look at the draft preview, repair `<name>.html`, and render again; a run that passes
   removes the drafts.
 - With `--out <folder>`, tell `health.mjs` where the report is: `--report <folder>/<name>-report.json`.
-- A file with one of those names that it did not write itself is kept as `<name>.pdf.bak` first.
-- `--dry-run` checks only: no file is changed or written.
+- A PDF, preview, portable file or `-draft.html` with one of those names that it did not write itself is
+  kept as `<name>.pdf.bak` (and so on) first. The report file and `poster.html` itself are rewritten without
+  a backup: copy the poster before a change you may want to undo.
+- `--dry-run` checks only: no file is changed or written. With `--preview <file.png>` it writes that one
+  picture; it refuses to overwrite an existing file unless the name contains `dry`, `preview`, `trial`,
+  `scratch` or `tmp`.
 - `--portable` also writes `<name>-portable.html`, one file with its images embedded, for sending or
   archiving. The checked poster is still `poster.html` beside its `fig/` folder.
 - A poster may contain one script only: the template's own. A file with other scripts, event handlers,
   frames or forms is not rendered (`active-content` fails). Never add a script to a poster.
 - `health.mjs` gives PRINT_READY only for the PDF that `render.mjs` exported, and only while neither that PDF
-  nor the poster has changed since. After any edit: render again, then check again.
+  nor the poster nor any picture on it has changed since. After any edit or figure swap: render again, then
+  check again.

@@ -20,7 +20,7 @@ This page covers how the plugin runs and what it can touch. What happens to your
 | **Accounts and data collection** | No additional account, API key, OAuth client, developer-operated backend or telemetry. Antigravity and its model provider process session inputs under their own terms. |
 | **Dependencies** | Node.js; Playwright, driving its own Chromium or a Chrome, Chromium or Edge already installed; Poppler. No additional API keys, accounts or developer-operated services. |
 | **Rendering** | Playwright drives Chromium in the execution environment with its sandbox on and web requests blocked. Without a working browser, or when the sandbox cannot start, nothing is rendered, the poster HTML is kept and the result is `NOT_VERIFIED`. The limits are in [browser controls](#browser-controls). |
-| **Existing files** | Outputs are built in a temporary folder and moved into place only when the run and its checks pass. A failed version is saved under separate `-draft` names. A file the plugin did not write is backed up before it is replaced. See [file preservation](#file-preservation). |
+| **Existing files** | Outputs are built in a temporary folder and moved into place only when the run and its checks pass. A failed version is saved under separate `-draft` names. A PDF, preview or single-file poster that the plugin did not write is backed up before it is replaced; the limits of that backup are in [file preservation](#file-preservation). |
 | **Software licence** | [MIT](LICENSE), also [included in the plugin](plugins/academic-poster/LICENSE). Research content and third-party assets have separate terms. |
 | **Evidence** | [Validation and test coverage](#validation-and-test-coverage) · [Reproduce the checks](#reproduce-the-checks) |
 
@@ -35,8 +35,9 @@ Before processing confidential work, confirm that you may share it with your age
 rendering does not make the entire session offline. See [Privacy](PRIVACY.md).
 
 Before publishing, inspect the output folder. The editable HTML, previews, reports and galleries can contain
-unpublished findings. `claims.json` can include verbatim source excerpts, and `figures.json` can identify source
-files. Share only the intended deliverables. Generated files remain in the workspace until removed.
+unpublished findings. `claims.json` can include verbatim source excerpts, the `tables/` folder written by
+`tables.mjs` holds the paper's tables as text, and `figures.json` can identify source files. Share only the
+intended deliverables. Generated files remain in the workspace until removed.
 
 Optional preferences are written by `settings.mjs save` and deleted by `settings.mjs forget`. The default file
 is `~/.config/academic-poster/style.json` on macOS and Linux or `%APPDATA%\academic-poster\style.json` on
@@ -45,9 +46,17 @@ and evidence files intact.
 
 ## Execution and dependencies
 
-The [helper scripts](plugins/academic-poster/skills/academic-poster/scripts/) use Node.js 18 or later and only
-its built-in modules. They do not install software. The agent may suggest installing a missing dependency.
-Review any installation separately.
+The [helper scripts](plugins/academic-poster/skills/academic-poster/scripts/) use Node.js 18 or later and its
+built-in modules. Three packages the user installs are loaded when present: Playwright (or `playwright-core`)
+for rendering, and `jsqr` and `pngjs` for the optional QR check. The scripts do not install software. The
+agent may suggest installing a missing dependency. Review any installation separately.
+
+**Where those packages are loaded from.** Only from the plugin's own folder, the folders on `NODE_PATH` and
+the folder the script is run from. A `node_modules` folder inside the poster's own folder is never loaded,
+so a poster folder received from someone else cannot supply code that runs outside the browser. An automated
+test plants such a folder and confirms that it is not loaded ("modules: a node_modules folder inside the
+poster's own folder is never loaded"). The folder the script is run from is trusted: run the scripts from
+your own work folder.
 
 | Capability | Local requirement | If unavailable |
 | --- | --- | --- |
@@ -63,12 +72,13 @@ External programs are started with argument lists, never through a shell.
 
 | Script | Reads | Writes and side effects |
 | --- | --- | --- |
-| `render.mjs` | Poster HTML and referenced images | Builds the PDF and preview in a temporary folder and moves them beside the poster (or under `--out`) only when its checks pass, then updates the poster's layout and writes the report. `--dry-run` changes nothing. `--portable` also writes `<name>-portable.html` with the images inside. Uses hidden temporary HTML copies beside the poster while it measures. |
+| `render.mjs` | Poster HTML and referenced images | Builds the PDF and preview in a temporary folder and moves them beside the poster (or under `--out`) only when its checks pass, then updates the poster's layout and writes the report. With `--size`, `--preset`, `--style` or `--palette` the change is saved in the poster. `--dry-run` changes no existing file and writes no PDF or report; with `--preview <file.png>` it writes that one picture. `--portable` also writes `<name>-portable.html` with the images inside. Uses hidden temporary HTML copies beside the poster while it measures, dry runs included. |
 | `claims.mjs` | Poster, claim records and referenced sources inside the sources folder | Prints a report. With `--accept-edits`, removes the hand-edit mark from numbers whose record now agrees with the source. |
-| `figures.mjs` | PDF, LaTeX folder or image files. Folder scans skip symbolic links and hidden files. | Extraction writes images and `figures.json` to the output directory. |
-| `health.mjs` | Poster, evidence and figure records, the last render report (beside the poster, or named with `--report`) and the exported PDF | Prints a report. Writes nothing. |
-| `drafts.mjs` | Draft posters | Updates draft layouts and previews through the renderer. Creates a gallery. |
-| `variants.mjs` | Poster and `variants.json`, its own list of files | Regenerates looks and the gallery, removing only files on that list. Stops if a file it needs to write exists and is not its own. Selecting a look with `pick` replaces the poster and saves the previous version as `<name>.before-<letter>.html`. |
+| `figures.mjs` | PDF, LaTeX folder or image files. Folder scans skip symbolic links and hidden files. | Extraction writes images and `figures.json` to the output directory; reruns add to `figures.json`. `--redo` writes one crop again over the earlier file, at another resolution, and updates its record. |
+| `tables.mjs` | A PDF, through Poppler | Writes `table-N.md` for each table it can tell into columns, and `tables.json`, to the output directory. These files hold the paper's own text. A table it cannot structure gets no file and is listed with the reason. |
+| `health.mjs` | Poster, evidence and figure records, the last render report (beside the poster, or named with `--report`) and the exported PDF. With `--anonymous @file`, that list of terms. | Prints a report and keeps no file. It runs `render.mjs --dry-run`, which uses a hidden temporary copy beside the poster while it measures and removes it. |
+| `drafts.mjs` | Draft posters | Updates draft layouts and previews through the renderer. Creates a gallery, replacing an earlier `index.html` and its picture at the output path without a backup. |
+| `variants.mjs` | Poster and `variants.json`, its own list of files | Regenerates looks and the gallery, removing only files on that list. Stops if a file it needs to write exists and is not its own. Selecting a look with `pick` replaces the poster and saves the previous version as `<name>.before-<letter>.html`, replacing an earlier file of that name. |
 | `style.mjs` | Reference PDF or image | Uses temporary files and prints a style suggestion. |
 | `settings.mjs` | Saved preferences | Saves or removes the settings file on request. |
 
@@ -82,10 +92,19 @@ External programs are started with argument lists, never through a shell.
   they were, and saves the failed version as `<name>-draft.pdf`, `<name>-draft-preview.png`,
   `<name>-draft-report.json` and, if the layout changed, `<name>-draft.html`. A later run that passes removes
   those drafts. The gallery scripts render working drafts with `--draft`, which keeps the usual names.
-- **The plugin replaces only its own outputs silently.** The render report records the SHA-256 of each file it
-  wrote. A file at the output path that does not match that record is copied to `<name>.bak` (then `.bak-2`,
-  and so on) before it is replaced, and the report lists the backups.
-- **`--dry-run` writes and deletes nothing.**
+- **Backups cover four outputs of `render.mjs`, and no others.** The render report records the SHA-256 of the
+  PDF, the preview, the single-file poster (`--portable`) and the `-draft.html` it wrote. A file at one of
+  those paths that does not match that record is copied to `<name>.bak` (then `.bak-2`, and so on) before it
+  is replaced, and the report lists the backups. An automated test covers the PDF. Not covered: the report
+  file (`<name>-report.json`) is rewritten without a check; `poster.html` itself is updated in place when a
+  render passes; `drafts.mjs` replaces its gallery; `variants.mjs pick` replaces an earlier
+  `<name>.before-<letter>.html`; `figures.mjs --redo` replaces the crop it remakes. Copy a poster before a
+  change you may want to undo.
+- **`--dry-run` changes and deletes no existing output.** It writes no PDF and no report. Two things it does
+  write: a hidden temporary copy of the poster while it measures, removed when it ends; and, only when asked
+  with `--preview <file.png>`, that one picture. It refuses to overwrite an existing file with that picture
+  unless the file's name contains `dry`, `preview`, `trial`, `scratch` or `tmp`. Automated tests cover both
+  the plain dry run and the preview.
 - **Reports hold paths relative to the poster**, so an output folder can be shared without machine paths.
 
 Keep original research files separate from generated outputs all the same. An interrupted run may leave
@@ -139,7 +158,8 @@ and file-access restrictions. If the required browser controls are unavailable, 
 coverage (which checks ran) from quality score (how the measured output scored). A failed check counts as
 executed. Neither metric measures scientific truth.
 
-Coverage counts the 18 required checks only. Optional checks are reported beside it and never counted: today
+Coverage counts the 19 required checks only (18 up to version 1.0.3; the development branch adds a check
+for template text left on the poster). Optional checks are reported beside it and never counted: today
 that is QR decoding, which needs an optional decoder. "Coverage 100%" therefore does not mean a QR code was
 read. The report's summary gives each measure on its own line: required checks, numeric evidence, figure
 provenance, PDF dimensions, QR decoding and the browser sandbox.
@@ -149,7 +169,9 @@ provenance, PDF dimensions, QR decoding and the browser sandbox.
 | **Evidence** | Compares tracked values and supporting quotations with source text, checks a specified table cell when supplied, and recomputes derived values. Matching is exact on digits, sign, exponent, percent sign, comparison sign and a unit word that follows: `0.9501` does not match `0.95`, `−5.2` does not match `5.2`, `10/30` does not match `0/30`, `n = 300` does not match `n = 30`. Rounding is accepted only when the record declares it. Items a script cannot judge are listed under `humanReview`. | Confirm units, signs, denominators, comparisons and interpretation. A matching quotation shows where a number came from, not that the sentence built on it is right. |
 | **Numeric coverage** | Flags recognised untracked findings. [Evidence rules](plugins/academic-poster/skills/academic-poster/references/evidence.md) exclude marked non-findings and some labels, names and years. | Review exclusions and numbers embedded in figures. |
 | **Qualifiers** | Looks for recorded qualifiers near their claims. | Check that all relevant conditions and uncertainty were recorded. |
-| **Figures** | Compares listed images with recorded SHA-256 digests. PDF crops also carry page and crop coordinates. | Review the crop, labels, provenance, permissions and underlying data. A digest only establishes consistency with a recorded file. |
+| **Figures** | Compares listed images with recorded SHA-256 digests. PDF crops also carry page and crop coordinates. A figure drawn out of its own proportions fails. A picture replaced after the PDF was exported makes that PDF stale. | Review the crop, labels, provenance, permissions and underlying data. A digest only establishes consistency with a recorded file. No script reads what a picture shows or the numbers drawn inside it. |
+| **Tables** | `tables.mjs` writes a PDF's tables as rows of cells, and a claim can name the column its value must be in. Tables it cannot structure are refused, not guessed. | Compare each table file with its page before citing it, and read its warnings. |
+| **Anonymity (only when asked for)** | `health.mjs --anonymous` searches the poster's text, link targets, picture names and alternative text, and the exported PDF's text and document properties, for the terms the user gives, and for e-mail addresses, account addresses, QR codes and an author line. A hit fails the verdict. | It searches text only and does not read pictures: look at every figure for names, logos and watermarks. It finds only the terms it is given. It does not look at `claims.json`, `tables/`, `figures.json` or the reports, which can quote the source. It does not know a venue's rules. |
 | **Layout and printing** | Measures overflow, overlap and squeezed figures in the browser. Reads back the page size of the exported PDF and confirms by SHA-256 that it is the file the render reported and that the poster has not changed since. The report gives the stages `HTML_VALIDATED`, `PDF_EXPORTED` and `PDF_VERIFIED`. | Inspect readability, missing content, venue rules, bleed and printer requirements. |
 
 Claim states are Verified, Derived, Unverified, Conflicting and User-modified. Re-run the checks after editing.
@@ -169,11 +191,12 @@ in every Antigravity client.
 
 | Check | Evidence and scope |
 | --- | --- |
-| **Plugin validation** | The maintainer reports no findings with `agy plugin validate --strict` using agy 1.5.31 and 1.6.1. Re-run against each release candidate. |
+| **Plugin validation** | The maintainer reports no findings with `agy plugin validate --strict` using agy 1.5.31 and 1.6.1 for the versions up to 1.0.3, and with agy 1.6.3 for the development branch at `72d4c86`. Re-run against each release candidate. The validator checks the package; it does not run the skill. |
 | **Automated regression, 1.0.0** | Ubuntu CI [run 50407577364](https://github.com/dekunsun/academic-poster-antigravity/actions/runs/50407577364) at `7ee2a6c`, version 1.0.0, recorded 45 passed, 0 failed, 0 skipped with Node.js 22, Chromium and Poppler. |
 | **Automated regression, 1.0.1** | Ubuntu CI [run 50416508530](https://github.com/dekunsun/academic-poster-antigravity/actions/runs/50416508530) at `5f9fe37`, version 1.0.1, recorded 84 passed, 0 failed, 0 skipped with Node.js 22, Chromium and Poppler, as a normal user with Chromium's sandbox on and the runner's system-wide namespace restriction left in place. See the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) for later commits. The added tests cover: a 21-case table of near-miss numbers; source files outside the sources folder, through a sibling folder and through a symbolic link; a failed or dry run leaving existing files untouched, a failed check never replacing the version that passed, a refused sandbox rendering nothing, a report in another folder (`--report`), optional checks kept out of coverage, and the backup of a file the plugin did not write; refusal of active content, the injected-script test and the local-server request test; the exported-PDF stages; the single-file poster opened alone in an empty folder, edited, saved and reopened; and an install from the plugin folder alone. |
 | **Automated regression, 1.0.2** | Version 1.0.2 has 86 tests. The two added tests cover the in-page Check dialog, which now shows text as written and never parses it as HTML, and the looks gallery, which no longer shows a look with a panel left part empty when fuller looks exist. See the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) for the result at each commit. |
 | **1.0.3** | 88 tests. Added: a browser already installed on the machine is driven through Playwright when Playwright's own Chromium is absent; the sandbox state is read back from the running browser. Also the wording of examples in the evidence rules. |
+| **1.1.0 (unreleased, in development)** | Branch `feature/v1.1-evidence-layout`; the manifest on that branch still says 1.0.3 until the author decides the version. 124 tests at `72d4c86`: 124 passed, 0 failed in the maintainer's development container, run as an unprivileged user with Chromium's sandbox on, Node.js 22, Chromium and Poppler. This is not a CI record; see the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) once the branch is pushed. The added tests cover: untagged numbers, ranges, PDF sources, numbers beside Chinese text and in full-width digits; figure extraction, `--redo` and lettering; table extraction and citing a table column; layout that keeps the panel order and leaves a fitting page as it is; `--layout rows` and the dry-run preview; bare panels; a figure drawn out of shape; a picture replaced after export; template text left on the poster; the anonymity check; long `--json` reports; and module loading. [CHANGELOG.md](CHANGELOG.md) lists the changes. |
 | **Mutation checks** | For the main controls (untraced numbers, the source-folder boundary, displayed-value matching, request blocking, the Content Security Policy), the maintainer removed the control and confirmed that the matching test then fails. |
 | **Clean install** | A test copies only the plugin folder to an empty location, builds a poster there from material with no paper, and confirms that no output contains a path from the development machine. |
 | **Worked example** | [examples/bioevidencebench](examples/bioevidencebench/) holds a poster with its sources, evidence records, PDF and reports. A test re-checks it on every run. |

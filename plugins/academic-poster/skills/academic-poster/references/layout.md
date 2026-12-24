@@ -77,6 +77,14 @@ One range for every board: **400–600 words per square metre**. `render.mjs` gi
 - The count is of the panels: their text, tables, diagram labels and bar labels. The masthead, the footer, figure captions and maths are not counted.
 - These are advice, not gates: an abstract-only poster may have far fewer words.
 
+**Cutting text.** Cut in this order: repeated statements; method detail a reader can ask about; background;
+secondary results. Do not cut the key finding, a qualifier, the conditions of a number (dataset, baseline,
+n), a limitation or a negative result: shorten those, never drop them. Turn a paragraph into a diagram or a
+short list before deleting it. After cutting, run `claims.mjs`: a dropped qualifier fails; a sentence whose
+scope got wider does not, so re-read each sentence that kept a number. Say what you removed, one line per
+panel. If the poster is already at 400–600 words per square metre and the person still finds it dense, the
+problem is usually structure, not word count: offer a larger figure or fewer panels.
+
 ## Titles
 
 - Mix one-word panel titles ("Motivation", "Method") with short claims ("Better OCR was not enough").

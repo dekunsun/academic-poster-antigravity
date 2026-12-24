@@ -16,12 +16,28 @@ Every check ends in one of four states:
 | `evidence` | `claims.mjs` | A Verified quote is not in its source (in order, for `...` quotes), or does not contain the value, or the value is not in its `cell`; a Derived formula does not reproduce its value; a displayed number differs from its record; any number in the poster's text has no claim; an id is unknown |
 | `qualifiers` | `claims.mjs` | A claim's qualifier is not beside its number (same sentence, item, card or row; or the sentence framing the table or cards; or the panel's lead) |
 | `overflow` | `render.mjs` | Text is clipped, overflows its panel, blocks in a panel overlap, or the grid overflows the page |
-| `images` | `render.mjs` | An image fails to load |
+| `images` | `render.mjs` | An image fails to load, or a figure is drawn out of shape (stretched, squashed, or cropped by `object-fit`) |
 | `figure-size` | `render.mjs` | A figure is drawn under 3% of the page height (advice under 8%, or when the figure's own lettering would print under about 12 pt: `figures.mjs` records the size of the small lettering in each PDF crop, and both `render.mjs` and `health.mjs` use it) |
 | `figure-provenance` | `figures.mjs --check` | An image's SHA-256 differs from `figures.json`, or a paper-derived image is not listed |
-| `print-size` | `render.mjs`, `health.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance. In `health.mjs` it passes only for the PDF that `render.mjs` exported, matched by SHA-256, while the poster is unchanged since; otherwise `NOT_VERIFIED` |
+| `print-size` | `render.mjs`, `health.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance. In `health.mjs` it passes only for the PDF that `render.mjs` exported, matched by SHA-256, while the poster and every picture on it are unchanged since; otherwise `NOT_VERIFIED` |
 | `active-content` | `render.mjs` | The poster holds a script other than the plugin's own, an inline event handler, a `javascript:` link, a frame, an embedded object, a form, a page refresh or a web link in its head. Nothing is rendered |
 | `fonts` | `render.mjs` | A character on the poster has no font |
+| `placeholders` | `render.mjs` | Text of the template itself is still on the poster ("Author Name", "Replace with the problem.", "Step one."). Replace it or remove the element; where the content is not known, say so in words |
+
+### Asked for: `anonymity`
+
+`health.mjs poster.html --anonymous '<name>; <institution>; ...'` (or `--anonymous @terms.txt`, one term a
+line) adds one more check. It is not one of the required checks and does not count towards coverage, but a
+`FAIL` makes the verdict `NEEDS_REPAIR`.
+
+- **Searched:** the poster's text, its link targets, picture names and alternative text, and, when a PDF was
+  exported, that PDF's text and document properties.
+- **Fails on:** any term given; an e-mail address; an address that names an account (a code host, a model
+  hub, a researcher id); a QR code; an author line that does not say the submission is anonymous.
+- **Advice only:** an acknowledgement, a funding statement or grant number, a first-person self-citation.
+- **Not done:** pictures are not read. Names, logos and watermarks inside a figure have to be looked for by
+  eye. It finds only the terms it is given, and it does not look at `claims.json`, `figures.json` or the
+  reports, which can quote the source.
 
 ## Advice
 
@@ -31,9 +47,9 @@ Every check ends in one of four states:
 | `colours` | More than two main hue families besides neutrals |
 | `alignment` | Column bottoms in a band differ by more than 1% of the page height (text and figure panels alike) |
 | `whitespace` | More than 12% of the page is unused, or one panel has a bare patch: a blank rectangle of 2.5% of the page, or of over a third of its panel and 1.5% of the page (beside a small figure, inside a `.split`, under a short list). Also when the blank strips around a figure that does not fill its box reach 2% of the page. The advice names the panel |
-| `density` | More than 600 words per square metre (aim for 400–600) |
+| `density` | More than 600 words per square metre (aim for 400–600). Only the panels are counted |
 | `type` | Body text under 24 pt × √(board area ÷ A0 area) printed: 24 pt on A0, 17 pt on A1. Or any text under the note size, except maths, subscripts and superscripts |
-| `resolution` | An image under 150 ppi at print size |
+| `resolution` | A pixel image under 150 ppi at print size. Vector figures are exempt |
 | `key-finding` | The key finding is missing, or longer than 35 words |
 | `contrast` | Text under WCAG AA (4.5:1, or 3:1 for large text), in normal or simulated colour-blind vision |
 
@@ -44,7 +60,7 @@ Every check ends in one of four states:
 - **Quality score**, 0–100: a weighted share of checks that ran.
   - `PASS` scores 1, `ADVICE` 0.5, `FAIL` 0.
   - `NOT_VERIFIED` checks are left out of the score.
-- **Verification coverage**: required checks that ran ÷ all required checks (the 18 in the table below).
+- **Verification coverage**: required checks that ran ÷ all required checks (the 19 in the table below).
 - **Optional checks** are reported on their own line and never count towards coverage. Today there is one:
   QR decoding, which needs `jsqr` and `pngjs` installed in the folder the scripts are run from (or on `NODE_PATH`). "Coverage 100%" therefore does not say the
   QR code was read; the report's `summary` and `optional` fields say whether it was.
@@ -58,6 +74,7 @@ Every check ends in one of four states:
 | images, figure size, figure provenance | 4 + 4 + 4 |
 | print size | 6 |
 | fonts | 4 |
+| placeholders | 4 |
 | whitespace, alignment | 4 + 4 |
 | active content | 4 |
 | density | 4 |
@@ -108,14 +125,14 @@ print checks only; its verdict is never PRINT_READY, because it does not check t
   "stages": { "HTML_VALIDATED": true, "PDF_EXPORTED": false, "PDF_VERIFIED": false },
   "deliverable": null,
   "qualityScore": 94,
-  "coverage": 0.944,
-  "warning": "Coverage is 94%: the quality score covers only the checks that ran. This poster is not verified.",
+  "coverage": 0.947,
+  "warning": "Coverage is 95%: the quality score covers only the checks that ran. This poster is not verified.",
   "board": { "name": "A1-portrait", "mm": [594, 841], "bleedMm": 0 },
   "claims": { "verified": 33, "derived": 1, "unverified": 0, "conflicting": 0, "userModified": 0, "notVerified": 0 },
   "checks": [{ "id": "overflow", "state": "PASS", "detail": "…" }],
   "optional": { "qr": { "id": "qr", "state": "NOT_VERIFIED", "detail": "…" } },
   "summary": {
-    "requiredChecks": "17/18",
+    "requiredChecks": "18/19",
     "numericEvidence": "34/34",
     "figureProvenance": "PASS",
     "pdfDimensions": "not verified",
