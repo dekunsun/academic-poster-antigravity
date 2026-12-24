@@ -33,7 +33,7 @@ The plugin packages that workflow as one skill with local scripts:
 | Trace every number before layout | `claims.mjs` | `claims.json`: value, source file, location, exact quote, unit, conditions, qualifiers, status |
 | Take figures from the work itself | `figures.mjs` | Image crops and `figures.json`: source, page, crop box, SHA-256 |
 | Lay out and measure in a real browser | `render.mjs` | Editable `poster.html`, exact-size `poster.pdf`, preview, layout report |
-| Report what was and was not checked | `health.mjs` | Verdict `PRINT_READY`, `NEEDS_REPAIR` or `DRAFT`; quality score and coverage reported apart |
+| Report what was and was not checked | `health.mjs` | Verdict `PRINT_READY`, `PDF_UNVERIFIED` (the PDF's text could not be compared), `NEEDS_REPAIR` or `DRAFT`; quality score and coverage reported apart |
 
 It is skills-only: no MCP server, agent, hook, rule or sidecar; no network call; no telemetry; no bundled
 third-party code.

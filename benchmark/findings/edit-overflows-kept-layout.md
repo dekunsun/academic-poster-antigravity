@@ -59,3 +59,15 @@ figure moved (0 px), and no toolbar, handle or `contenteditable` attribute was l
 type is then grown until the first panel is full. A small reserve (for example, stop growing type one line short of
 full in each text panel) would let short edits through. On the other side, the toolbar could re-run the layout by
 itself when an edit makes a panel overflow, or at least say so; today the message appears only after Check.
+
+## What happened to it
+
+- The reserve was measured and rejected: one spare line in every text panel costs 6.0% of the type size on
+  average over 16 fixtures (`docs/audit/cross-environment.md`, "The four edit scenarios").
+- The editor now says at once when an edit no longer fits, names the panel and outlines it, and Print asks first
+  (`7b1ed19`, `3ee6183`).
+- A repair can be asked for: `render.mjs --layout keep --repair`, or the Repair button with Undo. It moves one row
+  boundary within stated limits and does nothing outside them (`48d561d`, `20649a0`). It mends all four cases of
+  the table above on every font set tried.
+- The four scenarios are unchanged and still fail in the main benchmark: `--layout keep` without `--repair` must
+  still refuse. The repair is measured by its own run, `benchmark/repair/`.

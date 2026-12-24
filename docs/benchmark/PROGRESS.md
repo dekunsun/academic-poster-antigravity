@@ -79,3 +79,18 @@ Branch `feature/v1.1-evidence-layout`, from `main` at `168afaa` (plugin version 
   of 638 on the reference fonts (sandbox on); container runs in `docs/audit/cross-environment.md`. False pass 0, false
   reject 0, planted defects kept from passing 67 of 67 and named by `health.mjs` 67 of 67 on both hosted runs. The
   hosted job is red on 8 of 20 shards, each for one of the four edit scenarios.
+- 2026-12-24, the author's second set of decisions (`DECISIONS.md`, 21): the repair as its own option, `PDF_UNVERIFIED`,
+  the review leftovers, a separate repair evaluation, design quality on real papers next.
+- 2026-12-24, `48d561d`: `render.mjs --layout keep --repair` and the editor's Repair button with Undo; `PDF_UNVERIFIED`;
+  `--anonymous` refuses punctuation-only terms and folds apostrophes and hyphens; the editor's toolbar and warning in
+  a wide window; table rows in the PDF text comparison. `9a6302b`: `benchmark/repair/` and the hosted job
+  `repair-eval`.
+- 2026-12-24, `20649a0`: two faults of this round found by its own measurements: the 8% figure limit was held on a
+  rounded number (8.02% measured once), and an overlap was divided by the zoom twice in a small editor window.
+- 2026-12-24, at `61a6cad`: hosted `offline-tests` 161 passed; container, unprivileged with the sandbox on, 161 passed.
+  Main benchmark, 638 scenarios: hosted runner fonts 634 pass, hosted reference fonts 634, container default
+  fonts with the sandbox on 634, container runner-like fonts with the sandbox off 634; the four failures
+  are the four edit scenarios everywhere. Repair evaluation: the kept layout holds for 1 to 2% of the sampled
+  spilling edits and for 69 to 80% after `--repair`, on four runs; no repair outside a limit on 350 repaired pages.
+- 2026-12-24: first design-quality evaluation on 36 posters built from real papers, by two automated raters
+  (`docs/research/design-quality-evaluation.md`). The papers and posters stay private.

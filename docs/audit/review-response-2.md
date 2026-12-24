@@ -1,7 +1,8 @@
 # What was done about the second independent review
 
 The review is `docs/audit/independent-review-2.md`, kept as written (0 Blockers, 6 Majors, 13 Minors, 6 Notes; made
-at `a6cb636`). This file lists each finding and what happened to it by `2deeb01`. "Fixed" means changed in code with
+at `a6cb636`). This file lists each finding and what happened to it by `2deeb01`, and, where it says "third
+round", in the commits after `7b2e58a`. "Fixed" means changed in code with
 a test that fails before the change; where a limit remains it is stated. Nothing here was reviewed a third time.
 
 ## Majors
@@ -32,12 +33,12 @@ defect that predates this branch's cross-environment work.
 | --- | --- |
 | A4: a relative entry on `NODE_PATH` brings the module hole back; "never" is too strong | **Fixed** (`3ee6183`): such entries are dropped with a note before anything loads (test added to "modules: a node_modules folder…"); `SECURITY.md` now says what is not searched and names the two unusual set-ups that are outside the promise (the skill copied inside the work space; `HOME` set to the working folder) |
 | A5: a record with no hash is redone from another PDF and ticked | **Fixed** (`2deeb01`): marked `?`, `origin.pdf_unconfirmed` |
-| A6: `--anonymous` with a term of punctuation only passes; typographic apostrophe and non-breaking hyphen are not folded | **Open** |
+| A6: `--anonymous` with a term of punctuation only passes; typographic apostrophe and non-breaking hyphen are not folded | **Fixed** (third round): a term needs two letters or digits, or the run stops with a usage error; apostrophes and hyphens are folded on both sides. Test "anonymity: a term of punctuation only is a usage error…" |
 | B1, B3, BM1, BM7 (Notes: the print rule, fresh named layouts, the maths correction and the honesty checks hold) | No action |
-| B2b: the text comparison cannot see the loss of a short block | **Partly fixed** (`3ee6183`): a block of 6 letters or more in one piece is one run that must be present (test "print: a short caption that only the print style hides…"). A table of short cells is still not seen by the plugin; the benchmark's place check sees cells from 3 letters |
-| B2c: `print-size` passes without having compared | **Partly fixed**: the three reasons are told apart and stated ("NOT compared: …"), `health.mjs` prints a warning and sets `pdfTextCompared: false`. A machine without Poppler can still reach PRINT_READY: whether it should is the author's decision |
-| B2d: the check id and the message | Message **fixed** (what to try). The id stays `print-size` until B2c is decided |
-| B5: the editor's warning (a) is overwritten after Layout, (b) no toolbar in a window wider than the poster, (c) overlap measured in screen pixels | (a) **fixed**; (b), (c) **open** |
+| B2b: the text comparison cannot see the loss of a short block | **Fixed**: a block of 6 letters or more in one piece is one run that must be present (`3ee6183`), and each table row is also compared whole, cell after cell (third round). Tests "print: a short caption that only the print style hides…" and "print: a small table that only the print style hides…" |
+| B2c: `print-size` passes without having compared | **Fixed** by the author's decision (third round): the poster is still exported, but the verdict is `PDF_UNVERIFIED`, not PRINT_READY, when the PDF's text was not compared (no Poppler, or `pdftotext` failed). Exit code 3, `pdfTextCompared: false`, the `PDF_VERIFIED` stage stays off. Test "verdict: without Poppler…" |
+| B2d: the check id and the message | Message **fixed** (what to try). The id stays `print-size`; the state of the comparison is carried by the verdict and by `pdfTextCompared` |
+| B5: the editor's warning (a) is overwritten after Layout, (b) no toolbar in a window wider than the poster, (c) overlap measured in screen pixels | **Fixed**: (a) `3ee6183`; (b) a person gets the toolbar, the warning and the question before printing in any window, and after the browser's own print command the toolbar says what was printed (third round; test "repair: the editor's Repair button… and a wide window has the toolbar and the warning too"); (c) overlaps are measured in the poster's own pixels whatever the zoom (third round) |
 | B6: "Then run the same command again" printed where it cannot help | **Fixed**; the exit code 3 for active content is as before |
 | B7: the head commit was red: a new test depended on fonts | **Fixed**; new tests are now run on three font sets before they are pushed |
 | BM2: ink a formula draws outside its own box is seen by neither side | **Fixed in the benchmark** (`be0dee4`): each piece of maths is measured by its own token's box; the self-test has the smashed-fraction case. The plugin's own check still does not see it when the formula is not moved |
