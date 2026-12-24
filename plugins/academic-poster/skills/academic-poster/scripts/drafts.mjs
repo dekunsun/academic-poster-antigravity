@@ -32,7 +32,7 @@ const rows = drafts.map((file, i) => {
   const r = spawnSync(process.execPath, [join(SCRIPT_DIR, "render.mjs"), file, "--layout", layout, "--no-pdf", "--draft", "--json", ...(args.get("chrome") ? ["--chrome", args.get("chrome")] : [])], { encoding: "utf8", maxBuffer: 1 << 26 });
   let rep = null;
   try { rep = JSON.parse(r.stdout); } catch {}
-  if (r.status === 3 || (rep && rep.engine === "none")) { console.error("drafts.mjs needs a browser: install Playwright (npm i playwright) or Chrome."); process.exit(3); }
+  if (r.status === 3 || (rep && rep.engine === "none")) { console.error("drafts.mjs needs a browser: install Playwright (npm install --prefix ~/.academic-poster playwright-core, with Chrome present) or see render.mjs."); process.exit(3); }
   if (!rep) return { letter: LETTERS[i], file, error: (r.stderr || "render failed").trim().split("\n").pop() };
   const failed = rep.checks.filter((c) => c.state === "FAIL");
   const advice = rep.checks.filter((c) => c.state === "ADVICE");

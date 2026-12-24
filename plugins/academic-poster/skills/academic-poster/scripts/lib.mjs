@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { platform } from "node:os";
+import { homedir, platform } from "node:os";
 
 export const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const SKILL_DIR = resolve(SCRIPT_DIR, "..");
@@ -75,11 +75,15 @@ export const mmToPt = (mm) => (mm / 25.4) * 72;
 export const ptToMm = (pt) => (pt / 72) * 25.4;
 
 /* ---------- Browsers ---------- */
-// Playwright is looked for in the plugin's own folder, on NODE_PATH and in the folder the script is run from (and
-// the folders above each). Never in the poster's own folder: a poster folder received from someone else could carry
-// a node_modules of its own, and loading it would run that code outside the browser's sandbox.
+// Where Node modules (Playwright, and jsqr and pngjs for QR codes) are looked for: the plugin's own folder, the
+// folders on NODE_PATH, and the person's own ~/.academic-poster. Never the folder the script is run from and never
+// the poster's folder: scripts are usually run from the poster's folder, a poster folder received from someone
+// else could carry a node_modules of its own, and loading it would run that code outside the browser's sandbox.
+export const MODULE_HOME = join(homedir(), ".academic-poster");
+export const moduleBases = () => [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(platform() === "win32" ? ";" : ":").filter(Boolean), MODULE_HOME];
+export const INSTALL_HINT = "npm install --prefix ~/.academic-poster playwright-core";
 export function loadPlaywright(extraDirs = []) {
-  const bases = [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(":").filter(Boolean), process.cwd(), ...extraDirs];
+  const bases = [...moduleBases(), ...extraDirs];
   for (const base of bases) {
     for (const mod of ["playwright", "playwright-core", "@playwright/test"]) {
       try {

@@ -899,6 +899,18 @@ test("claims: a count written with a thousands separator is not a year; a TeX pe
   ok(!/UNIT_DIFFERS|QUOTE_NOT_IN_SOURCE|SOURCE_UNAVAILABLE/.test(out), `the TeX percent matches: ${(out.match(/[^{]*ZP[^}]*/) || [""])[0].slice(0, 200)}`);
 }, []);
 
+test("gates do not trip on honest posters: the work's own words that contain template words; a small board with normal type", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const src = readFileSync(p, "utf8");
+  writeFileSync(p, src.replace(/(<div class="panel-body">)/, "$1<p>Author Name Disambiguation is the task. Step one. We block by surname, then compare.</p>"));
+  eq(check(run("render.mjs", [p, "--dry-run", "--no-png", "--json"]), "placeholders").state, "PASS", "sentences that contain template words");
+  // An A2 board with a few hundred words is dense per square metre and still a readable poster.
+  writeFileSync(p, src);
+  const a2 = run("render.mjs", [p, "--size", "A2-portrait", "--dry-run", "--no-png", "--json"]);
+  ok(check(a2, "density").state !== "FAIL" || a2.json.facts.bodyPt < 12, `A2: ${check(a2, "density").detail}`);
+}, ["browser"]);
+
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
   const d = workdir();
   const p = join(d, "poster.html");
@@ -1113,9 +1125,14 @@ test("modules: a node_modules folder inside the poster's own folder is never loa
   writeFileSync(join(trap, "package.json"), '{"name":"playwright","version":"0.0.0","main":"index.js"}');
   writeFileSync(join(trap, "index.js"), `require("node:fs").writeFileSync(${JSON.stringify(join(d, "RAN"))}, "x"); module.exports = { chromium: { launch() { throw new Error("planted"); } } };`);
   for (const m of ["jsqr", "pngjs"]) { mkdirSync(join(d, "node_modules", m), { recursive: true }); writeFileSync(join(d, "node_modules", m, "package.json"), `{"name":"${m}","version":"0.0.0","main":"index.js"}`); writeFileSync(join(d, "node_modules", m, "index.js"), `require("node:fs").writeFileSync(${JSON.stringify(join(d, "RAN-" + m))}, "x"); module.exports = {};`); }
-  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--no-png", "--json"]);
-  eq(r.json.engine, "playwright", "the real Playwright drew the page");
-  ok(!existsSync(join(d, "RAN")) && !existsSync(join(d, "RAN-jsqr")) && !existsSync(join(d, "RAN-pngjs")), "nothing in the poster folder's node_modules was run");
+  // Run the way the skill's commands are written: from inside the poster's folder, and from a folder below it.
+  mkdirSync(join(d, "sub"));
+  for (const [cwd, file] of [[ROOT, join(d, "poster.html")], [d, "poster.html"], [join(d, "sub"), join("..", "poster.html")]]) {
+    const r = run("render.mjs", [file, "--layout", "keep", "--dry-run", "--no-png", "--json"], { cwd });
+    eq(r.json.engine, "playwright", "the real Playwright drew the page");
+    run("health.mjs", [file, "--json"], { cwd });
+    ok(!existsSync(join(d, "RAN")) && !existsSync(join(d, "RAN-jsqr")) && !existsSync(join(d, "RAN-pngjs")), `nothing in the poster folder's node_modules was run (working folder: ${cwd === ROOT ? "elsewhere" : cwd === d ? "the poster's folder" : "below it"})`);
+  }
 }, ["browser"]);
 (await import("./tables-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 

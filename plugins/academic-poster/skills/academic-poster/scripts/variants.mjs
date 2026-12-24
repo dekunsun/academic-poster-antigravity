@@ -103,7 +103,7 @@ let next = 0;
 await Promise.all(Array.from({ length: Math.min(4, plan.length) }, async () => {
   while (next < plan.length) { const i = next++; results[i] = await runRender(tmpNames[i], plan[i]); }
 }));
-if (results.every((r) => r.code === 3 || r.rep?.engine === "none")) { console.error("variants.mjs needs a browser: install Playwright (npm i playwright) or Chrome."); process.exit(3); }
+if (results.every((r) => r.code === 3 || r.rep?.engine === "none")) { console.error("variants.mjs needs a browser: install Playwright (npm install --prefix ~/.academic-poster playwright-core, with Chrome present) or see render.mjs."); process.exit(3); }
 
 // Drop looks that fail a hard layout gate. Rank the rest: small figures and empty space count most against a
 // look. Then take them round-robin by style, so every style that fits is shown before any style twice.

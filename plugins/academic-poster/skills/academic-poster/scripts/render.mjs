@@ -8,7 +8,7 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
-  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR } from "./lib.mjs";
+  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR, moduleBases } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -169,7 +169,9 @@ async function withPlaywright(pw) {
     if (boardName !== boardFromHtml(source) || scriptChanged) changed.layout = true;
     facts = await page.evaluate(() => window.poster.check());
     // Text the template ships with, still on the page: a poster with it is not finished, whatever else passes.
-    facts.placeholders = await page.evaluate((list) => { const t = (document.querySelector(".poster")?.innerText || "").replace(/\s+/g, " "); return list.filter((x) => t.includes(x)); }, PLACEHOLDERS);
+    // A whole element that says exactly what the template said; a sentence of the work's own that happens to
+    // contain the same words ("Author Name Disambiguation") is not one.
+    facts.placeholders = await page.evaluate((list) => { const norm = (t) => t.replace(/\s+/g, " ").trim(); const seen = new Set([...document.querySelectorAll(".poster h1, .poster h2, .poster p, .poster li, .poster span, .poster strong, .poster figcaption, .poster div, .poster td")].map((e) => norm([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" "))).filter(Boolean)); return list.filter((x) => seen.has(norm(x)) || (x.endsWith(":") && [...seen].some((s) => s.startsWith(norm(x))))); }, PLACEHOLDERS);
 
     // Write the layout back, so the HTML, the PDF and the preview agree.
     if (changed.layout && !dryRun) {
@@ -223,8 +225,8 @@ async function decodeQr(page) {
   let jsQR, PNG;
   try {
     const { createRequire } = await import("node:module");
-    // As for Playwright: the plugin's folder, NODE_PATH and the working folder, never the poster's own folder.
-    for (const base of [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(":").filter(Boolean), process.cwd()]) {
+    // As for Playwright: the plugin's folder, NODE_PATH and ~/.academic-poster, never the working or poster folder.
+    for (const base of moduleBases()) {
       try { const req = createRequire(join(base, "noop.js")); jsQR = req("jsqr"); PNG = req("pngjs").PNG; break; } catch {}
     }
   } catch {}
@@ -251,7 +253,7 @@ if (pw) {
 /* ---------- Checks ---------- */
 const notVerified = (id, why) => add(id, "NOT_VERIFIED", why);
 const noBrowser = !facts;
-const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm i -D playwright-core. Otherwise: npm i -D playwright && npx playwright install chromium";
+const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm install --prefix ~/.academic-poster playwright-core. Otherwise: npm install --prefix ~/.academic-poster playwright && npx --prefix ~/.academic-poster playwright install chromium. (Modules are looked for in the plugin's folder, on NODE_PATH and in ~/.academic-poster; never in the poster's or the working folder.)";
 
 if (noBrowser) {
   for (const id of ["overflow", "images", "figure-size", "fonts", "placeholders", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
@@ -294,8 +296,11 @@ if (noBrowser) {
     + (loose.length ? `; blank around the figure in ${loose.map((p) => `"${p.title}" (${p.letterboxPct}% of the page)`).join(", ")}: the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure` : "")
     + (bare.length ? `; bare patch inside ${bare.map((h) => `"${h.title}" (${h.ofPanelPct}% of the panel, ${h.holePct}% of the page)`).join(", ")}: give that panel less room, more content, or a larger figure` : ""));
   add("alignment", f.bandSpreadPct > 1 ? "ADVICE" : "PASS", `column bottoms within a row differ by ${f.bandSpreadPct}% of the page height`);
-  // Past 1,500 words a square metre the page is a paper pinned to a board: nobody reads it standing. A hard stop.
-  add("density", f.wordsPerM2 > 1500 ? "FAIL" : f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600${f.wordsPerM2 > 1500 ? "; over 1,500 is not a poster: cut the text to its findings" : ""})`);
+  // Past 1,500 words a square metre, in type under the board's floor, the page is a paper pinned to a board.
+  // (Small boards hold more words a square metre at readable type, so the count alone does not fail a poster:
+  // it fails when the type also had to shrink below the board's floor to fit them.)
+  const wall = f.wordsPerM2 > 1500 && f.bodyPt < +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
+  add("density", wall ? "FAIL" : f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600${wall ? `; with body type at ${f.bodyPt} pt this is a page of a paper, not a poster: cut the text to its findings` : ""})`);
   const bodyFloor = +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
   const typeBad = f.bodyPt < bodyFloor || f.minPt < f.notePt - 0.2;
   const narrow = (f.panels || []).filter((p) => p.crampedShare >= 0.3).map((p) => `"${p.title}"`);
@@ -326,7 +331,7 @@ if (!args.has("no-pdf") && existsSync(wPdf) && engine) {
 // QR codes.
 if (facts && qr.length) {
   const unread = qr.filter((q) => !q.decoded);
-  if (unread.length && unread.every((q) => q.reason === "jsqr and pngjs not installed")) notVerified("qr", "QR codes not decoded: npm i jsqr pngjs in the folder you run this from to decode them");
+  if (unread.length && unread.every((q) => q.reason === "jsqr and pngjs not installed")) notVerified("qr", "QR codes not decoded: to decode them, npm install --prefix ~/.academic-poster jsqr pngjs");
   else add("qr", unread.length ? "FAIL" : "PASS", unread.length ? `${unread.length} QR code(s) not readable` : `QR → ${qr.map((q) => q.decoded).join(", ")}`);
 }
 // Evidence is not this script's job; say so, so nobody mistakes a clean render for a checked poster.
