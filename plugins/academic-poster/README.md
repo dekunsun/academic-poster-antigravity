@@ -11,7 +11,7 @@ a research workspace. The skill:
 - traces the numbers on it to their sources and reports what could not be checked.
 
 It also takes figures from the work itself with their provenance recorded, reads a PDF's tables into rows and
-cells so a number can be pinned to its column (a table file marked `?` is a guess to compare with the page),
+cells so a number can be pinned to its column (most table files come out marked unchecked, and are refused as a source until compared with the page),
 keeps the panels in the order you wrote them, refuses a poster that still holds template text or an empty
 panel, and on request (`--anonymous`) searches the poster's text and PDF for names and other identifying text.
 The poster stays editable in any browser. Passing the checks does not make a poster good: look at the preview.

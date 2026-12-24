@@ -36,10 +36,13 @@ Each entry: what was decided, why, and what would change it.
     version of this rule (`72d4c86`) still trusted the working folder; the review showed that this loaded a planted
     module in the documented way of running (C1), and `e7b418f` removed it. Install line:
     `npm install --prefix ~/.academic-poster playwright-core` (and `jsqr pngjs` for QR decoding).
-13. **Table extraction writes a table when it finds columns, marks doubtful ones `?`, and lists the rest with a
-    reason.** A `?` file can be wrong, including which table it belongs to (review C4, on one synthetic PDF; the rate on
-    real papers is not known). In progress: writing no file when two captions claim one region, and marking unchecked
-    tables so that a claim citing one is not Verified until the file has been compared with the page. Until that lands,
-    the skill text tells the agent to compare every row of a `?` file with the page before citing it.
+13. **Table extraction writes a table when it finds columns, marks every table written with a warning as unchecked,
+    and lists the rest with a reason.** The review showed a body written under another table's caption (C4, on one
+    synthetic PDF). Since `498e78c` rows that two captions could both claim are written under neither, and an unchecked
+    file (`"checked": false`, first line `<!-- UNCHECKED: ... -->`, printed `?`) is refused by `claims.mjs` as a source
+    (`SOURCE_UNCHECKED`) until its rows have been compared with the page and that line deleted. The cost is accepted:
+    most tables come out unchecked (18 private test papers: 46 without a warning, 91 unchecked, 24 refused; from the
+    private evaluation record, not reproducible from this repository), so the comparison is the usual case, and nothing
+    checks that it was done before the line was deleted. An unmarked table has not been checked by anyone either.
 14. **The plugin version on this branch is still 1.0.3.** The changelog calls the work 1.1.0, unreleased; the author sets
     the number and makes the tag.

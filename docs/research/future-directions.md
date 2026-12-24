@@ -81,8 +81,8 @@ user-modified until `claims.mjs --accept-edits` agrees with the source.
 **Evidence that this matters.** Adding two words in the browser overflowed a panel in 4 of 8 editing scenarios
 when the layout was kept (`benchmark/findings/edit-overflows-kept-layout.md`) [REPRO]. A number edited inside
 a sentence is refused but not marked as edited (0 of 3) (`benchmark/findings/README.md`) [REPRO]. Commit
-`48ec5a0` makes a kept layout that overflows say how to refit; the full re-run was still in progress when this
-was written.
+`48ec5a0` makes a kept layout that overflows say how to refit; the full re-run at `48ec5a0` (634 pass, 4 fail of 638)
+still has four such overflows, which `--layout rows` recovers (`docs/benchmark/EXPERIMENTS.md`).
 
 - **User value.** High [ASSUMPTION]: the last edits before printing are made by the researcher, often without
   the agent, and that is where a print-ready poster stops being one.
@@ -169,7 +169,7 @@ in the skill never to take a size from a venue's name but to ask for width, heig
 (`references/print.md`) [REPO]. `health.mjs --anonymous` searches the poster's text, attributes and PDF for
 given names; it does not read pictures (`references/checks.md`) [REPO]. In the benchmark, `--size` to a
 narrower board failed in 16 of 42 scenarios and two bleed values failed on correct PDFs
-(`benchmark/findings/`) [REPRO]; commit `48ec5a0` addresses both, re-run pending.
+(`benchmark/findings/`) [REPRO]; commit `48ec5a0` addresses both; the re-runs at `48ec5a0` and `498e78c` show neither failing.
 
 Venue requirements change from year to year, differ between tracks, and are published by the venues, not by
 this project. A template named after a venue would go stale silently, and a venue's name or mark on a template
@@ -188,7 +188,7 @@ could read as an endorsement the project does not have.
 - **Testability.** High: a requirements file is a fixture; the anonymity cases (AP-010) already exist.
 
 **Recommendation: later, in the user-supplied form; do not ship venue-named templates or venue marks.**
-Smallest first step: confirm in the pending re-run that `--size` to a narrower board and the bleed tolerance
+Smallest first step: confirm in the next run (the runs at `48ec5a0` and `498e78c` already show) that `--size` to a narrower board and the bleed tolerance
 now pass, since a requirements file is worthless while a size change can fail.
 
 ## 5. Scientific evidence inspection
@@ -357,7 +357,7 @@ optional add-on in a separate plugin, so the reviewed skills-only plugin is unch
 | Users ask for venue presets more than for anything else | Direction 4 moves up, still as a user-supplied requirements file |
 | The desktop app shows a skill's static HTML pages inline, with a way to return a choice | Direction 8's assumed gain is available without a server; it stays "do not do" |
 | The desktop app cannot show them, and choosing a look by letter is a measured drop-off | Direction 8 meets entry conditions (a) and (b); build it as a separate optional plugin |
-| The pending benchmark re-run shows `48ec5a0` did not close the size, bleed or edit findings | Those fixes come before any new feature |
+| A benchmark run shows the size, bleed or edit findings open again (at `498e78c` size and bleed are closed; the edit finding remains on four posters) | Those fixes come before any new feature |
 
 ## Platform documentation opened
 
@@ -382,6 +382,6 @@ before being quoted anywhere public; the documentation may change.
   the agent.
 - How MCP Apps behave in Remote or on mobile: the pages opened do not say.
 - Whether the Chromium builds in use can export a tagged PDF, and what that does to the print checks.
-- Whether the fixes in `48ec5a0` close the findings cited here: the full re-run had not finished.
+- Whether the fixes in `48ec5a0` close the findings cited here: the re-runs at `48ec5a0` and `498e78c` show the size and bleed findings closed and the edit finding still open on four posters.
 - Every user-value judgement: no researcher was asked.
 - The rating page outside Chromium, and with real raters: only a scripted smoke test was run.

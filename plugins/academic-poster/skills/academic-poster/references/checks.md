@@ -31,13 +31,17 @@ Every check ends in one of four states:
 line) adds one more check. It is not one of the required checks and does not count towards coverage, but a
 `FAIL` makes the verdict `NEEDS_REPAIR`.
 
-- **Searched:** the poster's text, its link targets, picture names and alternative text, and, when a PDF was
-  exported, that PDF's text and document properties.
+- **Searched:** the poster's text, every attribute value, comments and style sheets, and, when a PDF was
+  exported, that PDF's text and document properties. Case, spacing, compatibility forms, invisible characters
+  and a small set of look-alike letters are folded before comparing.
+- **No terms, no check:** with no usable term (empty, one letter, a list file that is empty or cannot be read,
+  another flag taken as the value) it exits 2 and reports nothing as passed.
 - **Fails on:** any term given; an e-mail address; an address that names an account (a code host, a model
   hub, a researcher id); a QR code; an author line that does not say the submission is anonymous.
 - **Advice only:** an acknowledgement, a funding statement or grant number, a first-person self-citation.
 - **Not done:** pictures are not read. Names, logos and watermarks inside a figure have to be looked for by
-  eye. It finds only the terms it is given, and it does not look at `claims.json`, `figures.json` or the
+  eye. It finds only the terms it is given (no name variants or initials it was not given, no obfuscated
+  e-mail address), and it does not look at `claims.json`, `figures.json` or the
   reports, which can quote the source.
 
 ## Advice

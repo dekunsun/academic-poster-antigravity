@@ -342,7 +342,7 @@ the branch found seven Major code faults in an afternoon (C1–C3 addressed by `
 | Package validity | 0 validator findings in strict mode | 0 | Go |
 | Regression suite | 100% pass, sandbox on, unprivileged user, in CI | `main` green; branch green in CI at `074be48` and `ada27f6` (128 tests at `48ec5a0`) | Go for 1.0.3; for the candidate, Go on the tests once the open review findings are closed |
 | Evidence integrity | 0 unsettled claims under strict check on ≥ 15 unseen papers | 0 of 602 on 18 | Go on the project's own measurements; unconfirmed by a person or a platform run |
-| Figure extraction | ≥ 90% agreement on unseen papers | 91% | Go, narrowly, on the project's own measurements; the review found a truncated crop marked as good on a synthetic page |
+| Figure extraction | ≥ 90% agreement on unseen papers | 91% | Go, narrowly, on the project's own measurements; the review found a truncated crop marked as good on a synthetic page (since `498e78c` such a crop is marked `?`, not widened) |
 | Print fidelity | 0 posters with a hard-gate failure delivered as print-ready | None in rounds 4–5; 5 of 27 in round 3, before the strict evidence rule | Go on the project's own measurements; unconfirmed by a person or a platform run |
 | Security controls | Each control has a test that fails when the control is removed | Stated for the main controls; the review found the module-loading control incomplete (fixed at `e7b418f`) | Go for the controls with a mutation check; the others rest on tests the project wrote for itself |
 | Privacy statements | Pages match code; no claim of a private session | True for 1.0.3 | Go for 1.0.3; re-read for the candidate |

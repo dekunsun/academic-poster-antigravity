@@ -15,14 +15,22 @@ contains. Record every file you take a number from in `claims.json`.
   `figures.mjs paper.pdf --crop <page>:<x0>,<y0>,<x1>,<y1> --name fig-3 --out fig` (PDF points from the
   top-left; `pdftotext -bbox-layout` gives the caption's position). Reruns add to `figures.json`; they never
   erase other records. It also names what it does not extract: figures with lettered numbers (Figure A1, S2)
-  and tables. It marks a doubtful crop with `?`. `--redo figure-3 --dpi 1200` makes one crop again, sharper, and keeps its
+  and tables. It marks a doubtful crop with `?`, also one whose picture seems to go on past its left or right edge
+  (it is only marked, not widened: crop that one by hand). `--redo figure-3 --dpi 1200` makes one crop again,
+  sharper, from the same PDF only (another PDF is refused by its SHA-256), and keeps its
   box, caption, number and id. Each PDF crop's record holds `lettering_pt`, the size of its small lettering.
 - Take the tables with `tables.mjs paper.pdf --out <sources folder>/tables` (`--table 3` for one). Each
   table it can tell into columns becomes `table-N.md`, a pipe table with `-` for an empty cell; `tables.json`
   lists each with its page, box, SHA-256 and warnings. A table it cannot trust (columns that run together,
-  formulas, a picture, running text beside it) is listed under `not_extracted` with the reason and gets no
-  file. A file marked `?` is a guess and can be wrong, including which table it belongs to: compare every row
-  with the page before citing it. Open every other file next to its page too, and read the warnings: a wrapped cell that was
+  formulas, a picture, running text beside it, rows two captions could both claim) is listed under
+  `not_extracted` with the reason and gets no file.
+- **An unchecked table.** A table written with any warning is printed with `?`, has `"checked": false` and a
+  `doubt` in `tables.json`, and its file starts with `<!-- UNCHECKED: compare every row with page N before
+  citing -->`. Expect this for most tables. `claims.mjs` will not take such a file as a source
+  (`SOURCE_UNCHECKED`). To use it: open page N, compare every row, header and the caption with the file, correct
+  what differs, then delete the first line; only then cite it. Deleting the line without comparing defeats the
+  check. If the file is too wrong to correct, cite the PDF itself. A file without the mark had no warning, but
+  nobody has checked it either: open it next to its page too. The warnings say what to look for: a wrapped cell that was
   joined, a header across columns, a row label that stands for several rows. Every cell is text from the
   PDF; nothing is filled in. The files hold the paper's own text: keep them as private as the paper.
 - Cite tables and figures by their printed numbers ("Table 2", "Fig. 3b").

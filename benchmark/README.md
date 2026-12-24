@@ -71,6 +71,11 @@ Fifty-four base cases in twelve task categories. All are **synthetic**: the proj
 in `tools/topics.mjs` were invented for this benchmark, and the charts are drawn by `tools/charts.mjs`. No paper,
 figure, poster or name from real research is used.
 
+**Read the counts with this in mind.** The 54 cases are not 54 independent inputs: they are finished synthetic posters
+on 7 invented topics, made by one generator with the plugin's own template. 54 of the 638 scenarios are self-checks of
+the fixtures, not tests of the plugin. In the benchmark container (root) the browser sandbox is off for every scenario.
+A pass rate here says the scripts' verdicts agree with the cases; it says nothing about papers, agents or looks.
+
 | Id | Category | Cases |
 |---|---|---|
 | AP-001 | Full paper | Markdown source; LaTeX source with macros and MathML; text-heavy; a negative result; landscape; one very long equation |

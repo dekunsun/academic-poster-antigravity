@@ -15,7 +15,7 @@ written; line numbers, counts and "RUN" results are for that commit. What has ch
 | Promise 18: a figure replaced after export was not detected | Fixed and tested | `b61ea46` |
 | An unfilled template could read PRINT_READY (found by the workflow review) | Fixed and tested: hard check `placeholders`. Required checks are now 19, not 18 | `5897b6d` |
 | No anonymity instruction or check (workflow review) | `health.mjs --anonymous` added and tested; it searches text only and does not read pictures | `cdf5d7b` |
-| No table extraction | `tables.mjs` added (the tenth script), writing `table-N.md` and `tables.json`; tested. A table it is unsure of is written and marked `?` and can be wrong (review C4, in progress) | `72d4c86` |
+| No table extraction | `tables.mjs` added (the tenth script), writing `table-N.md` and `tables.json`; tested. A table written with any warning is marked unchecked and refused as a claim source until compared with the page; rows two captions could claim are written under neither (review C4, fixed) | `72d4c86`, `498e78c` |
 | Not examined in this audit: where Playwright and the QR modules are loaded from | Playwright, `jsqr` and `pngjs` are loaded from the plugin folder, `NODE_PATH` and the person's `~/.academic-poster` only; tested. At `72d4c86` the working folder was still searched, which the review showed to be a hole (C1) | `72d4c86`, `e7b418f` |
 | Section 9, stale documents | `README.md`, `SECURITY.md`, `PRIVACY.md`, `SKILL.md` and the references were brought up to date after `72d4c86`; a `CHANGELOG.md` was added. Promises 9 (`.bak`) and 10 (dry run) are now stated in `SECURITY.md` as the code does them; the code for them did not change |
 
@@ -32,8 +32,10 @@ disagreeing; and the other "Partly" and "code only" rows of section 7, which wer
 [independent review](independent-review.md):** modules are loaded only from the plugin's folder, `NODE_PATH` and the
 person's `~/.academic-poster`, never from the working folder or the poster's folder (`e7b418f`); `placeholders` also
 fails an empty panel (`48ec5a0`) and compares whole elements (`e7b418f`); density is a hard failure only for a wall of
-text, over 1,500 words/m² with body type under the board's floor (`48ec5a0`, `e7b418f`). Table extraction writes
-doubtful tables marked `?`, which can be wrong; that finding and three others (C4 to C7) are in progress. Status of
+text, over 1,500 words/m² with body type under the board's floor (`48ec5a0`, `e7b418f`). At `498e78c` (37 commits)
+the other four Major code findings (C4 to C7) are fixed too: unchecked tables are marked and refused as claim sources,
+`--redo` takes only the PDF the crop came from, a crop that cuts its picture is marked `?`, and `--anonymous` with
+nothing to search for is an error. Status and limits of
 every review finding: [review-response.md](review-response.md).
 
 ## The audit as written

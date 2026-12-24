@@ -33,8 +33,9 @@ the agent's model. See [PRIVACY.md](PRIVACY.md).
 **1. Numbers that drift from the paper.** The plugin traces numerical findings back to source files and flags
 missing or inconsistent evidence. Where a script cannot judge, the report lists the item for the author to
 confirm. On the development branch, tables in a PDF are read into rows and cells, so a number can be pinned to its
-column and a value from the wrong column fails; this holds only for a table that was read correctly, and a
-table file marked `?` is a guess to compare with the page before it is cited.
+column and a value from the wrong column fails; this holds only for a table that was read correctly. Most
+table files come out marked unchecked and are refused as a source until every row has been compared with the page and
+the mark removed; an unmarked one still needs that comparison.
 
 ![Numbers traced to their sources](docs/images/numbers.png)
 

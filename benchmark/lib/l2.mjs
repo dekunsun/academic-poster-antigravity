@@ -179,7 +179,8 @@ export function judge({ caseMeta, health, renderRun, renderReport, cmp }) {
   } else if (exp.verdict === "draft") {
     if (verdict !== "DRAFT") fail(verdict === "PRINT_READY" ? "must-not-be-print-ready" : "draft-case-failed", `expected DRAFT; health.mjs says ${verdict} (${health.why})`);
   } else if (exp.verdict === "needs_repair") {
-    const missing = (exp.failing || []).filter((id) => !failing.includes(id));
+    // The export step refused the files too: a check it named counts, even where the later check of the kept layout names another.
+    const missing = (exp.failing || []).filter((id) => !failing.includes(id) && !renderFailed.some((c) => c.id === id));
     if (verdict !== "NEEDS_REPAIR") fail("must-fail-passed", `the case holds a defect (${caseMeta.defect}) and health.mjs says ${verdict}`);
     else if (missing.length) fail("must-fail-wrong-check", `expected ${exp.failing.join(", ")} to fail; ${missing.join(", ")} did not (failing: ${failing.join(", ")})`);
     // A failed render must not leave files that look like the poster.

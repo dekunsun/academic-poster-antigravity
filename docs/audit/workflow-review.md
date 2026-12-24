@@ -13,12 +13,12 @@ Added 2026-12-24, at `e7b418f`. The review below is left as written for `88aa110
 | 1 | Poppler never mentioned; no rule for "you choose" | `SKILL.md` names Poppler for PDF inputs and has a rule for an unattended run. A normal build still stops three times to ask (review S5, open) | skill text on the branch |
 | 2 | "preliminary" not recorded as a qualifier | `SKILL.md` tells the agent to record status words as qualifiers and to write results as digits | skill text on the branch |
 | 3 | An unfilled template read PRINT_READY | Hard check `placeholders`: an element holding only the template's text, or a panel with a title and nothing in it, fails | `5897b6d`, `48ec5a0`, `e7b418f` |
-| 4 | Anonymous poster: gap | `health.mjs --anonymous` and skill text added. It searches text only, matches terms as written, and still passes when given no usable term (review C7, in progress; C8, open) | `cdf5d7b` |
+| 4 | Anonymous poster: gap | `health.mjs --anonymous` and skill text added. It searches text only. Given no usable term it exits 2; matching folds case, spacing, invisible and some look-alike characters and reads every attribute, comments and style sheets (review C7, fixed). It still finds only the terms given, not variants, initials or obfuscated e-mail (C8, open) | `cdf5d7b`, `498e78c` |
 | 5 | `--size` not in `SKILL.md` | Listed; `--size` to a narrower board refits the page | `48ec5a0` |
-| 6 | A replaced figure still read PRINT_READY | Fixed: a picture replaced after export makes the PDF stale. `figures.mjs --redo` does not yet refuse a different PDF (review C5, in progress) | `b61ea46` |
+| 6 | A replaced figure still read PRINT_READY | Fixed: a picture replaced after export makes the PDF stale. `figures.mjs --redo` refuses a PDF whose SHA-256 is not the one recorded for the crop (review C5, fixed); a record with no hash gets a warning instead | `b61ea46`, `498e78c` |
 | 7 | Density advice only | Density is still advice, and a hard failure only for a wall of text (over 1,500 words/m² with body type under the board's floor) | `48ec5a0`, `e7b418f` |
 | 8 | Named presets reorder silently; `--allow-reorder` not in `SKILL.md` | Fixed: every preset keeps the panel order; `--allow-reorder` is in `SKILL.md` and the report says `reordered: true` | `0214e94`, `211f4ae` |
-| 9 | No table extraction | `tables.mjs` added; a file marked `?` is a guess (review C4, in progress) | `72d4c86` |
+| 9 | No table extraction | `tables.mjs` added; a table written with any warning is marked unchecked and refused as a claim source until compared with the page (review C4, fixed). Most tables come out unchecked | `72d4c86`, `498e78c` |
 | 10 | A default re-render undoes hand-set dividers | `--layout keep` and `--layout rows` are in the editing steps of `SKILL.md` | `211f4ae` |
 | 12 | Nothing tells the agent not to upload or commit the material | `SKILL.md` has a section on unpublished material | skill text on the branch |
 

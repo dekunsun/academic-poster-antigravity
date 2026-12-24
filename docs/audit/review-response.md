@@ -3,19 +3,22 @@
 Date: 2026-12-24. Answers [independent-review.md](independent-review.md), which reviewed the branch
 `feature/v1.1-evidence-layout` at `ada27f6` and is left as written.
 
-Status words: **fixed in code** (by the lead, with the commit), **fixed in** a named document, **in progress**
-(another engineer is working on it; not done at the time of writing), **open** (nobody has started, or the
+Status words: **fixed in code** (by the lead, with the commit), **fixed in** a named document, **open** (nobody has started, or the
 author decides). "Fixed" for a document means the wording was changed; nothing was re-reviewed independently
 after these changes.
 
 The document corrections were made on a working tree at `e7b418f`. Counts in the documents are pinned to a
 commit ("128 tests at `48ec5a0`", "34 commits at `e7b418f`") so that they stay true as the branch moves.
 
+Updated at `498e78c` (37 commits, 136 tests): C4 to C7 are fixed in code and the documents now describe that code. All
+seven Major code faults (C1 to C7) are fixed in code, each with the limits given in its row. The test names below are
+from `evals/review-tests.mjs` and `evals/run.mjs`.
+
 ## Majors (15)
 
 | Item | Finding | Status |
 |---|---|---|
-| C1 | Modules loaded from the poster's folder in the documented way of running | **Fixed in code by the lead** at `e7b418f`: modules are loaded only from the plugin's folder, the folders on `NODE_PATH` and the person's `~/.academic-poster` (`lib.mjs`, `moduleBases`); a test runs from inside the poster's folder and from a folder below it. Wording fixed in `SECURITY.md`, `CHANGELOG.md`, `README.md`, `references/print.md`, `docs/benchmark/DECISIONS.md` item 12, `docs/audit/current-state.md`, `platform-parity.md`, `technical-debt.md`. **Open for the lead:** `benchmark/l3/README.md` line 78 still gives `npm i -D playwright` in the work folder; a module installed there is no longer found |
+| C1 | Modules loaded from the poster's folder in the documented way of running | **Fixed in code by the lead** at `e7b418f`: modules are loaded only from the plugin's folder, the folders on `NODE_PATH` and the person's `~/.academic-poster` (`lib.mjs`, `moduleBases`); a test runs from inside the poster's folder and from a folder below it. Wording fixed in `SECURITY.md`, `CHANGELOG.md`, `README.md`, `references/print.md`, `docs/benchmark/DECISIONS.md` item 12, `docs/audit/current-state.md`, `platform-parity.md`, `technical-debt.md`. The install line in `benchmark/l3/README.md` was **fixed** at `498e78c`: it now gives `npm install --prefix ~/.academic-poster playwright-core` |
 | C2 | `placeholders` fails legitimate text | **Fixed in code by the lead** at `e7b418f` (whole elements are compared; test "gates do not trip on honest posters"). Stated in `references/checks.md`, `SKILL.md`, `CHANGELOG.md`, `DECISIONS.md` item 10. Not checked here: whether "Author Name" is limited to the byline, as the review proposed |
 | C3 | Density gate fails ordinary posters on small boards | **Fixed in code by the lead** at `e7b418f`: a hard failure only when over 1,500 words/m² and the body type is under the board's floor; advice otherwise. Stated in `SKILL.md`, `references/checks.md`, `references/layout.md`, `CHANGELOG.md`, `DECISIONS.md` item 10 |
 | C4 | `tables.mjs` wrote one table's body under another's caption; a `?` table is accepted as a Verified source | Ambiguous rows refused; UNCHECKED citations blocked. See evals/review-tests.mjs at 498e78c. |
@@ -23,7 +26,7 @@ commit ("128 tests at `48ec5a0`", "34 commits at `e7b418f`") so that they stay t
 | C6 | A truncated crop is marked `✓` | Truncated crops downgrade in the review fixture. Other crop boundaries still require visual review. |
 | C7 | `health.mjs --anonymous` passes when it searched for nothing | Empty and unusable term lists stop with usage errors. |
 | N1 | Pass counts reported without what the passing posters look like | **Fixed in** `docs/benchmark/EXPERIMENTS.md` (with the method of recomputation), `PROGRESS.md`, `CHANGELOG.md`, `executive-summary.md`. Figures recomputed from `benchmark/results/20261224T011914Z-48ec5a0/results.jsonl`: 271 renders called print-ready; 204 with a blank rectangle of 4% of the page or more inside one panel; empty-space figure median 12.4%, 90th percentile 28.86%, maximum 62.9%; largest blank 38.13% of the page; 14 with cramped text. **Open for the author:** the pull request description |
-| N2 | 54 cases are not 54 independent inputs | **Fixed in** `EXPERIMENTS.md`, `PROGRESS.md`, `CHANGELOG.md`, `executive-summary.md`. One difference from the review: counting `<h1>` titles in `benchmark/fixtures` now gives one title on 17 posters (the review says 16) and another on 9. **Open for the lead:** `benchmark/README.md` (not editable in this pass); **open for the author:** the pull request description |
+| N2 | 54 cases are not 54 independent inputs | **Fixed in** `EXPERIMENTS.md`, `PROGRESS.md`, `CHANGELOG.md`, `executive-summary.md`. One difference from the review: counting `<h1>` titles in `benchmark/fixtures` now gives one title on 17 posters (the review says 16) and another on 9. `benchmark/README.md` now carries the same caveat (**fixed in** that file). **Open for the author:** the pull request description |
 | P1 | The pull request description | **Open: the author decides.** Not a repository file |
 | S1 | Two hard gates not in the skill text | **Fixed in** `SKILL.md` (hard-gate table), `references/checks.md` (both gates), `references/layout.md`, `CHANGELOG.md` (entries for `48ec5a0` and `e7b418f`) |
 | S2 | `SKILL.md` never says where to run the scripts from | **Fixed in code by the lead** (C1): the result no longer depends on the working folder. `references/print.md` says where modules are loaded from |
@@ -47,7 +50,7 @@ commit ("128 tests at `48ec5a0`", "34 commits at `e7b418f`") so that they stay t
 | P3 | An arXiv identifier in the skill text | **Fixed in** `references/evidence.md`: now `arXiv:0000.00000`. No test in `evals/` used the old one. It was on `main` already |
 | P4 | Container paths | **Fixed in** `docs/audit/workflow-review.md` and `experiments/rating-page/README.md` |
 | S3 | "the same input gives the same poster" | **Fixed in** `SKILL.md` and `references/layout.md` (on the same machine; other fonts can change the layout); `EXPERIMENTS.md` says "on one machine" |
-| S4 | A `?` table reads as sound | **Fixed in** `SKILL.md`, `references/inputs.md`, `references/evidence.md` |
+| S4 | A `?` table reads as sound | **Fixed in** `SKILL.md`, `references/inputs.md`, `references/evidence.md`, and in code at `498e78c` (C4): the file itself says UNCHECKED and is refused as a source |
 | S5 | A normal build stops three times to ask | **Open: a product decision for the author** |
 | S6 | `plugins/academic-poster/README.md` stale | **Fixed in** that file |
 | S7 | `workflow-review.md` has no "since this review" block | **Fixed in** that file |
@@ -77,7 +80,10 @@ commit ("128 tests at `48ec5a0`", "34 commits at `e7b418f`") so that they stay t
 
 ## Historical review scope at e7b418f
 
-- No script, template, test, benchmark code, benchmark result or `plugin.json` was edited for this response.
+- No script, template, test, benchmark code, benchmark result or `plugin.json` was edited for this response; the code
+  fixes are the lead's commits `e7b418f` and `498e78c`.
+- Nothing was reviewed independently again after the fixes. The fixes for C4 to C7 are covered by the project's own tests only.
 - No number was added that was not seen in a file or a command output on 2026-12-24. Test counts are given as
-  "128 at `48ec5a0`"; the count at the head of the branch is whatever CI reports.
+  "128 at `48ec5a0`" and "136 at `498e78c`" (the maintainer's record: 136 passed as an unprivileged user with the
+  sandbox on); the count at the head of the branch is whatever CI reports.
 - The official documentation pages were not re-read; every statement resting on them keeps its caveat.

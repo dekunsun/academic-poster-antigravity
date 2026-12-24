@@ -77,7 +77,7 @@ Copy `poster.html` first if the old size is still wanted (`cp poster.html poster
 
 - A figure should have about 150 pixels per inch at its printed width.
 - The render reports each pixel image's effective resolution and flags any under 150 ppi as advice. A crop
-  from a PDF can be made again sharper: `figures.mjs paper.pdf --redo <figure> --dpi 1200 --out fig`.
+  from a PDF can be made again sharper: `figures.mjs paper.pdf --redo <figure> --dpi 1200 --out fig` (the same PDF: another is refused).
 - Use vector (SVG, PDF converted to SVG) where the source has it. A vector figure has no pixels to run short
   of and gets no resolution advice.
 - A figure keeps its own proportions. One stretched, squashed or cropped by a width, height or `object-fit`

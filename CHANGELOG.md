@@ -5,8 +5,8 @@ The plugin is in development and submission stage. Versions are the `version` fi
 
 ## 1.1.0 — unreleased
 
-In development on the branch `feature/v1.1-evidence-layout` (34 commits after `main` at `168afaa`, made from
-2026-12-22 to 2026-12-24, up to `e7b418f`; 27 of them up to `72d4c86`). It is not released. `plugin.json` on this branch still says
+In development on the branch `feature/v1.1-evidence-layout` (37 commits after `main` at `168afaa`, made from
+2026-12-22 to 2026-12-24, up to `498e78c`; 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on this branch still says
 `1.0.3` until the author decides the version. Commit hashes are given so each line can be checked with
 `git show`.
 
@@ -24,11 +24,22 @@ In development on the branch `feature/v1.1-evidence-layout` (34 commits after `m
 ### Figures and tables
 
 - New `tables.mjs` reads a PDF's tables into `table-N.md` and `tables.json`; a claim can cite a column (`72d4c86`).
-- `tables.mjs` writes a table when it finds columns, marks doubtful ones `?`, and lists the rest with a reason
-  (`72d4c86`). A `?` file can be wrong, including which table it belongs to: compare every row with the page before
-  citing it. In progress, not done: writing no file when two captions claim one region, and marking unchecked tables.
+- `tables.mjs` writes a table when it finds columns and lists the rest with a reason (`72d4c86`). Rows that two
+  captions could both claim are written under neither; both are listed in `not_extracted` with the reason (`498e78c`).
+- A table written with any warning is marked unchecked: `"checked": false` and a `doubt` in `tables.json`, a first
+  line `<!-- UNCHECKED: compare every row with page N before citing -->` in its file, and `?` on screen. `claims.mjs`
+  refuses such a file as a source (`SOURCE_UNCHECKED`, counted as not verified) until every row has been compared
+  with the page, the file corrected and that line deleted (`498e78c`). Most tables come out unchecked: on 18 private
+  test papers, 46 were written without a warning, 91 unchecked and 24 refused (from the private evaluation record,
+  not reproducible from this repository). A table without a mark has not been checked by anyone either: compare it
+  with its page before citing it.
 - Crops from a PDF are made at 600 dpi by default (`2f26673`).
 - `figures.mjs --redo <figure> --dpi 1200` makes one crop again and keeps its record and id (`3a0c769`).
+- `--redo` refuses, with exit code 2, a PDF whose SHA-256 differs from the one recorded for the crop
+  (`origin.pdf_sha256`, or the hash in the list of inputs for an older record). A record with no hash cannot be
+  compared: the crop is made with a warning (`498e78c`).
+- A crop whose picture seems to continue past its left or right edge is marked `?` with the reason. It is only
+  marked, not widened; the threshold was set on two private sets of papers and one synthetic page (`498e78c`).
 - Wrapped and colon-less captions are found; a crop stops at headings, tables and paragraph ends (`fdd7ca9`).
 - A crop that holds sentences of text is marked `?` for a look; a heading inside the region is cut off (`b70d628`).
 - Every missed, lettered or table figure is named (`3a0c769`).
@@ -64,6 +75,11 @@ In development on the branch `feature/v1.1-evidence-layout` (34 commits after `m
 - A count with a thousands separator ("1,836 events") is not read as a year; a TeX `\%` in a source is read as a
   percent sign (`48ec5a0`).
 - New asked-for check: `health.mjs --anonymous` searches the poster and its PDF for identifying text (`cdf5d7b`).
+- `--anonymous` with no usable term (an empty value, a one-letter term, a list file that is empty or cannot be read,
+  another flag taken as the value) exits 2 and reports no pass. Terms are compared after folding case, spacing,
+  compatibility forms (NFKC), invisible characters and a small set of look-alike letters, and are searched in every
+  attribute value, comments and style sheets as well as the text (`498e78c`). Not done: name variants and initials
+  it was not given, obfuscated e-mail addresses, text inside pictures.
 - `images` fails for a figure drawn out of its own shape (`0214e94`).
 - Vector figures get no resolution advice (`0214e94`).
 - A picture replaced after export makes the PDF stale in `health.mjs` (`b61ea46`).
@@ -85,7 +101,9 @@ In development on the branch `feature/v1.1-evidence-layout` (34 commits after `m
 
 ### Docs and tests
 
-- 124 tests at `72d4c86` and 128 at `48ec5a0`, up from 88 on `main` (more since; see CI).
+- 124 tests at `72d4c86`, 128 at `48ec5a0` and 136 at `498e78c`, up from 88 on `main`. At `498e78c`: 136 passed as an
+  unprivileged user with the browser sandbox on (the maintainer's record), and
+  `agy plugin validate --strict --json plugins/academic-poster` gave findings `[]`.
 - Offline benchmark in `benchmark/` (`8e60a67`, `ada27f6`): 638 scenarios, 634 pass and 4 fail at `48ec5a0`. The 54
   cases behind them are finished synthetic posters from 7 invented topics, made by one generator with the plugin's own
   template; 54 of the scenarios are fixture self-checks; the browser sandbox was off in the benchmark container. A pass
@@ -93,13 +111,15 @@ In development on the branch `feature/v1.1-evidence-layout` (34 commits after `m
   page or more inside one panel, and the plugin's own empty-space figure had a median of 12.4% and a maximum of 62.9%
   (recomputed from the run's `results.jsonl`; method in `docs/benchmark/EXPERIMENTS.md`).
 - Independent review of the branch at `ada27f6` in `docs/audit/independent-review.md`; status of each finding in
-  `docs/audit/review-response.md`. Still in progress: `figures.mjs --redo` refusing a different PDF, a `?` mark for a
-  crop whose picture continues past its edge, and `health.mjs --anonymous` stopping when it has no usable term.
+  `docs/audit/review-response.md`. The seven Major code findings (C1 to C7) are fixed in code, C1 to C3 at `e7b418f` and
+  C4 to C7 at `498e78c`, each with the limits given in the entries above. Nothing was reviewed independently again
+  after the fixes.
 - Audit of the current state, parity with the sibling plugin and technical debt in `docs/audit/` (`db4750f`).
 - Review of twelve user paths, and a package for a real agent session, status not run (`96416f2`).
 - Developer-experience study, friction log and case study in `docs/research/`, first draft (`923e3bc`).
 - Benchmark progress, decisions, experiments, blockers and next steps in `docs/benchmark/` (`b61ea46`).
-- Skill instructions: anonymous posters, unpublished material, asking once, replacing a figure, work in progress.
+- Skill instructions: anonymous posters, unpublished material, asking once, replacing a figure, unfinished work,
+  an unchecked table.
 - `SECURITY.md`: dry run, backups and module loading stated as the code does them.
 
 ## 1.0.3 — 2026-12-22

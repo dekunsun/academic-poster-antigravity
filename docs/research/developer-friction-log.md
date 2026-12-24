@@ -411,7 +411,7 @@ container. The partner intake form linked from D3 was not opened.
   51/97, then 55/64, then 59/65 across rounds 3 to 5).
 - **User impact:** A number can be flagged as untraced when it is right, or a crop can include a caption or a
   paragraph. Tables were not extracted as tables when this entry was written; `tables.mjs` was added
-  at `72d4c86`, has had no trial on real papers, and has open review findings.
+  at `72d4c86`, marks most tables as unchecked (91 of 161 on 18 private test papers, from the private evaluation record), and refuses those as claim sources until compared with the page (`498e78c`).
 - **Developer impact:** Eight of the first 19 branch commits (up to `88aa110`) change the figure or evidence scripts or the evidence rules.
 - **Workaround:** Heuristics per quirk, each with a regression test; `?` marks on doubtful crops; manual
   `--crop`.

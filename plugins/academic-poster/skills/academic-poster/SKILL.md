@@ -109,10 +109,13 @@ poster's text, tagged or not. Schema and rules are in
 node "$SKILL_DIR/scripts/tables.mjs" paper.pdf --out <sources folder>/tables
 ```
 
-It writes `table-N.md` for each table it can tell into columns, and lists the others with the reason. A file
-it marks `?` (unchecked) is a guess, and can even be another table's body: compare every row with the page
-before citing it. Compare the others with their page too, then cite a row with `"cell": n` for the column, so
-a value from the wrong column fails. For a table it left out, cite the PDF itself.
+It writes `table-N.md` for each table it can tell into columns, and lists the others with the reason (rows two
+captions could both claim are written under neither). Most files come out marked `?`: the file then starts with
+`<!-- UNCHECKED: compare every row with page N before citing -->`, and `claims.mjs` refuses it as a source
+(`SOURCE_UNCHECKED`). For each one you want to cite: open page N, compare every row and the caption, correct the
+file, delete that first line, and only then cite it. Never delete the line without comparing. A file with no
+mark has not been checked by anyone either: compare it with its page too. Cite a row with `"cell": n` for the
+column, so a value from the wrong column fails. For a table it left out, cite the PDF itself.
 
 ### 2. Figures with provenance
 
@@ -127,9 +130,9 @@ before using it.
 - **Resolution:** crops from a PDF are made at 600 dpi. That is enough for a figure in a column, but a figure
   that fills the width of an A0 or 48 in board can still fall under 150 ppi, and the render will say so. Make
   that one figure again, sharper: `figures.mjs paper.pdf --redo figure-3 --dpi 1200 --out fig`. The box, caption,
-  number and id stay as they were. A figure that was a small picture inside the PDF gains nothing from this:
+  number and id stay as they were; give the same PDF, since any other is refused. A figure that was a small picture inside the PDF gains nothing from this:
   it only gets more pixels of the same blur. Use `--dpi 300` only to keep files small for a draft.
-- **A figure it missed or cropped wrongly:** it says which figures it could not find, and marks with `?` a crop that seems to hold more than the figure (sentences of text, a heading). Open every `?` crop. Crop those by hand:
+- **A figure it missed or cropped wrongly:** it says which figures it could not find, and marks with `?` a crop that seems to hold more than the figure (sentences of text, a heading) or to cut it (the picture goes on past the left or right edge; the crop is not widened for you). Open every `?` crop. Crop those by hand:
   `--crop <page>:<x0>,<y0>,<x1>,<y1>` in PDF points, with `--name` to choose the file name.
 - **Never set a width, height or `object-fit` on a figure.** One drawn out of shape fails the `images` check.
 
@@ -316,9 +319,10 @@ numbers, repository), separated by semicolons, or `@terms.txt` with one a line:
 node "$SKILL_DIR/scripts/health.mjs" poster.html --anonymous 'Surname; Institute name; GRANT-123'
 ```
 
-It searches the poster's text, links, picture names and alternative text, and the exported PDF's text and
-properties, and fails the verdict on a hit. It finds only the terms you give, matched as written (so give
-surnames alone, initials and short forms too), plus e-mail and account addresses, QR codes and an author line. **It does not read pictures:** open every figure and look for names,
+It searches the poster's text, every attribute, comments and style sheets, and the exported PDF's text and
+properties, and fails the verdict on a hit. Case, spacing, invisible characters and some look-alike letters are
+ignored, but it finds only the terms you give (so give surnames alone, initials and short forms too), plus e-mail
+and account addresses, QR codes and an author line. With no usable term it stops with exit code 2: that is not a pass. **It does not read pictures:** open every figure and look for names,
 logos and watermarks. Do not edit a figure silently: leave it out or ask for a clean file, and say which.
 Report the terms you searched for.
 

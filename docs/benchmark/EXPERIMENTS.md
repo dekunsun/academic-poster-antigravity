@@ -43,6 +43,8 @@ browser sandbox was off for every scenario (`chromium_sandbox: off (root contain
 | `20261224-ae2d931` | `ae2d931` | 607 | 31 | nine plugin findings, in `benchmark/findings/` |
 | `20261224T011914Z-48ec5a0` | `48ec5a0` | 634 | 4 | the four: a browser edit followed by `--layout keep` overflows a fitted panel |
 
+Third run at `498e78c` (`benchmark/results/20261224T023545Z-498e78c`): 630 pass, 8 fail of 638 as first run; 634 pass, 4 fail after a harness change. Four of the eight were the wall-of-text case (AP-011-g): the export step refused it under `density`, the later check of the kept layout named `overflow`, and the harness looked only at the later check. The poster was refused in all four; the harness now also counts a check named by the export step, and the seven AP-011-g scenarios were re-run and merged (the plugin was not changed; the summary says so). This is a change to the harness after seeing a fail, so read it as such. The other four are the known limit: a two-word edit in the browser with the layout kept overflows on four posters. Same caveats as the earlier runs: synthetic finished posters from one generator, sandbox off.
+
 **A pass is about verdicts and measurements agreeing, not about looks.** Blank blocks, whitespace and cramped text are
 not part of a pass. In the second run, 271 rendered scenarios expected a print-ready poster and all 271 were called
 PRINT_READY. Of those 271:
