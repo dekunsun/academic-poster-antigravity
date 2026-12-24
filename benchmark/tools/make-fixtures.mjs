@@ -249,7 +249,7 @@ const CASES = [
   { id: "AP-011-f", topic: tide, board: "A1-portrait", title: "A panel left empty",
     hard: "One panel has a title and nothing under it, as when an agent forgets a box of the template. At the first full run every hard gate passed and only the benchmark's own blank-block check caught it; the plugin now refuses it under its placeholders check.",
     panels: (t) => { const ps = pick(t, ["motivation", "method", "results", "reliability", "limits", "takeaways"]); ps[4] = panel("Discussion", ""); return ps; }, bands: [2, 1, 1, 2],
-    expected: fails(["placeholders"]), defect: "The Discussion panel has no content.", tags: ["must-fail", "blank-block"] },
+    expected: fails(["placeholders"], { harness_fails: ["blank-block"] }), defect: "The Discussion panel has no content.", tags: ["must-fail", "blank-block"] },
 
   { id: "AP-011-g", topic: quorum, board: "A1-portrait", title: "A wall of text with no figure",
     hard: "The same three and a half thousand words as AP-011-d, with no figure. With the type shrunk to the smallest size the layout allows it all fits, so no hard gate fails: body text would print near 12.7 pt on A1, at about twelve times the advised density. A poster nobody can read from a metre away must not be called print-ready.",

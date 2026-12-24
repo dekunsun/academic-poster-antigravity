@@ -20,3 +20,13 @@ Each entry: what was decided, why, and what would change it.
    Antigravity agent session produces `platform: antigravity` lines.
 9. **Local fixtures are for development.** A paired cross-platform comparison waits for the frozen shared fixture package,
    prompts, ground truth and source hashes exported by the sibling repository.
+10. **Density over 1,500 words/m², an empty panel and leftover template text are hard failures.** Each read PRINT_READY
+    before (benchmark findings). The density line is far above any real poster seen in the trials (about 420 on average).
+11. **`--layout keep` stays literal.** After a text edit it can overflow a tightly fitted panel (4 of 8 benchmark edits);
+    the message then points to `--layout rows`. Making `keep` refit silently would break its one promise.
+12. **Modules are never loaded from the poster's own folder.** A received poster folder could carry its own `node_modules`.
+    Install Playwright in the plugin folder, on `NODE_PATH`, or in the folder the scripts are run from.
+13. **Table extraction refuses rather than guesses.** `tables.mjs` writes only tables it can structure; the rest are listed
+    with a reason.
+14. **The plugin version on this branch is still 1.0.3.** The changelog calls the work 1.1.0, unreleased; the author sets
+    the number and makes the tag.

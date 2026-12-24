@@ -31,6 +31,9 @@
     "verdict": "needs_repair",
     "failing": [
       "placeholders"
+    ],
+    "harness_fails": [
+      "blank-block"
     ]
   },
   "defect": "The Discussion panel has no content.",

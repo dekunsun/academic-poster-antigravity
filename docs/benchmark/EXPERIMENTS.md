@@ -25,6 +25,23 @@ Boards in each round: A0 portrait, A1 portrait, 48×36 in, in equal thirds.
 | Word density counts panels only | rounds 3–5, 63 posters | mean ≈ 630 words/m², 20 flagged | ≈ 420, 5 flagged |
 | Text spilling out of its block is overflow | 63 final posters | not detected | detected; 0 false positives after the threshold was set to most of a line |
 
+## Offline benchmark (synthetic fixtures, schema 1.0)
+
+54 base cases in 12 task categories, expanded to 638 scenarios over eight boards and the layout modes; 422 are rendered with
+Chromium and re-measured independently (DOM geometry, `pdfinfo`, `pdftotext`).
+
+| Run | Commit | Pass | Fail | Notes |
+|---|---|---|---|---|
+| `20261224-ae2d931` | `ae2d931` | 607 | 31 | nine plugin findings, in `benchmark/findings/` |
+| `20261224T011914Z-48ec5a0` | `48ec5a0` | 634 | 4 | the four: a browser edit followed by `--layout keep` overflows a fitted panel |
+
+Stability: the same input laid out three times with `best` gave byte-identical posters in 25 of 25 cases. Planted defects
+refused by the expected check: 63 of 64 in the first run; the survivor (a wall of text) is refused since `48ec5a0`.
+Of 262 print-ready renders in the first run, the independent measurements found no clipping, overlap, distorted figure,
+lost panel or wrong PDF size. The quality score ranged only from 94 to 100 across them: it does not rank posters.
+
+Level 3 (a real Antigravity agent): NOT RUN. `agy` is not signed in where this was built.
+
 ## Limits
 
 - Builder, judge and fixer are the same kind of agent. No human has rated the posters.
