@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UGZTl89q8rKgUtAlzR2qL7R5l4CZ4/dvsYuo8YakAjo='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-knEGiPxB1DhxBXJgKkRJZ0rNSpty0YJIWh3N/tDX1aw='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -492,7 +492,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     for (const p of panels()) {
       const pb = p.querySelector(":scope > .panel-body") || p;
       // Blocks that sit on top of each other (text over a figure in a .split, a table over a note) overflow too.
-      const ov = overlapIn(pb) / zoom;
+      const ov = overlapIn(pb);
       overlapPx += ov;
       const o = Math.max(0, pb.scrollHeight - pb.clientHeight, p.scrollHeight - p.clientHeight) + Math.max(0, pb.scrollWidth - pb.clientWidth) + ov + statOverflow(pb) + innerOverflow(pb);
       over += o * pb.clientWidth;
@@ -750,6 +750,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   function repair({ maxLines = 2, maxMovePct = 2, maxFigureLossPct = 8 } = {}) {
     const limits = { maxLines, maxMovePct, maxFigureLossPct };
     const m0 = measure(), ps = panels(), bs = bands();
+    const figHeights = () => ps.flatMap((p) => [...(p.querySelector(":scope > .panel-body") || p).querySelectorAll(".fig img, .fig svg")].map((el) => drawnSize(el).h));
+    const h0 = figHeights();
     const end = (o) => { snug(); placeGrips(); return { limits, ...o }; };
     if (m0.over === 0) return end({ applied: false, fits: true, why: "the page already fits" });
     const lineOf = (p) => { const cs = getComputedStyle(p.querySelector(":scope > .panel-body") || p); return parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; };
@@ -774,9 +776,12 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const frPerPx = rows.reduce((a, b) => a + b, 0) / bs.reduce((t, b) => t + b.offsetHeight, 0);
     const bandOver = (m, j) => ps.some((p, i) => bs.indexOf(p.parentElement) === j && m.panels[i].overflowPx > 1);
     const share = 1 - maxFigureLossPct / 100;
-    const figuresKept = (m) => m.collapsed <= m0.collapsed && m.figures.length === m0.figures.length
-      && m.figures.every((f, k) => f.hPct >= share * m0.figures[k].hPct - 0.01 && !(m0.figures[k].hPct >= 8 && f.hPct < 8));
-    const figLoss = (m) => Math.max(0, ...m.figures.map((f, k) => (m0.figures[k]?.hPct ? 100 * (1 - f.hPct / m0.figures[k].hPct) : 0)));
+    // The limit is held on each picture's own drawn height, in the state measure() leaves the page in, and to the
+    // unkind side of a pixel (the height after rounded down, the height before rounded up), so that another
+    // measure of the same page does not find a larger loss than the limit.
+    const figuresKept = (m) => { const hs = figHeights(); return m.collapsed <= m0.collapsed && hs.length === h0.length
+      && hs.every((h, k) => Math.floor(h) >= share * Math.ceil(h0[k]) && !(m0.figures[k].hPct >= 8 && m.figures[k].hPct < 8)); };
+    const figLoss = () => Math.max(0, ...figHeights().map((h, k) => (h0[k] ? 100 * (1 - h / h0[k]) : 0)));
     const back = (reason) => { grid.style.setProperty("--rows", startRows); measure(); undoStack.pop(); return end({ applied: false, fits: false, over, why: reason }); };
     snapshot();
     const moves = [], given = bs.map(() => 0);
@@ -803,7 +808,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     }
     const m = measure();
     if (!(m.over === 0 && figuresKept(m) && m.overlapPx <= m0.overlapPx)) return back("the page still does not fit after the boundary was moved");
-    return end({ applied: true, fits: true, over, moves, figureLossPct: +figLoss(m).toFixed(2), rows: { from: startRows.trim(), to: grid.style.getPropertyValue("--rows").trim() } });
+    return end({ applied: true, fits: true, over, moves, figureLossPct: +figLoss().toFixed(2), rows: { from: startRows.trim(), to: grid.style.getPropertyValue("--rows").trim() } });
   }
 
   /* ---------- Presets ---------- */

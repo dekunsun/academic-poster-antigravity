@@ -134,4 +134,29 @@ export function register(test, { run, workdir, ok, eq, join, lib, HERE }) {
       }
     } finally { await b.close(); }
   }, ["browser"]);
+
+  test("editor: blocks lying over each other measure the same number of pixels in a small window as in a wide one", async () => {
+    const d = workdir(), file = join(d, "poster.html");
+    const r0 = run("render.mjs", [file, "--preset", "best", "--no-pdf", "--no-png", "--json"]);
+    const px = r0.json.facts.board.px;
+    // A paragraph pulled up over the one before it, by 40 px of the poster less the gap the panel keeps between blocks.
+    let h = readFileSync(file, "utf8"); const k = h.indexOf('class="panel-body">');
+    ok(k > 0 && k < h.indexOf("<script"), "the fixture has a panel body");
+    h = h.slice(0, k + 19) + `<p style="margin:0;height:60px">Upper block.</p><p style="margin:-40px 0 0;height:60px">Lower block, pulled up.</p>` + h.slice(k + 19);
+    writeFileSync(file, h);
+    const pw = lib.loadPlaywright([HERE]);
+    const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" });
+    try {
+      const seen = {};
+      for (const [name, viewport] of [["small", { width: 1100, height: 800 }], ["wide", { width: px[0] + 400, height: 1200 }]]) {
+        const page = await b.newPage({ viewport });
+        await page.goto("file://" + file + "#tools"); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400);
+        seen[name] = await page.evaluate(() => ({ overlap: window.poster.measure().overlapPx, zoom: document.querySelector(".poster").getBoundingClientRect().width / document.querySelector(".poster").offsetWidth }));
+        await page.close();
+      }
+      ok(seen.small.zoom < 0.5 && seen.wide.zoom > 0.99, `one window draws the poster small, the other at its own size (${JSON.stringify(seen)})`);
+      ok(seen.wide.overlap >= 15 && seen.wide.overlap <= 40, `at its own size the overlap is seen: 40 px less the gap between blocks (${seen.wide.overlap})`);
+      ok(Math.abs(seen.small.overlap - seen.wide.overlap) <= 2, `drawn small, the same overlap is reported in the poster's own pixels: ${seen.small.overlap} against ${seen.wide.overlap}`);
+    } finally { await b.close(); }
+  }, ["browser"]);
 }
