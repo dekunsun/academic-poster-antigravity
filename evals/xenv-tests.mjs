@@ -1,7 +1,7 @@
 // Regression tests for the faults found when the benchmark first ran on a second machine (docs/audit/cross-environment.md).
 // evals/run.mjs takes them in with: (await import("./xenv-tests.mjs")).register(test, helpers).
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 
@@ -162,6 +162,50 @@ export function register(test, { run, workdir, ok, eq, join, lib, HERE, readFile
       eq(hl.json.checks.find((c) => c.id === "density").state === "FAIL", density(refit).state === "FAIL", "health.mjs names density exactly when fitting the page again does");
     } else ok(true, "on this machine's fonts the added sentences still fit");
   }, ["browser"]);
+
+  test("print: a small table that only the print style hides is reported, though each of its cells is short", () => {
+    const d = workdir(), file = join(d, "poster.html");
+    intoFirstPanel(file, `<table id="only-on-screen" style="font-size:.5em"><tr><th>Site</th><th>RMSE</th><th>n</th></tr><tr><td>Bay</td><td>3.2</td><td>41</td></tr><tr><td>Reef</td><td>4.8</td><td>37</td></tr></table>`, `<style>@media print { #only-on-screen { display: none } }</style>`);
+    const r = run("render.mjs", [file, "--no-png", "--json"]);
+    eq(sizeOf(r).state, "FAIL", `print-size (${sizeOf(r).detail})`);
+    ok(/Site RMSE n|Bay 3\.2 41|Reef 4\.8 37/.test(sizeOf(r).detail), `a row of the table is named: ${sizeOf(r).detail.slice(0, 260)}`);
+  }, ["browser", "poppler"]);
+
+  // Without Poppler the PDF's text cannot be compared with the page. The poster is still exported; it is not called
+  // print-ready, because print layout has differed from the screen before and this comparison is what would say so.
+  test("verdict: without Poppler the poster is exported and the verdict is PDF_UNVERIFIED, not PRINT_READY", () => {
+    const d = workdir(), file = join(d, "poster.html");
+    const bin = mkdtempSync(join(tmpdir(), "ap-eval-nopoppler-"));
+    for (const tool of ["fc-list", "fc-match"]) { try { const at = execFileSync("which", [tool], { encoding: "utf8" }).trim(); if (at) symlinkSync(at, join(bin, tool)); } catch { /* not on this machine */ } }
+    const bare = { PATH: bin };
+    const r = run("render.mjs", [file, "--json"], { env: bare });
+    eq(r.code, 0, "render.mjs exports without Poppler");
+    ok(existsSync(join(d, "poster.pdf")), "the PDF is written");
+    ok(/NOT compared with the page: pdftotext, from Poppler, is not installed/.test(sizeOf(r).detail), `print-size says the text was not compared: ${sizeOf(r).detail}`);
+    const h = run("health.mjs", [file, "--json"], { env: bare });
+    eq(h.json.verdict, "PDF_UNVERIFIED", `the verdict without Poppler (${h.json.why})`);
+    eq(h.code, 3, "exit code");
+    eq(h.json.pdfTextCompared, false, "pdfTextCompared");
+    eq(h.json.stages.PDF_VERIFIED, false, "the PDF_VERIFIED stage");
+    ok(/Install Poppler/.test(h.json.why) && /not PRINT_READY/.test(h.json.warning || ""), "the report says what to do and that this is not print-ready");
+    const full = run("health.mjs", [file, "--json"]);
+    eq(full.json.verdict, "PRINT_READY", `the same files with Poppler (${full.json.why})`);
+    eq(full.json.pdfTextCompared, true, "pdfTextCompared with Poppler");
+  }, ["browser", "poppler"]);
+
+  test("anonymity: a term of punctuation only is a usage error, and an apostrophe or hyphen typed another way is still found", () => {
+    const d = workdir(), file = join(d, "poster.html");
+    run("render.mjs", [file, "--no-png", "--json"]);
+    const only = run("health.mjs", [file, "--anonymous", "\u00b7; ...; \u2014", "--json"]);
+    eq(only.code, 2, "exit code for terms of punctuation only");
+    ok(/no term with two or more letters or digits/.test(only.err), `the message says why: ${only.err.split("\n")[0]}`);
+    intoFirstPanel(file, `<p style="font-size:.5em">With thanks to S. O\u2019Brien and Jean\u2011Luc Fixture.</p>`);
+    run("render.mjs", [file, "--no-png", "--json"]);
+    const found = run("health.mjs", [file, "--anonymous", "O'Brien; Jean-Luc Fixture; \u00b7", "--json"]);
+    eq(found.json.anonymity.state, "FAIL", `the names are found whatever apostrophe and hyphen were typed (${found.json.anonymity.detail.slice(0, 200)})`);
+    ok(/O'Brien|o'brien/i.test(found.json.anonymity.detail) && /Jean-Luc/i.test(found.json.anonymity.detail), "both are named");
+    ok(/left out, because it has fewer than two letters or digits/.test(found.err), "the term that cannot be searched for is named and left out");
+  }, ["browser", "poppler"]);
 
   /* ---------- an edit that no longer fits ---------- */
   // A fitted layout has less than a line to spare in its text panels (measured: 0.1 to 0.2 of a line), so a few added

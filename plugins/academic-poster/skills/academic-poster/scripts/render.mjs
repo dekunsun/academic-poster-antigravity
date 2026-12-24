@@ -18,6 +18,10 @@ options:
   --size <board>        A0-portrait, A1-landscape, ... or width x height with a unit: 48x36in, 140x90cm
   --layout auto|rows|keep   auto (default) sets rows, columns and type; rows keeps your columns and sets the
                         row heights and type to fit; keep leaves everything
+  --repair              with --layout keep only: when a panel is at most two lines too tall after a hand edit,
+                        its row takes that height from the nearest row that can spare it (a boundary moves by at
+                        most 2% of the page height; a figure there loses at most 8% of its height). Type, columns,
+                        order and the height of every other row stay. The file as it was is kept as <name>.before-repair.html
   --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best
                         (tries them and the page as it stands; keeps your panel order)
   --allow-reorder       let a preset move panels out of their order (results-first, story, hero and
@@ -76,6 +80,7 @@ const PLACEHOLDERS = ["Project name · context of this work", "The title states 
 const layoutMode = args.get("layout") || "auto";
 if (!["auto", "rows", "keep"].includes(layoutMode)) fail("--layout is auto, rows or keep");
 if (args.get("layout") && args.get("preset")) fail("choose either --layout or --preset, not both");
+if (args.has("repair") && layoutMode !== "keep") fail("--repair goes with --layout keep: it mends a kept layout that an edit left a line or two too full. The other layouts fit the page themselves");
 const bleedMm = args.get("bleed") ? parseLength(args.get("bleed")) : 0;
 if (args.get("bleed") && !(bleedMm > 0 && bleedMm <= 25)) fail("--bleed takes a length up to 25 mm, such as 3mm, 5mm or 0.125in");
 const round = args.get("round") ? parseInt(args.get("round"), 10) : null;
@@ -117,7 +122,7 @@ const sheetIn = bleedMm
 
 const checks = [];
 const add = (id, state, detail, extra = {}) => checks.push({ id, state, detail, ...extra });
-let facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, browserSource = null, newHtml = null, pageText = [];
+let repair = null, facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, browserSource = null, newHtml = null, pageText = [];
 
 // The layout code and the checks always come from this skill's template, never from the poster file: an old
 // or hand-edited copy of the script inside a poster must not decide whether that poster passes.
@@ -175,6 +180,12 @@ async function withPlaywright(pw) {
       changed.layout = true;
     }
     if (boardName !== boardFromHtml(source) || scriptChanged) changed.layout = true;
+    // --layout keep --repair: the smallest repair of a kept layout, only when asked for. --layout keep alone
+    // changes nothing in the grid, as it always has.
+    if (layoutMode === "keep" && args.has("repair")) {
+      repair = await page.evaluate(() => window.poster.repair());
+      if (repair?.applied) changed.layout = true;
+    }
     facts = await page.evaluate(() => window.poster.check());
     // Text the template ships with, still on the page: a poster with it is not finished, whatever else passes.
     // A whole element that says exactly what the template said; a sentence of the work's own that happens to
@@ -205,7 +216,10 @@ async function withPlaywright(pw) {
     // The page's blocks of text, to compare with the PDF's text afterwards. Maths and raised or lowered characters
     // are left out: a PDF's text gives them in another order. Where one stood the block is cut (the mark ‖), so no
     // run of letters is taken across it: in the PDF the raised character stands between the two halves.
-    pageText = await page.evaluate(() => [...document.querySelectorAll(".poster h1, .poster h2, .poster .lead, .poster .byline, .poster p, .poster li, .poster figcaption, .poster td, .poster th, .poster .stat-label, .poster .node")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => { const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, rt, rp, script, style, .num").forEach((x) => x.replaceWith(" \u2016 ")); return c.textContent.replace(/\s+/g, " ").trim().slice(0, 400); }).filter((t) => t.replace(/\u2016/g, "").trim().length >= 8).slice(0, 600));
+    pageText = await page.evaluate(() => [...document.querySelectorAll(".poster h1, .poster h2, .poster .lead, .poster .byline, .poster p, .poster li, .poster figcaption, .poster td, .poster th, .poster .stat-label, .poster .node")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => { const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, rt, rp, script, style, .num").forEach((x) => x.replaceWith(" \u2016 ")); return c.textContent.replace(/\s+/g, " ").trim().slice(0, 400); }).filter((t) => t.replace(/\u2016/g, "").trim().length >= 8)
+      // A table's cells are often too short to count one by one: each row is also taken whole, cell after cell.
+      .concat([...document.querySelectorAll(".poster tr")].filter((r) => r.getClientRects().length).map((r) => [...r.children].map((c) => { const k = c.cloneNode(true); k.querySelectorAll("math, sup, sub, rt, rp, script, style").forEach((x) => x.replaceWith(" \u2016 ")); return k.textContent.replace(/\s+/g, " ").trim(); }).filter(Boolean).join(" ").slice(0, 400)).filter((t) => t.replace(/\u2016/g, "").trim().length >= 8))
+      .slice(0, 800));
 
     if (!args.has("no-pdf")) {
       if (bleedMm) await page.evaluate(([b, inch]) => {
@@ -295,7 +309,7 @@ if (noBrowser) {
   const about = (o) => (o.lines ? `, about ${Math.max(1, Math.round(o.lines))} line${Math.round(o.lines) > 1 ? "s" : ""} of its text` : "");
   const over = [...f.overflow.map((o) => `${o.panel} +${o.px}px${about(o)}`), ...(f.gridOverflowPx > 1 ? [`grid +${f.gridOverflowPx}px`] : [])];
   // With the layout kept nothing is moved to make room. The three ways out, from the least change to the most.
-  const waysOut = ` The layout was kept as it was, so nothing moved to make room. Ways out: (1) cut that much text from the panel named and run --layout keep again: nothing else on the page changes; (2) run again without --layout: rows, columns and type are fitted again, the panels keep their order, and boundaries and type size can move a little; (3) --layout rows on a copy: your columns stay and rows and type are fitted again, which can leave the type smaller than (2).`;
+  const waysOut = ` The layout was kept as it was, so nothing moved to make room.${repair && !repair.applied ? ` --repair did nothing: ${repair.why}.` : ""} Ways out: (1) cut that much text from the panel named and run --layout keep again: nothing else on the page changes;${repair ? "" : " (1b) --layout keep --repair: if the panel is at most two lines over, its row takes that height from the nearest row that can spare it (at most 2% of the page height) and nothing else changes;"} (2) run again without --layout: rows, columns and type are fitted again, the panels keep their order, and boundaries and type size can move a little; (3) --layout rows on a copy: your columns stay and rows and type are fitted again, which can leave the type smaller than (2).`;
   add("overflow", over.length ? "FAIL" : "PASS", over.length ? `content overflows or overlaps: ${over.join("; ")}.${layoutMode === "keep" && !args.get("preset") ? waysOut : ""}` : "no text is clipped, overflows or overlaps", over.length ? { panels: f.overflow } : {});
   // A figure squeezed to a sliver is as broken as a missing one.
   const figs = f.figures || [];
@@ -431,7 +445,12 @@ if (!dryRun && facts) {
   if (asDraft) {
     if (newHtml !== null) { const w = join(workDir, `${stem}-draft.html`); writeFileSync(w, newHtml); place(w, join(dirname(htmlPath), `${stem}-draft.html`), "html"); draftHtml = outputs.html.path; }
   } else {
-    if (newHtml !== null) { writeFileSync(htmlPath, newHtml); wrote = true; }
+    if (newHtml !== null) {
+      // A repair changes a layout the person had settled: the file as it was stays beside it, so the repair can
+      // be taken back by copying it over the poster.
+      if (repair?.applied) { const before = join(dirname(htmlPath), `${stem}.before-repair.html`); writeFileSync(before, source); repair.before = basename(before); }
+      writeFileSync(htmlPath, newHtml); wrote = true;
+    }
     // The run passed: drafts left by earlier failed runs are stale. Remove the ones this plugin wrote.
     for (const o of Object.values(previousDraft?.outputs || {})) {
       const f = o?.path && resolve(dirname(draftReportPath), o.path);
@@ -467,6 +486,7 @@ const report = {
   backups,
   files: { html: htmlPath, pdf: outputs.pdf?.path ?? null, preview: outputs.preview?.path ?? null },
   checks,
+  repair,
   pageText,
   facts,
 };
@@ -498,6 +518,7 @@ else {
   for (const k of ["pdf", "preview"]) if (report.files[k]) console.log(`wrote ${report.files[k]}`);
   if (outputs.portable) console.log(`wrote ${outputs.portable.path}`);
   for (const b of backups) console.log(`kept the file that was there as ${b}`);
+  if (repair) console.log(repair.applied ? `repair: ${repair.moves.map((v) => `row ${v.row} took ${v.px}px (${v.pctOfPage}% of the page height) from row ${v.from}${v.shifted?.length ? ` (row ${v.shifted.join(", ")} shifted, same height)` : ""}`).join("; ")}${repair.figureLossPct > 0.05 ? `; the tallest loss of a figure is ${repair.figureLossPct}% of its height` : ""}; type, columns and order unchanged${repair.before ? `; the file as it was: ${repair.before}` : ""}` : `repair: nothing changed (${repair.why})`);
   if (report.savedAsDraft) console.log(`a check failed: ${basename(htmlPath)} and its earlier PDF and preview were left as they were; this version is saved under "-draft" names`);
   // With no browser nothing was drawn: say that once, with what to do, instead of the same line under every check.
   if (!facts) {
