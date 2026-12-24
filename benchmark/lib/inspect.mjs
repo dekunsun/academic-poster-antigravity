@@ -7,7 +7,7 @@ import { boardMm, boardPx } from "./common.mjs";
 import { measurePage } from "./page-checks.mjs";
 import { decodePng } from "./png.mjs";
 import { findMark, gridDiff, largestBlank } from "./pixels.mjs";
-import { blocksMissing, pdfFacts, pdfRaster, pdfText, pdfTextDrawn, squash, textRecall } from "./pdf.mjs";
+import { blocksMissing, pdfFacts, pdfRaster, pdfText, pdfTextDrawn, pdfWords, squash, textRecall } from "./pdf.mjs";
 
 export const SHOT_WIDTH = 1000;
 
@@ -112,7 +112,7 @@ export async function inspect(browser, { html, pdf, board, caseMeta, tmp, bleedM
         let visual = null;
         if (img && facts.sizePt && !bleedMm) { const r = pdfRaster(pdf, img.width, facts.sizePt, join(tmp, `pdfpage-${process.pid}-${Math.random().toString(36).slice(2, 8)}`)); if (r) visual = gridDiff(img, r); }
         pdfOut = { ...facts, wantMm: want.map((v) => +v.toFixed(2)), sizeErrorMm: facts.sizeMm ? [+(facts.sizeMm[0] - want[0]).toFixed(2), +(facts.sizeMm[1] - want[1]).toFixed(2)] : null,
-          textRecall: recall.recall, wordsOnPage: recall.words, wordsMissing: recall.missing, cjkChars: recall.cjkChars, cjkRecall: recall.cjkRecall, claimsOnPage: m.claims.length, claimsMissingInPdf: claimMissing, blocksOnPage: (m.textBlocks || []).length, blocksMissingInPdf: blocksMissing(m.textBlocks, drawn), visual, text };
+          textRecall: recall.recall, wordsOnPage: recall.words, wordsMissing: recall.missing, cjkChars: recall.cjkChars, cjkRecall: recall.cjkRecall, claimsOnPage: m.claims.length, claimsMissingInPdf: claimMissing, blocksOnPage: (m.textBlocks || []).length, blocksMissingInPdf: blocksMissing(m.textBlocks, pdfWords(pdf), bleedMm), visual, text };
       }
     }
     return { m, fonts, png, blank, pageBlankSharePct: pageBlank, pdf: pdfOut, blockedRequests: o.blocked, pageErrors: o.errors };

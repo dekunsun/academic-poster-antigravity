@@ -114,7 +114,8 @@ summary.must_fail_detail = {
 const clean = renders.filter((r) => r.expected?.verdict === "print_ready");
 summary.error_rates = {
   clean_render_scenarios: clean.length,
-  false_reject: clean.filter((r) => pv(r) === "NEEDS_REPAIR").map((r) => ({ scenario: r.scenario_id, failing: pf(r) })),
+  // Refused outright, or left a draft because the export step failed a check: either way a clean case did not pass.
+  false_reject: clean.filter((r) => pv(r) && pv(r) !== "PRINT_READY").map((r) => ({ scenario: r.scenario_id, verdict: pv(r), failing: [...new Set([...pf(r), ...rf(r)])] })),
   false_pass: [...new Set(falsePass.map((h) => h.scenario))],
   false_pass_by_kind: falsePass.reduce((o, h) => (o[h.kind] = (o[h.kind] || 0) + 1, o), {}),
   planted_defect_passed: mustFail.filter((r) => pv(r) === "PRINT_READY").map((r) => r.scenario_id),
