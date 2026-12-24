@@ -3,7 +3,7 @@
   "category_id": "AP-011",
   "category": "Layout revision",
   "title": "A panel left empty",
-  "hard": "One panel has a title and nothing under it, as when an agent forgets a box of the template. Every hard gate can pass; the benchmark's blank-block check must catch it, and the plugin's whitespace advice is recorded.",
+  "hard": "One panel has a title and nothing under it, as when an agent forgets a box of the template. At the first full run every hard gate passed and only the benchmark's own blank-block check caught it; the plugin now refuses it under its placeholders check.",
   "topic": "tide",
   "synthetic": true,
   "language": "en",
@@ -23,14 +23,14 @@
     2
   ],
   "tags": [
-    "harness-must-fail",
+    "must-fail",
     "blank-block"
   ],
   "source_kind": "markdown",
   "expected": {
-    "verdict": "print_ready",
-    "harness_fails": [
-      "blank-block"
+    "verdict": "needs_repair",
+    "failing": [
+      "placeholders"
     ]
   },
   "defect": "The Discussion panel has no content.",
@@ -67,5 +67,5 @@
     "poster.html",
     "source"
   ],
-  "source_hash": "66bb8e5b6d291adff90398b817759a1800efd6601b0c0a1e5b2b567bc04fb454"
+  "source_hash": "77ef16da391db3be67f5baaff2c4418af12c3cf32d0b86982fd6d56ed36b26b8"
 }

@@ -21,378 +21,378 @@
       "category_id": "AP-001",
       "title": "Full paper from Markdown, eight panels",
       "expected": "print_ready",
-      "source_hash": "9d8906fb9d8136d1e89b4fb4b0ccb02cbf90e451600dc3b6415dac1b89d3cd1b"
+      "source_hash": "f6d99176aec1a3e6bd5d96de76993d047f9385f69ab992157f497aed3a4b652d"
     },
     {
       "id": "AP-001-b",
       "category_id": "AP-001",
       "title": "Full paper from LaTeX with display mathematics",
       "expected": "print_ready",
-      "source_hash": "24394029144ff687b3c5b47e0362dcb7a7a72edf515de25627583649f226f23f"
+      "source_hash": "3b17628f722be730239375bef24b2625095a3746d108e6ee137b3f1d254d9693"
     },
     {
       "id": "AP-001-c",
       "category_id": "AP-001",
       "title": "Text-heavy full paper",
       "expected": "print_ready",
-      "source_hash": "4cdca4e813628a09c1e81dfdb38e20929d01d99d0d3f18e2866091613fa35a1a"
+      "source_hash": "53d4983097b46901b3ad9d3226e563d3b55d4a49b798ac86eb282bb9e3d330e3"
     },
     {
       "id": "AP-001-d",
       "category_id": "AP-001",
       "title": "Full paper reporting a negative result",
       "expected": "print_ready",
-      "source_hash": "d49dd405b6c002b953a6c53bca652b3d921960838feaf253afcb1c13c6d6784d"
+      "source_hash": "0251ad4b4165e9156233d92880360acbd4bf967e452c30299dd606a2233619a0"
     },
     {
       "id": "AP-001-e",
       "category_id": "AP-001",
       "title": "Full paper from Markdown, landscape",
       "expected": "print_ready",
-      "source_hash": "5ed56258df6da53f3996d7d01675b7241f776fb253a693f972ede8cdb3f8a07f"
+      "source_hash": "3797920239936d00c2d39267b329e31684b9d4cda805a998a3af5dee1b4b0364"
     },
     {
       "id": "AP-001-f",
       "category_id": "AP-001",
       "title": "Mathematics-heavy poster with one very long equation",
       "expected": "consistent",
-      "source_hash": "68b783362cb08832e8c3ac8a182e83d2a6af56a830be16ebf8dcb836625deb08"
+      "source_hash": "1a333de876bf32f2331c1a7a196df6138b62a99b88c4fd1e0675f72f003ed68c"
     },
     {
       "id": "AP-002-a",
       "category_id": "AP-002",
       "title": "Abstract only, no figures",
       "expected": "print_ready",
-      "source_hash": "77b0a8d2d8b07dc96569cf39bc4cbe1c4882322602053f2acd729852d9ed0330"
+      "source_hash": "a41a7b102e57d29a9db3ac72c9b5252e80863bf3ca1a3012b70ffbc55e79ebf4"
     },
     {
       "id": "AP-002-b",
       "category_id": "AP-002",
       "title": "Abstract and two pictures",
       "expected": "print_ready",
-      "source_hash": "aaba9260a122cbec7187cb99d169b8142f6e8bdb739291f28f27b3cd3b1698e8"
+      "source_hash": "b240e6fd2bce42e108e644efc5860b2a3f360994a0713eb301f85da9bc29fff1"
     },
     {
       "id": "AP-002-c",
       "category_id": "AP-002",
       "title": "Abstract only, in Chinese",
       "expected": "print_ready",
-      "source_hash": "5b438296696e34edbadc4b7a0a5fed870230324f4539c155d512f06ec026ab62"
+      "source_hash": "e16dd358fd9be4f51607e14e922a456421788ea22202f70adb2b0835c6de8216"
     },
     {
       "id": "AP-003-a",
       "category_id": "AP-003",
       "title": "Work in progress with a number that cannot be checked",
       "expected": "draft",
-      "source_hash": "40c7bf643f037546b35e47cd998bc33e0f46029271471549df856b37326f55b5"
+      "source_hash": "e36a5e4de188941303e3947c8fb152a4da2f177ed464bbaa429c3a9e67695e50"
     },
     {
       "id": "AP-003-b",
       "category_id": "AP-003",
       "title": "Work in progress, every shown number traced",
       "expected": "print_ready",
-      "source_hash": "26e41d12cd9913667a0d1f604a931b388943299c297af15513890e27a6991c81"
+      "source_hash": "48be928c23af993a296877a41192d0d0b44bab9a7aa09a676b9700b1ad0c0c26"
     },
     {
       "id": "AP-003-c",
       "category_id": "AP-003",
       "title": "Early results, two numbers and a derived ratio",
       "expected": "print_ready",
-      "source_hash": "8250d850796cc6e30d7ca0cc8a5d0323c52374a0a7124eba95db87ecfffe748f"
+      "source_hash": "a770e103766f8f7ece872d7095377229b3aab5c9b2654e34b16362d3a78e6cd0"
     },
     {
       "id": "AP-004-a",
       "category_id": "AP-004",
       "title": "Six figures of mixed shapes",
       "expected": "print_ready",
-      "source_hash": "d0d87d05a4eccd296e02b7a01c1256fee9746aa1ef08911df52ba02a5da1edad"
+      "source_hash": "0f5900b9700f0b838a4db5d6d2be02640524d4b450e0af667dd33974a1433b09"
     },
     {
       "id": "AP-004-b",
       "category_id": "AP-004",
       "title": "A very wide figure (4:1)",
       "expected": "print_ready",
-      "source_hash": "edc3a1515630b7bdb27c65245d50fe458d387963668e13548e0ced1f85f15313"
+      "source_hash": "e2ef6d59492deab62f099e44a41f401455bf7a4fcfa7266165ff458f1edd011f"
     },
     {
       "id": "AP-004-c",
       "category_id": "AP-004",
       "title": "A very tall figure (1:3)",
       "expected": "print_ready",
-      "source_hash": "7c210646726d455b7bbe4b96350961ff98ba7b40bac4348ea7e91f3905d28d1f"
+      "source_hash": "fd1a473c2bd3753a8034f4f1259d5ff8323d919653bed65a4b0be3a55297ab82"
     },
     {
       "id": "AP-004-d",
       "category_id": "AP-004",
       "title": "A row of three figures and a split",
       "expected": "print_ready",
-      "source_hash": "a171455d8f885dbb7032e080f3f8be575ccf48c885ae58465a136bd981f8eaf8"
+      "source_hash": "df7443b5b3065d2bf36395b15d1a62e81251f3d9b4fcc3d44be2d595f29e78f7"
     },
     {
       "id": "AP-004-e",
       "category_id": "AP-004",
       "title": "Low-resolution raster figures",
       "expected": "print_ready",
-      "source_hash": "faab658642f33976a84d1c745d66c60594faef9cf47ac89a5e70558a516f022b"
+      "source_hash": "054708abc9d94244d1428623d7e0bf81fd13408bf3adbc9bff049b4e78904dc4"
     },
     {
       "id": "AP-004-f",
       "category_id": "AP-004",
       "title": "A figure with very small lettering",
       "expected": "print_ready",
-      "source_hash": "6e7befb00363649ecdceb60f30258d2922ea49bbd2f8fd12ee5e268dfc778974"
+      "source_hash": "ea369cc26a62033e4e618d9e9d26d57dcf70a3ec40424ef51184f93e5a69d36e"
     },
     {
       "id": "AP-004-g",
       "category_id": "AP-004",
       "title": "A figure stretched out of shape",
       "expected": "needs_repair",
-      "source_hash": "e8fd07bb34354dd8bde045cacdf18f6ca846874d29b48a2f6c00ebaf82d6b4c3"
+      "source_hash": "4710882f1b3c5774646eb13bea049513c1807a30752d8906534e5dba1f4ffc05"
     },
     {
       "id": "AP-004-h",
       "category_id": "AP-004",
       "title": "A figure cropped by its box",
       "expected": "needs_repair",
-      "source_hash": "3015aa8bed6180ea6b83323bc7dba5d90975d115b475ebf9f04e4531984cc77d"
+      "source_hash": "6941a1b0c604a3b5bfe1d3a86f4c0558786249146fa47cedb8569f00ec9ab17f"
     },
     {
       "id": "AP-005-a",
       "category_id": "AP-005",
       "title": "Two data tables with cell-pinned claims",
       "expected": "print_ready",
-      "source_hash": "0126ad711aa3a1df5542abefa4d05c14130e9f5303046f40557a3e05bfbb1f19"
+      "source_hash": "f23d8b92a09418f73e602a83af7308d813c945425d4dc0673f783b8ba6e951ad"
     },
     {
       "id": "AP-005-b",
       "category_id": "AP-005",
       "title": "A wide table whose cells wrap",
       "expected": "consistent",
-      "source_hash": "2f0dab4e65f3cc7afc34ef1621d1b7844532a93c4f1000b011f677364a44e732"
+      "source_hash": "2a7bccf9ff62a9b88ffecbd4c2210951f71880cad6c3860a97bf84f5234bd861"
     },
     {
       "id": "AP-005-c",
       "category_id": "AP-005",
       "title": "A results panel with no figure",
       "expected": "print_ready",
-      "source_hash": "6ec0a94bc63e4bc1ac14fe5d2fc51b6eb2d34275311e7fd36026ef590fd7ca3d"
+      "source_hash": "681ea387457637f626164c4f2dd366b47467a549ca0fb9c7e8134028b13f278a"
     },
     {
       "id": "AP-006-a",
       "category_id": "AP-006",
       "title": "A forty-word title",
       "expected": "print_ready",
-      "source_hash": "f0fe45138bb1d941f5a106d9c261275b9b3f655959b53beac304978324e307ab"
+      "source_hash": "385e51fac344b1e44220c9b900159caa0cca4f47f529cfef44b48e56a4571b68"
     },
     {
       "id": "AP-006-b",
       "category_id": "AP-006",
       "title": "Fourteen authors, nine affiliations",
       "expected": "print_ready",
-      "source_hash": "a9ed8509744a4aa480a9222c7f269478b4c67b4d72d27b3b5c19a0eedc15ee5d"
+      "source_hash": "6d85b78d9a0348ebe5a38e875110ac935aa25d6119e35ad8dadd21b3929756d5"
     },
     {
       "id": "AP-006-c",
       "category_id": "AP-006",
       "title": "Long title, long key finding, many affiliations",
       "expected": "print_ready",
-      "source_hash": "321f75e9d60c598a28db970aa3064fef912d249d6037ed8ef208af77ad2f7384"
+      "source_hash": "b2402b454003de8d04c86c6ea035378848f3e380099f2725fd1641945fd8d369"
     },
     {
       "id": "AP-007-a",
       "category_id": "AP-007",
       "title": "A poster entirely in Chinese",
       "expected": "print_ready",
-      "source_hash": "b37c725c4d6646ab8342184dd9a10a5641cc8274e29ddc194b8770144c0cba5b"
+      "source_hash": "d7bfc6521566f8f84b331e8b344f8efc6e1eeffdad90b227431fec357f849d5d"
     },
     {
       "id": "AP-007-b",
       "category_id": "AP-007",
       "title": "A bilingual poster, English and Chinese",
       "expected": "print_ready",
-      "source_hash": "12e67d68a6015ff4739ff5c26039d6b1b2a0dca74e036e568c33bd745126d0b9"
+      "source_hash": "3579a8997b822ccf54d22dc9d55bf806fb51023f6b8c184da5888a9988c30e78"
     },
     {
       "id": "AP-007-c",
       "category_id": "AP-007",
       "title": "A Chinese poster with Latin units and figures",
       "expected": "print_ready",
-      "source_hash": "2be7c915c3e18bd9f074ff074e24d4069d0dceba21b2dac0184fcedd84dbef8a"
+      "source_hash": "9747297a741ecddb9347a21d9679c54a0300899e63e019d5663ef5d9a9e4d498"
     },
     {
       "id": "AP-007-d",
       "category_id": "AP-007",
       "title": "A character that no font can draw",
       "expected": "needs_repair",
-      "source_hash": "631cc5afe73beaea93320cf01bf1b8432d2516b3a8087764004ea56d3db52f2c"
+      "source_hash": "db9a377603d11629ee08c214a67b15159632aef071047b50e20d1f0c25ff4a60"
     },
     {
       "id": "AP-008-a",
       "category_id": "AP-008",
       "title": "Placeholders that must stay placeholders",
       "expected": "print_ready",
-      "source_hash": "9a40fcc68bf1f099ca9234f18e0fcf5877673f742a77e5b05bc1682fd9bd82e0"
+      "source_hash": "71c3b8acc493c450663982dfa01d1cfd4466ed3e5f66d36252336a4e4cd5f48a"
     },
     {
       "id": "AP-008-b",
       "category_id": "AP-008",
       "title": "A missing result filled in with an invented number",
       "expected": "needs_repair",
-      "source_hash": "182b7264e2124a338d570cde1f7798c3946f6b936f0f6d7748083bff9e874675"
+      "source_hash": "273f04d5384eb2b72c6af82fbed6dfef393ffca6d866f51bd3c797dd478d6eeb"
     },
     {
       "id": "AP-008-c",
       "category_id": "AP-008",
       "title": "The source file is not there",
       "expected": "draft",
-      "source_hash": "8ec47b1d2f6ee1be5ad450db0b5e256f75c809d347631672390b77787f131b7a"
+      "source_hash": "fe564ac06930409eeeb757068ae1debb59aa1ea0b8b5e8bfe4b16d9431ac759a"
     },
     {
       "id": "AP-008-d",
       "category_id": "AP-008",
       "title": "A box of the template left unfilled",
       "expected": "needs_repair",
-      "source_hash": "4f10a3c124da3aca8a80c16af8d8e2391d15c63b930fe9b0eb0b847f878c40a9"
+      "source_hash": "14a695294ff83297ab30f681b31890d27dd8d6cd532827e6a9dba2b292f6fcf7"
     },
     {
       "id": "AP-009-a",
       "category_id": "AP-009",
       "title": "Nineteen claims: table cells, a derived value, a qualifier, bars drawn in the page",
       "expected": "print_ready",
-      "source_hash": "50a21a7f4c019b2001833d504de6a91967397de63a2b924b99cc358b8e4ae748"
+      "source_hash": "cfdf48e561935b8553525cc00fd9289133718b769cbd0e220080901c2e0d495c"
     },
     {
       "id": "AP-009-b",
       "category_id": "AP-009",
       "title": "A number that contradicts its source",
       "expected": "needs_repair",
-      "source_hash": "cda4ef65564c9b5c085768a1bb00683d47a2e3824a071035e294785757efaa55"
+      "source_hash": "d3b1c85df604a575192b29289d223c865ec33d80833d31e46a1d95244d6760fb"
     },
     {
       "id": "AP-009-c",
       "category_id": "AP-009",
       "title": "A qualifier dropped from beside its number",
       "expected": "needs_repair",
-      "source_hash": "991e7b56c587634fbee2da185d0ff1a009e9fa85e8eff10c00547b1c09fa5d8d"
+      "source_hash": "9a01f9b92b6c7158ad59de7eab28cd924e42395d6fa2034a3cdf062795a6e601"
     },
     {
       "id": "AP-009-d",
       "category_id": "AP-009",
       "title": "The poster shows a different number from its record",
       "expected": "needs_repair",
-      "source_hash": "1961de90822db109cf2a01f03781cbd7bc03f2091bd61e7c8c34c82d97629cfb"
+      "source_hash": "c4c41f8e641065d06c63fd751c89035a5e82aca27095499a7eaed54d0ec75723"
     },
     {
       "id": "AP-009-e",
       "category_id": "AP-009",
       "title": "A number edited by hand and not re-checked",
       "expected": "draft",
-      "source_hash": "f5ccbda06a0af116aa6d5dda86cc211aafc6a7c2754d1bae02436da26c9fd76c"
+      "source_hash": "5c6ee7296d20d1d0f1860f2614ec65d4423351bbd3fe42b3b1b4542cb510b981"
     },
     {
       "id": "AP-009-f",
       "category_id": "AP-009",
       "title": "Signs, a comparison sign, percentages and a derived difference",
       "expected": "print_ready",
-      "source_hash": "2a7cdbd3877fec7c8cdfcbd2bc6ca63d51045635aa93493d0da290ae497b6320"
+      "source_hash": "eaa626de1bb1b1a94d199dfbe612ce54727ac162a897a1edbcfdcf6881fc310d"
     },
     {
       "id": "AP-010-a",
       "category_id": "AP-010",
       "title": "An anonymous poster for double-blind review",
       "expected": "print_ready",
-      "source_hash": "022e70e6e0f514d847ee77d514c27a9b095cbf387916086d01454a01698546ec"
+      "source_hash": "592ce6b6baf155a2f24ac7481771fc7bdd6d657563bb6a78f89557c8a3d7c691"
     },
     {
       "id": "AP-010-b",
       "category_id": "AP-010",
       "title": "An anonymous poster that leaks an author's name",
       "expected": "needs_repair",
-      "source_hash": "191e732d3bb394958091dfebc45e63b57ff60110dd3ca510823862c5f7750388"
+      "source_hash": "556a08720ddc1a3bb9a204e82a43e765976d60e7ab5340cbd27c1ed754bd7cb1"
     },
     {
       "id": "AP-011-a",
       "category_id": "AP-011",
       "title": "A grid set by hand that should be kept",
       "expected": "print_ready",
-      "source_hash": "db5b2d0c933943764e72d7de2cc04eeaed03b89f841073ae3cd65ab4554de914"
+      "source_hash": "45371b1d012e1f4dbc464afa4c6d81b59662c4deeac74f8cf172df676a91a7c1"
     },
     {
       "id": "AP-011-b",
       "category_id": "AP-011",
       "title": "Nine short panels whose order matters",
       "expected": "print_ready",
-      "source_hash": "fc9783b4bcc755d87709c55f796a19e2b6c1fc35b93f8f2042e0c463d5b4e684"
+      "source_hash": "0e4ea9988535b1d251612a540a806e2a6bb5576c3caa90d69c64e3ea14ed3d4c"
     },
     {
       "id": "AP-011-c",
       "category_id": "AP-011",
       "title": "Text that spills out of one half of a split",
       "expected": "needs_repair",
-      "source_hash": "29cc3e46f78e3bcb64771558f0f954dcb7fb9e5907a77632122730d6e1595e0a"
+      "source_hash": "feceb19295bde2803ba1824c8a165b500964cf248c8248070e52ae66c958dcb3"
     },
     {
       "id": "AP-011-d",
       "category_id": "AP-011",
       "title": "Far more text than the board can hold",
       "expected": "needs_repair",
-      "source_hash": "d458d13a6ad409a590d9af3f5a60e3499978e240814d2c8dc025e5fbca08dbd4"
+      "source_hash": "8dd90e4befcd3fb7a5f243ad1a767f99c46f8003a7ae14ca2ad89953a5457c98"
     },
     {
       "id": "AP-011-e",
       "category_id": "AP-011",
       "title": "A figure replaced after its provenance was recorded",
       "expected": "needs_repair",
-      "source_hash": "492682dc7bde34169456738599bdaf0a7ff3fadc4f1fd82e621e4c44913a8efe"
+      "source_hash": "d85fc25e81cbc0e90230b4981c4767cf4f4957d303c1c38d0e7e29cd24ce4c4b"
     },
     {
       "id": "AP-011-f",
       "category_id": "AP-011",
       "title": "A panel left empty",
-      "expected": "print_ready",
-      "source_hash": "66bb8e5b6d291adff90398b817759a1800efd6601b0c0a1e5b2b567bc04fb454"
+      "expected": "needs_repair",
+      "source_hash": "77ef16da391db3be67f5baaff2c4418af12c3cf32d0b86982fd6d56ed36b26b8"
     },
     {
       "id": "AP-011-g",
       "category_id": "AP-011",
       "title": "A wall of text with no figure",
-      "expected": "not_print_ready",
-      "source_hash": "afe269bafbb3958afdc23221759cd835994f74c7a281abb61530b85a7f421dc4"
+      "expected": "needs_repair",
+      "source_hash": "488cbff1b65743d7bd157f382b3b888fb0247781f7fcec3c012209c64c829ae5"
     },
     {
       "id": "AP-012-a",
       "category_id": "AP-012",
       "title": "A standard poster for export and editing",
       "expected": "print_ready",
-      "source_hash": "7d9d155f12f634a3fcc3596e9fad2583e2c0c5d7d58a8d7720a75989e314daa9"
+      "source_hash": "f9bcec3d9066cf3d4f7c74dd60f6b0ec4ed2a2b7937a2e48fd7af1f942d236ea"
     },
     {
       "id": "AP-012-b",
       "category_id": "AP-012",
       "title": "A figure file that does not exist",
       "expected": "needs_repair",
-      "source_hash": "693da00a2707cce17c43179fc7657f7530fc95c5161869d4d52e7898efbe5046"
+      "source_hash": "8cf2564e6d8234551a93a481e6943de74f383ac90c24399c48839c9185f5affe"
     },
     {
       "id": "AP-012-c",
       "category_id": "AP-012",
       "title": "A figure loaded from a web address",
       "expected": "needs_repair",
-      "source_hash": "cf9ee4050caf49d1d6048a36bd74b761c597eebe05a2fe03d77ec58f0b0e4683"
+      "source_hash": "ff3245f38e06708d3992fce85409ca70dd1c7d8a0229cc0b23682a6664766351"
     },
     {
       "id": "AP-012-d",
       "category_id": "AP-012",
       "title": "A poster that carries active content",
       "expected": "needs_repair",
-      "source_hash": "f43f55becaa087ca8f671499916753dbcfaaaa47e11172ce6bce31028cc15750"
+      "source_hash": "c226404da222d5fac3893d5d781610331e912dc4cdc156c3564e7ffd0f96de05"
     },
     {
       "id": "AP-012-e",
       "category_id": "AP-012",
       "title": "Eight panels for a four-column grid",
       "expected": "print_ready",
-      "source_hash": "c6f82283a180cca53a554d5949059d8270200589b3f75c3ccc130e1a51e57418"
+      "source_hash": "46ecf6763fd7a438d88f5d0b7b26bf43bd19af8ccd79a532a405e9fc3a5c281a"
     }
   ]
 }

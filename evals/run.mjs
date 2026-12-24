@@ -848,6 +848,57 @@ test("anonymity: asked for, the author line, a named institution, an address and
   ok(blind.json.anonymity.state !== "FAIL", `blinded: ${blind.json.anonymity.detail.slice(0, 240)}`);
 }, ["browser", "poppler"]);
 
+test("size: --size to a narrower board than the poster's own gives one page of the new size", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  writeFileSync(p, readFileSync(p, "utf8").replace(/data-board="[^"]*"/, 'data-board="A0-landscape"'));
+  const r = run("render.mjs", [p, "--size", "A1-portrait", "--no-png", "--draft", "--json"]);
+  eq(check(r, "print-size").state, "PASS", check(r, "print-size").detail);
+  ok(/1 page/.test(check(r, "print-size").detail), check(r, "print-size").detail);
+}, ["browser", "poppler"]);
+test("bleed: an eighth of an inch on A1 and 5 mm on A0 pass the size check", () => {
+  for (const [board, bleed] of [["A1-portrait", "0.125in"], ["A0-portrait", "5mm"]]) {
+    const d = workdir();
+    const r = run("render.mjs", [join(d, "poster.html"), "--size", board, "--bleed", bleed, "--no-png", "--draft", "--json"]);
+    eq(check(r, "print-size").state, "PASS", `${board} ${bleed}: ${check(r, "print-size").detail}`);
+  }
+}, ["browser", "poppler"]);
+test("gates: an empty panel fails; a wall of text fails on density; cramped text and a kept layout that overflows are explained", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const src = readFileSync(p, "utf8");
+  let n = 0;
+  writeFileSync(p, src.replace(/(<div class="panel-body">)([\s\S]*?)(<\/div>\s*<\/section>)/g, (m, a, body, z) => (++n === 2 ? `${a}${z}` : m)));
+  const empty = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  eq(check(empty, "placeholders").state, "FAIL", "empty panel"); ok(/title and nothing in it/.test(check(empty, "placeholders").detail), check(empty, "placeholders").detail);
+  const wall = Array.from({ length: 60 }, (_, i) => `<p>${"Many more words than a poster can carry are set here in small type. ".repeat(4)}${i}</p>`).join("");
+  n = 0;
+  writeFileSync(p, src.replace(/(<div class="panel-body">)/g, (m) => (++n <= 3 ? `${m}${wall.replace(/\d+<\/p>/g, "</p>")}` : m)));
+  const dense = run("render.mjs", [p, "--dry-run", "--no-png", "--json"]);
+  eq(check(dense, "density").state, "FAIL", `density: ${check(dense, "density").detail}`);
+  const kept = run("render.mjs", [p, "--layout", "keep", "--dry-run", "--no-png", "--json"]);
+  ok(check(kept, "overflow").state === "FAIL" && /--layout rows/.test(check(kept, "overflow").detail), "a kept layout that overflows says how to refit it");
+  n = 0;
+  writeFileSync(p, src.replace(/(<div class="panel-body">)/g, (m) => (++n === 2 ? `${m}<div class="split" style="--split: 0.12fr 1fr"><div><p>${"Text squeezed into a sliver of a column reads badly. ".repeat(6)}</p></div><div><p>Wide side.</p></div></div>` : m)));
+  const narrow = run("render.mjs", [p, "--dry-run", "--no-png", "--json"]);
+  ok(/too narrow to read/.test(check(narrow, "type").detail), `cramped text is named: ${check(narrow, "type").detail.slice(0, 160)}`);
+}, ["browser"]);
+test("claims: a count written with a thousands separator is not a year; a TeX percent is a percent", () => {
+  const d = workdir();
+  const p = join(d, "poster.html");
+  const add = (html) => writeFileSync(p, readFileSync(join(FIX, "poster.html"), "utf8").replace(/<\/main>/, `<p hidden>${html}</p></main>`));
+  const untraced = () => (JSON.stringify(run("claims.mjs", [p, "--json"]).json).match(/UNTRACED_NUMBER/g) || []).length;
+  add("We logged 1,836 wake events."); eq(untraced(), 1, "1,836 is a count");
+  add("First described in 1836 and revisited in 2024."); eq(untraced(), 0, "years stay exempt");
+  writeFileSync(join(d, "source", "paper.tex"), "The error rate fell to 0.42\\% on the test split.\n");
+  const c = JSON.parse(readFileSync(join(d, "claims.json"), "utf8"));
+  c.claims.push({ id: "ZP", value: "0.42%", unit: "error rate", status: "Verified", source: { file: "paper.tex", quote: "fell to 0.42\\% on the test split" }, conditions: "test split" });
+  writeFileSync(join(d, "claims.json"), JSON.stringify(c));
+  add('error <span data-claim="ZP">0.42%</span>');
+  const out = JSON.stringify(run("claims.mjs", [p, "--json"]).json);
+  ok(!/UNIT_DIFFERS|QUOTE_NOT_IN_SOURCE|SOURCE_UNAVAILABLE/.test(out), `the TeX percent matches: ${(out.match(/[^{]*ZP[^}]*/) || [""])[0].slice(0, 200)}`);
+}, []);
+
 test("whitespace: a panel left mostly bare is named, though the page as a whole is full enough", () => {
   const d = workdir();
   const p = join(d, "poster.html");

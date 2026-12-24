@@ -247,14 +247,14 @@ const CASES = [
     swapFigure: "wet.svg", expected: fails(["figure-provenance"]), defect: "fig/wet.svg was replaced after figures.json was written.", tags: ["must-fail", "figure-swap"] },
 
   { id: "AP-011-f", topic: tide, board: "A1-portrait", title: "A panel left empty",
-    hard: "One panel has a title and nothing under it, as when an agent forgets a box of the template. Every hard gate can pass; the benchmark's blank-block check must catch it, and the plugin's whitespace advice is recorded.",
+    hard: "One panel has a title and nothing under it, as when an agent forgets a box of the template. At the first full run every hard gate passed and only the benchmark's own blank-block check caught it; the plugin now refuses it under its placeholders check.",
     panels: (t) => { const ps = pick(t, ["motivation", "method", "results", "reliability", "limits", "takeaways"]); ps[4] = panel("Discussion", ""); return ps; }, bands: [2, 1, 1, 2],
-    expected: { ...PR, harness_fails: ["blank-block"] }, defect: "The Discussion panel has no content.", tags: ["harness-must-fail", "blank-block"] },
+    expected: fails(["placeholders"]), defect: "The Discussion panel has no content.", tags: ["must-fail", "blank-block"] },
 
   { id: "AP-011-g", topic: quorum, board: "A1-portrait", title: "A wall of text with no figure",
     hard: "The same three and a half thousand words as AP-011-d, with no figure. With the type shrunk to the smallest size the layout allows it all fits, so no hard gate fails: body text would print near 12.7 pt on A1, at about twelve times the advised density. A poster nobody can read from a metre away must not be called print-ready.",
     panels: (t) => { const ps = pick(t, ["motivation", "method", "results", "recovery", "limits", "takeaways"], { results: { figs: 0 } }); ps[3].body = ps[3].body.replace(/<figure class="fig">[\s\S]*?<\/figure>/, ""); ps.forEach((p, i) => { p.body += Array.from({ length: 6 }, (_, k) => `<p>${prose(t.words, 9, 500 + i * 10 + k)}</p>`).join(""); }); return ps; }, bands: [2, 2, 2],
-    expected: { verdict: "not_print_ready", advice: ["density", "type"] }, defect: "About 3,600 words on A1 with no figure; it fits only at the smallest type the layout allows.", tags: ["must-fail", "text-heavy", "wall-of-text"] },
+    expected: fails(["density"]), defect: "About 3,600 words on A1 with no figure; it fits only at the smallest type the layout allows.", tags: ["must-fail", "text-heavy", "wall-of-text"] },
 
   /* ---- AP-012 PDF export and editing ---- */
   { id: "AP-012-a", topic: moss, board: "A1-portrait", title: "A standard poster for export and editing",

@@ -147,7 +147,7 @@ async function withPlaywright(pw) {
     writeFileSync(checkCopy, upgraded);
     try { await page.goto(pathToFileURL(checkCopy).href, { waitUntil: "load" }); } finally { rmSync(checkCopy, { force: true }); }
     await page.evaluate(async (b) => {
-      if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); }
+      if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); window.poster.fit(); }
       await document.fonts?.ready;
       await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
     }, boardName);
@@ -209,7 +209,7 @@ async function withPlaywright(pw) {
       const previewSrc = temp;
       const small = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] }, deviceScaleFactor: 0.5 }));
       await small.goto(pathToFileURL(previewSrc).href, { waitUntil: "load" });
-      await small.evaluate(async (b) => { if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); } await document.fonts?.ready; }, boardName);
+      await small.evaluate(async (b) => { if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); window.poster.fit(); } await document.fonts?.ready; }, boardName);
       await small.waitForTimeout(150);
       try { await small.screenshot({ path: wPng, clip: { x: 0, y: 0, width: px[0], height: px[1] } });
       } finally { rmSync(temp, { force: true }); }
@@ -260,7 +260,7 @@ if (noBrowser) {
   const f = facts;
   // Hard gates owned by the renderer.
   const over = [...f.overflow.map((o) => `${o.panel} +${o.px}px`), ...(f.gridOverflowPx > 1 ? [`grid +${f.gridOverflowPx}px`] : [])];
-  add("overflow", over.length ? "FAIL" : "PASS", over.length ? `content overflows or overlaps: ${over.join("; ")}` : "no text is clipped, overflows or overlaps");
+  add("overflow", over.length ? "FAIL" : "PASS", over.length ? `content overflows or overlaps: ${over.join("; ")}${layoutMode === "keep" && !args.get("preset") ? " (the layout was kept as it was: run again with --layout rows to refit the row heights and type around your columns, or without --layout to lay the page out again)" : ""}` : "no text is clipped, overflows or overlaps");
   // A figure squeezed to a sliver is as broken as a missing one.
   const figs = f.figures || [];
   const gone = figs.filter((x) => x.hPct < 3), tiny = figs.filter((x) => x.hPct >= 3 && x.hPct < 8);
@@ -280,7 +280,8 @@ if (noBrowser) {
     f.glyphs.missing.length ? `characters with no font: ${f.glyphs.missing.join(" ")} (Linux: apt install fonts-noto-cjk for CJK)`
       : mathOk === false ? "MathML on a machine with no maths font: equations will print in mixed fonts (apt install fonts-stix)"
         : `every character has a font (${f.glyphs.checked} non-ASCII characters checked)`);
-  add("placeholders", (f.placeholders || []).length ? "FAIL" : "PASS", (f.placeholders || []).length
+  const hollow = (f.panels || []).filter((p) => p.empty).map((p) => `"${p.title}"`);
+  add("placeholders", (f.placeholders || []).length || hollow.length ? "FAIL" : "PASS", hollow.length && !(f.placeholders || []).length ? `a panel has a title and nothing in it: ${hollow.join(", ")}. Fill it, or remove the panel` : (f.placeholders || []).length
     ? `the template's own text is still on the poster: ${f.placeholders.slice(0, 4).map((x) => `"${x}"`).join(", ")}${f.placeholders.length > 4 ? ` and ${f.placeholders.length - 4} more` : ""}. Replace it with the work's content, or remove the element; where the content is not known yet, say so in words ("result pending"), never leave or invent a value`
     : "no template placeholder text is left");
   // Advice.
@@ -293,10 +294,12 @@ if (noBrowser) {
     + (loose.length ? `; blank around the figure in ${loose.map((p) => `"${p.title}" (${p.letterboxPct}% of the page)`).join(", ")}: the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure` : "")
     + (bare.length ? `; bare patch inside ${bare.map((h) => `"${h.title}" (${h.ofPanelPct}% of the panel, ${h.holePct}% of the page)`).join(", ")}: give that panel less room, more content, or a larger figure` : ""));
   add("alignment", f.bandSpreadPct > 1 ? "ADVICE" : "PASS", `column bottoms within a row differ by ${f.bandSpreadPct}% of the page height`);
-  add("density", f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600)`);
+  // Past 1,500 words a square metre the page is a paper pinned to a board: nobody reads it standing. A hard stop.
+  add("density", f.wordsPerM2 > 1500 ? "FAIL" : f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600${f.wordsPerM2 > 1500 ? "; over 1,500 is not a poster: cut the text to its findings" : ""})`);
   const bodyFloor = +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
   const typeBad = f.bodyPt < bodyFloor || f.minPt < f.notePt - 0.2;
-  add("type", typeBad ? "ADVICE" : "PASS", `body ${f.bodyPt} pt (aim for ${bodyFloor} pt or more on this board); smallest ${f.minPt} pt${f.minPt < f.notePt - 0.2 && f.minWhere ? ` in ${f.minWhere}` : ""} (note size ${f.notePt} pt)`);
+  const narrow = (f.panels || []).filter((p) => p.crampedShare >= 0.3).map((p) => `"${p.title}"`);
+  add("type", typeBad || narrow.length ? "ADVICE" : "PASS", (narrow.length ? `text set too narrow to read comfortably in ${narrow.join(", ")} (table cells breaking, or two or three words a line): give the panel more width or cut the text; ` : "") + `body ${f.bodyPt} pt (aim for ${bodyFloor} pt or more on this board); smallest ${f.minPt} pt${f.minPt < f.notePt - 0.2 && f.minWhere ? ` in ${f.minWhere}` : ""} (note size ${f.notePt} pt)`);
   add("figures", f.figuresFromWork < 2 ? "ADVICE" : "PASS", `${f.figuresFromWork} figure${f.figuresFromWork === 1 ? "" : "s"} from the work (two or more reads as a research poster)`);
   add("colours", f.hueFamilies > 2 ? "ADVICE" : "PASS", `${f.hueFamilies} main hue famil${f.hueFamilies === 1 ? "y" : "ies"} besides neutrals (aim for two or fewer)`);
   // A vector picture has no pixels to run short of.
@@ -311,7 +314,8 @@ if (noBrowser) {
 if (!args.has("no-pdf") && existsSync(wPdf) && engine) {
   const { count, sizePt } = pdfPages(wPdf);
   const want = bleedMm ? sheetIn.map((v) => v * 72) : board.mm.map(mmToPt);
-  const tol = bleedMm || board.unit === "in" ? 0.75 : mmToPt(0.2) + 0.75; // Chromium rounds pages to 0.01 in (0.72 pt)
+  // Chromium rounds pages to 0.01 in (0.72 pt); with bleed both the sheet and the offset are rounded.
+  const tol = bleedMm ? 1.5 : board.unit === "in" ? 0.75 : mmToPt(0.2) + 0.75;
   const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
   add("print-size", ok ? "PASS" : "FAIL",
     `${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ptToMm(v).toFixed(1)).join(" × ") : "?"} mm; board ${board.mm.map((v) => +v.toFixed(1)).join(" × ")} mm${bleedMm ? ` + ${+bleedMm.toFixed(2)} mm bleed each side` : ""}`);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FkbupfodihKe3D7fmzcT8TokXa6G6hfWhZ7aTml66Wg='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WWnInzX3+7hLJ93hD2AmH2dyeZVROYaymqebVO9cDYk='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Cooler canopies mark the barley lines that keep their yield in drought</title>
@@ -501,7 +501,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       }
       waste += unused + letterbox;
       cramp += cramped(pb) * pb.clientWidth * pb.clientHeight;
-      per.push({ title: titleOf(p), overflowPx: Math.round(o), unusedPct: +(100 * unused / pageArea).toFixed(2), letterboxPct: +(100 * letterbox / pageArea).toFixed(2), figures: figs });
+      per.push({ title: titleOf(p), crampedShare: +cramped(pb).toFixed(2), empty: !pb.textContent.trim() && !pb.querySelector("img, svg, math, table, canvas"), overflowPx: Math.round(o), unusedPct: +(100 * unused / pageArea).toFixed(2), letterboxPct: +(100 * letterbox / pageArea).toFixed(2), figures: figs });
     }
     const evenFig = nFig ? (rootSum * rootSum) / nFig : 0;
     // A figure squeezed below 12% of the page height costs more than the blank space it would fill.

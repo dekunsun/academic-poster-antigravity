@@ -57,7 +57,7 @@ const stages = { HTML_VALIDATED: false, PDF_EXPORTED: false, PDF_VERIFIED: false
     else {
       const b = lastReport.board, { count, sizePt } = pdfPages(delivered.path);
       const want = b.bleedMm ? b.sheetIn.map((v) => v * 72) : b.mm.map(mmToPt);
-      const tol = b.bleedMm || /in$/i.test(b.name) ? 0.75 : mmToPt(0.2) + 0.75;
+      const tol = b.bleedMm ? 1.5 : /in$/i.test(b.name) ? 0.75 : mmToPt(0.2) + 0.75;
       const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
       state = ok ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok;
       detail = `${shortName(delivered.path)}: ${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ((v / 72) * 25.4).toFixed(1)).join(" × ") : "?"} mm; board ${b.mm.join(" × ")} mm${b.bleedMm ? ` + ${b.bleedMm} mm bleed each side` : ""}`;

@@ -56,6 +56,8 @@ const closest = (n, pred) => { for (let p = n; p; p = p.parent) if (p.tag && pre
 const plain = (s) => String(s).normalize("NFC")
   .replace(/[\uFF10-\uFF19]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\uFF05/g, "%").replace(/\uFF0E/g, ".").replace(/\uFF0C/g, ",")
   .replace(/[\u223C\u2243\u2245\u2248]/g, "≈")
+  // TeX writes a literal percent, ampersand, underscore, hash and dollar with a backslash before it.
+  .replace(/\\([%&_#$])/g, "$1")
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, (m) => "^" + [...m].map((ch) => "0123456789+-"["⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻".indexOf(ch)]).join(""))
   .replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/[\u00a0\u2009\u202f\u2007]/g, " ").replace(/≤/g, "<=").replace(/≥/g, ">=")
   .replace(/[*_`]/g, "").replace(/\|/g, " ").replace(/^\s*[-+>#]+\s+/gm, " ")
@@ -329,7 +331,8 @@ if (ledger) {
         // The later numbers of a label that names several: "Tables 2-5", "Figs. 3 and 4", "Sections 1, 2 and 4".
         const run = text.slice(Math.max(0, t.index - 48), t.index).match(/^(.*?)((?:\d+(?:\.\d+)*[a-z]?\s*(?:,\s*and|,|-|and|&|to)?\s*)+)$/s);
         if (run && /(?:§§?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|app(?:endix|endices)?|alg(?:orithm)?s?|theorems|lemmas|propositions|corollaries|definitions|assumptions|steps|stages|levels|panels|rows|lines|refs)\.?)\s*$/.test(run[1])) continue;
-        if (/^(1[89]|20)\d\d$/.test(t.value) && !/[%x×]/.test(t.unitAfter)) continue; // a year
+        // A year, unless it was written as a count: "1,836 events" has a thousands separator, and no year does.
+        if (/^(1[89]|20)\d\d$/.test(t.value) && !/[%x×]/.test(t.unitAfter) && !new RegExp(`(?<!\\d)${t.value[0]}[,\u2009\u202f]${t.value.slice(1)}(?!\\d)`).test(decode(n.text))) continue;
         untraced.push({ value: t.value, context: text.slice(Math.max(0, t.index - 30), t.index + t.length + 20).trim() });
       }
       return;

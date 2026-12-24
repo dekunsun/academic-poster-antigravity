@@ -28,10 +28,9 @@
   ],
   "source_kind": "markdown",
   "expected": {
-    "verdict": "not_print_ready",
-    "advice": [
-      "density",
-      "type"
+    "verdict": "needs_repair",
+    "failing": [
+      "density"
     ]
   },
   "defect": "About 3,600 words on A1 with no figure; it fits only at the smallest type the layout allows.",
@@ -45,5 +44,5 @@
     "poster.html",
     "source"
   ],
-  "source_hash": "afe269bafbb3958afdc23221759cd835994f74c7a281abb61530b85a7f421dc4"
+  "source_hash": "488cbff1b65743d7bd157f382b3b888fb0247781f7fcec3c012209c64c829ae5"
 }
