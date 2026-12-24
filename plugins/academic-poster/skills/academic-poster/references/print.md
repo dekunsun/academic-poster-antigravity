@@ -43,6 +43,9 @@ Copy `poster.html` first if the old size is still wanted (`cp poster.html poster
   on the machine; a `chromium` on the PATH. The report says which (`browser`).
 - So a machine that already has Chrome, Chromium or Edge (many cloud workspaces do) needs only the small driver:
   `npm install --prefix ~/.academic-poster playwright-core`. No browser is downloaded.
+- **Where packages are looked for:** `~/.academic-poster`, the absolute folders on `NODE_PATH`, and the skill's
+  own folder. A copy in the poster's folder, the current folder or the project is not used, because a poster
+  folder can come from someone else. Never set `NODE_PATH` to a folder that came with a poster.
 - **If the sandbox cannot start** (the process is root, or the system refuses it), nothing is rendered: same
   result as having no browser. The person can run as a normal user, or point `--chrome` at a browser installed
   from their system's packages. Only the person may decide to render without the sandbox, by setting
@@ -57,11 +60,6 @@ Copy `poster.html` first if the old size is still wanted (`cp poster.html poster
   `npm install --prefix ~/.academic-poster playwright-core`; otherwise
   `npm install --prefix ~/.academic-poster playwright && ~/.academic-poster/node_modules/.bin/playwright install chromium`.
   For QR decoding: `npm install --prefix ~/.academic-poster jsqr pngjs`.
-- **Where modules are loaded from.** Playwright, and `jsqr` and `pngjs` for QR decoding, are looked for in
-  three places only: the plugin's own folder, the folders on `NODE_PATH`, and the person's own
-  `~/.academic-poster`. A `node_modules` folder in the working folder, in the poster's folder or in a parent
-  of either is never loaded, so a poster folder received from someone else cannot supply these modules,
-  wherever the scripts are run from. Do not install them beside the poster: they would not be found.
 
 ## Fonts
 

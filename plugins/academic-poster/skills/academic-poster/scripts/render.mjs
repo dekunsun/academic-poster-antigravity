@@ -8,7 +8,7 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, pdfTextLoss, PDF_TEXT_HELP, mmToPt, ptToMm,
-  loadPlaywright, isInside, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR, moduleBases } from "./lib.mjs";
+  loadPackage, loadPlaywright, isInside, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -274,14 +274,7 @@ async function withPlaywright(pw) {
 async function decodeQr(page) {
   const imgs = await page.locator(".qr img").all();
   if (!imgs.length) return [];
-  let jsQR, PNG;
-  try {
-    const { createRequire } = await import("node:module");
-    // As for Playwright: the plugin's folder, NODE_PATH and ~/.academic-poster, never the working or poster folder.
-    for (const base of moduleBases()) {
-      try { const req = createRequire(join(base, "noop.js")); jsQR = req("jsqr"); PNG = req("pngjs").PNG; break; } catch {}
-    }
-  } catch {}
+  const qrPackage = loadPackage("jsqr"), jsQR = qrPackage?.default ?? qrPackage, PNG = loadPackage("pngjs", (m) => m?.PNG)?.PNG;
   if (!jsQR || !PNG) return imgs.map((_, i) => ({ index: i, decoded: null, reason: "jsqr and pngjs not installed" }));
   const out = [];
   for (const [i, el] of imgs.entries()) {

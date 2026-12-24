@@ -111,7 +111,7 @@ No additional API keys, accounts or developer-operated services.
 | `evals/` | The offline test suite and its fixtures; run on every push by [CI](.github/workflows/ci.yml) |
 | `docs/images/` | The pictures on this page |
 
-**Status:** in development and submission stage. `main` carries version 1.0.3. Version 1.1.0 is in
+**Status:** in development and submission stage. This branch includes the security fixes of 1.0.4. Version 1.1.0 is in
 development on the branch `feature/v1.1-evidence-layout` and is not released; [CHANGELOG.md](CHANGELOG.md)
 lists what it changes. The test suite (128 tests at `48ec5a0` on that branch; more since, see CI) runs on Ubuntu with Node.js 22, Chromium and
 Poppler. End-to-end runs across Antigravity clients, and macOS and Windows test results, are not yet

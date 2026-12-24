@@ -47,25 +47,20 @@ and evidence files intact.
 ## Execution and dependencies
 
 The [helper scripts](plugins/academic-poster/skills/academic-poster/scripts/) use Node.js 18 or later and its
-built-in modules. Three packages the user installs are loaded when present: Playwright (or `playwright-core`)
-for rendering, and `jsqr` and `pngjs` for the optional QR check. The scripts do not install software. The
-agent may suggest installing a missing dependency. Review any installation separately.
+built-in modules, plus up to three npm packages when they are installed: Playwright (rendering), and `jsqr` with
+`pngjs` (reading QR codes back). They do not install software. The agent may suggest installing a missing
+dependency. Review any installation separately.
 
-**Where those packages are loaded from.** Only from three places: the plugin's own folder, the folders on
-`NODE_PATH`, and the user's own `~/.academic-poster` (install there with
-`npm install --prefix ~/.academic-poster playwright-core`, and `jsqr pngjs` for QR decoding). The folder the
-script is run from and the poster's folder are not searched, so a `node_modules` folder in a poster folder
-received from someone else is not loaded. An entry on `NODE_PATH` that is not an absolute path (`.`,
+These packages run as ordinary programs with your permissions, not inside the browser's sandbox. They are
+therefore looked for in fixed places only: the skill's own folder, the absolute folders on `NODE_PATH`, and
+`~/.academic-poster`. The poster's folder, the current folder and the folders above the skill are never searched.
+Versions up to 1.0.3 also looked in the current folder and the poster's folder: update before working on a poster
+folder that came from someone else. The same holds for Poppler, which reads PDF inputs outside the browser's
+sandbox: for files you do not trust, work in a disposable container or virtual machine.
+
+An entry on `NODE_PATH` that is not an absolute path (`.`,
 `node_modules`) would be resolved against the working folder, so such entries are dropped with a note before
-anything is loaded. Two set-ups are outside this promise because the person made them so: Node also looks in the
-folders **above the plugin's own folder**, so a copy of the skill placed inside the work space that holds the
-poster can load that work space's `node_modules`; and with `HOME` set to the working folder,
-`~/.academic-poster` is in the working folder. An
-automated test plants such a folder and confirms that it is not loaded ("modules: a node_modules folder
-inside the poster's own folder is never loaded"). An earlier state of the development branch (before
-`e7b418f`) still searched the folder the script was run from; an independent review showed that this loaded
-a planted module when the scripts were run from inside the poster's folder. Anything on `NODE_PATH` or in
-`~/.academic-poster` is trusted: that is the user's own choice of software.
+anything is loaded.
 
 | Capability | Local requirement | If unavailable |
 | --- | --- | --- |
@@ -139,8 +134,10 @@ A poster is HTML, and HTML can carry code. The renderer applies three controls b
 
 1. **Refusal of active content.** Before a browser starts, the renderer scans the poster for scripts other than
    the plugin's own, inline event handlers, `javascript:` links, frames, embedded objects, forms, page
-   refreshes and web links in the head. If it finds any, it does not render and reports `active-content` as
-   failed, naming what it found.
+   refreshes and web links in the head. The scan reads every tag by HTML's own rules, in the exact text the
+   browser will get, and does not skip comments or styles; the poster is scanned again before a changed version
+   is saved. If it finds anything, or the file does not start the way the plugin writes it, it does not render
+   and reports `active-content` as failed, naming what it found.
 2. **Content Security Policy.** Every poster the plugin writes carries a policy that allows one script only,
    identified by its SHA-256, and allows images and fonts only from local files and inline data. An automated
    test injects a second script and confirms that it does not run.
@@ -154,7 +151,7 @@ A poster is HTML, and HTML can carry code. The renderer applies three controls b
 | **Systems that restrict the sandbox** | Some Linux systems (Ubuntu 23.10 and later) stop unpackaged browsers from creating the namespaces the sandbox needs. The plugin does not ask users to lower a system-wide setting. Use a browser installed from the system's packages through `--chrome`, or grant that one browser binary the permission with an AppArmor profile, as the [CI workflow](.github/workflows/ci.yml) does. |
 | **No other rendering path** | Every browser is started by Playwright, with the sandbox asked for and web requests blocked. The plugin uses, in order: the browser named with `--chrome <path>`; Playwright's own Chromium; a Chrome or Edge installed on the machine; a `chromium` on the PATH. The report records which (`browser`). It never starts a browser any other way, and no script passes a switch that turns the sandbox off. |
 | **The sandbox is checked, not assumed** | A launch that asked for the sandbox counts as sandboxed only after the running browser reports its own command line and that line does not turn the sandbox off. A wrapper script that quietly disables it is therefore treated as unsandboxed, and nothing is rendered. An automated test covers this. |
-| **Local files** | The policy and the request rules allow local files, because a poster's figures are local files. A hostile poster could therefore show a local image it names. Render only posters from sources you trust, and review externally modified HTML first. |
+| **Local files** | The policy and the request rules allow local files, because a poster's figures are local files. A hostile poster could therefore show a local image it names, on screen and in the PDF. `--portable` embeds only images inside the poster's folder, and a `file:` address on another computer is not opened. Render only posters from sources you trust, and review externally modified HTML first. |
 | **Opening the output yourself** | The policy travels with the file. The request blocking does not: your own browser controls network access once you open the poster. |
 
 These controls are application-level. When isolation is required, use an environment with independent network
@@ -204,6 +201,7 @@ in every Antigravity client.
 | **Automated regression, 1.0.1** | Ubuntu CI [run 50416508530](https://github.com/dekunsun/academic-poster-antigravity/actions/runs/50416508530) at `5f9fe37`, version 1.0.1, recorded 84 passed, 0 failed, 0 skipped with Node.js 22, Chromium and Poppler, as a normal user with Chromium's sandbox on and the runner's system-wide namespace restriction left in place. See the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) for later commits. The added tests cover: a 21-case table of near-miss numbers; source files outside the sources folder, through a sibling folder and through a symbolic link; a failed or dry run leaving existing files untouched, a failed check never replacing the version that passed, a refused sandbox rendering nothing, a report in another folder (`--report`), optional checks kept out of coverage, and the backup of a file the plugin did not write; refusal of active content, the injected-script test and the local-server request test; the exported-PDF stages; the single-file poster opened alone in an empty folder, edited, saved and reopened; and an install from the plugin folder alone. |
 | **Automated regression, 1.0.2** | Version 1.0.2 has 86 tests. The two added tests cover the in-page Check dialog, which now shows text as written and never parses it as HTML, and the looks gallery, which no longer shows a look with a panel left part empty when fuller looks exist. See the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) for the result at each commit. |
 | **1.0.3** | 88 tests. Added: a browser already installed on the machine is driven through Playwright when Playwright's own Chromium is absent; the sandbox state is read back from the running browser. Also the wording of examples in the evidence rules. |
+| **1.0.4** | 94 tests. Added: npm packages are used only from the fixed places named above, tried from the poster's folder, a folder inside it and a folder above it, and with a copy of the skill inside the project; relative `NODE_PATH` entries are ignored; packages in `~/.academic-poster` are found; active content is recognised however it is written, with plain content such as `p < 0.05` left alone; `--portable` embeds only real images from the poster's own folder. |
 | **1.1.0 (unreleased, in development)** | Branch `feature/v1.1-evidence-layout`; the manifest on that branch still says 1.0.3 until the author decides the version. 124 tests at `72d4c86`, 128 at `48ec5a0`, 136 at `498e78c`, 143 at `a6cb636` and 154 at `2deeb01` (see CI for each commit). At `2deeb01` the CI check `offline-tests` passed with 154, and the offline benchmark gave 634 of 638 on a hosted runner with each of two font sets (sandbox on) and in the development container; the four failures are one documented limit (`docs/audit/cross-environment.md`). Two independent reviews of the branch are in `docs/audit/`, each with a response. The maintainer's record for `498e78c` is 136 passed as an unprivileged user with the sandbox on. The maintainer's record for `72d4c86` is 124 passed, 0 failed in the development container, as an unprivileged user with Chromium's sandbox on, Node.js 22, Chromium and Poppler; that sandboxed run was not reproduced by the independent review, which ran 128 passed, 0 failed at `ada27f6` as root with the sandbox off. The CI check `offline-tests` succeeded at `074be48` and `ada27f6`; see the [workflow runs](https://github.com/dekunsun/academic-poster-antigravity/actions/workflows/ci.yml) for the result at each commit. The added tests cover: untagged numbers, ranges, PDF sources, numbers beside Chinese text and in full-width digits; figure extraction, `--redo` and lettering; table extraction and citing a table column; layout that keeps the panel order and leaves a fitting page as it is; `--layout rows` and the dry-run preview; bare panels; a figure drawn out of shape; a picture replaced after export; template text left on the poster; the anonymity check and its refusal to run on no terms; unchecked tables and their refusal as claim sources; `--redo` with a different PDF; a crop that cuts its picture; long `--json` reports; and module loading. [CHANGELOG.md](CHANGELOG.md) lists the changes. |
 | **Mutation checks** | For the main controls (untraced numbers, the source-folder boundary, displayed-value matching, request blocking, the Content Security Policy), the maintainer removed the control and confirmed that the matching test then fails. |
 | **Clean install** | A test copies only the plugin folder to an empty location, builds a poster there from material with no paper, and confirms that no output contains a path from the development machine. |

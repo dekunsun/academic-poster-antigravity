@@ -108,34 +108,41 @@ export const PDF_TEXT_HELP = "the printed page differs from the screen, do not p
 export const mmToPt = (mm) => (mm / 25.4) * 72;
 export const ptToMm = (pt) => (pt / 72) * 25.4;
 
-/* ---------- Browsers ---------- */
-// Where Node modules (Playwright, and jsqr and pngjs for QR codes) are looked for: the plugin's own folder, the
-// folders on NODE_PATH, and the person's own ~/.academic-poster. Never the folder the script is run from and never
-// the poster's folder: scripts are usually run from the poster's folder, a poster folder received from someone
-// else could carry a node_modules of its own, and loading it would run that code outside the browser's sandbox.
-export const MODULE_HOME = join(homedir(), ".academic-poster");
-// An entry on NODE_PATH that is not an absolute path ("." or "node_modules") is resolved by Node against the folder
-// the script is run from, which is usually the poster's folder: that would bring the hole back. Such entries are
-// dropped before anything is loaded, for this process and the ones it starts, and a note says so.
+/* ---------- Node packages ---------- */
+// Playwright (and jsqr and pngjs, for QR codes) are looked for in fixed places only: the skill's own folder, the
+// absolute folders on NODE_PATH, and ~/.academic-poster. Never in the folder the script is run from, the poster's
+// folder, or a folder above the skill: a poster folder can come from someone else, and a package found there would
+// run as an ordinary program, outside the browser's sandbox. So nothing here searches upwards the way Node does.
+const PATH_SEP = platform() === "win32" ? ";" : ":";
+// Node reads a relative NODE_PATH entry ("." or "node_modules") against the current folder. Such entries are dropped
+// for this process and the ones it starts.
 {
-  const sep = platform() === "win32" ? ";" : ":", all = (process.env.NODE_PATH || "").split(sep).filter(Boolean), rel = all.filter((e) => !isAbsolute(e));
-  if (rel.length) {
-    process.env.NODE_PATH = all.filter((e) => isAbsolute(e)).join(sep);
-    try { createRequire(import.meta.url)("node:module").Module._initPaths(); } catch { /* the list below still leaves them out */ }
-    console.error(`note: ignored on NODE_PATH: ${rel.join(", ")} (not an absolute path; modules are not loaded from the working folder)`);
+  const all = (process.env.NODE_PATH || "").split(PATH_SEP).filter(Boolean), keep = all.filter((e) => isAbsolute(e));
+  if (keep.length !== all.length) {
+    process.env.NODE_PATH = keep.join(PATH_SEP);
+    try { createRequire(import.meta.url)("node:module").Module._initPaths(); } catch { /* the lookup below still leaves them out */ }
+    console.error(`note: ignored on NODE_PATH: ${all.filter((e) => !isAbsolute(e)).join(", ")} (not absolute paths, so entries that are not absolute paths were ignored)`);
   }
 }
-export const moduleBases = () => [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(platform() === "win32" ? ";" : ":").filter((e) => e && isAbsolute(e)), MODULE_HOME];
-export const INSTALL_HINT = "npm install --prefix ~/.academic-poster playwright-core";
+export const MODULE_HOME = join(homedir(), ".academic-poster");
+export const moduleFolders = () => [join(SCRIPT_DIR, "node_modules"), join(dirname(SCRIPT_DIR), "node_modules"),
+  ...(process.env.NODE_PATH || "").split(PATH_SEP).filter((e) => e && isAbsolute(e)), join(MODULE_HOME, "node_modules")];
+export function loadPackage(name, usable = () => true, extraDirs = []) {
+  const req = createRequire(import.meta.url);
+  for (const folder of [...moduleFolders(), ...extraDirs.map((d) => join(d, "node_modules"))]) {
+    const at = join(folder, name);
+    if (!existsSync(at)) continue;
+    try { const m = req(at); if (usable(m)) return m; } catch { /* broken or incomplete: try the next place */ }
+  }
+  return null;
+}
+export const installHint = (...names) => `npm install --prefix ~/.academic-poster ${names.join(" ")}`;
+
+/* ---------- Browsers ---------- */
 export function loadPlaywright(extraDirs = []) {
-  const bases = [...moduleBases(), ...extraDirs];
-  for (const base of bases) {
-    for (const mod of ["playwright", "playwright-core", "@playwright/test"]) {
-      try {
-        const m = createRequire(join(base, "noop.js"))(mod);
-        if (m?.chromium) return m;
-      } catch {}
-    }
+  for (const name of ["playwright", "playwright-core", "@playwright/test"]) {
+    const m = loadPackage(name, (x) => x?.chromium, extraDirs);
+    if (m) return m;
   }
   return null;
 }
@@ -252,7 +259,7 @@ export const SANDBOX_HELP = "Chromium's sandbox could not start, so nothing was 
 function browsersOnPath() {
   const names = ["chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "microsoft-edge"];
   const found = [];
-  for (const dir of (process.env.PATH || "").split(platform() === "win32" ? ";" : ":").filter(Boolean))
+  for (const dir of (process.env.PATH || "").split(PATH_SEP).filter((e) => e && isAbsolute(e)))
     for (const n of names) { const f = join(dir, n); if (existsSync(f) && !found.includes(f)) found.push(f); }
   return found;
 }
