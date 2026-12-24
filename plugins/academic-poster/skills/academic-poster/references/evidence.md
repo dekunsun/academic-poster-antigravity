@@ -6,7 +6,7 @@ number to its record with `data-claim="<id>"`.
 `claims.mjs` reads **all** visible text, not just the tagged numbers. Any number outside a `data-claim` fails as
 UNTRACED_NUMBER, also when it happens to equal some claim's value: "16 seeds" is not covered by a claim about
 16 pages. When a claimed number appears a second time, wrap it again with the same id. Not counted:
-- panel numbers, and labels such as "Fig. 3", "Table 2", "Tables 2–5", "Figs. 3 and 4", "§5.6" or "arXiv:2603.12612";
+- panel numbers, and labels such as "Fig. 3", "Table 2", "Tables 2–5", "Figs. 3 and 4", "§5.6" or "arXiv:0000.00000";
 - names with digits: ResNet-50, T5-11B, L2, 3D, hit@50;
 - names with a slash (ViT-B/16) and run labels ("seed 3", "fold 5", "layer 12");
 - years, subscripts, affiliation marks in the masthead, and maths in `<math>`.
@@ -57,7 +57,8 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 - A table of the PDF is better cited from the file `tables.mjs` made of it (`"file": "tables/table-2.md"`,
   with `tables.mjs paper.pdf --out <root>/tables`): in the PDF's text, table columns can stand one space
   apart, so `cell` cannot tell them apart there. Cite the PDF itself for running text and for a table that
-  `tables.mjs` left out.
+  `tables.mjs` left out. A table file marked `?` (unchecked) is a guess: compare every row with the page
+  before citing it.
 - `repository` and `commit` record where a public source can be fetched, so anyone can check it.
 - `claims.mjs --sources <dir>` overrides `root`.
 

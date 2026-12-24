@@ -4,6 +4,26 @@ Date: 2026-12-23. Branch `feature/v1.1-evidence-layout`. Reviewed text: `SKILL.m
 committed at `88aa110` (unchanged up to `db4750f`). Scripts exercised at `88aa110` and again at `b61ea46`,
 which added one fix to `health.mjs` while this review was running.
 
+## Since this review
+
+Added 2026-12-24, at `e7b418f`. The review below is left as written for `88aa110` and `b61ea46`. By journey:
+
+| # | Then | Now | Commit |
+|---|---|---|---|
+| 1 | Poppler never mentioned; no rule for "you choose" | `SKILL.md` names Poppler for PDF inputs and has a rule for an unattended run. A normal build still stops three times to ask (review S5, open) | skill text on the branch |
+| 2 | "preliminary" not recorded as a qualifier | `SKILL.md` tells the agent to record status words as qualifiers and to write results as digits | skill text on the branch |
+| 3 | An unfilled template read PRINT_READY | Hard check `placeholders`: an element holding only the template's text, or a panel with a title and nothing in it, fails | `5897b6d`, `48ec5a0`, `e7b418f` |
+| 4 | Anonymous poster: gap | `health.mjs --anonymous` and skill text added. It searches text only, matches terms as written, and still passes when given no usable term (review C7, in progress; C8, open) | `cdf5d7b` |
+| 5 | `--size` not in `SKILL.md` | Listed; `--size` to a narrower board refits the page | `48ec5a0` |
+| 6 | A replaced figure still read PRINT_READY | Fixed: a picture replaced after export makes the PDF stale. `figures.mjs --redo` does not yet refuse a different PDF (review C5, in progress) | `b61ea46` |
+| 7 | Density advice only | Density is still advice, and a hard failure only for a wall of text (over 1,500 words/m² with body type under the board's floor) | `48ec5a0`, `e7b418f` |
+| 8 | Named presets reorder silently; `--allow-reorder` not in `SKILL.md` | Fixed: every preset keeps the panel order; `--allow-reorder` is in `SKILL.md` and the report says `reordered: true` | `0214e94`, `211f4ae` |
+| 9 | No table extraction | `tables.mjs` added; a file marked `?` is a guess (review C4, in progress) | `72d4c86` |
+| 10 | A default re-render undoes hand-set dividers | `--layout keep` and `--layout rows` are in the editing steps of `SKILL.md` | `211f4ae` |
+| 12 | Nothing tells the agent not to upload or commit the material | `SKILL.md` has a section on unpublished material | skill text on the branch |
+
+Journey 11 was not re-reviewed. No agent took part then or now: L3 is still NOT RUN.
+
 ## How to read this
 
 - **Method.** Each journey is walked the way a researcher would meet it through an agent: what the user says,
@@ -648,7 +668,7 @@ Proposed as a table for `SKILL.md` (it does not exist there today; rows marked *
 
 ## Appendix: commands and outputs
 
-Environment for every run: `export NODE_PATH=/opt/node-tools/node_modules ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1`
+Environment for every run: `export NODE_PATH=<where Playwright is installed>/node_modules ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1`
 (a disposable root container; the variable is needed there and must never be set for a user). `S` is
 `plugins/academic-poster/skills/academic-poster/scripts`. Each test started from a fresh copy of
 `evals/fixtures/bio` (A1-portrait, 6 panels, 4 figures, 34 claims) in a scratch folder. Outputs are quoted

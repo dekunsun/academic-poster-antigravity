@@ -1,10 +1,11 @@
 # From Research Workflow to Agent Skill: Shipping Academic Poster on Antigravity
 
-Date: 2026-12-23. Author of the plugin: Dekun Sun, independent developer.
+Date: 2026-12-23; counts and readiness wording corrected on 2026-12-24 after an
+[independent review](../audit/independent-review.md). Author of the plugin: Dekun Sun, independent developer.
 
 **Status.** Academic Poster is in development and submission stage. Tags v1.0.0, v1.0.1 and v1.0.2 exist on
-the public repository; `main` carries manifest version 1.0.3, untagged; a candidate branch adds 19 commits and
-is not merged. Whether and which version was submitted to the Antigravity Marketplace, and any review outcome,
+the public repository; `main` carries manifest version 1.0.3, untagged; a candidate branch adds 34 commits at
+`e7b418f` and is not merged. Whether and which version was submitted to the Antigravity Marketplace, and any review outcome,
 is unknown, to be confirmed by the author. The plugin is not published, approved or listed as far as this
 document knows, and "shipping" in the title describes the work towards a release, not a release.
 
@@ -96,8 +97,9 @@ author's own work plus one CC BY scan detail.
 nothing. Outputs are built in a temporary folder and moved into place only when checks pass; a failed version
 is saved under `-draft` names; a file the plugin did not write is backed up before replacement.
 
-**What it met.** Local-first collides with the platform's Remote surface. A locally installed plugin is not
-present in Remote sessions (Official documentation; also observed by the author). The Remote environment,
+**What it met.** Local-first collides with the platform's Remote surface. A plugin the author installed locally was
+not present in a Remote session (Personal observation, seen once; a documentation page read through a summarising
+tool appears to say the same). The Remote environment,
 probed once, had Node v22.23.5 and a Chrome but no Playwright and no Poppler (Personal observation). After
 `npm install playwright-core` and `--chrome /usr/bin/google-chrome`, a template poster rendered with the
 sandbox on. A full build in Remote has not been run. "Local-first" therefore currently means "local only, with
@@ -107,9 +109,9 @@ a partly tested Remote route".
 
 **Need.** Papers with appendices run to tens of pages; LaTeX projects to hundreds of files.
 
-**What the project built and met.** The skill keeps its own instructions small: `SKILL.md` is 10,236 bytes
-against a documented preloaded limit of 24,000, with detail in five reference files (Official documentation
-for the limit; Experienced for the sizes). Scripts, not the agent, read the PDF text for evidence matching.
+**What the project built and met.** The skill keeps its own instructions small: `SKILL.md` was 10,236 bytes at
+`88aa110` (18,815 at `e7b418f`) against a preloaded limit of 24,000, with detail in five reference files (Official
+documentation, read through a summarising tool, for the limit; Experienced for the sizes). Scripts, not the agent, read the PDF text for evidence matching.
 One bug was size-related: `--json` reports over 64 KB were truncated when piped, found by an agent parsing the
 output (fb50ad6).
 
@@ -136,8 +138,10 @@ a 600 dpi default, a `--redo` for one crop at a higher resolution, `?` marks on 
 running text, and measuring the small lettering inside each crop so the render can warn when it would print
 under about 12 pt.
 
-**What remains.** Tables are not extracted as tables: the PDF text layer single-spaces columns, so cells
-cannot be told apart. Lettering can be measured only for vector figures. A 600 dpi crop still falls under
+**What remains.** Tables: the PDF text layer single-spaces columns, so cells cannot be told apart there.
+`tables.mjs`, added on the branch at `72d4c86`, reads tables from the words' positions instead; it has had no trial on
+real papers, and the independent review found it writing one table's body under another's caption on a synthetic
+page (a fix is in progress). Lettering can be measured only for vector figures. A 600 dpi crop still falls under
 150 ppi for a full-width figure on an A0 or 48 in board. Superscripts and composed characters are lost or
 split in extracted text (16384² becomes 163842).
 
@@ -182,8 +186,10 @@ from agents of the same kind as the builder. This is the largest open item in th
 **Need.** Generic checks (does it load, does it parse) say nothing about whether a scientific artifact is fit
 for its purpose.
 
-**What the project built.** Eighteen required checks, nine of them hard gates: evidence, qualifiers, overflow,
-images, figure size, figure provenance, print size, active content, fonts. Advice checks cover whitespace,
+**What the project built.** Nineteen required checks at `e7b418f` (eighteen at `88aa110`), ten of them hard gates:
+evidence, qualifiers, overflow, images, figure size, figure provenance, print size, active content, fonts, and
+placeholders (template text or an empty panel left on the poster). Density is advice, and a hard failure only for a
+wall of text (over 1,500 words per square metre with body type under the board's floor). Advice checks cover whitespace,
 density (400 to 600 words per square metre), type size scaled to the board, resolution and contrast including
 simulated colour-blind vision. Coverage (which checks ran) is reported apart from quality (how they scored); a
 check that could not run is `NOT_VERIFIED`, never a pass.
@@ -207,7 +213,7 @@ rules. The "this plugin" columns give the honest current state.
 |---|---|---|---|---|
 | Every displayed number traces to a source | Miscopied or decontextualised numbers are the costliest poster error | Claims ledger; exact matching; untagged numbers always fail | Rounds 4–5: 605 and 602 claims, 0 unsettled (strict); 21-case near-miss test | Numbers inside figures not read; quote match does not validate interpretation |
 | Qualifiers stay with their numbers | A result without its condition is a different claim | Hard gate on qualifier proximity | `references/checks.md`; tests | Depends on the agent recording the qualifier in the first place |
-| Figures are the work's own, with provenance | Redrawn or screenshot figures cannot be audited | Crops with page, box and SHA-256; provenance gate | Extraction agreement 91% (round 5) | Tables not extracted; raster lettering not measured |
+| Figures are the work's own, with provenance | Redrawn or screenshot figures cannot be audited | Crops with page, box and SHA-256; provenance gate | Extraction agreement 91% (round 5) | Table extraction untried on real papers and with open review findings; raster lettering not measured |
 | Output is legible at print size | A poster is read from a distance | Type, figure-size, lettering and resolution checks | 1 of 18 posters with a figure under 150 ppi (round 5) | Full-width figures on A0 can still fall under 150 ppi; no human legibility rating |
 | Output is the exact physical size | Printers and venues reject wrong sizes | PDF page size read back; verdict tied to PDF digest | Print-size gate; tests | Printer-specific requirements not checked |
 | No data leaves through the plugin | Inputs are often unpublished | No network calls; request blocking; script-hash policy; active-content refusal | Local-server and injected-script tests; mutation checks | The agent's model still sees what it reads; stated, not solved |
@@ -215,7 +221,7 @@ rules. The "this plugin" columns give the honest current state.
 | Existing files are never lost | Research folders are not disposable | Temp-dir build; `-draft` names; backups | File-preservation tests | Interrupted runs may leave temporary files |
 | Honest reporting of what ran | "Looks done" is not "checked" | Coverage apart from quality; `NOT_VERIFIED` state | `health.json` in the example | Quality score does not track visual quality |
 | Artifact editable without the agent | Co-authors edit late | Browser toolbar; portable single file | Portable-file test | Editing stability under many edits not stress-tested |
-| Works on the surfaces users use | Researchers move between desktop and cloud | Linux with Node 22, Chromium, Poppler in CI | CI on `main`: 88 passed; branch: 105 tests | No end-to-end run with the platform's agent; macOS and Windows not documented; Remote partly probed |
+| Works on the surfaces users use | Researchers move between desktop and cloud | Linux with Node 22, Chromium, Poppler in CI | CI on `main`: 88 passed; branch: 128 tests at `48ec5a0`, CI green at `ada27f6` | No end-to-end run with the platform's agent; macOS and Windows not documented; Remote partly probed |
 | Reproducible build of the same poster | Re-runs should not reshuffle content | Panel order kept by default; a good page is kept | 211f4ae | Fonts differ between machines |
 | A person confirms what scripts cannot | Units, baselines, fairness | `humanReview` list in the report | SECURITY.md | No evidence yet that users read it |
 
@@ -253,7 +259,7 @@ Likelihood and impact are the author's estimates. Owner is the party that can ac
 | 8 | Users run an old version unknowingly | Medium | Medium | Platform; developer | Version in reports; reinstall instructions | Open: 1.0.1 seen against 1.0.3 |
 | 9 | A different skill is selected for a poster request | Unknown | Medium | Platform | Invoke by name | Open: seen once |
 | 10 | Figure crop includes or loses content | Medium | Medium | Developer; user | `?` marks; "open every crop"; manual crop | Reduced: 53% → 91% agreement |
-| 11 | Tables carried over wrongly | Medium | Medium | Developer | Cell-pinned claims; no automatic table extraction | Open |
+| 11 | Tables carried over wrongly | Medium | Medium | Developer | Cell-pinned claims; `tables.mjs` on the branch (a file marked `?` is a guess; review finding C4 in progress) | Open |
 | 12 | Layout differs across machines (fonts) | Medium | Low | Developer | Order kept; tolerant tests | Partly mitigated |
 | 13 | Evaluation overstates quality (same-kind judge; tuned thresholds) | High | Medium | Developer | Hold-out papers; human raters | Open |
 | 14 | Third-party material enters the public repository | Low | High | Developer | Private evidence repository; own-work fixtures only | Enforced by rule |
@@ -270,7 +276,7 @@ State on 2026-12-23. "Done" means there is evidence in the repository or the han
 | Package | `agy plugin validate --strict` returns no findings on the current CLI | Done (agy 1.6.3, candidate branch) |
 | Package | Installable part isolated from tests and examples; clean-install test | Done |
 | Package | Skill within documented size limits | Done |
-| Behaviour | Offline regression suite green as an unprivileged user with the sandbox on | Done on `main` (88); branch has 105, CI run on the branch pending push |
+| Behaviour | Offline regression suite green as an unprivileged user with the sandbox on | Done on `main` (88). Branch: 128 tests at `48ec5a0`; CI check `offline-tests` succeeded at `074be48` and `ada27f6` |
 | Behaviour | Mutation checks on the main controls | Done (SECURITY.md) |
 | Behaviour | End-to-end run with the platform's agent, desktop | Not done |
 | Behaviour | End-to-end run with the platform's agent, CLI | Not done |
@@ -296,7 +302,7 @@ Targets are the author's proposals.
 |---|---|---|---|
 | Validator findings (`--strict`) | 0 | 0 | `agy plugin validate`, agy 1.6.3, 2026-12-23 |
 | Offline tests, `main` | 88 passed | All pass | CI at 168afaa |
-| Offline tests, candidate branch | 105 | All pass in CI | Handoff facts, 88aa110 |
+| Offline tests, candidate branch | 128 at `48ec5a0` (more since; see CI) | All pass in CI | `node evals/run.mjs`; CI at `ada27f6` |
 | `PRINT_READY` rate, unseen papers | 18/18 (round 5) | ≥ 95% | Internal evaluation |
 | Unsettled claims under strict check | 0 of 602 (round 5) | 0 | Internal evaluation |
 | Posters passing strict evidence re-check | 22/27 before fix (round 3); all in rounds 4–5 | 100% | Internal evaluation |
@@ -313,14 +319,20 @@ Targets are the author's proposals.
 
 ### 3.6 Go / No-Go criteria
 
+Read every "Go" below with this limit: the project's own scripts judged the project's own output. Builder, judge and
+fixer were the same kind of agent, no person rated anything, no platform agent ran, and an independent review of
+the branch found seven Major code faults in an afternoon (three fixed, four in progress; see
+`docs/audit/review-response.md`). A "Go" here means "the project's own measurement meets the threshold", not
+"ready to release".
+
 | Criterion | Threshold | Current | Call |
 |---|---|---|---|
 | Package validity | 0 validator findings in strict mode | 0 | Go |
-| Regression suite | 100% pass, sandbox on, unprivileged user, in CI | `main` green; branch not yet run in CI | Go for 1.0.3; pending for the candidate |
-| Evidence integrity | 0 unsettled claims under strict check on ≥ 15 unseen papers | 0 of 602 on 18 | Go |
-| Figure extraction | ≥ 90% agreement on unseen papers | 91% | Go, narrowly |
-| Print fidelity | 0 posters with a hard-gate failure delivered as print-ready | None in rounds 4–5; 5 of 27 in round 3, before the strict evidence rule | Go |
-| Security controls | Each control has a test that fails when the control is removed | Stated for the main controls | Go |
+| Regression suite | 100% pass, sandbox on, unprivileged user, in CI | `main` green; branch green in CI at `074be48` and `ada27f6` (128 tests at `48ec5a0`) | Go for 1.0.3; for the candidate, Go on the tests once the open review findings are closed |
+| Evidence integrity | 0 unsettled claims under strict check on ≥ 15 unseen papers | 0 of 602 on 18 | Go on the project's own measurements; unconfirmed by a person or a platform run |
+| Figure extraction | ≥ 90% agreement on unseen papers | 91% | Go, narrowly, on the project's own measurements; the review found a truncated crop marked as good on a synthetic page |
+| Print fidelity | 0 posters with a hard-gate failure delivered as print-ready | None in rounds 4–5; 5 of 27 in round 3, before the strict evidence rule | Go on the project's own measurements; unconfirmed by a person or a platform run |
+| Security controls | Each control has a test that fails when the control is removed | Stated for the main controls; the review found the module-loading control incomplete (fixed at `e7b418f`) | Go for the controls with a mutation check; the others rest on tests the project wrote for itself |
 | Privacy statements | Pages match code; no claim of a private session | True for 1.0.3 | Go for 1.0.3; re-read for the candidate |
 | Real platform run | ≥ 1 unprompted end-to-end build with the platform's agent on each claimed surface | 0 | **No-Go** for any claim of platform support beyond "validates and installs" |
 | Remote | Full build from a PDF in Remote, or Remote explicitly declared unsupported | Template render only | **No-Go** for claiming Remote support; Go if declared "not yet supported" |

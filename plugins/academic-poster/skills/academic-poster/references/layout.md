@@ -63,7 +63,7 @@ There are five sizes and no others:
 
 ## Words
 
-One range for every board: **400–600 words per square metre**. `render.mjs` gives density advice above 600.
+One range for every board: **400–600 words per square metre**. `render.mjs` gives density advice above 600. It fails the poster only for a wall of text: over 1,500 words per square metre with body type under the board's floor (24 pt on A0, scaled by area).
 
 | Board | Area | Words |
 |---|---|---|
@@ -108,7 +108,7 @@ problem is usually structure, not word count: offer a larger figure or fewer pan
 
 Every preset keeps your panels in the order you wrote them. `--allow-reorder` lets a preset move them, and the
 report then says `reordered: true`. Rendering a poster that already has a layout and still fits leaves it exactly
-as it is, unless the search finds a layout better by 1% of the page: the same input gives the same poster.
+as it is, unless the search finds a layout better by 1% of the page: the same input gives the same poster on the same machine; other fonts can change the layout.
 
 The results panel is the one marked `data-role="results"` on its `<section class="panel">`; failing that,
 the one titled as results or findings; failing that, the one with the most figures and numbers. Mark it

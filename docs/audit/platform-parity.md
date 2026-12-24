@@ -9,7 +9,7 @@ and "RUN" results are for that commit. What the branch has done since, by row of
 | --- | --- | --- | --- | --- |
 | 1 | Layout stability | PORT | **Done and tested.** A laid-out poster that still fits is left exactly as it is unless a layout better by 1% of the page is found (`keptAsItWas` in the report). Test: "layout: rendering a laid-out poster again changes nothing, four times over" | `0214e94` |
 | 8, 9 | Order preservation, keep-order option | ADAPT | **Done and tested.** Every preset keeps the panel order, not only `best`; `--allow-reorder` lets a preset move panels and the report then has `reordered: true`. Test: "layout: named presets keep the panel order too, and say when they were allowed to move panels" | `0214e94` |
-| 4, 12 | Table extraction, evidence traceability | PORT, ADAPT | **Done and tested.** `tables.mjs` was written here (not copied); it writes `table-N.md` pipe tables and `tables.json`, refuses tables it cannot structure, and a claim can cite a row with `cell` meaning the column | `72d4c86` |
+| 4, 12 | Table extraction, evidence traceability | PORT, ADAPT | **Done and tested.** `tables.mjs` was written here (not copied); it writes `table-N.md` pipe tables and `tables.json`, lists tables it cannot structure with a reason, marks doubtful ones `?` (such a file can be wrong, including which table it belongs to: review C4, in progress), and a claim can cite a row with `cell` meaning the column. Not tried on real papers | `72d4c86` |
 | 10 | Claim checking | PORT | **Done and tested.** `∼` means "about"; names with a slash and seed, fold and layer labels are not findings | `72d4c86` |
 | 15 | CJK support | ADAPT | **Partly done.** The hole in the hard gate is closed: a number beside Chinese text, or in full-width digits, is a number. Still open: no test renders with a CJK font, and CI has none installed | `72d4c86` |
 | 7 | Figure aspect ratio | ADAPT | **Partly done.** A figure drawn out of shape fails `images`; vector figures get no resolution advice. No advice by figure area was added | `0214e94` |
@@ -17,8 +17,10 @@ and "RUN" results are for that commit. What the branch has done since, by row of
 
 Also added since, outside the fifteen rows: a hard `placeholders` check for template text left on a poster
 (`5897b6d`); an asked-for `anonymity` check, `health.mjs --anonymous` (`cdf5d7b`); Playwright, `jsqr` and
-`pngjs` are never loaded from the poster's own folder (`72d4c86`). The suite has 124 tests at `72d4c86`
-(105 at `88aa110`).
+`pngjs` are loaded only from the plugin's folder, `NODE_PATH` and the person's `~/.academic-poster` (`72d4c86`,
+completed at `e7b418f`). The suite has 124 tests at `72d4c86` and 128 at `48ec5a0` (105 at `88aa110`; more since,
+see CI). No parity claim in this file was verified by the independent review, which did not open the sibling
+repository.
 
 Still open from this audit:
 

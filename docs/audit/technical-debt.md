@@ -20,6 +20,14 @@ Effort: **S** under half a day, **M** one to two days, **L** more.
 | P0-5 | `.github/workflows/ci.yml:3-6` | **No sandboxed, non-root test run exists for the branch.** CI runs on pushes to `main` and on pull requests; the branch was not pushed during the audit. All 105 and 106 results are local, as root, with the browser sandbox turned off by the override. Fonts differ between machines and have changed a layout test's outcome on CI before (hand-off notes) | Push and open the draft pull request so the workflow runs; treat the CI numbers, not the local ones, as the record | S |
 | P0-6 | `SECURITY.md:88`, `:66`, `:23`, `:85-87`; `scripts/render.mjs:368`, `:411`, `:413-422`; `scripts/drafts.mjs:65`; `scripts/variants.mjs:34` | **Two file-handling promises are wider than the code.** (a) "`--dry-run` writes and deletes nothing": `--dry-run --preview` writes a picture since `211f4ae`. (b) "A file the plugin did not write is backed up before it is replaced": true for the PDF, preview, portable file and draft HTML; not for the report JSON, the drafts gallery (`index.html`, `index.png`) or `<name>.before-<letter>.html` | Either route those writes through the same ownership check as `place()` (`scripts/render.mjs:331-339`), or narrow the two sentences to what is done. Add a test per file kind | S |
 
+## Since this audit
+
+Added 2026-12-24, at `e7b418f`. The list below is left as written for `88aa110`. P1-1 (modules loaded from the
+poster's folder and the current folder) is fixed: modules are loaded only from the plugin's folder, `NODE_PATH` and
+the person's `~/.academic-poster` (`72d4c86`, completed at `e7b418f`). P1-2 (presets move panels silently) is fixed
+(`0214e94`). The other rows were not re-audited. New debt found by the [independent review](independent-review.md)
+is tracked in [review-response.md](review-response.md).
+
 ## P1
 
 | # | Where | What and why it matters | Suggested fix | Effort |

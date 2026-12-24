@@ -22,7 +22,8 @@ Every check ends in one of four states:
 | `print-size` | `render.mjs`, `health.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance. In `health.mjs` it passes only for the PDF that `render.mjs` exported, matched by SHA-256, while the poster and every picture on it are unchanged since; otherwise `NOT_VERIFIED` |
 | `active-content` | `render.mjs` | The poster holds a script other than the plugin's own, an inline event handler, a `javascript:` link, a frame, an embedded object, a form, a page refresh or a web link in its head. Nothing is rendered |
 | `fonts` | `render.mjs` | A character on the poster has no font |
-| `placeholders` | `render.mjs` | Text of the template itself is still on the poster ("Author Name", "Replace with the problem.", "Step one."). Replace it or remove the element; where the content is not known, say so in words |
+| `placeholders` | `render.mjs` | An element whose whole text is the template's own ("Author Name", "Replace with the problem.", "Step one.") is still on the poster: replace it or remove the element; where the content is not known, say so in words. The same words inside a longer sentence of yours do not fail. Also fails when a panel has a title and nothing in it: fill it or remove the panel |
+| `density` (wall of text only) | `render.mjs` | Over 1,500 words per square metre **and** body type under the board's floor. Every other density finding is advice (see below) |
 
 ### Asked for: `anonymity`
 
@@ -47,7 +48,7 @@ line) adds one more check. It is not one of the required checks and does not cou
 | `colours` | More than two main hue families besides neutrals |
 | `alignment` | Column bottoms in a band differ by more than 1% of the page height (text and figure panels alike) |
 | `whitespace` | More than 12% of the page is unused, or one panel has a bare patch: a blank rectangle of 2.5% of the page, or of over a third of its panel and 1.5% of the page (beside a small figure, inside a `.split`, under a short list). Also when the blank strips around a figure that does not fill its box reach 2% of the page. The advice names the panel |
-| `density` | More than 600 words per square metre (aim for 400–600). Only the panels are counted |
+| `density` | More than 600 words per square metre (aim for 400–600). Only the panels are counted. This check becomes a **hard failure** in one case, the wall of text: over 1,500 words per square metre **and** body type under the board's floor (24 pt on A0, scaled by the board's area). Over 1,500 with type at or above the floor, as on a small board, stays advice |
 | `type` | Body text under 24 pt × √(board area ÷ A0 area) printed: 24 pt on A0, 17 pt on A1. Or any text under the note size, except maths, subscripts and superscripts |
 | `resolution` | A pixel image under 150 ppi at print size. Vector figures are exempt |
 | `key-finding` | The key finding is missing, or longer than 35 words |

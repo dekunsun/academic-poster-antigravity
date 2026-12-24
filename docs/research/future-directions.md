@@ -17,6 +17,11 @@ Each statement carries one of these marks, or cites a file where the evidence is
 | [OBSERVED] | Seen once by the author, not re-tested (recorded in `docs/research/developer-friction-log.md`) |
 | [ASSUMPTION] | A judgement of this note. Not measured |
 
+These marks map onto the five evidence classes of the study and the friction log: [REPO] is Experienced, [REPRO] is
+Reproducible experiment, [DOC] is Official documentation, [OBSERVED] is Personal observation and [ASSUMPTION] is
+Unverified speculation. Every [DOC] statement was read through a summarising tool and has not been checked against the
+raw page.
+
 Three limits apply to everything below.
 
 - **No user research exists.** No researcher has been interviewed and no person has rated a poster

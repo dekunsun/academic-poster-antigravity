@@ -109,9 +109,10 @@ poster's text, tagged or not. Schema and rules are in
 node "$SKILL_DIR/scripts/tables.mjs" paper.pdf --out <sources folder>/tables
 ```
 
-It writes `table-N.md` for each table it can tell into columns, and lists the others with the reason. Compare
-each file with its page, then cite a row of it with `"cell": n` for the column, so a value from the wrong
-column fails. For a table it left out, cite the PDF itself.
+It writes `table-N.md` for each table it can tell into columns, and lists the others with the reason. A file
+it marks `?` (unchecked) is a guess, and can even be another table's body: compare every row with the page
+before citing it. Compare the others with their page too, then cite a row with `"cell": n` for the column, so
+a value from the wrong column fails. For a table it left out, cite the PDF itself.
 
 ### 2. Figures with provenance
 
@@ -187,7 +188,8 @@ It lays out rows, columns and type for the least empty space, then writes:
 - `poster-report.json`.
 
 A poster that already has a layout and still fits is left exactly as it is, unless a clearly better layout
-is found: the same input gives the same poster. Panels stay in the order you wrote them, under every preset.
+is found: the same input gives the same poster on the same machine (other fonts can change the layout).
+Panels stay in the order you wrote them, under every preset.
 
 Options:
 - `--layout keep` changes nothing in the grid; use it after hand edits and on a poster the person accepted;
@@ -268,8 +270,9 @@ Otherwise call it a **draft** and say why.
 | A qualifier is not beside its number | More than two main colours |
 | Text is clipped, overflows its box, or blocks overlap | Uneven column bottoms |
 | A figure is missing, squeezed to a sliver, drawn out of shape, or not in `figures.json` | Small figures, figure lettering under ~12 pt |
-| The PDF is not the board's exact size; a character has no font | Whitespace (bare panels and loose figures are named), density, type size, contrast |
-| The template's own text is still on the poster | Resolution (pixel pictures only; vector figures are exempt) |
+| The PDF is not the board's exact size; a character has no font | Whitespace (bare panels and loose figures are named), type size, contrast |
+| An element still holds only the template's own text, or a panel has a title and nothing in it (`placeholders`) | Density over 600 words/m² |
+| Wall of text: over 1,500 words/m² **and** body type under the board's floor (`density`) | Resolution (pixel pictures only; vector figures are exempt) |
 | With `--anonymous`: a term you gave, an address, a QR code or an author line is found | |
 
 Passing every gate does not make a poster good: open the preview and look at it before you deliver.
@@ -296,7 +299,8 @@ A PDF exported before the edit is no longer the deliverable.
 
 When the person asks for an anonymous or double-blind poster:
 - Leave out author names, affiliations, logos, acknowledgements, funding and grant numbers, repository and
-  project links, QR codes and e-mail addresses. Write "Anonymous submission" in the byline.
+  project links, QR codes and e-mail addresses. Write "Anonymous submission" in the byline; a submission number there is
+  not a finding, so mark it `data-noclaim` and report it.
 - Write self-citations in the third person or drop them. If you cannot tell whether a citation is the
   authors' own, ask.
 - Set the page `<title>` to the poster's title only: it becomes the PDF's title. Keep names out of file names.
@@ -313,8 +317,8 @@ node "$SKILL_DIR/scripts/health.mjs" poster.html --anonymous 'Surname; Institute
 ```
 
 It searches the poster's text, links, picture names and alternative text, and the exported PDF's text and
-properties, and fails the verdict on a hit. It finds only the terms you give, plus e-mail and account
-addresses, QR codes and an author line. **It does not read pictures:** open every figure and look for names,
+properties, and fails the verdict on a hit. It finds only the terms you give, matched as written (so give
+surnames alone, initials and short forms too), plus e-mail and account addresses, QR codes and an author line. **It does not read pictures:** open every figure and look for names,
 logos and watermarks. Do not edit a figure silently: leave it out or ask for a clean file, and say which.
 Report the terms you searched for.
 

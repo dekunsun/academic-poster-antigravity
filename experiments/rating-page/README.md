@@ -71,7 +71,7 @@ checks that the metrics are hidden and the save button disabled before scoring, 
 reloads, and checks the JSONL and that every request was `file:` or `blob:`.
 
 ```bash
-NODE_PATH=/opt/node-tools/node_modules node experiments/rating-page/smoke-test.mjs /tmp/rating-proof
+NODE_PATH=<where Playwright is installed>/node_modules node experiments/rating-page/smoke-test.mjs <output folder>
 ```
 
 Run on 2026-12-24 (Chromium 158, Playwright 1.63, Node 22): passed; 18 posters, 18 with metrics, 2 ratings

@@ -2,7 +2,7 @@
 
 ## Since this audit
 
-Added 2026-12-23, at `72d4c86` (`main` plus 28 commits). The audit below describes `88aa110` and is left as
+Added 2026-12-23, at `72d4c86` (`main` plus 27 commits). The audit below describes `88aa110` and is left as
 written; line numbers, counts and "RUN" results are for that commit. What has changed since:
 
 | Finding below | Now | Commit |
@@ -15,17 +15,26 @@ written; line numbers, counts and "RUN" results are for that commit. What has ch
 | Promise 18: a figure replaced after export was not detected | Fixed and tested | `b61ea46` |
 | An unfilled template could read PRINT_READY (found by the workflow review) | Fixed and tested: hard check `placeholders`. Required checks are now 19, not 18 | `5897b6d` |
 | No anonymity instruction or check (workflow review) | `health.mjs --anonymous` added and tested; it searches text only and does not read pictures | `cdf5d7b` |
-| No table extraction | `tables.mjs` added (the tenth script), writing `table-N.md` and `tables.json`; tested | `72d4c86` |
-| Not examined in this audit: where Playwright and the QR modules are loaded from | Playwright, `jsqr` and `pngjs` are loaded from the plugin folder, `NODE_PATH` and the working folder only; tested | `72d4c86` |
+| No table extraction | `tables.mjs` added (the tenth script), writing `table-N.md` and `tables.json`; tested. A table it is unsure of is written and marked `?` and can be wrong (review C4, in progress) | `72d4c86` |
+| Not examined in this audit: where Playwright and the QR modules are loaded from | Playwright, `jsqr` and `pngjs` are loaded from the plugin folder, `NODE_PATH` and the person's `~/.academic-poster` only; tested. At `72d4c86` the working folder was still searched, which the review showed to be a hole (C1) | `72d4c86`, `e7b418f` |
 | Section 9, stale documents | `README.md`, `SECURITY.md`, `PRIVACY.md`, `SKILL.md` and the references were brought up to date after `72d4c86`; a `CHANGELOG.md` was added. Promises 9 (`.bak`) and 10 (dry run) are now stated in `SECURITY.md` as the code does them; the code for them did not change |
 
-Counts now: 124 tests (105 at `88aa110`); `SKILL.md` 335 lines (241); ten scripts (nine). `plugin.json` still
+Counts: 124 tests at `72d4c86` and 128 at `48ec5a0` (105 at `88aa110`; more since, see CI); `SKILL.md` 335 lines at
+`e7b418f` (241); ten scripts (nine); 22 files in the plugin folder (21). `plugin.json` still
 says `1.0.3`. Validator: no findings with agy 1.6.3. Release state is unchanged: development and submission
 stage; submission and review outcome unknown, to be confirmed by the author.
 
 Still open: multi-hole reporting in the whitespace check; one-page PDF figures in a workspace folder; an
 evidence sheet; a CJK font in CI and a rendered Chinese test; the in-page Check dialog and `claims.mjs`
 disagreeing; and the other "Partly" and "code only" rows of section 7, which were not re-audited.
+
+**Update 2026-12-24, at `e7b418f` (`main` plus 34 commits), after the
+[independent review](independent-review.md):** modules are loaded only from the plugin's folder, `NODE_PATH` and the
+person's `~/.academic-poster`, never from the working folder or the poster's folder (`e7b418f`); `placeholders` also
+fails an empty panel (`48ec5a0`) and compares whole elements (`e7b418f`); density is a hard failure only for a wall of
+text, over 1,500 words/m² with body type under the board's floor (`48ec5a0`, `e7b418f`). Table extraction writes
+doubtful tables marked `?`, which can be wrong; that finding and three others (C4 to C7) are in progress. Status of
+every review finding: [review-response.md](review-response.md).
 
 ## The audit as written
 

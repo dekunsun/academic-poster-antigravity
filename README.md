@@ -32,8 +32,9 @@ the agent's model. See [PRIVACY.md](PRIVACY.md).
 
 **1. Numbers that drift from the paper.** The plugin traces numerical findings back to source files and flags
 missing or inconsistent evidence. Where a script cannot judge, the report lists the item for the author to
-confirm. Tables in a PDF are read into rows and cells, so a number can be pinned to its column and a value
-from the wrong column fails.
+confirm. On the development branch, tables in a PDF are read into rows and cells, so a number can be pinned to its
+column and a value from the wrong column fails; this holds only for a table that was read correctly, and a
+table file marked `?` is a guess to compare with the page before it is cited.
 
 ![Numbers traced to their sources](docs/images/numbers.png)
 
@@ -93,7 +94,7 @@ Then type `/academic-poster` in any session.
 | Need | For |
 |---|---|
 | Node.js 18 or later | Every script. No npm packages are installed by the plugin. |
-| Playwright, driving its own Chromium or a Chrome, Chromium or Edge already on the machine | Layout checks, the PDF and the preview, with the browser's sandbox on. With a browser already installed, the small `playwright-core` package is enough. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
+| Playwright, driving its own Chromium or a Chrome, Chromium or Edge already on the machine | Layout checks, the PDF and the preview, with the browser's sandbox on. With a browser already installed, the small `playwright-core` package is enough. Install it for yourself, not beside a poster: `npm install --prefix ~/.academic-poster playwright-core`. The scripts load it only from the plugin's folder, `NODE_PATH` and `~/.academic-poster`, never from the working folder or the poster's folder. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
 | Poppler (`pdftotext`, `pdftoppm`, `pdftocairo`) | Reading PDF inputs: text, tables, page images and figure crops. Not needed when the input is LaTeX, text or image files. |
 
 No additional API keys, accounts or developer-operated services.
@@ -109,7 +110,7 @@ No additional API keys, accounts or developer-operated services.
 
 **Status:** in development and submission stage. `main` carries version 1.0.3. Version 1.1.0 is in
 development on the branch `feature/v1.1-evidence-layout` and is not released; [CHANGELOG.md](CHANGELOG.md)
-lists what it changes. The test suite (124 tests on that branch) runs on Ubuntu with Node.js 22, Chromium and
+lists what it changes. The test suite (128 tests at `48ec5a0` on that branch; more since, see CI) runs on Ubuntu with Node.js 22, Chromium and
 Poppler. End-to-end runs across Antigravity clients, and macOS and Windows test results, are not yet
 documented.
 

@@ -42,7 +42,7 @@ Copy `poster.html` first if the old size is still wanted (`cp poster.html poster
   order: the browser named with `--chrome <path>`; Playwright's own Chromium; a Chrome or Edge already installed
   on the machine; a `chromium` on the PATH. The report says which (`browser`).
 - So a machine that already has Chrome, Chromium or Edge (many cloud workspaces do) needs only the small driver:
-  `npm i -D playwright-core`. No browser is downloaded.
+  `npm install --prefix ~/.academic-poster playwright-core`. No browser is downloaded.
 - **If the sandbox cannot start** (the process is root, or the system refuses it), nothing is rendered: same
   result as having no browser. The person can run as a normal user, or point `--chrome` at a browser installed
   from their system's packages. Only the person may decide to render without the sandbox, by setting
@@ -53,12 +53,15 @@ Copy `poster.html` first if the old size is still wanted (`cp poster.html poster
   - every measured check is reported **NOT VERIFIED**;
   - the exit code is 3.
 
-  Tell the person. If Chrome, Chromium or Edge is installed, suggest `npm i -D playwright-core`; otherwise
-  `npm i -D playwright && npx playwright install chromium`.
+  Tell the person. If Chrome, Chromium or Edge is installed, suggest
+  `npm install --prefix ~/.academic-poster playwright-core`; otherwise
+  `npm install --prefix ~/.academic-poster playwright && ~/.academic-poster/node_modules/.bin/playwright install chromium`.
+  For QR decoding: `npm install --prefix ~/.academic-poster jsqr pngjs`.
 - **Where modules are loaded from.** Playwright, and `jsqr` and `pngjs` for QR decoding, are looked for in
-  the plugin's folder, on `NODE_PATH` and in the folder the script is run from. A `node_modules` folder
-  inside the poster's own folder is never loaded, so run the scripts from your work folder, not from inside
-  material someone sent.
+  three places only: the plugin's own folder, the folders on `NODE_PATH`, and the person's own
+  `~/.academic-poster`. A `node_modules` folder in the working folder, in the poster's folder or in a parent
+  of either is never loaded, so a poster folder received from someone else cannot supply these modules,
+  wherever the scripts are run from. Do not install them beside the poster: they would not be found.
 
 ## Fonts
 

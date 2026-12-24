@@ -10,7 +10,10 @@ was reviewed or endorsed by Google.
 ## How to read this log
 
 Each entry records one friction point met while building, testing and preparing one skills-only plugin over
-six calendar days (2026-12-18 to 2026-12-23; 60 commits). Every entry carries one evidence class:
+six calendar days (2026-12-18 to 2026-12-23; 60 commits by then, 76 with the work of 24 December, when counts and
+evidence wording in this log were corrected after an [independent review](../audit/independent-review.md)).
+Official pages were read through a summarising tool: a statement classed "Official documentation" rests on that
+summary and has not been checked against the raw page. Every entry carries one evidence class:
 
 | Class | Meaning in this log |
 |---|---|
@@ -121,8 +124,8 @@ container. The partner intake form linked from D3 was not opened.
   skill.
 - **Developer impact:** Design decisions (bundle size, dependency assumptions) were made before the Remote
   constraints were known.
-- **Workaround:** Upload the skill folder as a personal skill; the bundle (21 files, about 420 KB) fits the
-  stated limit.
+- **Workaround:** Upload the skill folder as a personal skill; the bundle (22 files, about 425 KB at `e7b418f`) fits the
+  limit shown in the upload dialog (2 MiB, 100 files; seen by the author).
 - **Root cause if known:** Documentation structure.
 - **Proposed improvement:** One "surface matrix" on the build guide: for each surface, where plugins come
   from, what limits apply, and what is preinstalled.
@@ -217,15 +220,17 @@ container. The partner intake form linked from D3 was not opened.
   assert on files produced and commands run. See F-01.
 - **Confidence:** High.
 
-### F-10 Size and budget limits are documented, but the validator reported nothing about headroom
+### F-10 Size and budget limits appear on the Skills page (read through a summarising tool), but the validator reported nothing about headroom
 
-- **Observed problem:** The Skills page gives a preloaded body limit of 24,000 bytes, a per-read ceiling of
+- **Observed problem:** The Skills page, as summarised by the fetching tool (numbers not re-checked against the raw
+  page), gives a preloaded body limit of 24,000 bytes, a per-read ceiling of
   800 lines or 45 KiB, an aggregate budget of 20,000 tokens shared with other customisations, and a
-  1,024-character description bound. SKILL.md here is 10,236 bytes and 241 lines with a description of about
+  1,024-character description bound. SKILL.md here was 10,236 bytes and 241 lines at `88aa110` (18,815 bytes and 335 lines at `e7b418f`) with a description of about
   790 characters, so it fits. The validator's JSON report lists component counts and findings only; it does
   not say how close a skill is to a limit or how it would fare against the shared budget.
 - **Evidence:** D5; `wc` on SKILL.md; validator output (`"findings": []`).
-- **Evidence class:** Official documentation; Experienced.
+- **Evidence class:** Official documentation (through a summarising tool); Experienced (the file sizes and the
+  validator output).
 - **User impact:** If the shared budget is exceeded by a user's other customisations, the page says the
   largest items are evicted first and keep only a name. A long scientific skill is a likely candidate.
 - **Developer impact:** No signal until a user reports that the skill "stopped working".
@@ -368,8 +373,8 @@ container. The partner intake form linked from D3 was not opened.
   plugin package ... Neither establishes Marketplace approval or end-to-end performance").
 - **Evidence class:** Experienced.
 - **User impact:** A clean validator result says nothing about whether the skill works where the user is.
-- **Developer impact:** The developer builds the missing layer: 105 offline tests on the candidate branch and
-  five rounds of agent builds.
+- **Developer impact:** The developer builds the missing layer: offline tests on the candidate branch (105 at `88aa110`, 128
+  at `48ec5a0`) and four recorded rounds of agent builds (rounds 2 to 5).
 - **Workaround:** As above.
 - **Root cause if known:** Scope of the tool. This is a boundary, not a defect: the tool is fast, offline and
   does what its help says.
@@ -382,7 +387,8 @@ container. The partner intake form linked from D3 was not opened.
 - **Observed problem:** SECURITY.md records clean validation with agy 1.5.31 and 1.6.1; the container on
   2026-12-23 has 1.6.3. Each result is tied to a tool version the developer did not choose.
 - **Evidence:** SECURITY.md validation table; `agy --version` → 1.6.3; handoff facts (1.5.31).
-- **Evidence class:** Experienced.
+- **Evidence class:** Experienced for 1.6.3 (seen directly); 1.5.31 and 1.6.1 are the project's own records, not
+  re-run.
 - **User impact:** None observed.
 - **Developer impact:** "Passes validation" must be restated per CLI version. No behavioural difference was
   seen: findings were empty each time.
@@ -404,8 +410,9 @@ container. The partner intake form linked from D3 was not opened.
 - **Evidence class:** Experienced; Reproducible experiment for the aggregate effect (figure-extraction match
   51/97, then 55/64, then 59/65 across rounds 3 to 5).
 - **User impact:** A number can be flagged as untraced when it is right, or a crop can include a caption or a
-  paragraph. Tables are not extracted as tables.
-- **Developer impact:** Eight of the 19 branch commits change the figure or evidence scripts or the evidence rules.
+  paragraph. Tables were not extracted as tables when this entry was written; `tables.mjs` was added
+  at `72d4c86`, has had no trial on real papers, and has open review findings.
+- **Developer impact:** Eight of the first 19 branch commits (up to `88aa110`) change the figure or evidence scripts or the evidence rules.
 - **Workaround:** Heuristics per quirk, each with a regression test; `?` marks on doubtful crops; manual
   `--crop`.
 - **Root cause if known:** PDF is a layout format; the text layer carries no table or caption structure.

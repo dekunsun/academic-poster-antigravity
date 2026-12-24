@@ -11,22 +11,35 @@ Each entry: what was decided, why, and what would change it.
 4. **`figure-led` layout is available by name only.** In a trial on 18 unseen papers, five builders called its result poor
    (short text panels stretched across the page); the score could not see that. `best` does not try it.
 5. **`best` keeps the author's panel order.** Layouts that move panels are tried and reported, and used only with
-   `--allow-reorder`. Three builders reported results placed before the method without being told.
-6. **A page that already has a layout and still fits is kept** unless another layout scores clearly better (2.5 points).
-   Re-running the search on the same page could move the score by 3–4 points and rearrange a page after a small edit.
+   `--allow-reorder`. Three builders reported results placed before the method without being told (from the private evaluation record, not reproducible from this repository).
+6. **A page that already has a layout and still fits is kept** unless another layout scores clearly better. Two rules: `--preset best` needs 2.5 points of its score; the default
+   layout needs an improvement of 1% of the page area. Re-running the search on the same page could move the score by
+   3–4 points (from the private evaluation record, not reproducible from this repository) and rearrange a page after a
+   small edit.
 7. **Word density counts the panels only** (not masthead, footer, captions, maths). Eight builders could not reach the A1
-   target with the old count. The 400–600 words/m² range was not re-derived for the new count: open question for the author.
+   target with the old count (from the private evaluation record, not reproducible from this repository). The 400–600 words/m² range was not re-derived for the new count: open question for the author.
 8. **Level-3 results are never inferred.** A run by a general coding agent in a container is recorded as such; only a signed-in
    Antigravity agent session produces `platform: antigravity` lines.
 9. **Local fixtures are for development.** A paired cross-platform comparison waits for the frozen shared fixture package,
    prompts, ground truth and source hashes exported by the sibling repository.
-10. **Density over 1,500 words/m², an empty panel and leftover template text are hard failures.** Each read PRINT_READY
-    before (benchmark findings). The density line is far above any real poster seen in the trials (about 420 on average).
+10. **A wall of text, an empty panel and leftover template text are hard failures.** Each read PRINT_READY before
+    (benchmark findings). As first made (`48ec5a0`) the density failure was the count alone, over 1,500 words/m². That
+    line is far above the posters of the trials, which were A0, A1 and 48×36 in (about 420 on average, from the private evaluation record, not reproducible from this repository), but on A2 it is reached at 375 words, so ordinary
+    small posters failed (review C3). Since `e7b418f` density fails only when the count is over 1,500 words/m² **and**
+    the body type is under the board's floor; otherwise it is advice. `placeholders` compares whole elements with the
+    template's strings, so the same words inside a real sentence pass (review C2).
 11. **`--layout keep` stays literal.** After a text edit it can overflow a tightly fitted panel (4 of 8 benchmark edits);
     the message then points to `--layout rows`. Making `keep` refit silently would break its one promise.
-12. **Modules are never loaded from the poster's own folder.** A received poster folder could carry its own `node_modules`.
-    Install Playwright in the plugin folder, on `NODE_PATH`, or in the folder the scripts are run from.
-13. **Table extraction refuses rather than guesses.** `tables.mjs` writes only tables it can structure; the rest are listed
-    with a reason.
+12. **Modules are loaded from three places only: the plugin's own folder, the folders on `NODE_PATH`, and the person's
+    `~/.academic-poster`.** Never from the working folder, the poster's folder or a parent of either: a received poster
+    folder could carry its own `node_modules`, and the scripts are usually run from the poster's folder. The first
+    version of this rule (`72d4c86`) still trusted the working folder; the review showed that this loaded a planted
+    module in the documented way of running (C1), and `e7b418f` removed it. Install line:
+    `npm install --prefix ~/.academic-poster playwright-core` (and `jsqr pngjs` for QR decoding).
+13. **Table extraction writes a table when it finds columns, marks doubtful ones `?`, and lists the rest with a
+    reason.** A `?` file can be wrong, including which table it belongs to (review C4, on one synthetic PDF; the rate on
+    real papers is not known). In progress: writing no file when two captions claim one region, and marking unchecked
+    tables so that a claim citing one is not Verified until the file has been compared with the page. Until that lands,
+    the skill text tells the agent to compare every row of a `?` file with the page before citing it.
 14. **The plugin version on this branch is still 1.0.3.** The changelog calls the work 1.1.0, unreleased; the author sets
     the number and makes the tag.
