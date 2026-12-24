@@ -1,0 +1,1064 @@
+{
+  "benchmark": "Academic Poster Cross-Platform Benchmark",
+  "schema_version": "1.0",
+  "run_id": "before-cifonts",
+  "plugin_version": "1.0.3",
+  "commit_sha": "0c01f530b2c2f916ea3635f71dacab6e74865224",
+  "wall_seconds": 2020,
+  "merged_reruns": [],
+  "environment": {
+    "os": "linux 6.18.44-fc-v5705",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 4,
+    "playwright": "1.63.0",
+    "chromium": "158.0.8127.88",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "off (root container)",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+  },
+  "scenarios": 638,
+  "base_cases": 54,
+  "rendered_scenarios": 422,
+  "totals": {
+    "total": 638,
+    "pass": 618,
+    "fail": 20,
+    "error": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "by_platform": {
+    "local-scripts": {
+      "total": 638,
+      "pass": 618,
+      "fail": 20,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_level": {
+    "L0": {
+      "total": 60,
+      "pass": 60,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "L1": {
+      "total": 156,
+      "pass": 156,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "L2": {
+      "total": 422,
+      "pass": 402,
+      "fail": 20,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_kind": {
+    "static-plugin": {
+      "total": 6,
+      "pass": 6,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "static-fixture": {
+      "total": 54,
+      "pass": 54,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "claims": {
+      "total": 54,
+      "pass": 54,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "provenance": {
+      "total": 49,
+      "pass": 49,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "claims-mutation": {
+      "total": 32,
+      "pass": 32,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "render-new": {
+      "total": 10,
+      "pass": 10,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "function": {
+      "total": 11,
+      "pass": 11,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "render": {
+      "total": 354,
+      "pass": 339,
+      "fail": 15,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "stability": {
+      "total": 25,
+      "pass": 24,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "edit": {
+      "total": 16,
+      "pass": 12,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "export": {
+      "total": 27,
+      "pass": 27,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_category": {
+    "AP-001 Full paper": {
+      "total": 93,
+      "pass": 85,
+      "fail": 8,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-002 Abstract only": {
+      "total": 20,
+      "pass": 20,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-003 Research in progress": {
+      "total": 28,
+      "pass": 28,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-004 Figure-heavy": {
+      "total": 111,
+      "pass": 110,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-005 Table-heavy": {
+      "total": 38,
+      "pass": 38,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-006 Long title and affiliations": {
+      "total": 40,
+      "pass": 32,
+      "fail": 8,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-007 Bilingual CJK": {
+      "total": 60,
+      "pass": 59,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-008 Missing scientific results": {
+      "total": 26,
+      "pass": 26,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-009 Evidence preservation": {
+      "total": 42,
+      "pass": 42,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-010 Anonymization": {
+      "total": 14,
+      "pass": 14,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-011 Layout revision": {
+      "total": 68,
+      "pass": 67,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-012 PDF export and editing": {
+      "total": 71,
+      "pass": 70,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_board": {
+    "A0-portrait": {
+      "total": 39,
+      "pass": 38,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A0-landscape": {
+      "total": 62,
+      "pass": 57,
+      "fail": 5,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A1-portrait": {
+      "total": 119,
+      "pass": 113,
+      "fail": 6,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A1-landscape": {
+      "total": 39,
+      "pass": 39,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "36x48in": {
+      "total": 22,
+      "pass": 21,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "48x36in": {
+      "total": 30,
+      "pass": 29,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "140x90cm": {
+      "total": 23,
+      "pass": 23,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "42x42in": {
+      "total": 20,
+      "pass": 19,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_how_the_board_was_set": {
+    "native": {
+      "total": 191,
+      "pass": 180,
+      "fail": 11,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "attribute": {
+      "total": 121,
+      "pass": 117,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "size-option": {
+      "total": 42,
+      "pass": 42,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_layout": {
+    "best": {
+      "total": 168,
+      "pass": 160,
+      "fail": 8,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "auto": {
+      "total": 96,
+      "pass": 93,
+      "fail": 3,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "columns-2": {
+      "total": 42,
+      "pass": 39,
+      "fail": 3,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "columns-3": {
+      "total": 18,
+      "pass": 17,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "keep": {
+      "total": 1,
+      "pass": 1,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "rows": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "grid-4": {
+      "total": 9,
+      "pass": 9,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "story": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "hero": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "results-first": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "side-by-side": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "figure-led": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_failure_category": {
+    "false-pass:overlap": 14,
+    "edit-overflows-fitted-layout": 4,
+    "pdf-content-loss": 1,
+    "unstable:own-output": 1
+  },
+  "must_fail": {
+    "scenarios": 67,
+    "caught": 67,
+    "wrongly_passed": []
+  },
+  "harness_only_defects": {
+    "scenarios": 7,
+    "caught_by_benchmark": 7,
+    "plugin_print_ready": 0
+  },
+  "plugin_pass_but_measured_wrong": {
+    "scenarios": 15,
+    "cases": [
+      "AP-001-b",
+      "AP-001-f",
+      "AP-006-a",
+      "AP-007-b"
+    ],
+    "by_kind": {
+      "false-pass:overlap": 14,
+      "pdf-content-loss": 1
+    },
+    "list": [
+      {
+        "scenario": "L2-render-AP-001-b-A0-landscape-best",
+        "case_id": "AP-001-b",
+        "board": "A0-landscape",
+        "layout": "best",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "15 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":24.3,\"h\":35.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":30.4,\"h\":35.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-001-b-A0-landscape-auto",
+        "case_id": "AP-001-b",
+        "board": "A0-landscape",
+        "layout": "auto",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "15 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":25,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":31.2,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\"",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-001-b-A0-landscape-columns-3",
+        "case_id": "AP-001-b",
+        "board": "A0-landscape",
+        "layout": "columns-3",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "15 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":25,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":31.2,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\"",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-001-f-A1-portrait-best",
+        "case_id": "AP-001-f",
+        "board": "A1-portrait",
+        "layout": "best",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "40 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":15.4,\"h\":21.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":19.3,\"h\":21.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-001-f-A1-portrait-auto",
+        "case_id": "AP-001-f",
+        "board": "A1-portrait",
+        "layout": "auto",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "40 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":15.5,\"h\":21.6,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":19.4,\"h\":21.6,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-001-f-A1-portrait-columns-2",
+        "case_id": "AP-001-f",
+        "board": "A1-portrait",
+        "layout": "columns-2",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "40 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":15.5,\"h\":21.6,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":19.4,\"h\":21.6,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-006-a-A1-portrait-best",
+        "case_id": "AP-006-a",
+        "board": "A1-portrait",
+        "layout": "best",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":17.5,\"h\":25.4,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":21.8,\"h\":25.4,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-006-a-A1-portrait-auto",
+        "case_id": "AP-006-a",
+        "board": "A1-portrait",
+        "layout": "auto",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":17.5,\"h\":25.4,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":21.8,\"h\":25.4,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-006-a-A1-portrait-columns-2",
+        "case_id": "AP-006-a",
+        "board": "A1-portrait",
+        "layout": "columns-2",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":17.7,\"h\":25.7,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":22.1,\"h\":25.7,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-006-a-A0-portrait-best",
+        "case_id": "AP-006-a",
+        "board": "A0-portrait",
+        "layout": "best",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":24.9,\"h\":37.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":31.1,\"h\":37.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-006-a-36x48in-best",
+        "case_id": "AP-006-a",
+        "board": "36x48in",
+        "layout": "best",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":25.8,\"h\":38.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":32.3,\"h\":38.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-006-a-48x36in-best",
+        "case_id": "AP-006-a",
+        "board": "48x36in",
+        "layout": "best",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "2 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":22,\"h\":28.7,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":16.7,\"h\":28.7,\"panel\":\"Model\"}",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-006-a-42x42in-best",
+        "case_id": "AP-006-a",
+        "board": "42x42in",
+        "layout": "best",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "12 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":26,\"h\":37.3,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":32.5,\"h\":37.3,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\"",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-007-b-A0-landscape-best",
+        "case_id": "AP-007-b",
+        "board": "A0-landscape",
+        "layout": "best",
+        "kind": "pdf-content-loss",
+        "check": "fonts",
+        "plugin": "PASS",
+        "measured": "only 98.5% of 201 Chinese characters are in the PDF's text",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-001-b-A0-landscape-columns-2",
+        "case_id": "AP-001-b",
+        "board": "A0-landscape",
+        "layout": "columns-2",
+        "kind": "false-pass:overlap",
+        "check": "overflow",
+        "plugin": "PASS",
+        "measured": "8 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":25,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":31.2,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      }
+    ]
+  },
+  "other_hard_disagreements": [],
+  "advisory_disagreements": {
+    "small-lettering-not-flagged": {
+      "scenarios": 55,
+      "cases": [
+        "AP-001-a",
+        "AP-001-d",
+        "AP-001-e",
+        "AP-004-a",
+        "AP-004-d",
+        "AP-004-f",
+        "AP-006-c",
+        "AP-007-a",
+        "AP-007-b",
+        "AP-009-f",
+        "AP-011-c",
+        "AP-012-a",
+        "AP-012-e"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-001-a-A1-landscape-best",
+        "plugin": "PASS",
+        "measured": "fig/calib.svg: lettering prints at about 9.8 pt"
+      }
+    },
+    "cramped-text": {
+      "scenarios": 13,
+      "cases": [
+        "AP-001-a",
+        "AP-001-e",
+        "AP-004-g",
+        "AP-004-h",
+        "AP-005-b",
+        "AP-007-b",
+        "AP-011-b"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-004-g-A1-portrait-columns-2",
+        "plugin": "crampPct 8.04; no check reports it",
+        "measured": "2 block(s) of four or more lines under 16 characters a line: {\"panel\":\"Where it fails\",\"where\":\"li\",\"lines\":11,\"charsPerLine\":6.9,\"text\":\"Wet samples are the main source of error: 22.5% against 9.8%\"} {\"panel\":\"Where it fails\",\"where\":\"li\",\"lines\":8,\"charsPerLine\":9.4,\"text\":\"The gain over the basel"
+      }
+    },
+    "overflow-not-confirmed": {
+      "scenarios": 3,
+      "cases": [
+        "AP-011-d",
+        "AP-011-g"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-011-d-A1-portrait-auto",
+        "plugin": "content overflows or overlaps: Motivation +3px",
+        "measured": "no clipped, overlapping or spilling text was found by the independent check"
+      }
+    }
+  },
+  "layout_quality": {
+    "print_ready": 271,
+    "of": 271,
+    "whitespace_advice_given": 271,
+    "plugin_quality_score": {
+      "n": 271,
+      "min": 93,
+      "median": 96,
+      "p90": 98,
+      "max": 98,
+      "mean": 95.98
+    },
+    "plugin_waste_pct": {
+      "n": 271,
+      "min": 0,
+      "median": 12.58,
+      "p90": 29.06,
+      "max": 63.23,
+      "mean": 15.34
+    },
+    "measured_largest_blank_in_a_panel_pct_of_page": {
+      "n": 271,
+      "min": 1.55,
+      "median": 5.6,
+      "p90": 10.96,
+      "max": 34.57,
+      "mean": 6.75
+    },
+    "measured_figure_letterbox_pct_of_page": {
+      "n": 271,
+      "min": 0,
+      "median": 2.12,
+      "p90": 12.29,
+      "max": 21.72,
+      "mean": 4.39
+    },
+    "measured_body_pt": {
+      "n": 271,
+      "min": 18,
+      "median": 28.6,
+      "p90": 38.9,
+      "max": 42.7,
+      "mean": 30.23
+    },
+    "measured_min_figure_height_pct": {
+      "n": 243,
+      "min": 4.03,
+      "median": 16.73,
+      "p90": 37.06,
+      "max": 50.07,
+      "mean": 19.59
+    },
+    "measured_min_figure_lettering_pt": {
+      "n": 243,
+      "min": 3.1,
+      "median": 18.7,
+      "p90": 32.4,
+      "max": 56.8,
+      "mean": 19.99
+    },
+    "type_scale": {
+      "n": 271,
+      "min": 1,
+      "median": 1.243,
+      "p90": 1.493,
+      "max": 1.493,
+      "mean": 1.28
+    },
+    "pdf_text_recall": {
+      "n": 271,
+      "min": 0.9915,
+      "median": 1,
+      "p90": 1,
+      "max": 1,
+      "mean": 1
+    },
+    "pdf_visual_diff_cells_pct": {
+      "n": 271,
+      "min": 0,
+      "median": 0.06,
+      "p90": 0.61,
+      "max": 1.56,
+      "mean": 0.2
+    },
+    "pdf_size_error_mm_max": {
+      "n": 271,
+      "min": 0,
+      "median": 0.11,
+      "p90": 0.23,
+      "max": 0.26,
+      "mean": 0.13
+    },
+    "with_cramped_text": 10,
+    "with_blank_over_4pct": 211,
+    "order_kept": 350,
+    "order_inspected": 350,
+    "order_changed": [],
+    "best_chose": {
+      "current": 70,
+      "results-first": 27,
+      "columns-2": 24,
+      "hero": 16,
+      "rows": 15,
+      "columns-3": 10,
+      "story": 4
+    }
+  },
+  "stability": {
+    "inputs": 25,
+    "identical_3_runs": 25,
+    "identical_html_3_runs": 25,
+    "rerun_on_own_output_identical": 24,
+    "default_layout_settles": 25,
+    "default_layout_changes_a_best_page": 1,
+    "unstable": [
+      {
+        "scenario": "L2-stability-AP-012-a-A0-landscape",
+        "why": "--preset best on its own output changed the page: best-again-1: chosen results-first, tracks moved 100.00% of the page, scale 0.195, regridded; best-again-2: chosen kept, tracks moved 0.00% of the page, scale 0"
+      }
+    ]
+  },
+  "editing": {
+    "scenarios": 16,
+    "pass": 12,
+    "save_without_edit_identical": 3,
+    "text_edits": 8,
+    "text_edits_overflowing_kept_layout": 4,
+    "recovered_by_laying_out_again": 4,
+    "number_edits": 6,
+    "number_edits_refused": 6,
+    "stat_edits_marked": 3,
+    "inline_edits_marked": 0,
+    "max_panel_shift_px": 0,
+    "failures": [
+      {
+        "scenario": "L2-edit-text-AP-001-a",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-e"
+      },
+      {
+        "scenario": "L2-edit-text-AP-006-a",
+        "why": "after adding two words (\"A finite-element run takes 248 s.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-export and check again"
+      },
+      {
+        "scenario": "L2-edit-text-AP-004-b",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-e"
+      },
+      {
+        "scenario": "L2-edit-text-AP-011-a",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-e"
+      }
+    ]
+  },
+  "mutation": {
+    "cases": 32,
+    "mutants": 559,
+    "caught": 559,
+    "survived": []
+  },
+  "failures": [
+    {
+      "scenario": "L2-render-AP-001-b-A0-landscape-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 15 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":24.3,\"h\":35.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":30.4,\"h\":35.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-b-A0-landscape-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-b-A0-landscape-auto",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 15 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":25,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":31.2,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densific",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-b-A0-landscape-auto.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-b-A0-landscape-columns-3",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 15 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":25,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":31.2,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densific",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-b-A0-landscape-columns-3.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-f-A1-portrait-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 40 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":15.4,\"h\":21.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":19.3,\"h\":21.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-f-A1-portrait-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-f-A1-portrait-auto",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 40 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":15.5,\"h\":21.6,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":19.4,\"h\":21.6,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-f-A1-portrait-auto.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-f-A1-portrait-columns-2",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 40 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":15.5,\"h\":21.6,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":19.4,\"h\":21.6,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-f-A1-portrait-columns-2.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-006-a-A1-portrait-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":17.5,\"h\":25.4,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":21.8,\"h\":25.4,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-006-a-A1-portrait-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-006-a-A1-portrait-auto",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":17.5,\"h\":25.4,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":21.8,\"h\":25.4,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-006-a-A1-portrait-auto.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-006-a-A1-portrait-columns-2",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":17.7,\"h\":25.7,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":22.1,\"h\":25.7,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-006-a-A1-portrait-columns-2.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-006-a-A0-portrait-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":24.9,\"h\":37.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":31.1,\"h\":37.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-006-a-A0-portrait-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-006-a-36x48in-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 13 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":25.8,\"h\":38.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":32.3,\"h\":38.5,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order de",
+      "artifacts": [
+        "artifacts/L2-render-AP-006-a-36x48in-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-006-a-48x36in-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 2 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":22,\"h\":28.7,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":16.7,\"h\":28.7,\"panel\":\"Model\"}",
+      "artifacts": [
+        "artifacts/L2-render-AP-006-a-48x36in-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-006-a-42x42in-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 12 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":26,\"h\":37.3,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":32.5,\"h\":37.3,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order dens",
+      "artifacts": [
+        "artifacts/L2-render-AP-006-a-42x42in-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-007-b-A0-landscape-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "pdf-content-loss",
+      "why": "pdf-content-loss: plugin fonts = PASS; measured: only 98.5% of 201 Chinese characters are in the PDF's text",
+      "artifacts": [
+        "artifacts/L2-render-AP-007-b-A0-landscape-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-b-A0-landscape-columns-2",
+      "level": "L2",
+      "status": "fail",
+      "category": "false-pass:overlap",
+      "why": "false-pass:overlap: plugin overflow = PASS; measured: 8 pair(s) of text lines drawn over each other: {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":25,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densification with an Arrheniu\",\"b\":\"s(T,t)=s∞(1−e−k(T)t)\",\"w\":31.2,\"h\":38,\"panel\":\"Model\"} {\"a\":\"Shrinkage follows first-order densifica",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-b-A0-landscape-columns-2.png"
+      ]
+    },
+    {
+      "scenario": "L2-stability-AP-012-a-A0-landscape",
+      "level": "L2",
+      "status": "fail",
+      "category": "unstable:own-output",
+      "why": "--preset best on its own output changed the page: best-again-1: chosen results-first, tracks moved 100.00% of the page, scale 0.195, regridded; best-again-2: chosen kept, tracks moved 0.00% of the page, scale 0",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-001-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-export and check again.); before the edit it was PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-006-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"A finite-element run takes 248 s.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-export and check again.); before the edit it was PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-004-b",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-export and check again.); before the edit it was PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-011-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-export and check again.); before the edit it was PRINT_READY",
+      "artifacts": []
+    }
+  ]
+}

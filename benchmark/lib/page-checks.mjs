@@ -65,7 +65,14 @@ export function measurePage() {
     const clips = clipsOf(el);
     for (const r0 of range.getClientRects()) {
       if (r0.width < 1 || r0.height < 1) continue;
-      const rect = { x: r0.left, y: r0.top, r: r0.right, b: r0.bottom };
+      let rect = { x: r0.left, y: r0.top, r: r0.right, b: r0.bottom };
+      // Inside a formula the rectangle of a piece of text is its font's full ascent and descent, and a maths font
+      // (STIX Math: 1.6 em) reserves far more than any glyph fills, so that rectangle reaches over the line above
+      // while nothing is drawn there. What is drawn lies inside the formula's own box: the rectangle is cut to it.
+      // (Found on the hosted runner: 14 scenarios reported a paragraph and the formula under it as drawn over each
+      // other; the pictures show clear space between them. See docs/audit/cross-environment.md.)
+      const mathRoot = el.closest("math");
+      if (mathRoot) { const q = mathRoot.getBoundingClientRect(); rect = { x: Math.max(rect.x, q.left), y: Math.max(rect.y, q.top), r: Math.min(rect.r, q.right), b: Math.min(rect.b, q.bottom) }; if (rect.r - rect.x < 1 || rect.b - rect.y < 1) continue; }
       // Clipped: part of the line lies outside an ancestor that hides its overflow.
       let vis = { ...rect }, cut = 0;
       for (const c of clips) {
@@ -184,10 +191,17 @@ export function measurePage() {
   const claims = [...poster.querySelectorAll("[data-claim]")].map((el) => ({ id: el.dataset.claim, text: el.textContent.trim(), edited: el.dataset.edited === "true" }));
   const text = poster.innerText;
   const panelText = panelEls.map((p) => p.innerText).join("\n");
+  // Each block of running text on its own (formulas and raised or lowered characters left out: a PDF's text gives
+  // them in another order). inspect.mjs looks for every one of them in the PDF: a count of words over the whole
+  // page cannot see a lost caption whose words all occur somewhere else on the page.
+  const textBlocks = [...poster.querySelectorAll("p, li, figcaption, td, th, h1, h2")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => {
+    const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, .num").forEach((x) => x.replaceWith(" "));
+    return { tag: e.tagName.toLowerCase(), panel: titleOf(e.closest(".panel") || poster), text: c.textContent.replace(/\s+/g, " ").trim() };
+  }).filter((b) => b.text.length >= 8);
   return { page: { w: pageW, h: pageH, x: PR.left, y: PR.top }, board: document.body.dataset.board, panels, bands, tracks, order, structure,
     clipped: clipped.slice(0, 40), clippedCount: clipped.length, offPage: offPage.slice(0, 20), offPageCount: offPage.length, outOfPanel: outOfPanel.slice(0, 20), outOfPanelCount: outOfPanel.length,
     spills: spills.slice(0, 20), cramped: cramped.slice(0, 12), crampedCount: cramped.length, overlaps: overlaps.slice(0, 30), overlapCount: overlaps.length, panelOverlaps, panelsOffPage, textOverFigure,
-    figures, type, claims, text, panelText, title: document.title, lang: document.documentElement.lang,
+    figures, type, claims, text, panelText, textBlocks, title: document.title, lang: document.documentElement.lang,
     toolbar: !!document.querySelector(".ap-tools"), editable: document.querySelectorAll("[contenteditable]").length,
     hasCjk: /[\u3400-\u9FFF]/.test(text), hasMath: !!poster.querySelector("math") };
 }

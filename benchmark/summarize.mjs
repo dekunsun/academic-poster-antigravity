@@ -99,6 +99,29 @@ md.push("## Rendered scenarios by board", "", table(["Board", "Scenarios", "Pass
 md.push("## Rendered scenarios by how the board was set", "", "`native`: the fixture's own board. `attribute`: another board written to `data-board` in the file. `size-option`: another board passed as `render.mjs --size`.", "", table(["Board set by", "Scenarios", "Pass", "Fail", "Error", "Skipped"], tl(summary.by_how_the_board_was_set)), "");
 md.push("## Rendered scenarios by layout", "", table(["Layout", "Scenarios", "Pass", "Fail", "Error", "Skipped"], tl(summary.by_layout)), "");
 md.push("## Failures by category", "", Object.keys(summary.by_failure_category).length ? table(["Failure category", "Scenarios"], Object.entries(summary.by_failure_category)) : "None.", "");
+// Two separate questions about a planted defect: was the poster kept from passing, and did the report name the
+// expected problem. And two separate errors on a page: passed though the benchmark measures a fault (false pass),
+// refused though the case is clean and the benchmark measures none (false reject).
+const pv = (r) => r.metrics?.plugin?.verdict, pf = (r) => r.metrics?.plugin?.failing || [], rf = (r) => r.metrics?.plugin?.render_failing || [];
+const expFail = (r) => r.expected?.failing || [];
+summary.must_fail_detail = {
+  scenarios: mustFail.length,
+  blocked: mustFail.filter((r) => pv(r) && pv(r) !== "PRINT_READY").length,
+  named_by_health: mustFail.filter((r) => expFail(r).length && expFail(r).every((id) => pf(r).includes(id))).length,
+  named_only_by_export_step: mustFail.filter((r) => expFail(r).length && !expFail(r).every((id) => pf(r).includes(id)) && expFail(r).every((id) => pf(r).includes(id) || rf(r).includes(id))).length,
+  not_named: mustFail.filter((r) => expFail(r).length && !expFail(r).every((id) => pf(r).includes(id) || rf(r).includes(id))).map((r) => r.scenario_id),
+};
+const clean = renders.filter((r) => r.expected?.verdict === "print_ready");
+summary.error_rates = {
+  clean_render_scenarios: clean.length,
+  false_reject: clean.filter((r) => pv(r) === "NEEDS_REPAIR").map((r) => ({ scenario: r.scenario_id, failing: pf(r) })),
+  false_pass: [...new Set(falsePass.map((h) => h.scenario))],
+  false_pass_by_kind: falsePass.reduce((o, h) => (o[h.kind] = (o[h.kind] || 0) + 1, o), {}),
+  planted_defect_passed: mustFail.filter((r) => pv(r) === "PRINT_READY").map((r) => r.scenario_id),
+};
+md.push("## False pass and false reject, counted apart", "",
+  `Clean cases rendered: ${clean.length}. **False reject** (a clean case the plugin refused): ${summary.error_rates.false_reject.length}. **False pass** (the plugin passed a page on which the benchmark measures a fault): ${summary.error_rates.false_pass.length} scenario(s)${summary.error_rates.false_pass.length ? ` (${Object.entries(summary.error_rates.false_pass_by_kind).map(([k, v]) => `${k}: ${v}`).join(", ")})` : ""}. Planted defects that passed as print-ready: ${summary.error_rates.planted_defect_passed.length}.`, "",
+  `Planted defects, two questions: kept from passing in ${summary.must_fail_detail.blocked} of ${mustFail.length}; the expected check named by health.mjs in ${summary.must_fail_detail.named_by_health}, named only by the export step in ${summary.must_fail_detail.named_only_by_export_step}, not named in ${summary.must_fail_detail.not_named.length}.`, "");
 md.push("## Planted defects (must-fail cases)", "", `${summary.must_fail.caught} of ${summary.must_fail.scenarios} rendered scenarios with a planted defect were refused by the expected check.`, "");
 if (summary.must_fail.wrongly_passed.length) md.push(table(["Scenario", "Plugin verdict", "What happened"], summary.must_fail.wrongly_passed.map((x) => [x.scenario, x.plugin_verdict, x.why])), "");
 md.push(`Defects the benchmark's own check is expected to catch (\`harness_fails\` in the case): ${summary.harness_only_defects.caught_by_benchmark} of ${summary.harness_only_defects.scenarios} scenarios caught. The plugin said PRINT_READY in ${summary.harness_only_defects.plugin_print_ready} of them: those are defects no plugin check covers.`, "");
@@ -117,3 +140,4 @@ if (mutation.survived.length) md.push(table(["Case", "Mutant", "Claim"], mutatio
 md.push("## Every failed or errored scenario", "", failed.length ? table(["Scenario", "Level", "Category", "Why"], summary.failures.map((f) => [f.scenario, f.level, f.category, f.why.replace(/\|/g, "/").replace(/\n/g, " ").slice(0, 300)])) : "None.", "");
 writeFileSync(join(dirname(file), "summary.md"), md.join("\n"));
 console.log(`summary: ${join(dirname(file), "summary.md")}`);
+writeFileSync(join(dirname(file), "summary.json"), JSON.stringify(summary, null, 2) + "\n");

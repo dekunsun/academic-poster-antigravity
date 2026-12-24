@@ -1,0 +1,215 @@
+{
+ "note": "The ten shards of the hosted run (GitHub Actions run 51499470186, workflow \"Sandbox benchmark\", pull request 1, head 0c01f53; the rows record the merge commit 6f01ab9 that the runner checked out). Rows as uploaded, in scenario order. Nothing was re-run or edited.",
+ "shards": [
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 1/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:21:06.286Z",
+   "wall_ms": 229558,
+   "scenarios": 64,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 10/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:20:59.990Z",
+   "wall_ms": 169970,
+   "scenarios": 63,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 2/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:21:03.510Z",
+   "wall_ms": 224002,
+   "scenarios": 64,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 3/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:21:17.033Z",
+   "wall_ms": 172967,
+   "scenarios": 64,
+   "environment": {
+    "os": "linux 7.0.0-1018-aws",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 4/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:20:59.465Z",
+   "wall_ms": 189456,
+   "scenarios": 64,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 5/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:21:00.526Z",
+   "wall_ms": 179184,
+   "scenarios": 64,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 6/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:21:14.331Z",
+   "wall_ms": 203045,
+   "scenarios": 64,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 7/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:20:59.830Z",
+   "wall_ms": 203122,
+   "scenarios": 64,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 8/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:20:57.665Z",
+   "wall_ms": 150652,
+   "scenarios": 64,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  },
+  {
+   "command": "node benchmark/run.mjs --require-sandbox --workers 3 --study --partition 9/10 --run-id replay --out replay",
+   "started": "2026-12-24T03:21:08.155Z",
+   "wall_ms": 233241,
+   "scenarios": 63,
+   "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "8b7215e2cfda5b9be2515261986b570cb2b41b246aaecc9c633bf6c15910afba",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+   },
+   "totals": null
+  }
+ ]
+}

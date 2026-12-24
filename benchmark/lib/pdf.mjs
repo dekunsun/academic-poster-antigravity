@@ -25,6 +25,31 @@ export function pdfRaster(pdf, widthPx, sizePt, tmpStem) {
 // Text for comparing a page with its PDF: one stream of characters with no spaces, hyphen breaks or presentation
 // forms, so line breaks and ligatures do not count as differences.
 export const squash = (s) => String(s).normalize("NFKC").replace(/[\u00ad\u200b\u2060\ufeff]/g, "").replace(/[\u2212\u2012\u2013\u2014\u2010\u2011]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, "").toLowerCase();
+// Blocks of the page's text that the PDF does not carry. A block is cut into runs of three neighbouring words (four
+// neighbouring characters for Chinese); it is missing when fewer than a third of its runs are in the PDF's text.
+// A third, not all: a line that wraps can have another column's line between its halves in the PDF's text, which
+// costs the runs across the wrap; a block that was not printed keeps none.
+export function blocksMissing(blocks, pdfTextRaw) {
+  const hay = squash(pdfTextRaw), out = [];
+  for (const b of blocks || []) {
+    const units = [];
+    // Every token is kept, a lone "·" or "-" too: the PDF's text has them, and a run is matched with them in place.
+    for (const w of String(b.text).normalize("NFKC").split(/\s+/).filter(Boolean)) {
+      if (/[\u3400-\u9FFF]/.test(w)) { const k = squash(w); for (let i = 0; i + 4 <= k.length; i += 2) units.push({ cjk: k.slice(i, i + 4) }); if (k.length < 4) units.push({ cjk: k }); }
+      else units.push({ w: squash(w) });
+    }
+    const runs = [];
+    const latin = units.filter((u) => u.w).map((u) => u.w);
+    for (let i = 0; i + 3 <= latin.length; i++) runs.push(latin.slice(i, i + 3).join(""));
+    if (latin.length && latin.length < 3) runs.push(latin.join(""));
+    for (const u of units) if (u.cjk) runs.push(u.cjk);
+    for (let i = runs.length - 1; i >= 0; i--) if (!/[\p{L}\p{N}]/u.test(runs[i])) runs.splice(i, 1);
+    if (!runs.length) continue;
+    const found = runs.filter((r) => hay.includes(r)).length;
+    if (found / runs.length < 1 / 3) out.push({ tag: b.tag, panel: b.panel, text: b.text.slice(0, 80), runs: runs.length, found });
+  }
+  return out;
+}
 export function textRecall(pageText, pdfTextRaw) {
   const hay = squash(pdfTextRaw);
   const words = String(pageText).normalize("NFKC").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));

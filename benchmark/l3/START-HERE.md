@@ -50,6 +50,6 @@ Record surface, prompt, observed actions, expected outcome, artifacts, intervent
 
 ## Compatibility record
 
-On 2026-12-23 the sibling branch claude/benchmark-v1 existed without a corresponding open benchmark PR. The package at the pinned commit has a manifest, task overlays and a strict JSONL schema. The local package uses AP numbers as case IDs and pass/fail outcomes; the shared package uses distinct case and task IDs and completed/failed. All 12 prompt hashes differ. AP-001 even requests a different board. Local results are never imported as shared runs.
+On 2026-12-23 the sibling repository's benchmark branch (pinned by commit in `shared-v1.mjs`) existed without a corresponding open benchmark PR. The package at the pinned commit has a manifest, task overlays and a strict JSONL schema. The local package uses AP numbers as case IDs and pass/fail outcomes; the shared package uses distinct case and task IDs and completed/failed. All 12 prompt hashes differ. AP-001 even requests a different board. Local results are never imported as shared runs.
 
 Offline check with Node 24.24.0 against the pinned task inputs, schema and runner files passed. The sibling runner detected no agy on this host. All 12 rows were NOT RUN. Reimport of these rows passed. No real client, full live grading, installation, billing, authentication, cross-platform outcome or human judgement was verified.

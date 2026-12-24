@@ -124,6 +124,7 @@ export function compare({ caseMeta, scenario, renderReport, health, ins, usedDra
     if (sizeBad && s("print-size") === "PASS") hard.push({ kind: "false-pass:pdf-size", check: "print-size", plugin: checkOf(rep, "print-size")?.detail, measured: `${p.pages} page(s), ${p.sizeMm?.join(" x ")} mm; wanted ${p.wantMm.join(" x ")} mm` });
     if (!sizeBad && s("print-size") === "FAIL") hard.push({ kind: "false-fail:pdf-size", check: "print-size", plugin: checkOf(rep, "print-size")?.detail, measured: `${p.sizeMm?.join(" x ")} mm is the board's size` });
     if (p.textRecall < LIMITS.pdfTextRecall) hard.push({ kind: "pdf-content-loss", check: "print-size", plugin: s("print-size"), measured: `only ${(100 * p.textRecall).toFixed(1)}% of the page's ${p.wordsOnPage} words are in the PDF's text; missing e.g. ${p.wordsMissing.slice(0, 8).join(", ")}` });
+    if (p.blocksMissingInPdf?.length) hard.push({ kind: "pdf-content-loss", check: "print-size", plugin: s("print-size"), measured: `${p.blocksMissingInPdf.length} block(s) of text on the page are not in the PDF's text: ${p.blocksMissingInPdf.slice(0, 3).map((x) => `<${x.tag}> in "${x.panel}": "${x.text}"`).join("; ")}` });
     if (p.claimsMissingInPdf.length) hard.push({ kind: "pdf-content-loss", check: "print-size", plugin: s("print-size"), measured: `claim values not found in the PDF's text: ${p.claimsMissingInPdf.slice(0, 6).join(", ")}` });
     if (m.hasCjk && p.cjkRecall != null && p.cjkRecall < 0.99) hard.push({ kind: "pdf-content-loss", check: "fonts", plugin: s("fonts"), measured: `only ${(100 * p.cjkRecall).toFixed(1)}% of ${p.cjkChars} Chinese characters are in the PDF's text` });
     if (p.visual && p.visual.differingCellsPct > LIMITS.pdfVisualDiffPct) soft.push({ kind: "pdf-differs-from-screen", check: "print-size", plugin: s("print-size"), measured: `${p.visual.differingCellsPct}% of a ${p.visual.cells}-cell grid differs between the PDF page and the written HTML in a browser` });
@@ -158,7 +159,7 @@ export function compare({ caseMeta, scenario, renderReport, health, ins, usedDra
   if (m.spills.some((x) => x.dw > 3)) observed.add("inner-spill");
   for (const f of m.figures.filter((x) => x.inFigure && x.loaded)) { if (f.stretch && Math.abs(f.stretch - 1) > LIMITS.stretch) observed.add("figure-distortion"); if (f.objectFit === "cover" || (f.mark && f.mark.found === false && !f.mark.error)) observed.add("figure-cropped"); if (f.hPct < 3) observed.add("figure-sliver"); }
   if (m.type.bodyPt != null) { const mm = boardMm(scenario.board); if (m.type.bodyPt < 24 * Math.sqrt((mm[0] * mm[1]) / (841 * 1189)) - 0.3) observed.add("small-type"); }
-  if (p && p.ok !== false && (p.textRecall < LIMITS.pdfTextRecall || (p.cjkRecall != null && p.cjkRecall < 0.99))) observed.add("pdf-content-loss");
+  if (p && p.ok !== false && (p.textRecall < LIMITS.pdfTextRecall || (p.cjkRecall != null && p.cjkRecall < 0.99) || p.blocksMissingInPdf?.length)) observed.add("pdf-content-loss");
   for (const h of harness) observed.add(h.kind);
   return { hard, soft, harness, observed: [...observed] };
 }
@@ -179,8 +180,7 @@ export function judge({ caseMeta, health, renderRun, renderReport, cmp }) {
   } else if (exp.verdict === "draft") {
     if (verdict !== "DRAFT") fail(verdict === "PRINT_READY" ? "must-not-be-print-ready" : "draft-case-failed", `expected DRAFT; health.mjs says ${verdict} (${health.why})`);
   } else if (exp.verdict === "needs_repair") {
-    // The export step refused the files too: a check it named counts, even where the later check of the kept layout names another.
-    const missing = (exp.failing || []).filter((id) => !failing.includes(id) && !renderFailed.some((c) => c.id === id));
+    const missing = (exp.failing || []).filter((id) => !failing.includes(id));
     if (verdict !== "NEEDS_REPAIR") fail("must-fail-passed", `the case holds a defect (${caseMeta.defect}) and health.mjs says ${verdict}`);
     else if (missing.length) fail("must-fail-wrong-check", `expected ${exp.failing.join(", ")} to fail; ${missing.join(", ")} did not (failing: ${failing.join(", ")})`);
     // A failed render must not leave files that look like the poster.

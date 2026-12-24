@@ -7,7 +7,7 @@ import { boardMm, boardPx } from "./common.mjs";
 import { measurePage } from "./page-checks.mjs";
 import { decodePng } from "./png.mjs";
 import { findMark, gridDiff, largestBlank } from "./pixels.mjs";
-import { pdfFacts, pdfRaster, pdfText, squash, textRecall } from "./pdf.mjs";
+import { blocksMissing, pdfFacts, pdfRaster, pdfText, squash, textRecall } from "./pdf.mjs";
 
 export const SHOT_WIDTH = 1000;
 
@@ -105,7 +105,7 @@ export async function inspect(browser, { html, pdf, board, caseMeta, tmp, bleedM
         let visual = null;
         if (img && facts.sizePt && !bleedMm) { const r = pdfRaster(pdf, img.width, facts.sizePt, join(tmp, `pdfpage-${process.pid}-${Math.random().toString(36).slice(2, 8)}`)); if (r) visual = gridDiff(img, r); }
         pdfOut = { ...facts, wantMm: want.map((v) => +v.toFixed(2)), sizeErrorMm: facts.sizeMm ? [+(facts.sizeMm[0] - want[0]).toFixed(2), +(facts.sizeMm[1] - want[1]).toFixed(2)] : null,
-          textRecall: recall.recall, wordsOnPage: recall.words, wordsMissing: recall.missing, cjkChars: recall.cjkChars, cjkRecall: recall.cjkRecall, claimsOnPage: m.claims.length, claimsMissingInPdf: claimMissing, visual, text };
+          textRecall: recall.recall, wordsOnPage: recall.words, wordsMissing: recall.missing, cjkChars: recall.cjkChars, cjkRecall: recall.cjkRecall, claimsOnPage: m.claims.length, claimsMissingInPdf: claimMissing, blocksOnPage: (m.textBlocks || []).length, blocksMissingInPdf: blocksMissing(m.textBlocks, text), visual, text };
       }
     }
     return { m, fonts, png, blank, pageBlankSharePct: pageBlank, pdf: pdfOut, blockedRequests: o.blocked, pageErrors: o.errors };
@@ -137,6 +137,6 @@ export function summarise(ins) {
     type_min_pt: m.type.minPt, type_min_where: m.type.minWhere, type_body_pt: m.type.bodyPt, type_sizes_pt: m.type.sizesPt,
     order_visual_matches_dom: m.order.visualMatchesDom, order_numbers_sequential: m.order.numbersSequential, panel_order: m.order.dom,
     fonts_used: ins.fonts, has_cjk: m.hasCjk, has_math: m.hasMath, blocked_requests: ins.blockedRequests.length,
-    pdf: ins.pdf ? (ins.pdf.ok === false ? { error: ins.pdf.error } : { pages: ins.pdf.pages, size_mm: ins.pdf.sizeMm, want_mm: ins.pdf.wantMm, size_error_mm: ins.pdf.sizeErrorMm, text_recall: ins.pdf.textRecall, words_on_page: ins.pdf.wordsOnPage, words_missing: ins.pdf.wordsMissing.slice(0, 12), cjk_chars: ins.pdf.cjkChars, cjk_recall: ins.pdf.cjkRecall, claims_missing: ins.pdf.claimsMissingInPdf, visual_diff_cells_pct: ins.pdf.visual?.differingCellsPct ?? null, fonts: [...new Set(ins.pdf.fonts.map((f) => f.name))].slice(0, 12), fonts_not_embedded: ins.pdf.fonts.filter((f) => f.embedded === false).map((f) => f.name), raster_images: ins.pdf.images, title: ins.pdf.title, author: ins.pdf.author }) : null,
+    pdf: ins.pdf ? (ins.pdf.ok === false ? { error: ins.pdf.error } : { pages: ins.pdf.pages, size_mm: ins.pdf.sizeMm, want_mm: ins.pdf.wantMm, size_error_mm: ins.pdf.sizeErrorMm, text_recall: ins.pdf.textRecall, text_blocks_on_page: ins.pdf.blocksOnPage, text_blocks_missing: ins.pdf.blocksMissingInPdf, words_on_page: ins.pdf.wordsOnPage, words_missing: ins.pdf.wordsMissing.slice(0, 12), cjk_chars: ins.pdf.cjkChars, cjk_recall: ins.pdf.cjkRecall, claims_missing: ins.pdf.claimsMissingInPdf, visual_diff_cells_pct: ins.pdf.visual?.differingCellsPct ?? null, fonts: [...new Set(ins.pdf.fonts.map((f) => f.name))].slice(0, 12), fonts_not_embedded: ins.pdf.fonts.filter((f) => f.embedded === false).map((f) => f.name), raster_images: ins.pdf.images, title: ins.pdf.title, author: ins.pdf.author }) : null,
   };
 }
