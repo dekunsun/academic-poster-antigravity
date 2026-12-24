@@ -69,6 +69,27 @@ edit a traced number by hand, it is underlined and reported as user-modified. Up
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
 
+## Known limits of the number check (1.0.4)
+
+The automatic check can miss an untraced number when it is:
+
+- written directly against Chinese, Japanese or Korean text, such as `得分为73分`;
+- the upper end of a range: in `51–73`, only `51` is checked;
+- joined to some units, such as `300K` or `73ms`, or written in full-width digits, such as `７３`.
+
+A passing check does not mean that every number was verified. Before you publish or print, check the key
+numbers against the original paper yourself.
+
+**数字检查的已知限制（1.0.4）**
+
+以下写法的数字即使没有标注来源，自动检查也可能漏掉：
+
+- 紧贴中文、日文或韩文的数字，例如 `得分为73分`；
+- 数字范围的上限：`51–73` 中只检查 `51`；
+- 与部分单位连写的数字，例如 `300K`、`73ms`，以及全角数字，例如 `７３`。
+
+检查通过不代表所有数字都已验证。正式发布或打印前，请自行对照原始论文核对关键数字。
+
 ## Install
 
 Clone this repository and install the plugin with the Antigravity CLI:
@@ -86,7 +107,7 @@ Then type `/academic-poster` in any session.
 | Need | For |
 |---|---|
 | Node.js 18 or later | Every script. No npm packages are installed by the plugin. |
-| Playwright, driving its own Chromium or a Chrome, Chromium or Edge already on the machine | Layout checks, the PDF and the preview, with the browser's sandbox on. With a browser already installed, the small `playwright-core` package is enough. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
+| Playwright, driving its own Chromium or a Chrome, Chromium or Edge already on the machine | Layout checks, the PDF and the preview, with the browser's sandbox on. With a browser already installed, the small `playwright-core` package is enough: `npm install --prefix ~/.academic-poster playwright-core`. Packages in the poster's or project's folder are not used. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
 | Poppler (`pdftotext`, `pdftoppm`, `pdftocairo`) | Reading PDF inputs: text, page images and figure crops. Not needed when the input is LaTeX, text or image files. |
 
 No additional API keys, accounts or developer-operated services.
@@ -100,7 +121,7 @@ No additional API keys, accounts or developer-operated services.
 | `evals/` | The offline test suite and its fixtures; run on every push by [CI](.github/workflows/ci.yml) |
 | `docs/images/` | The pictures on this page |
 
-**Status:** version 1.0.3. The test suite runs on Ubuntu with Node.js 22, Chromium and Poppler. End-to-end
+**Status:** version 1.0.4. The test suite runs on Ubuntu with Node.js 22, Chromium and Poppler. End-to-end
 runs across Antigravity clients, and macOS and Windows test results, are not yet documented.
 
 ## Security, privacy and terms

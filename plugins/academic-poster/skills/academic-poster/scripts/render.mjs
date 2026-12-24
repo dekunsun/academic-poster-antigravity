@@ -2,13 +2,14 @@
 // Render an Academic Poster: lay it out in a real browser, export an exact-size PDF and a preview, and run the
 // layout and print checks. It never calls a poster print-ready on its own: evidence is checked by claims.mjs,
 // and health.mjs gives the verdict.
+import { randomUUID } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
-  loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser } from "./lib.mjs";
+  installHint, loadPackage, loadPlaywright, isInside, isLink, unlinked, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -51,7 +52,7 @@ if (args.positional[0] === "new") {
     html = html.replace(/(<body\b[^>]*\bdata-board=")[^"]*"/i, `$1${args.get("size")}"`);
   }
   mkdirSync(dirname(resolve(target)), { recursive: true });
-  writeFileSync(target, withPolicy(html));
+  writeFileSync(unlinked(target), withPolicy(html));
   console.log(`created ${target} (${boardFromHtml(html)}) from the template`);
   process.exit(0);
 }
@@ -120,12 +121,19 @@ const currentScript = readFileSync(TEMPLATE, "utf8").match(SCRIPT_RE)?.[0];
 const STYLE_RE = /<style id="poster-style">[\s\S]*?<\/style>/;
 const currentStyle = readFileSync(TEMPLATE, "utf8").match(STYLE_RE)?.[0];
 let upgraded = currentScript ? source.replace(SCRIPT_RE, () => currentScript) : source;
-// Anything in the file that could run or load, besides the plugin's own script, stops the render.
-const active = activeContent(upgraded);
 if (currentStyle && STYLE_RE.test(upgraded)) upgraded = upgraded.replace(STYLE_RE, () => currentStyle);
 upgraded = withPolicy(upgraded);
+// Anything in the file that could run or load, besides the plugin's own script, stops the render. This reads the
+// text exactly as the browser will get it, after every replacement above.
+const active = activeContent(upgraded);
 const scriptChanged = upgraded !== source;
 
+// The poster as the page holds it now. It is scanned again, because reading a file and writing it back can change it.
+async function saved(page) {
+  const html = withPolicy(await page.evaluate(() => window.poster.savedHtml())), found = activeContent(html);
+  if (found.length) throw new Error(`the poster was not saved: after layout the file contains ${found.join(", ")}`);
+  return html;
+}
 async function withPlaywright(pw) {
   let browser;
   try { browser = await launchBrowser(pw, args.get("chrome")); }
@@ -136,8 +144,8 @@ async function withPlaywright(pw) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     // Load a copy beside the poster (so relative image paths still work) that carries the current script.
-    const checkCopy = join(dirname(htmlPath), `.${stem}.check-${process.pid}.html`);
-    writeFileSync(checkCopy, upgraded);
+    const checkCopy = join(dirname(htmlPath), `.${stem}.check-${randomUUID()}.html`);
+    writeFileSync(checkCopy, upgraded, { flag: "wx" });
     try { await page.goto(pathToFileURL(checkCopy).href, { waitUntil: "load" }); } finally { rmSync(checkCopy, { force: true }); }
     await page.evaluate(async (b) => {
       if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); }
@@ -164,7 +172,7 @@ async function withPlaywright(pw) {
 
     // Write the layout back, so the HTML, the PDF and the preview agree.
     if (changed.layout && !dryRun) {
-      newHtml = withPolicy(await page.evaluate(() => window.poster.savedHtml()));
+      newHtml = await saved(page);
     }
 
     // QR codes, decoded from the rendered page when jsqr and pngjs are available.
@@ -195,8 +203,8 @@ async function withPlaywright(pw) {
 
     if (!args.has("no-png")) {
       // The preview is a fresh load of the written file (or a temporary copy), at half scale.
-      const temp = join(dirname(htmlPath), `.${stem}.preview-${process.pid}.html`);
-      writeFileSync(temp, newHtml ?? withPolicy(await page.evaluate(() => window.poster.savedHtml())));
+      const temp = join(dirname(htmlPath), `.${stem}.preview-${randomUUID()}.html`);
+      writeFileSync(temp, newHtml ?? await saved(page), { flag: "wx" });
       const previewSrc = temp;
       const small = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] }, deviceScaleFactor: 0.5 }));
       await small.goto(pathToFileURL(previewSrc).href, { waitUntil: "load" });
@@ -211,13 +219,7 @@ async function withPlaywright(pw) {
 async function decodeQr(page) {
   const imgs = await page.locator(".qr img").all();
   if (!imgs.length) return [];
-  let jsQR, PNG;
-  try {
-    const { createRequire } = await import("node:module");
-    for (const base of [process.cwd(), dirname(htmlPath)]) {
-      try { const req = createRequire(join(base, "noop.js")); jsQR = req("jsqr"); PNG = req("pngjs").PNG; break; } catch {}
-    }
-  } catch {}
+  const qrPackage = loadPackage("jsqr"), jsQR = qrPackage?.default ?? qrPackage, PNG = loadPackage("pngjs", (m) => m?.PNG)?.PNG;
   if (!jsQR || !PNG) return imgs.map((_, i) => ({ index: i, decoded: null, reason: "jsqr and pngjs not installed" }));
   const out = [];
   for (const [i, el] of imgs.entries()) {
@@ -231,7 +233,7 @@ async function decodeQr(page) {
 }
 
 /* ---------- Run ---------- */
-const pw = args.has("no-playwright") || active.length ? null : loadPlaywright([dirname(htmlPath)]);
+const pw = args.has("no-playwright") || active.length ? null : loadPlaywright();
 let browserNote = null;
 if (pw) {
   try { await withPlaywright(pw); engine = "playwright"; }
@@ -241,7 +243,7 @@ if (pw) {
 /* ---------- Checks ---------- */
 const notVerified = (id, why) => add(id, "NOT_VERIFIED", why);
 const noBrowser = !facts;
-const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm i -D playwright-core. Otherwise: npm i -D playwright && npx playwright install chromium";
+const why = active.length ? "not rendered: the file contains active content" : browserNote || `Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: ${installHint("playwright-core")}. Otherwise: ${installHint("playwright")} && npx --prefix ~/.academic-poster playwright install chromium. A copy installed in the poster's or project's folder is not used`;
 
 if (noBrowser) {
   for (const id of ["overflow", "images", "figure-size", "fonts", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
@@ -296,7 +298,7 @@ if (!args.has("no-pdf") && existsSync(wPdf) && engine) {
 // QR codes.
 if (facts && qr.length) {
   const unread = qr.filter((q) => !q.decoded);
-  if (unread.length && unread.every((q) => q.reason === "jsqr and pngjs not installed")) notVerified("qr", "QR codes not decoded: npm i jsqr pngjs beside the poster to decode them");
+  if (unread.length && unread.every((q) => q.reason === "jsqr and pngjs not installed")) notVerified("qr", `QR codes not decoded: ${installHint("jsqr", "pngjs")} to decode them`);
   else add("qr", unread.length ? "FAIL" : "PASS", unread.length ? `${unread.length} QR code(s) not readable` : `QR → ${qr.map((q) => q.decoded).join(", ")}`);
 }
 // Evidence is not this script's job; say so, so nobody mistakes a clean render for a checked poster.
@@ -316,13 +318,14 @@ const readReport = (p) => { try { return JSON.parse(readFileSync(p, "utf8")); } 
 const previous = readReport(reportPath), previousDraft = readReport(draftReportPath);
 const ours = new Set([previous, previousDraft].flatMap((r) => Object.values(r?.outputs || {})).map((o) => o?.sha256).filter(Boolean));
 const backups = [], outputs = {};
+// An output name that is a symbolic link is replaced by a file, never written through to where it points.
 function place(from, to, key) {
   if (!existsSync(from)) return;
-  if (existsSync(to) && !ours.has(sha256File(to))) {
-    let bak = `${to}.bak`; for (let k = 2; existsSync(bak); k++) bak = `${to}.bak-${k}`;
+  if (existsSync(to) && !isLink(to) && !ours.has(sha256File(to))) {
+    let bak = `${to}.bak`; for (let k = 2; existsSync(bak) || isLink(bak); k++) bak = `${to}.bak-${k}`;
     copyFileSync(to, bak); backups.push(bak);
   }
-  copyFileSync(from, to);
+  copyFileSync(from, unlinked(to));
   outputs[key] = { path: to, sha256: sha256File(to) };
 }
 let wPortable = null;
@@ -330,16 +333,23 @@ if (!dryRun && facts && args.has("portable")) {
   // One file that opens anywhere: every local image becomes a data: URL. The checked poster stays the
   // poster.html beside its fig/ folder; this copy is for sending and archiving.
   const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
-  const missing = [];
+  // Only images that lie in the poster's folder, and only files that really are images: the copy is made to be sent.
+  const isImage = (b, mime) => mime === "image/svg+xml" ? /<svg[\s>]/i.test(b.toString("utf8", 0, 65536))
+    : mime === "image/png" ? b.readUInt32BE(0) === 0x89504e47 : mime === "image/jpeg" ? b.readUInt16BE(0) === 0xffd8
+    : mime === "image/gif" ? b.toString("latin1", 0, 4) === "GIF8" : b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP";
+  const missing = [], outside = [];
   const html = (newHtml ?? readFileSync(htmlPath, "utf8")).replace(/(<img\b[^>]*?\bsrc=")([^"]+)(")/gi, (all, a, src, z) => {
     if (/^(data:|https?:|blob:)/i.test(src)) return all;
     const file = resolve(dirname(htmlPath), decodeURIComponent(src)), mime = MIME[extname(file).toLowerCase()];
     if (!mime || !existsSync(file)) { missing.push(src); return all; }
-    return `${a}data:${mime};base64,${readFileSync(file).toString("base64")}${z}`;
+    if (!isInside(dirname(htmlPath), file)) { outside.push(src); return all; }
+    const bytes = readFileSync(file);
+    if (bytes.length < 12 || !isImage(bytes, mime)) { missing.push(`${src} (not an image)`); return all; }
+    return `${a}data:${mime};base64,${bytes.toString("base64")}${z}`;
   });
   wPortable = join(workDir, `${stem}-portable.html`);
   writeFileSync(wPortable, html);
-  if (missing.length) add("portable", "FAIL", `could not embed: ${missing.join(", ")}`);
+  if (missing.length || outside.length) add("portable", "FAIL", [missing.length && `could not embed: ${missing.join(", ")}`, outside.length && `outside the poster's folder, copy into fig/ first: ${outside.join(", ")}`].filter(Boolean).join("; "));
 }
 
 const failed = checks.filter((c) => c.state === "FAIL");
@@ -353,11 +363,13 @@ if (!dryRun && facts) {
   if (asDraft) {
     if (newHtml !== null) { const w = join(workDir, `${stem}-draft.html`); writeFileSync(w, newHtml); place(w, join(dirname(htmlPath), `${stem}-draft.html`), "html"); draftHtml = outputs.html.path; }
   } else {
-    if (newHtml !== null) { writeFileSync(htmlPath, newHtml); wrote = true; }
+    if (newHtml !== null) { writeFileSync(unlinked(htmlPath), newHtml); wrote = true; }
     // The run passed: drafts left by earlier failed runs are stale. Remove the ones this plugin wrote.
     for (const o of Object.values(previousDraft?.outputs || {})) {
       const f = o?.path && resolve(dirname(draftReportPath), o.path);
-      if (f && existsSync(f) && sha256File(f) === o.sha256) rmSync(f, { force: true });
+      // The report is a file like any other: it can only point at drafts of this poster, in this poster's folders.
+      const mine = f && basename(f).startsWith(`${stem}-draft`) && !isLink(f) && (isInside(outDir, f) || isInside(dirname(htmlPath), f));
+      if (mine && sha256File(f) === o.sha256) rmSync(f, { force: true });
     }
     if (previousDraft) rmSync(draftReportPath, { force: true });
   }
@@ -396,7 +408,7 @@ if (round === 3 && failed.length) report.stop = "This was round 3. Stop patching
 if (!dryRun && facts) {
   const rel = (p) => (p ? relative(dirname(writtenReportPath), p).split("\\").join("/") : p);
   const onDisk = { ...report, source: { ...report.source, path: rel(report.source.path) }, outputs: Object.fromEntries(Object.entries(outputs).map(([k, o]) => [k, { ...o, path: rel(o.path) }])), backups: backups.map(rel), files: Object.fromEntries(Object.entries(report.files).map(([k, v]) => [k, rel(v)])) };
-  writeFileSync(writtenReportPath, JSON.stringify(onDisk, null, 2));
+  writeFileSync(unlinked(writtenReportPath), JSON.stringify(onDisk, null, 2));
 }
 
 if (args.has("json")) console.log(JSON.stringify(report, null, 2));

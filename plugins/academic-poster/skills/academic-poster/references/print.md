@@ -29,7 +29,10 @@
   order: the browser named with `--chrome <path>`; Playwright's own Chromium; a Chrome or Edge already installed
   on the machine; a `chromium` on the PATH. The report says which (`browser`).
 - So a machine that already has Chrome, Chromium or Edge (many cloud workspaces do) needs only the small driver:
-  `npm i -D playwright-core`. No browser is downloaded.
+  `npm install --prefix ~/.academic-poster playwright-core`. No browser is downloaded.
+- **Where packages are looked for:** `~/.academic-poster`, the absolute folders on `NODE_PATH`, and the skill's
+  own folder. A copy in the poster's folder, the current folder or the project is not used, because a poster
+  folder can come from someone else. Never set `NODE_PATH` to a folder that came with a poster.
 - **If the sandbox cannot start** (the process is root, or the system refuses it), nothing is rendered: same
   result as having no browser. The person can run as a normal user, or point `--chrome` at a browser installed
   from their system's packages. Only the person may decide to render without the sandbox, by setting
@@ -40,8 +43,9 @@
   - every measured check is reported **NOT VERIFIED**;
   - the exit code is 3.
 
-  Tell the person. If Chrome, Chromium or Edge is installed, suggest `npm i -D playwright-core`; otherwise
-  `npm i -D playwright && npx playwright install chromium`.
+  Tell the person. If Chrome, Chromium or Edge is installed, suggest
+  `npm install --prefix ~/.academic-poster playwright-core`; otherwise
+  `npm install --prefix ~/.academic-poster playwright && npx --prefix ~/.academic-poster playwright install chromium`.
 
 ## Fonts
 
