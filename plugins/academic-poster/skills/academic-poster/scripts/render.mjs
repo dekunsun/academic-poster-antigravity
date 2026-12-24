@@ -2,7 +2,8 @@
 // Render an Academic Poster: lay it out in a real browser, export an exact-size PDF and a preview, and run the
 // layout and print checks. It never calls a poster print-ready on its own: evidence is checked by claims.mjs,
 // and health.mjs gives the verdict.
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -143,8 +144,8 @@ async function withPlaywright(pw) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     // Load a copy beside the poster (so relative image paths still work) that carries the current script.
-    const checkCopy = join(dirname(htmlPath), `.${stem}.check-${process.pid}.html`);
-    writeFileSync(checkCopy, upgraded);
+    const checkCopy = join(dirname(htmlPath), `.${stem}.check-${randomUUID()}.html`);
+    writeFileSync(checkCopy, upgraded, { flag: "wx" });
     try { await page.goto(pathToFileURL(checkCopy).href, { waitUntil: "load" }); } finally { rmSync(checkCopy, { force: true }); }
     await page.evaluate(async (b) => {
       if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); }
@@ -202,8 +203,8 @@ async function withPlaywright(pw) {
 
     if (!args.has("no-png")) {
       // The preview is a fresh load of the written file (or a temporary copy), at half scale.
-      const temp = join(dirname(htmlPath), `.${stem}.preview-${process.pid}.html`);
-      writeFileSync(temp, newHtml ?? await saved(page));
+      const temp = join(dirname(htmlPath), `.${stem}.preview-${randomUUID()}.html`);
+      writeFileSync(temp, newHtml ?? await saved(page), { flag: "wx" });
       const previewSrc = temp;
       const small = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] }, deviceScaleFactor: 0.5 }));
       await small.goto(pathToFileURL(previewSrc).href, { waitUntil: "load" });
@@ -317,13 +318,16 @@ const readReport = (p) => { try { return JSON.parse(readFileSync(p, "utf8")); } 
 const previous = readReport(reportPath), previousDraft = readReport(draftReportPath);
 const ours = new Set([previous, previousDraft].flatMap((r) => Object.values(r?.outputs || {})).map((o) => o?.sha256).filter(Boolean));
 const backups = [], outputs = {};
+// An output name that is a symbolic link is replaced by a file, never written through to where it points.
+const isLink = (p) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
+const unlinked = (p) => { if (isLink(p)) rmSync(p, { force: true }); return p; };
 function place(from, to, key) {
   if (!existsSync(from)) return;
-  if (existsSync(to) && !ours.has(sha256File(to))) {
-    let bak = `${to}.bak`; for (let k = 2; existsSync(bak); k++) bak = `${to}.bak-${k}`;
+  if (existsSync(to) && !isLink(to) && !ours.has(sha256File(to))) {
+    let bak = `${to}.bak`; for (let k = 2; existsSync(bak) || isLink(bak); k++) bak = `${to}.bak-${k}`;
     copyFileSync(to, bak); backups.push(bak);
   }
-  copyFileSync(from, to);
+  copyFileSync(from, unlinked(to));
   outputs[key] = { path: to, sha256: sha256File(to) };
 }
 let wPortable = null;
@@ -365,7 +369,9 @@ if (!dryRun && facts) {
     // The run passed: drafts left by earlier failed runs are stale. Remove the ones this plugin wrote.
     for (const o of Object.values(previousDraft?.outputs || {})) {
       const f = o?.path && resolve(dirname(draftReportPath), o.path);
-      if (f && existsSync(f) && sha256File(f) === o.sha256) rmSync(f, { force: true });
+      // The report is a file like any other: it can only point at drafts of this poster, in this poster's folders.
+      const mine = f && basename(f).startsWith(`${stem}-draft`) && !isLink(f) && (isInside(outDir, f) || isInside(dirname(htmlPath), f));
+      if (mine && sha256File(f) === o.sha256) rmSync(f, { force: true });
     }
     if (previousDraft) rmSync(draftReportPath, { force: true });
   }
@@ -404,7 +410,7 @@ if (round === 3 && failed.length) report.stop = "This was round 3. Stop patching
 if (!dryRun && facts) {
   const rel = (p) => (p ? relative(dirname(writtenReportPath), p).split("\\").join("/") : p);
   const onDisk = { ...report, source: { ...report.source, path: rel(report.source.path) }, outputs: Object.fromEntries(Object.entries(outputs).map(([k, o]) => [k, { ...o, path: rel(o.path) }])), backups: backups.map(rel), files: Object.fromEntries(Object.entries(report.files).map(([k, v]) => [k, rel(v)])) };
-  writeFileSync(writtenReportPath, JSON.stringify(onDisk, null, 2));
+  writeFileSync(unlinked(writtenReportPath), JSON.stringify(onDisk, null, 2));
 }
 
 if (args.has("json")) console.log(JSON.stringify(report, null, 2));
