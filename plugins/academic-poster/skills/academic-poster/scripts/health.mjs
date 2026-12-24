@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, pdfTextLoss, printChecks, sha256File, finish, smallLettering } from "./lib.mjs";
+import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, pdfTextLoss, PDF_TEXT_HELP, printChecks, sha256File, finish, smallLettering } from "./lib.mjs";
 
 const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--report <poster-report.json>] [--anonymous '<name>; <institution>; ...'] [--chrome <path>] [--json]\n  --report  the report render.mjs wrote, when it is not beside the poster (render.mjs --out <folder>)";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome", "report", "anonymous"]);
@@ -49,6 +49,15 @@ const checks = new Map();
 const put = (id, state, detail) => checks.set(id, { id, state, detail });
 if (render.out) { for (const c of render.out.checks) if (!["evidence", "qr", "print-size"].includes(c.id)) put(c.id, c.state, c.detail); }
 else for (const id of ["overflow", "images", "figure-size", "fonts", "placeholders", "active-content", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"]) put(id, "NOT_VERIFIED", `render.mjs failed: ${render.err || "no output"}`);
+// A wall of text. With the layout kept, a page that holds far too many words only shows as an overflow, which sends
+// the author to the layout. Whether it is a wall is settled by trying: fit the page again in a dry run (nothing is
+// written), and if it then fits only with type under the board's floor, density fails here as well. A page that is
+// a line over and fits at readable type once laid out again stays an overflow and nothing more.
+if (render.out?.facts?.wordsPerM2 > 1500 && checks.get("overflow")?.state === "FAIL" && checks.get("density")?.state !== "FAIL") {
+  const refit = runJson("render.mjs", [poster, "--dry-run", "--no-png", "--no-pdf", ...(args.get("chrome") ? ["--chrome", args.get("chrome")] : [])]);
+  const d = refit.out?.checks?.find((c) => c.id === "density");
+  if (d?.state === "FAIL") put("density", "FAIL", `${d.detail} (measured by fitting the page again in a dry run: no layout holds this text at readable type)`);
+}
 
 // The PDF that will be printed is the file render.mjs exported, not a fresh render made for this check. It
 // counts only if it is still the file that was exported and the poster has not changed since.
@@ -60,6 +69,10 @@ const lastReport = (() => { try { return JSON.parse(readFileSync(reportFile, "ut
 const delivered = lastReport?.outputs?.pdf && { ...lastReport.outputs.pdf, path: resolve(dirname(reportFile), lastReport.outputs.pdf.path) };
 const shortName = (p) => relative(dirname(posterAbs), p).split("\\").join("/");
 const stages = { HTML_VALIDATED: false, PDF_EXPORTED: false, PDF_VERIFIED: false };
+// Whether the PDF's text was compared with the page: true, false (Poppler missing or failed, or no page text), or
+// null when there was no PDF to compare. A PDF that was not compared can still pass print-size; the report says so
+// in a warning, so that nobody reads "the page's text is in the PDF" into a run that never looked.
+let textCompared = null, textWhy = null;
 {
   let state = "NOT_VERIFIED", detail;
   if (args.get("report") && !lastReport) detail = `no report at ${args.get("report")}`;
@@ -79,7 +92,8 @@ const stages = { HTML_VALIDATED: false, PDF_EXPORTED: false, PDF_VERIFIED: false
       const loss = pdfTextLoss(delivered.path, render.out?.pageText || []);
       state = ok && !loss.lost.length ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok && !loss.lost.length;
       detail = `${shortName(delivered.path)}: ${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ((v / 72) * 25.4).toFixed(1)).join(" × ") : "?"} mm; board ${b.mm.join(" × ")} mm${b.bleedMm ? ` + ${b.bleedMm} mm bleed each side` : ""}`
-        + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): the printed page differs from the screen, do not print it` : loss.ran && render.out?.pageText ? "; the page's text is in the PDF" : "; the PDF's text was not compared with the page (pdftotext, from Poppler, is not installed)");
+        + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): ${PDF_TEXT_HELP}` : loss.ran ? "; the page's text is in the PDF" : `; the PDF's text was NOT compared with the page: ${loss.why}`);
+      textCompared = loss.ran; textWhy = loss.why || null;
     }
   }
   put("print-size", state, detail);
@@ -172,7 +186,9 @@ const report = {
   stages,
   deliverable: stages.PDF_VERIFIED ? { pdf: shortName(delivered.path), sha256: delivered.sha256 } : null,
   qualityScore, coverage,
-  warning: coverage < 1 ? `Coverage is ${Math.round(coverage * 100)}%: the quality score covers only the checks that ran. This poster is not verified.` : null,
+  warning: coverage < 1 ? `Coverage is ${Math.round(coverage * 100)}%: the quality score covers only the checks that ran. This poster is not verified.`
+    : textCompared === false ? `The PDF's text was not compared with the page (${textWhy}). Every other check ran. Open the PDF and look at every panel and caption before printing.` : null,
+  pdfTextCompared: textCompared,
   board: render.out?.board || null,
   claims: counts,
   checks: list,

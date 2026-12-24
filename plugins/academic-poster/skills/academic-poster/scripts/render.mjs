@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, pdfTextLoss, mmToPt, ptToMm,
+  TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, pdfTextLoss, PDF_TEXT_HELP, mmToPt, ptToMm,
   loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR, moduleBases } from "./lib.mjs";
 
 const USAGE = `usage:
@@ -179,7 +179,21 @@ async function withPlaywright(pw) {
     // Text the template ships with, still on the page: a poster with it is not finished, whatever else passes.
     // A whole element that says exactly what the template said; a sentence of the work's own that happens to
     // contain the same words ("Author Name Disambiguation") is not one.
-    facts.placeholders = await page.evaluate((list) => { const norm = (t) => t.replace(/\s+/g, " ").trim(); const seen = new Set([...document.querySelectorAll(".poster h1, .poster h2, .poster p, .poster li, .poster span, .poster strong, .poster figcaption, .poster div, .poster td")].map((e) => norm([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" "))).filter(Boolean)); return [...list, "TODO", "Lorem ipsum", "XX%", "[insert result here]", "."].filter((x) => seen.has(norm(x)) || (x.endsWith(":") && [...seen].some((s) => s.startsWith(norm(x))))); }, PLACEHOLDERS);
+    // Compared block by block, on the whole text of a paragraph, list item, cell, caption or heading: a bold label
+    // inside a longer item ("<strong>Step one.</strong> Scan every page.") is not the template's "Step one.", and a
+    // sentence set wholly in bold and closed with a full stop is not a lone ".". Three entries sit inside longer
+    // template lines and are matched there: the key-finding line (in .lead), the author (in .byline) and the
+    // figure note (by its beginning). Filler that no template wrote is caught as well.
+    facts.placeholders = await page.evaluate((list) => {
+      const norm = (t) => t.replace(/\s+/g, " ").trim();
+      const blocks = [...document.querySelectorAll(".poster h1, .poster h2, .poster p, .poster li, .poster td, .poster th, .poster figcaption, .poster .stat-label, .poster .colophon span")]
+        .filter((e) => !e.querySelector("p, li, td, th, figcaption")).map((e) => ({ t: norm(e.textContent), lead: e.matches(".lead"), byline: e.matches(".byline") })).filter((b) => b.t);
+      const hit = (x) => blocks.some((b) => (x === "Author Name" ? b.byline && b.t.startsWith(x)
+        : x.startsWith("one sentence with its number") ? b.lead && b.t.includes(x)
+          : b.t === x || (x.endsWith(":") && b.t.startsWith(x))));
+      const filler = ["TODO", "XX%", "[insert result here]", "."].filter((x) => blocks.some((b) => b.t === x)).concat(blocks.some((b) => /^lorem ipsum\b/i.test(b.t)) ? ["Lorem ipsum"] : []);
+      return [...list.filter(hit), ...filler];
+    }, PLACEHOLDERS);
 
     // Write the layout back, so the HTML, the PDF and the preview agree.
     if (changed.layout && !dryRun) {
@@ -191,7 +205,7 @@ async function withPlaywright(pw) {
     // The page's blocks of text, to compare with the PDF's text afterwards. Maths and raised or lowered characters
     // are left out: a PDF's text gives them in another order. Where one stood the block is cut (the mark ‖), so no
     // run of letters is taken across it: in the PDF the raised character stands between the two halves.
-    pageText = await page.evaluate(() => [...document.querySelectorAll(".poster h1, .poster h2, .poster .lead, .poster .byline, .poster p, .poster li, .poster figcaption, .poster td, .poster th, .poster .stat-label, .poster .node")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => { const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, script, style, .num").forEach((x) => x.replaceWith(" \u2016 ")); return c.textContent.replace(/\s+/g, " ").trim().slice(0, 400); }).filter((t) => t.replace(/\u2016/g, "").trim().length >= 8).slice(0, 600));
+    pageText = await page.evaluate(() => [...document.querySelectorAll(".poster h1, .poster h2, .poster .lead, .poster .byline, .poster p, .poster li, .poster figcaption, .poster td, .poster th, .poster .stat-label, .poster .node")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => { const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, rt, rp, script, style, .num").forEach((x) => x.replaceWith(" \u2016 ")); return c.textContent.replace(/\s+/g, " ").trim().slice(0, 400); }).filter((t) => t.replace(/\u2016/g, "").trim().length >= 8).slice(0, 600));
 
     if (!args.has("no-pdf")) {
       if (bleedMm) await page.evaluate(([b, inch]) => {
@@ -270,7 +284,7 @@ if (pw) {
 /* ---------- Checks ---------- */
 const notVerified = (id, why) => add(id, "NOT_VERIFIED", why);
 const noBrowser = !facts;
-const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm install --prefix ~/.academic-poster playwright-core. Otherwise: npm install --prefix ~/.academic-poster playwright && npx --prefix ~/.academic-poster playwright install chromium. (Modules are looked for in the plugin's folder, on NODE_PATH and in ~/.academic-poster; never in the poster's or the working folder.)";
+const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm install --prefix ~/.academic-poster playwright-core. Otherwise: npm install --prefix ~/.academic-poster playwright && npx --prefix ~/.academic-poster playwright install chromium. (Modules are looked for in the plugin's folder, on NODE_PATH and in ~/.academic-poster; not in the poster's or the working folder.)";
 
 if (noBrowser) {
   for (const id of ["overflow", "images", "figure-size", "fonts", "placeholders", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
@@ -319,13 +333,13 @@ if (noBrowser) {
   // Past 1,500 words a square metre, in type under the board's floor, the page is a paper pinned to a board.
   // (Small boards hold more words a square metre at readable type, so the count alone does not fail a poster:
   // it fails when the type also had to shrink below the board's floor to fit them.)
-  // A wall of text: far more words than a poster carries, and either the type had to shrink below the board's
-  // floor to hold them or, with the type left readable, they do not fit. The second half names the cause on a page
-  // whose layout was kept (health.mjs looks at the poster that way): "overflow" alone would send the author to the
-  // layout, and no layout holds this much text.
+  // A wall of text: far more words than a poster carries, and the type had to shrink below the board's floor to
+  // hold them. Not from the count alone (1,500 words per square metre is an ordinary poster on A2), and not
+  // from an overflow alone (a page one line over with its layout kept is not a wall). health.mjs, which looks at
+  // the poster with its layout kept, asks this script to fit the page again in a dry run before it names one.
   const small = f.bodyPt < +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
-  const wall = f.wordsPerM2 > 1500 && (small || over.length > 0);
-  add("density", wall ? "FAIL" : f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600${wall ? `; ${small ? `with body type at ${f.bodyPt} pt` : "it does not fit at readable type, and"} this is a page of a paper, not a poster: cut the text to its findings` : ""})`);
+  const wall = f.wordsPerM2 > 1500 && small;
+  add("density", wall ? "FAIL" : f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600${wall ? `; with body type at ${f.bodyPt} pt this is a page of a paper, not a poster: cut the text to its findings` : ""})`);
   const bodyFloor = +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
   const typeBad = f.bodyPt < bodyFloor || f.minPt < f.notePt - 0.2;
   const narrow = (f.panels || []).filter((p) => p.crampedShare >= 0.3).map((p) => `"${p.title}"`);
@@ -351,7 +365,8 @@ if (!args.has("no-pdf") && existsSync(wPdf) && engine) {
   const loss = pdfTextLoss(wPdf, pageText);
   add("print-size", ok && !loss.lost.length ? "PASS" : "FAIL",
     `${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ptToMm(v).toFixed(1)).join(" × ") : "?"} mm; board ${board.mm.map((v) => +v.toFixed(1)).join(" × ")} mm${bleedMm ? ` + ${+bleedMm.toFixed(2)} mm bleed each side` : ""}`
-    + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): the printed page differs from the screen, do not print it` : loss.ran ? "; the page's text is in the PDF" : "; the PDF's text was not compared with the page (pdftotext, from Poppler, is not installed)"));
+    + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): ${PDF_TEXT_HELP}` : loss.ran ? "; the page's text is in the PDF" : `; the PDF's text was NOT compared with the page: ${loss.why}`),
+    { textCompared: loss.ran });
 } else {
   notVerified("print-size", args.has("no-pdf") ? "no PDF requested (--no-pdf)" : why);
 }
@@ -488,7 +503,7 @@ else {
   if (!facts) {
     const why = checks.find((c) => c.state === "NOT_VERIFIED" && c.id === "overflow")?.detail || "no browser could be started";
     printChecks(checks.filter((c) => c.state !== "NOT_VERIFIED" || c.detail !== why));
-    console.log(`NOT RENDERED: nothing was drawn, measured or exported, so ${checks.filter((c) => c.detail === why).length} checks did not run.\n  ${why}\n  Then run the same command again.`);
+    console.log(`NOT RENDERED: nothing was drawn, measured or exported, so ${checks.filter((c) => c.detail === why).length} checks did not run.\n  ${why}${/Playwright is needed|sandbox/i.test(why) ? "\n  Then run the same command again." : ""}`);
   } else {
   printChecks(checks);
   console.log(`${verdict === "DRAFT" ? "DRAFT: the layout and print checks passed; health.mjs gives the verdict" : verdict}${report.stop ? ` · ${report.stop}` : ""}${!dryRun && facts ? ` (report: ${writtenReportPath})` : dryRun ? (dryPreview ? " (dry run: only the preview picture was written)" : " (dry run: nothing written)") : ""}`);

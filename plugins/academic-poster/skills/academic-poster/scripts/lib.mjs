@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { homedir, platform } from "node:os";
@@ -72,28 +72,39 @@ export function pdfPages(path) {
   return { count: count || boxes.length, sizePt: boxes[0] || null };
 }
 // Text that is on the page and not in the PDF. `blocks` are the page's blocks of text (paragraphs, list items,
-// captions, headings, cells). Each is cut into overlapping runs of 12 letters and digits; a block is lost when
-// fewer than half its runs are in the PDF's text. Whole blocks go missing when the print layout differs from the
-// screen's (a caption pushed out of its panel); a ligature or a reordered superscript costs a run or two, not half.
-// Returns { ran: false } when pdftotext (Poppler) is not installed.
-const letters = (t) => String(t).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+// captions, headings, cells), each in pieces cut at ‖ where a raised or lowered character, a formula or a ruby
+// gloss stood (the PDF's text has those between the pieces, or elsewhere). A piece is cut into overlapping runs of
+// 12 letters and digits (a shorter piece is one run); a block is lost when fewer than half its runs are in the
+// PDF's text. Whole blocks go missing when the print layout differs from the screen's (a caption pushed out of
+// its panel); a ligature or a reordered character costs a run or two, not half.
+// Right-to-left text (Hebrew, Arabic) is compared word by word, each word forwards or backwards: a PDF holds it in
+// the order it was drawn. Case is folded the long way (ß printed as SS under uppercase is the same word).
+// Returns { ran: false, why } when nothing could be compared: Poppler is not installed, or pdftotext failed.
+const letters = (t) => String(t).normalize("NFKC").toUpperCase().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 export function pdfTextLoss(pdf, blocks) {
   let text;
   try { text = execFileSync("pdftotext", ["-raw", pdf, "-"], { encoding: "utf8", maxBuffer: 1 << 27, stdio: ["ignore", "pipe", "ignore"] }); }
-  catch { return { ran: false, lost: [] }; }
+  catch (e) { return { ran: false, lost: [], why: e.code === "ENOENT" ? "pdftotext, from Poppler, is not installed" : `pdftotext could not read the PDF (${String(e.message).split("\n")[0].slice(0, 80)})` }; }
+  if (!(blocks || []).length) return { ran: false, lost: [], why: "the page's text could not be read (no browser)" };
   const hay = letters(text), lost = [];
-  for (const b of blocks || []) {
-    // A block comes in pieces, cut at ‖ where a raised or lowered character or a formula stood on the page.
+  for (const b of blocks) {
     let all = 0, hit = 0;
     for (const piece of String(b).split("\u2016")) {
-      const t = letters(piece); if (t.length < 4) continue;
+      if (RTL.test(piece)) {
+        for (const w of piece.split(/\s+/).map(letters).filter((x) => x.length >= 2)) { all++; if (hay.includes(w) || hay.includes([...w].reverse().join(""))) hit++; }
+        continue;
+      }
+      const t = letters(piece); if (t.length < 6) continue;
       const n = Math.min(12, t.length), step = Math.max(1, Math.floor(n / 3));
       for (let i = 0; i + n <= t.length; i += step) { all++; if (hay.includes(t.slice(i, i + n))) hit++; }
     }
-    if (all >= 2 && hit / all < 0.5) lost.push(String(b).replace(/\s*\u2016\s*/g, " ").replace(/\s+/g, " ").trim().slice(0, 70));
+    if (all >= 1 && hit / all < 0.5) lost.push(String(b).replace(/\s*\u2016\s*/g, " ").replace(/\s+/g, " ").trim().slice(0, 70));
   }
   return { ran: true, lost };
 }
+// What to say when the PDF lacks text that the page shows.
+export const PDF_TEXT_HELP = "the printed page differs from the screen, do not print it. Try: run render.mjs again; if it repeats, run it without --layout keep; look for print-only CSS in the poster's own <style> (anything under @media print); if none, keep poster.html and the PDF and report it";
 export const mmToPt = (mm) => (mm / 25.4) * 72;
 export const ptToMm = (pt) => (pt / 72) * 25.4;
 
@@ -103,7 +114,18 @@ export const ptToMm = (pt) => (pt / 72) * 25.4;
 // the poster's folder: scripts are usually run from the poster's folder, a poster folder received from someone
 // else could carry a node_modules of its own, and loading it would run that code outside the browser's sandbox.
 export const MODULE_HOME = join(homedir(), ".academic-poster");
-export const moduleBases = () => [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(platform() === "win32" ? ";" : ":").filter(Boolean), MODULE_HOME];
+// An entry on NODE_PATH that is not an absolute path ("." or "node_modules") is resolved by Node against the folder
+// the script is run from, which is usually the poster's folder: that would bring the hole back. Such entries are
+// dropped before anything is loaded, for this process and the ones it starts, and a note says so.
+{
+  const sep = platform() === "win32" ? ";" : ":", all = (process.env.NODE_PATH || "").split(sep).filter(Boolean), rel = all.filter((e) => !isAbsolute(e));
+  if (rel.length) {
+    process.env.NODE_PATH = all.filter((e) => isAbsolute(e)).join(sep);
+    try { createRequire(import.meta.url)("node:module").Module._initPaths(); } catch { /* the list below still leaves them out */ }
+    console.error(`note: ignored on NODE_PATH: ${rel.join(", ")} (not an absolute path; modules are not loaded from the working folder)`);
+  }
+}
+export const moduleBases = () => [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(platform() === "win32" ? ";" : ":").filter((e) => e && isAbsolute(e)), MODULE_HOME];
 export const INSTALL_HINT = "npm install --prefix ~/.academic-poster playwright-core";
 export function loadPlaywright(extraDirs = []) {
   const bases = [...moduleBases(), ...extraDirs];

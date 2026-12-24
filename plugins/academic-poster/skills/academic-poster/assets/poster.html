@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jvES0FeHEbNKWSa5SxXr3JKRr+WycBVkfjCYFyM0WoI='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q7SPSrvQfWQmqHpJScc3eyjjVSZqwB12+G3yW2B2wug='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -1074,7 +1074,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const zoom = poster.getBoundingClientRect().width / poster.offsetWidth || 1;
     const lead = poster.querySelector(".lead");
     const leadText = lead ? lead.textContent.replace(/^\s*key finding:\s*/i, "").trim() : "";
-    return {
+    const report = {
       board: { name: board.name, mm: pageMm, px: [poster.offsetWidth, poster.offsetHeight] },
       layout: getLayout(),
       overflow, gridOverflowPx: Math.round(gridOver),
@@ -1093,6 +1093,11 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       style: { name: styleName(), ...Object.fromEntries(STYLE_KEYS.map((k) => [k, body.dataset[k] || STYLES.classic[k]])) },
       figuresFromWork: images.filter((i) => i.role === "figure" && i.inFigure).length,
     };
+    // Measuring undoes the snug figures (so that empty space is counted). Put them back: what is printed or
+    // shown after a check must be the page as it is drawn. Without this the PDF was exported with every caption
+    // at the bottom of its figure's box while the screen and the preview showed it under the picture.
+    snug();
+    return report;
   }
 
   /* ---------- Undo ---------- */
@@ -1289,7 +1294,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       const act = e.target.closest("[data-act]")?.dataset.act;
       if (act === "edit") { const on = !editing; e.target.setAttribute("aria-pressed", String(on)); setEditing(on); }
       if (act === "swap") { swapping = !swapping; e.target.setAttribute("aria-pressed", String(swapping)); body.classList.toggle("ap-swapping", swapping); say(swapping ? "Click a panel, then the panel to swap with." : ""); }
-      if (act === "layout") { snapshot(); say("Laying out…"); setTimeout(() => { const r = autoLayout(); fit(); say(r.fits ? `Empty space ${r.before.wastePct}% → ${r.after.wastePct}%.` : "Content does not fit: cut text or choose another preset."); }, 20); }
+      if (act === "layout") { snapshot(); say("Laying out…"); setTimeout(() => { const r = autoLayout(); fit(); clearTimeout(overTimer); const over = warnOverflow(); if (!over.length) say(r.fits ? `Empty space ${r.before.wastePct}% → ${r.after.wastePct}%.` : "Content does not fit: cut text or choose another preset."); }, 20); }
       if (act === "smaller" || act === "larger") { snapshot(); body.style.setProperty("--scale", String(+(scaleNow() * (act === "larger" ? 1.05 : 1 / 1.05)).toFixed(3))); fit(); say(`Type scale ${scaleNow()}`); }
       if (act === "undo") say(undo() ? "Undone." : "Nothing to undo.");
       if (act === "check") showReport(check());

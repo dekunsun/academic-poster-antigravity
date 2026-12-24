@@ -1136,6 +1136,16 @@ test("modules: a node_modules folder inside the poster's own folder is never loa
     run("health.mjs", [file, "--json"], { cwd });
     ok(!existsSync(join(d, "RAN")) && !existsSync(join(d, "RAN-jsqr")) && !existsSync(join(d, "RAN-pngjs")), `nothing in the poster folder's node_modules was run (working folder: ${cwd === ROOT ? "elsewhere" : cwd === d ? "the poster's folder" : "below it"})`);
   }
+  // A relative entry on NODE_PATH points into the working folder: Node would resolve "node_modules" or "." there.
+  // It is dropped, with a note, before anything is loaded (second review, A4).
+  const abs = [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":");
+  for (const np of [`node_modules:${abs}`, `.:${abs}`, `${abs}:node_modules`]) {
+    const r = run("render.mjs", ["poster.html", "--layout", "keep", "--dry-run", "--no-png", "--json"], { cwd: d, env: { NODE_PATH: np } });
+    eq(r.json?.engine, "playwright", `the real Playwright drew the page with NODE_PATH=${np.split(":")[0]}:…`);
+    ok(/ignored on NODE_PATH/.test(r.err), `the dropped entry is named: ${r.err.split("\n")[0].slice(0, 120)}`);
+    run("health.mjs", ["poster.html", "--json"], { cwd: d, env: { NODE_PATH: np } });
+    ok(!existsSync(join(d, "RAN")) && !existsSync(join(d, "RAN-jsqr")) && !existsSync(join(d, "RAN-pngjs")), `nothing in the poster folder's node_modules was run with a relative entry on NODE_PATH (${np.split(":").find((e) => !e.startsWith("/"))})`);
+  }
 }, ["browser"]);
 (await import("./tables-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 test("kept layout: oversized browser text must block printing and explain recovery", () => {

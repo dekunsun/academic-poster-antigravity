@@ -63,9 +63,105 @@ export function register(test, { run, workdir, ok, eq, join, lib, HERE, readFile
     const size = r.json.checks.find((c) => c.id === "print-size");
     eq(size.state, "PASS", `print-size (${size.detail})`);
     ok(r.json.pageText.some((t) => t.includes("Mira Testcase") && t.includes("\u2016")), "the author line is kept in pieces, cut where the raised marks stood");
-    const text = execFileSync("pdftotext", ["-raw", join(d, "poster.pdf"), "-"], { encoding: "utf8" });
+    // White space folded: on a narrower font the line wraps inside a name ("Petra" / "Prototype").
+    const text = execFileSync("pdftotext", ["-raw", join(d, "poster.pdf"), "-"], { encoding: "utf8" }).replace(/\s+/g, " ");
     ok(names.every((n) => text.includes(n)), "every name is in the PDF's text");
   }, ["browser", "poppler"]);
+
+  // What is printed must be the page as it is shown. A check undid the "snug" figures (picture and caption drawn
+  // together, centred in their box) and did not put them back, so every PDF was exported with the captions at the
+  // bottom of their boxes while the screen and the preview showed them under the pictures: up to 130 px apart on
+  // one A0 poster. Found by the benchmark once it asked where in the PDF each block is printed.
+  test("print: every caption is printed where the screen shows it", async () => {
+    const d = mkdtempSync(join(tmpdir(), "ap-eval-snug-")); cpSync(join(HERE, "..", "benchmark", "fixtures", "AP-001-a"), d, { recursive: true });
+    const file = join(d, "poster.html");
+    const r = run("render.mjs", [file, "--preset", "best", "--no-png", "--json"]);
+    ok(r.json?.board?.px || r.json?.facts?.board?.px, "the report gives the board in pixels");
+    const px = r.json.facts.board.px;
+    const pw = lib.loadPlaywright([HERE]);
+    const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" });
+    let dom;
+    try {
+      const page = await b.newPage({ viewport: { width: px[0], height: px[1] } });
+      await page.goto("file://" + file); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
+      dom = await page.evaluate(() => { const P = document.querySelector(".poster").getBoundingClientRect(); return [...document.querySelectorAll(".poster figcaption")].map((c) => { const q = c.getBoundingClientRect(); return { first: c.textContent.trim().split(/\s+/)[0], x: q.left - P.left, top: q.top - P.top, bottom: q.bottom - P.top, snug: !!c.parentElement.querySelector("img[data-snug]") }; }); });
+    } finally { await b.close(); }
+    ok(dom.length >= 2, "the poster has captions");
+    const xml = execFileSync("pdftotext", ["-bbox", join(d, "poster.pdf"), "-"], { encoding: "utf8" });
+    const words = [...xml.matchAll(/<word xMin="([-\d.]+)" yMin="([-\d.]+)" xMax="([-\d.]+)" yMax="([-\d.]+)">([^<]*)<\/word>/g)].map((m) => ({ x: +m[1] / 0.75, y0: +m[2] / 0.75, y1: +m[4] / 0.75, t: m[5] }));
+    for (const c of dom) {
+      const at = words.filter((w) => w.t === c.first && Math.abs(w.x - c.x) < 8);
+      ok(at.some((w) => (w.y0 + w.y1) / 2 > c.top - 4 && (w.y0 + w.y1) / 2 < c.bottom + 4), `the caption starting "${c.first}" is printed at the height the screen shows it (screen ${Math.round(c.top)}–${Math.round(c.bottom)} px${c.snug ? ", a snug figure" : ""}; PDF ${at.map((w) => `${Math.round(w.y0)}–${Math.round(w.y1)}`).join(", ") || "not at that column"})`);
+    }
+  }, ["browser", "poppler"]);
+
+  /* ---------- second review: text the comparison refused though it is printed, and what it could not see ---------- */
+  const intoFirstPanel = (file, html, head = "") => { let h = readFileSync(file, "utf8"); const k = h.indexOf('class="panel-body">'); ok(k > 0, "the fixture has a panel body"); h = h.slice(0, k + 19) + html + h.slice(k + 19); if (head) h = h.replace("</head>", head + "</head>"); writeFileSync(file, h); };
+  const sizeOf = (r) => r.json.checks.find((c) => c.id === "print-size");
+
+  test("print: right-to-left text, ß set in capitals and ruby glosses are printed and are not reported as missing", () => {
+    const d = workdir(), file = join(d, "poster.html");
+    intoFirstPanel(file, `<p dir="rtl" lang="he" style="font-size:.5em">זהו משפט בעברית שנכתב כדי לבדוק שהטקסט מודפס במלואו בקובץ.</p>`
+      + `<p dir="rtl" lang="ar" style="font-size:.5em">هذه جملة عربية كتبت للتحقق من طباعة النص كاملا في الملف.</p>`
+      + `<p style="text-transform:uppercase;font-size:.5em">Die Straße ist lang, und die Maße sind groß genug.</p>`
+      + `<p lang="ja" style="font-size:.5em"><ruby>漢<rt>かん</rt></ruby><ruby>字<rt>じ</rt></ruby>は日本語の文章で広く使われる文字です。</p>`);
+    const r = run("render.mjs", [file, "--no-png", "--json"]);
+    const size = sizeOf(r);
+    eq(size.state, "PASS", `print-size (${size.detail})`);
+    ok(/the page's text is in the PDF/.test(size.detail), "the text was compared");
+  }, ["browser", "poppler"]);
+
+  test("print: a short caption that only the print style hides is reported, with what to try", () => {
+    const d = workdir(), file = join(d, "poster.html");
+    intoFirstPanel(file, `<p id="only-on-screen" style="font-size:.6em">Fig. 2: ROC curve</p>`, `<style>@media print { #only-on-screen { display: none } }</style>`);
+    const r = run("render.mjs", [file, "--no-png", "--json"]);
+    const size = sizeOf(r);
+    eq(size.state, "FAIL", `print-size (${size.detail})`);
+    ok(size.detail.includes("Fig. 2: ROC curve"), "the block is named");
+    ok(/Try: run render\.mjs again.+print-only CSS/.test(size.detail), `the line says what to try: ${size.detail.slice(-220)}`);
+  }, ["browser", "poppler"]);
+
+  test("placeholders: whole blocks are compared, so a bold sentence with a full stop and a label inside a longer item pass, and the template's own lines do not", () => {
+    const d = workdir(), file = join(d, "poster.html");
+    intoFirstPanel(file, `<p style="font-size:.5em"><strong>Tide tables are wrong by a hand</strong>.</p><ul style="font-size:.5em"><li><span data-noclaim>All sites</span>.</li><li><strong>Step one.</strong> Scan every page.</li></ul><table style="font-size:.5em"><tr><td>Author Name</td><td>as printed</td></tr></table>`);
+    const place = (r) => r.json.checks.find((c) => c.id === "placeholders");
+    let r = run("render.mjs", [file, "--layout", "keep", "--dry-run", "--no-png", "--no-pdf", "--json"]);
+    eq(place(r).state, "PASS", `the work's own mark-up (${place(r).detail})`);
+    intoFirstPanel(file, `<p style="font-size:.5em"><em>Replace with the problem.</em></p>`);
+    r = run("render.mjs", [file, "--layout", "keep", "--dry-run", "--no-png", "--no-pdf", "--json"]);
+    eq(place(r).state, "FAIL", "the template's sentence inside <em>");
+    ok(place(r).detail.includes("Replace with the problem."), `it is named: ${place(r).detail}`);
+    const fresh = join(d, "fresh.html");
+    run("render.mjs", ["new", fresh]);
+    r = run("render.mjs", [fresh, "--layout", "keep", "--dry-run", "--no-png", "--no-pdf", "--json"]);
+    ok(place(r).detail.includes("one sentence with its number, for example"), `the template's key-finding line is caught on an untouched template: ${place(r).detail.slice(0, 200)}`);
+    ok(place(r).detail.includes("Author Name"), "and its author line");
+  }, ["browser"]);
+
+  test("density: a small board one line over with its layout kept is an overflow, not a wall of text", () => {
+    const d = workdir(), file = join(d, "poster.html");
+    const density = (r) => r.json.checks.find((c) => c.id === "density"), overflow = (r) => r.json.checks.find((c) => c.id === "overflow");
+    // Enough words for the count to pass 1,500 a square metre on A2, at type that stays above the floor.
+    let words = 0;
+    for (const n of [0, 4, 8, 12, 16, 20, 26]) {
+      const e = workdir(), f = join(e, "poster.html");
+      const h0 = readFileSync(f, "utf8"), k0 = h0.lastIndexOf("</li>", h0.indexOf("<script"));
+      writeFileSync(f, h0.slice(0, k0) + " The readings were taken again at every single site.".repeat(n) + h0.slice(k0));
+      const r0 = run("render.mjs", [f, "--size", "A2-portrait", "--no-pdf", "--no-png", "--json"]);
+      if (r0.json?.facts?.wordsPerM2 > 1500) { words = r0.json.facts.wordsPerM2; writeFileSync(file, readFileSync(f, "utf8")); break; }
+    }
+    ok(words > 1500, "a fitted A2 poster over 1,500 words a square metre was made");
+    const h = readFileSync(file, "utf8"), k = h.lastIndexOf("</li>", h.indexOf("<script"));
+    writeFileSync(file, h.slice(0, k) + " One more sentence was added here. And one more after it. And a third to be sure it spills. And a fourth. And a fifth for good measure." + h.slice(k));
+    const keep = run("render.mjs", [file, "--layout", "keep", "--dry-run", "--no-png", "--no-pdf", "--json"]);
+    if (overflow(keep).state === "FAIL") {
+      ok(density(keep).state !== "FAIL", `render.mjs with the layout kept does not call a spilled line a wall of text (${density(keep).detail})`);
+      const hl = run("health.mjs", [file, "--json"]);
+      const refit = run("render.mjs", [file, "--dry-run", "--no-png", "--no-pdf", "--json"]);
+      // health.mjs fits the page again in a dry run; it may name density only when that fit needs type under the floor.
+      eq(hl.json.checks.find((c) => c.id === "density").state === "FAIL", density(refit).state === "FAIL", "health.mjs names density exactly when fitting the page again does");
+    } else ok(true, "on this machine's fonts the added sentences still fit");
+  }, ["browser"]);
 
   /* ---------- an edit that no longer fits ---------- */
   // A fitted layout has less than a line to spare in its text panels (measured: 0.1 to 0.2 of a line), so a few added
