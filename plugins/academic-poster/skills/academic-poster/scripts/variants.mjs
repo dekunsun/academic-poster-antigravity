@@ -12,7 +12,7 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, installHint, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser } from "./lib.mjs";
 
 const USAGE = `usage:
   node variants.mjs <poster.html> [--count 12] [--out variants] [--keep-grid] [--colour "#hex"] [--json]
@@ -103,7 +103,7 @@ let next = 0;
 await Promise.all(Array.from({ length: Math.min(4, plan.length) }, async () => {
   while (next < plan.length) { const i = next++; results[i] = await runRender(tmpNames[i], plan[i]); }
 }));
-if (results.every((r) => r.code === 3 || r.rep?.engine === "none")) { console.error("variants.mjs needs a browser: install Playwright (npm i playwright) or Chrome."); process.exit(3); }
+if (results.every((r) => r.code === 3 || r.rep?.engine === "none")) { console.error(`variants.mjs needs Playwright and a browser: ${installHint("playwright-core")} with Chrome, Chromium or Edge installed.`); process.exit(3); }
 
 // Drop looks that fail a hard layout gate. Rank the rest: small figures and empty space count most against a
 // look. Then take them round-robin by style, so every style that fits is shown before any style twice.
@@ -177,7 +177,7 @@ const html = galleryHtml({
 });
 const indexHtml = join(outDir, "index.html"), indexPng = join(outDir, "index.png");
 writeFileSync(indexHtml, html);
-const pw = loadPlaywright([dirname(poster)]);
+const pw = loadPlaywright();
 if (pw && kept.length) {
   try {
     const browser = await launchBrowser(pw, args.get("chrome"));
