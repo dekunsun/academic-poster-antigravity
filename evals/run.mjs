@@ -418,6 +418,12 @@ test("figures: PDF figures found by caption, with page and box; hand crop record
   ok(again.pixels[0] < one.pixels[0] * 0.6, `fewer pixels at 300 dpi (${one.pixels[0]} to ${again.pixels[0]})`);
   eq(r3.json.figures.length, all.length, "nothing else added or dropped");
   eq(run("figures.mjs", [pdf, "--out", join(d, "out"), "--redo", "figure-9"]).code, 2, "an unknown figure is refused");
+  // The list of figures is a file like any other: a name in it that leaves the folder is not written to.
+  const listed = join(d, "out", "figures.json"), l = JSON.parse(readFileSync(listed, "utf8"));
+  for (const name of ["../away.png", join(d, "away.png"), "..\\away.png"]) {
+    l.figures.find((f) => f.origin.number === 1).file = name; writeFileSync(listed, JSON.stringify(l));
+    eq(run("figures.mjs", [pdf, "--out", join(d, "out"), "--redo", "1"]).code, 2, `exit code for ${name}`); ok(!existsSync(join(d, "away.png")), `written: ${name}`);
+  }
 }, ["browser", "poppler"]);
 
 test("figures: a wrapped figure keeps to its own width; a caption without a colon is found; a heading above a figure is left out", async () => {
@@ -604,6 +610,13 @@ test("render: an attribute left open just before the plugin's script does not hi
   for (const tag of ["<iframe title=\"", "<iframe title='", "<p onclick=1 title=\""])
     ok(lib.activeContent(lib.withPolicy(t.replace('<script id="poster-script">', (m) => tag + m))).length, `not reported: ${tag}`);
 });
+test("render: an image address that is a folder, broken or not a picture gives a report, and no hash of it", () => {
+  const d = workdir(); writeFileSync(join(d, "notes.txt"), "private");
+  edit(join(d, "poster.html"), "</main>", '<img src="fig" alt="a"><img src="fig/100%.png" alt="b"><img src="notes.txt" alt="c"></main>');
+  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--json"]); ok(r.json, `no report: ${r.err?.slice(0, 200)}`);
+  const at = (src) => r.json.source.images.find((i) => i.src === src); for (const src of ["fig", "fig/100%.png", "notes.txt"]) eq(at(src)?.sha256 ?? null, null, src);
+  ok(r.json.source.images.some((i) => /^[0-9a-f]{64}$/.test(i.sha256)), "real pictures keep their hash");
+}, ["browser"]);
 test("looks, drafts and tables: a link under the name of a result is replaced, not followed", () => {
   const top = mkdtempSync(join(tmpdir(), "ap-eval-")), d = join(top, "poster"), away = join(top, "away"); temps.push(top);
   cpSync(FIX, d, { recursive: true }); mkdirSync(away); mkdirSync(join(d, "variants")); cpSync(join(d, "poster.html"), join(d, "b.html"));

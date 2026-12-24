@@ -1,6 +1,6 @@
 // Shared helpers for the academic-poster scripts. No network access, no dependencies beyond Node.
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -399,6 +399,14 @@ export function activeContent(html) {
 export const isLink = (p) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
 export const unlinked = (p) => { if (isLink(p)) rmSync(p, { force: true }); return p; };
 export const sha256File = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
+// The hash of a picture a poster names, or null when there is no such picture. An address that cannot be read, a
+// folder, or a file that is not a picture has none: a report never describes other files on the computer.
+export function pictureHash(dir, src) {
+  try {
+    const f = resolve(dir, decodeURIComponent(String(src).split(/[?#]/)[0]));
+    return /\.(?:png|jpe?g|gif|webp|avif|svg|bmp|ico)$/i.test(f) && statSync(f).isFile() ? sha256File(f) : null;
+  } catch { return null; }
+}
 
 /* ---------- PDF text with positions ---------- */
 // Every page of a PDF as pdftotext -bbox-layout gives it: `lines` (a line is cut where a gutter runs through it)

@@ -505,6 +505,8 @@ if (args.get("redo")) {
   const want = String(args.get("redo"));
   const old = list.find((f) => f.origin?.bbox_pt && (f.file === want || f.file === `${want}.png` || String(f.origin.number) === want.replace(/^(figure|fig)[-. ]*/i, "")));
   if (!old) bad(`--redo: no PDF crop called "${want}" in ${relative(process.cwd(), join(outDir, "figures.json"))}. Crops listed: ${list.filter((f) => f.origin?.bbox_pt).map((f) => f.file).join(", ") || "none"}`);
+  // figures.json is a file like any other: the name in it is used only when it is a name in this folder.
+  if (!/^[^\\/:]+\.png$/i.test(old.file)) bad(`--redo: "${old.file}" in figures.json is not the name of a file in ${relative(process.cwd(), outDir) || "."}. Nothing was changed.`);
   // The crop is made again only from the PDF it came from: the same box on another PDF is another picture under
   // the old caption. The PDF's SHA-256 is in the crop's record; older records have it in the list of inputs.
   const given = sha256(resolve(inputs[0]));
