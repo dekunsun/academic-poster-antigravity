@@ -82,24 +82,19 @@ back (`render.mjs --layout keep --repair` does the same from the command line).
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
 
-## Known limits of the number check (1.0.4)
+## Known limits of the number check
 
-The automatic check can miss an untraced number when it is:
-
-- written directly against Chinese, Japanese or Korean text, such as `得分为73分`;
-- the upper end of a range: in `51–73`, only `51` is checked;
-- joined to some units, such as `300K` or `73ms`, or written in full-width digits, such as `７３`.
+Numbers beside Chinese, Japanese or Korean text, the upper end of a range, full-width digits and units such as
+`300K` or `73ms` are checked (version 1.0.4 missed them). Still not checked: a number joined to a letter that is
+also part of names, such as `73B`, `73G`, `73d` or `73m`. Write a space before the unit.
 
 A passing check does not mean that every number was verified. Before you publish or print, check the key
 numbers against the original paper yourself.
 
-**数字检查的已知限制（1.0.4）**
+**数字检查的已知限制**
 
-以下写法的数字即使没有标注来源，自动检查也可能漏掉：
-
-- 紧贴中文、日文或韩文的数字，例如 `得分为73分`；
-- 数字范围的上限：`51–73` 中只检查 `51`；
-- 与部分单位连写的数字，例如 `300K`、`73ms`，以及全角数字，例如 `７３`。
+紧贴中日韩文字的数字、范围的上限、全角数字，以及 `300K`、`73ms` 这类连写单位都会检查（1.0.4 版会漏掉）。
+仍不检查的是与某些字母连写的数字，例如 `73B`、`73G`、`73d`、`73m`，因为它们也常是名称。请在单位前加空格。
 
 检查通过不代表所有数字都已验证。正式发布或打印前，请自行对照原始论文核对关键数字。
 
