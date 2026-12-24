@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d9GqKtGR/1CD1lJl/8CkqGyuY9IJwDEZIv5SG0w+tXM='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xp+8C4hIt3WG94r0PApPOZKfEcvMJjPfjXoZ6LhNnPc='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -250,7 +250,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
 @media print {
   body { background: #fff; }
   .ap-tools, .ap-grip, .ap-report { display: none !important; }
-  .poster { transform: none !important; margin: 0; }
+  /* One box that cannot break across pages: see render.mjs. */
+  .poster { transform: none !important; margin: 0; contain: layout size; }
   [data-edited="true"] { box-shadow: none; }
 }
 </style>
@@ -671,17 +672,20 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       else p.style.removeProperty("--fig-max");
     }
   }
-  function autoLayout({ fitType = true, minScale = 0.7, maxScale = 1.6, only = null } = {}) {
+  function autoLayout({ fitType = true, minScale = 0.7, maxScale = 1.6, only = null, fresh = false } = {}) {
     searchOnly = only;
-    try { return autoLayoutNow({ fitType, minScale, maxScale }); } finally { searchOnly = null; }
+    try { return autoLayoutNow({ fitType, minScale, maxScale, fresh }); } finally { searchOnly = null; }
   }
-  function autoLayoutNow({ fitType, minScale, maxScale }) {
+  function autoLayoutNow({ fitType, minScale, maxScale, fresh }) {
     capSupporting();
+    // A grid that was just rebuilt (a named layout) is judged from normal type, whatever size an earlier run left:
+    // the same panels in the same bands must come out the same, wherever the page started from.
+    if (fresh) body.style.removeProperty("--scale");
     const before = measure();
     // Where the page starts from, when it already has a layout that fits. The search below begins from these
     // tracks and can end a little way off each time it runs; unless it finds something better by 1% of the page,
     // the page goes back to exactly where it was, so rendering twice gives the same poster.
-    const had = /--rows/.test(grid.getAttribute("style") || "") && before.over === 0 && before.collapsed === 0
+    const had = !fresh && /--rows/.test(grid.getAttribute("style") || "") && before.over === 0 && before.collapsed === 0
       ? { gridStyle: grid.getAttribute("style") || "", bands: bands().map((b) => b.getAttribute("style") || ""), scale: body.style.getPropertyValue("--scale") } : null;
     let m = searchGrid();
     if (fitType) {
@@ -873,7 +877,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     }
     grid.style.setProperty("--rows", toFr(pr.rows ? pr.rows(groups) : groups.map((g) => (g.some(hasFigure) ? 1.5 : 1))));
     renumber();
-    const r = autoLayout();
+    const r = autoLayout({ fresh: true });
     return { preset: name, label: pr.label, reordered: panels().map(titleOf).join(">") !== order0, ...r };
   }
   function skeleton() {

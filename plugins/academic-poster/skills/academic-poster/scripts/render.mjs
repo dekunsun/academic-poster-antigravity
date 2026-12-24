@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
+  TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, pdfTextLoss, mmToPt, ptToMm,
   loadPlaywright, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR, moduleBases } from "./lib.mjs";
 
 const USAGE = `usage:
@@ -117,7 +117,7 @@ const sheetIn = bleedMm
 
 const checks = [];
 const add = (id, state, detail, extra = {}) => checks.push({ id, state, detail, ...extra });
-let facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, browserSource = null, newHtml = null;
+let facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, browserSource = null, newHtml = null, pageText = [];
 
 // The layout code and the checks always come from this skill's template, never from the poster file: an old
 // or hand-edited copy of the script inside a poster must not decide whether that poster passes.
@@ -188,6 +188,9 @@ async function withPlaywright(pw) {
 
     // QR codes, decoded from the rendered page when jsqr and pngjs are available.
     qr = await decodeQr(page);
+    // The page's blocks of text, to compare with the PDF's text afterwards. Maths and raised or lowered characters
+    // are left out: a PDF's text gives them in another order.
+    pageText = await page.evaluate(() => [...document.querySelectorAll(".poster h1, .poster h2, .poster .lead, .poster .byline, .poster p, .poster li, .poster figcaption, .poster td, .poster th, .poster .stat-label, .poster .node")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => { const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, script, style, .num").forEach((x) => x.replaceWith(" ")); return c.textContent.replace(/\s+/g, " ").trim().slice(0, 240); }).filter((t) => t.length >= 8).slice(0, 600));
 
     if (!args.has("no-pdf")) {
       if (bleedMm) await page.evaluate(([b, inch]) => {
@@ -209,6 +212,11 @@ async function withPlaywright(pw) {
           document.body.prepend(strip);
         }
       }, [(bleedMm / 25.4) * 96, sheetIn]);
+      // The poster is one box that cannot break across pages. Without this the print layout treats the last row,
+      // which ends on the page's edge, as content that may break: a figure there was drawn at its natural height and
+      // pushed its caption out of the panel, in the PDF only (the screen, the preview and every measurement of the
+      // page showed the caption in place). Posters made before the template carried this rule get it here.
+      await page.evaluate(() => { const st = document.createElement("style"); st.textContent = "@media print { .poster { contain: layout size !important; } }"; document.head.appendChild(st); });
       await page.pdf({ path: wPdf, width: `${sheetIn[0]}in`, height: `${sheetIn[1]}in`, printBackground: true, preferCSSPageSize: false, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
     }
 
@@ -307,8 +315,13 @@ if (noBrowser) {
   // Past 1,500 words a square metre, in type under the board's floor, the page is a paper pinned to a board.
   // (Small boards hold more words a square metre at readable type, so the count alone does not fail a poster:
   // it fails when the type also had to shrink below the board's floor to fit them.)
-  const wall = f.wordsPerM2 > 1500 && f.bodyPt < +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
-  add("density", wall ? "FAIL" : f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600${wall ? `; with body type at ${f.bodyPt} pt this is a page of a paper, not a poster: cut the text to its findings` : ""})`);
+  // A wall of text: far more words than a poster carries, and either the type had to shrink below the board's
+  // floor to hold them or, with the type left readable, they do not fit. The second half names the cause on a page
+  // whose layout was kept (health.mjs looks at the poster that way): "overflow" alone would send the author to the
+  // layout, and no layout holds this much text.
+  const small = f.bodyPt < +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
+  const wall = f.wordsPerM2 > 1500 && (small || over.length > 0);
+  add("density", wall ? "FAIL" : f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600${wall ? `; ${small ? `with body type at ${f.bodyPt} pt` : "it does not fit at readable type, and"} this is a page of a paper, not a poster: cut the text to its findings` : ""})`);
   const bodyFloor = +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
   const typeBad = f.bodyPt < bodyFloor || f.minPt < f.notePt - 0.2;
   const narrow = (f.panels || []).filter((p) => p.crampedShare >= 0.3).map((p) => `"${p.title}"`);
@@ -330,8 +343,11 @@ if (!args.has("no-pdf") && existsSync(wPdf) && engine) {
   // Chromium rounds pages to 0.01 in (0.72 pt); with bleed both the sheet and the offset are rounded.
   const tol = bleedMm ? 1.5 : board.unit === "in" ? 0.75 : mmToPt(0.2) + 0.75;
   const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
-  add("print-size", ok ? "PASS" : "FAIL",
-    `${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ptToMm(v).toFixed(1)).join(" × ") : "?"} mm; board ${board.mm.map((v) => +v.toFixed(1)).join(" × ")} mm${bleedMm ? ` + ${+bleedMm.toFixed(2)} mm bleed each side` : ""}`);
+  // The PDF must carry the text the page shows: a print layout that differs from the screen's can drop a block.
+  const loss = pdfTextLoss(wPdf, pageText);
+  add("print-size", ok && !loss.lost.length ? "PASS" : "FAIL",
+    `${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ptToMm(v).toFixed(1)).join(" × ") : "?"} mm; board ${board.mm.map((v) => +v.toFixed(1)).join(" × ")} mm${bleedMm ? ` + ${+bleedMm.toFixed(2)} mm bleed each side` : ""}`
+    + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): the printed page differs from the screen, do not print it` : loss.ran ? "; the page's text is in the PDF" : "; the PDF's text was not compared with the page (pdftotext, from Poppler, is not installed)"));
 } else {
   notVerified("print-size", args.has("no-pdf") ? "no PDF requested (--no-pdf)" : why);
 }
@@ -432,6 +448,7 @@ const report = {
   backups,
   files: { html: htmlPath, pdf: outputs.pdf?.path ?? null, preview: outputs.preview?.path ?? null },
   checks,
+  pageText,
   facts,
 };
 if (round === 3 && failed.length) report.stop = "This was round 3. Stop patching: report the failures and suggest another preset, a larger board, or less content.";
@@ -463,8 +480,15 @@ else {
   if (outputs.portable) console.log(`wrote ${outputs.portable.path}`);
   for (const b of backups) console.log(`kept the file that was there as ${b}`);
   if (report.savedAsDraft) console.log(`a check failed: ${basename(htmlPath)} and its earlier PDF and preview were left as they were; this version is saved under "-draft" names`);
+  // With no browser nothing was drawn: say that once, with what to do, instead of the same line under every check.
+  if (!facts) {
+    const why = checks.find((c) => c.state === "NOT_VERIFIED" && c.id === "overflow")?.detail || "no browser could be started";
+    printChecks(checks.filter((c) => c.state !== "NOT_VERIFIED" || c.detail !== why));
+    console.log(`NOT RENDERED: nothing was drawn, measured or exported, so ${checks.filter((c) => c.detail === why).length} checks did not run.\n  ${why}\n  Then run the same command again.`);
+  } else {
   printChecks(checks);
   console.log(`${verdict === "DRAFT" ? "DRAFT: the layout and print checks passed; health.mjs gives the verdict" : verdict}${report.stop ? ` · ${report.stop}` : ""}${!dryRun && facts ? ` (report: ${writtenReportPath})` : dryRun ? (dryPreview ? " (dry run: only the preview picture was written)" : " (dry run: nothing written)") : ""}`);
+  }
 }
 await finish(!facts ? 3 : failed.length ? 1 : 0);
 

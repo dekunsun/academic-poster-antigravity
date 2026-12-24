@@ -1153,6 +1153,7 @@ test("C14: contradictory layout and preset stop before rendering",()=>{
   eq(run("render.mjs",[join(workdir(),"poster.html"),"--layout","rows","--preset","best"]).code,2,"usage");
 });
 (await import("./review-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
+(await import("./xenv-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 test("claims: a table file still marked UNCHECKED cannot verify a number until the marker is taken out", () => {
   const d = workdir("unchecked-table");
   mkdirSync(join(d, "source"), { recursive: true });

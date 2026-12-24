@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, printChecks, sha256File, finish, smallLettering } from "./lib.mjs";
+import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, pdfTextLoss, printChecks, sha256File, finish, smallLettering } from "./lib.mjs";
 
 const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--report <poster-report.json>] [--anonymous '<name>; <institution>; ...'] [--chrome <path>] [--json]\n  --report  the report render.mjs wrote, when it is not beside the poster (render.mjs --out <folder>)";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome", "report", "anonymous"]);
@@ -75,8 +75,11 @@ const stages = { HTML_VALIDATED: false, PDF_EXPORTED: false, PDF_VERIFIED: false
       const want = b.bleedMm ? b.sheetIn.map((v) => v * 72) : b.mm.map(mmToPt);
       const tol = b.bleedMm ? 1.5 : /in$/i.test(b.name) ? 0.75 : mmToPt(0.2) + 0.75;
       const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
-      state = ok ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok;
-      detail = `${shortName(delivered.path)}: ${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ((v / 72) * 25.4).toFixed(1)).join(" × ") : "?"} mm; board ${b.mm.join(" × ")} mm${b.bleedMm ? ` + ${b.bleedMm} mm bleed each side` : ""}`;
+      // The delivered PDF must carry the text the poster shows now.
+      const loss = pdfTextLoss(delivered.path, render.out?.pageText || []);
+      state = ok && !loss.lost.length ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok && !loss.lost.length;
+      detail = `${shortName(delivered.path)}: ${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ((v / 72) * 25.4).toFixed(1)).join(" × ") : "?"} mm; board ${b.mm.join(" × ")} mm${b.bleedMm ? ` + ${b.bleedMm} mm bleed each side` : ""}`
+        + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): the printed page differs from the screen, do not print it` : loss.ran && render.out?.pageText ? "; the page's text is in the PDF" : "; the PDF's text was not compared with the page (pdftotext, from Poppler, is not installed)");
     }
   }
   put("print-size", state, detail);

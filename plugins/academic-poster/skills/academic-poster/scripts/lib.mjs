@@ -71,6 +71,26 @@ export function pdfPages(path) {
   const count = (buf.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
   return { count: count || boxes.length, sizePt: boxes[0] || null };
 }
+// Text that is on the page and not in the PDF. `blocks` are the page's blocks of text (paragraphs, list items,
+// captions, headings, cells). Each is cut into overlapping runs of 12 letters and digits; a block is lost when
+// fewer than half its runs are in the PDF's text. Whole blocks go missing when the print layout differs from the
+// screen's (a caption pushed out of its panel); a ligature or a reordered superscript costs a run or two, not half.
+// Returns { ran: false } when pdftotext (Poppler) is not installed.
+const letters = (t) => String(t).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+export function pdfTextLoss(pdf, blocks) {
+  let text;
+  try { text = execFileSync("pdftotext", ["-raw", pdf, "-"], { encoding: "utf8", maxBuffer: 1 << 27, stdio: ["ignore", "pipe", "ignore"] }); }
+  catch { return { ran: false, lost: [] }; }
+  const hay = letters(text), lost = [];
+  for (const b of blocks || []) {
+    const t = letters(b); if (t.length < 8) continue;
+    const n = Math.min(12, t.length), step = Math.max(1, Math.floor(n / 3));
+    let all = 0, hit = 0;
+    for (let i = 0; i + n <= t.length; i += step) { all++; if (hay.includes(t.slice(i, i + n))) hit++; }
+    if (all && hit / all < 0.5) lost.push(String(b).replace(/\s+/g, " ").trim().slice(0, 70));
+  }
+  return { ran: true, lost };
+}
 export const mmToPt = (mm) => (mm / 25.4) * 72;
 export const ptToMm = (pt) => (pt / 72) * 25.4;
 
