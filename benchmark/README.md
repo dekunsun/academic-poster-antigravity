@@ -64,6 +64,7 @@ node benchmark/tools/make-scenarios.mjs       # writes benchmark/scenarios.json
 | `results/<run_id>/` | `results.jsonl`, `summary.md`, `summary.json`, `run.json`, `artifacts/` (a few previews, 900 px wide) |
 | `findings/` | One file per plugin defect found, with the command that reproduces it |
 | `l3/` | Reserved for real platform runs (written by another part of the project) |
+| `repair/` | The repair evaluation: `run.mjs`, `summarize.mjs`, `README.md`, `results/`. It reads the fixtures and adds no scenario to the 638 |
 
 ## The cases
 
@@ -219,7 +220,26 @@ id shapes) with no extra dependency.
 | `results/local-0c01f53-ci-fonts-before` | The same commit in the development container with the hosted runner's fonts: the same 20 fail. |
 | `results/hosted-2deeb01-runner-fonts`, `results/hosted-2deeb01-reference-fonts` | The hosted run after the fixes and the second review, on its two font sets: 634 pass, 4 fail each (sandbox on). |
 | `results/local-2deeb01-default-fonts-sandboxed`, `results/local-2deeb01-runner-fonts-unsandboxed` | The development container at the same commit: default fonts as an unprivileged user with the sandbox on, and the runner's fonts as root with it off. |
+| `results/hosted-61a6cad-runner-fonts`, `results/hosted-61a6cad-reference-fonts` | The hosted run after the repair round, on its two font sets: 634 pass, 4 fail each (sandbox on). The four are the edit scenarios, unchanged. |
+| `results/local-61a6cad-default-fonts-sandboxed`, `results/local-61a6cad-runner-fonts-unsandboxed` | The development container at the same commit, as for `2deeb01`. |
+| `repair/results/*-61a6cad-*` | The repair evaluation at that commit, four runs (see `repair/README.md`). Not part of the 638. |
 | `results/baseline-88aa110-selected` | Thirteen scenarios on the commit the work started from, to show what changed since (see `findings/README.md`). |
+
+## The repair evaluation
+
+Four of the 638 scenarios add two words to a fitted poster and render with `--layout keep`. They fail on every
+machine, because a fitted text panel has under one line to spare and `--layout keep` refuses a page that no longer
+fits. They were not changed, removed or marked as expected failures when the plugin got an option for that case
+(`--layout keep --repair`, on request only): they still test that `--layout keep` alone refuses.
+
+The option is measured by its own run, `repair/run.mjs`, which is not part of the 638 and has its own results
+folder. It adds two words or a sentence to each of the 502 paragraphs and list items of the 32 fitted clean
+cases, puts a sample of the edits that spill through `--layout keep` and through `--layout keep --repair`, and
+measures every repair with the benchmark's own page and PDF checks against the limits the option states. It
+reports two rates apart, the original one and the one after repair, and counts a refusal outside the limits as the
+designed answer. At `61a6cad`, on two machines and three font sets: the kept layout holds for 1 to 2% of the
+sampled spilling edits; after `--repair` for 69 to 80% (85 to 91% when two words were added, 62 to 73% for a
+sentence); no repair went outside a limit on 350 repaired pages. Method, tables and limits: `repair/README.md`.
 
 ## How L3 plugs in
 

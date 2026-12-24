@@ -5,8 +5,8 @@ The plugin is in development and submission stage. Versions are the `version` fi
 
 ## 1.1.0 — unreleased
 
-In development on the branch `feature/v1.1-evidence-layout` (50 commits after `main` at `168afaa`, made from
-2026-12-22 to 2026-12-24, up to `2deeb01`; 47 up to `a6cb636`, 37 of them up to `498e78c`, 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on this branch says
+In development on the branch `feature/v1.1-evidence-layout` (55 commits after `main` at `168afaa`, made from
+2026-12-22 to 2026-12-24, up to `61a6cad`; 50 up to `2deeb01`; 47 up to `a6cb636`, 37 of them up to `498e78c`, 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on this branch says
 `1.0.4`, whose security fixes it includes, until the author decides the version. Commit hashes are given so each line can be checked with
 `git show`.
 
@@ -59,6 +59,13 @@ In development on the branch `feature/v1.1-evidence-layout` (50 commits after `m
 - `--dry-run --preview <file.png>` writes a picture of the trial and nothing else (`211f4ae`).
 - `--preset best` weighs figure area, small figures, shrunk type and cramped text (`ff43e38`, `211f4ae`).
 - A `figure-led` preset gives each panel the width its figure needs; chosen by name only (`abd64d1`, `2a62261`).
+- New, on request only: `render.mjs --layout keep --repair`, and a **Repair** button in the editor with Undo. A
+  panel that a hand edit left at most two lines too tall gets the height it lacks from the nearest row that can
+  spare it. One row boundary moves, by at most 2% of the page height; a figure in the giving row loses at most 8% of
+  its height (held on the picture's own drawn height); type, columns, panel order and images are not touched; no
+  new overflow, overlap or collapsed figure is accepted. Outside these limits it does nothing and says why. A second
+  run changes no byte; the file from before is kept as `<name>.before-repair.html`. `--layout keep` without
+  `--repair` refuses the page exactly as before (`48d561d`, `20649a0`).
 - Figures are not capped in height unless their panel is marked `data-figures="small"` (`3876788`).
 - A headline number too wide for its card is set smaller (`07524e0`).
 - A short list can sit side by side in a wide panel (`53a09c2`).
@@ -77,6 +84,15 @@ In development on the branch `feature/v1.1-evidence-layout` (50 commits after `m
   Right-to-left text, ß printed as SS and ruby glosses are handled; a short block counts; without Poppler the
   detail says the text was NOT compared and `health.mjs` warns and sets `pdfTextCompared: false` (`db0b7cc`,
   `7b1ed19`, `3ee6183`).
+- New verdict `PDF_UNVERIFIED`: every check passes and the claims are settled, but the PDF's text could not be
+  compared with the page (Poppler is not installed, or `pdftotext` failed). The poster and its PDF are still
+  written; the verdict is not `PRINT_READY`, the exit code is 3 and the `PDF_VERIFIED` stage stays off. Before, such
+  a machine reached `PRINT_READY` with a warning (`48d561d`; the author's decision after the second review).
+- The PDF text comparison also compares each table row as a whole, so a small table of short cells that only the
+  print layout hides is seen (`48d561d`).
+- The editor's toolbar, its overflow warning and the question before printing also appear in a window wider than
+  the poster; after the browser's own print command the toolbar says what was printed. Overlapping blocks are
+  measured in the poster's own pixels at any zoom (`48d561d`, `20649a0`).
 - A wall of text is named `density` by `health.mjs` when fitting the page again in a dry run shows it only fits with
   type under the floor; a page that is a line over with its layout kept is an overflow and nothing more
   (`3ee6183`; a wider rule at `db0b7cc` was taken back after the second review).
@@ -106,6 +122,9 @@ In development on the branch `feature/v1.1-evidence-layout` (50 commits after `m
   compatibility forms (NFKC), invisible characters and a small set of look-alike letters, and are searched in every
   attribute value, comments and style sheets as well as the text (`498e78c`). Not done: name variants and initials
   it was not given, obfuscated e-mail addresses, text inside pictures.
+- `--anonymous`: a term needs at least two letters or digits; a term of punctuation only is a usage error (exit 2)
+  and never a pass. Apostrophes and hyphens are compared whatever way they were typed (’ and ', ‑ and -)
+  (`48d561d`).
 - `images` fails for a figure drawn out of its own shape (`0214e94`).
 - Vector figures get no resolution advice (`0214e94`).
 - A picture replaced after export makes the PDF stale in `health.mjs` (`b61ea46`).
@@ -127,6 +146,22 @@ In development on the branch `feature/v1.1-evidence-layout` (50 commits after `m
 
 ### Docs and tests
 
+- 161 tests at `61a6cad` (hosted `offline-tests`, and in the development container as an unprivileged user with
+  the sandbox on). New: `evals/repair-tests.mjs`.
+- A repair evaluation stands beside the benchmark (`benchmark/repair/`); the 638 scenarios and what they expect are
+  unchanged, and the four edit scenarios still fail there because `--layout keep` must refuse. The evaluation adds
+  two words or a sentence to each paragraph and list item of the 32 fitted clean cases (502 blocks), runs a sample
+  of the edits that spill through `--layout keep` and through `--layout keep --repair`, and measures every repair
+  itself. At `61a6cad` on the hosted runner: print-ready with the layout kept 2 of 119 sampled spilling edits (2%)
+  on the runner's fonts and 1 of 120 (1%) on the reference fonts; after `--repair` 95 of 119 (80%) and 84 of 120
+  (70%); the rest are refused with the reason and left as they were. No repair went outside its limits (0 of 176
+  repaired pages); the four edits of the main benchmark are repaired on both font sets. Numbers and method:
+  `benchmark/repair/README.md`, `benchmark/repair/results/`.
+- A first design-quality evaluation on real papers, by automated raters only, is in
+  `docs/research/design-quality-evaluation.md` (aggregate numbers; the posters themselves are not in the repository).
+- Known and not fixed: a first automatic layout can leave a quarter of the page bare, or squeeze a figure to a
+  strip while the type grows, with every check passing. Both were found on real-paper posters, traced to their
+  cause and reproduced on replicas with invented content (`benchmark/findings/auto-layout-*.md`).
 - 154 tests at `2deeb01` (hosted `offline-tests`); 148 at `be0dee4` and 143 at `a6cb636` in the development
   container as an unprivileged user with the sandbox on. New: `evals/xenv-tests.mjs` (layout from any start, the
   printed caption, the PDF text comparison, the editor warning, the precise refusal).

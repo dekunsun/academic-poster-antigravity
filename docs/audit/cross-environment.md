@@ -263,7 +263,7 @@ Options weighed:
 | Option | Result | Decision |
 | --- | --- | --- |
 | Keep one spare line in every text panel when fitting | Type −6.0% on average over 16 fixtures (median −4.9%, worst −27.5%); blank space +2.6 points of the page | **Rejected**: it shrinks type on every poster to pass one test |
-| With the layout kept, let the short row borrow a line or two from a neighbour | Fits 4 of 4; one boundary moves 1.1 to 1.4% of the page height; the neighbouring figure loses 3.4 to 6.6% of its height; holds 21 of 23 spilling edits | **Not shipped**: it changes what `--layout keep` promises. Prototype and numbers in `experiments/keep-repair/` for the author to decide |
+| With the layout kept, let the short row borrow a line or two from a neighbour | Fits 4 of 4; one boundary moves 1.1 to 1.4% of the page height; the neighbouring figure loses 3.4 to 6.6% of its height; holds 21 of 23 spilling edits | **Not shipped** at `2deeb01`: it changes what `--layout keep` promises. Prototype and numbers in `experiments/keep-repair/` for the author to decide. **Since decided**: built as a separate option that `--layout keep` does not include ("The repair round" below) |
 | Say so at once and refuse precisely | No layout changes | **Shipped** |
 
 Behaviour now, each with a test:
@@ -342,9 +342,57 @@ Across the two hosted font sets (at `a6cb636`) the same grid is chosen in 328 of
 26. That is the page answering to text of another width, not a fault; it does mean a poster laid out on one
 machine and re-laid on another can change, which `--layout keep` and the "kept" rule exist to prevent.
 
+## The repair round (`48d561d` to `61a6cad`)
+
+After reading this document the author decided (2026-12-24): keep `--layout keep` strict; add the row-borrow
+repair as `--layout keep --repair` and as a button with Undo in the editor; limits for a start of two lines, 2%
+of the page height for the boundary and 8% of a figure's height; no smaller type, no cropped image, no change of
+order, no new layout problem; the same result on a second run; a way back; full health and PDF verification; a
+separate evaluation with the original and the repaired pass rate reported apart, and no change to the 638
+scenarios; `PDF_UNVERIFIED` instead of `PRINT_READY` when Poppler is missing; and the leftovers of the second
+review.
+
+What was built is in `CHANGELOG.md` and in `references/checks.md` of the skill ("The repair of a kept layout").
+What it was measured on:
+
+| | Hosted, runner fonts | Hosted, reference fonts | Container, default fonts | Container, runner-like fonts |
+|---|---:|---:|---:|---:|
+| Chromium; sandbox | 153; on | 153; on | 158; off | 158; off |
+| Main benchmark at `61a6cad`, 638 scenarios: pass | 634 | 634 | 634 | 634 |
+| The four edit scenarios (`--layout keep`, unchanged) | fail | fail | fail | fail |
+| Repair evaluation: sampled spilling edits | 119 | 120 | 118 | 119 |
+| Print-ready with the layout kept | 2 (2%) | 1 (1%) | 1 (1%) | 2 (2%) |
+| Print-ready after `--repair` | 95 (80%) | 84 (70%) | 82 (69%) | 95 (80%) |
+| Refused, page left as it was | 24 | 36 | 36 | 24 |
+| Repairs outside a stated limit | 0 | 0 | 0 | 0 |
+| The same four edits with `--repair` | 4 of 4 print-ready | 4 of 4 | 4 of 4 | 4 of 4 |
+
+Offline suite at `61a6cad`: 161 passed on the hosted runner (`offline-tests`) and 161 passed in the container as
+an unprivileged user with the sandbox on.
+
+Two things this round got wrong first, both found by its own measurements before the last push:
+
+- The repair held the 8% figure limit on a share of the page height rounded to two places, and the evaluation,
+  measuring the picture itself, found 8.02% on one page (hosted, runner fonts, `9a6302b`). The limit is now held
+  on each picture's drawn height, with the height after rounded down and the height before rounded up
+  (`20649a0`); the largest loss measured since is 7.45%.
+- Moving the overlap measure to the poster's own pixels left a second division by the zoom in place, so in a
+  small editor window an overlap was reported about twice to five times too large (never too small, so nothing
+  that overlapped was passed). Found on reading the code again, fixed in `20649a0` with a test that fails on the
+  commit before (52 px against 25 px).
+
+One hosted shard (`poster-replay (1, reference)`) was cancelled by the job's 25-minute limit on its first attempt
+at `61a6cad`: the machine took 14 minutes to download the reference fonts, and the limit fell two seconds after
+the shard had uploaded its rows (64 of 64 pass). The failed and cancelled jobs were run again: the shard passed
+again with 64 of 64, and the eight red shards were red again, each on its one edit scenario. The rows kept in
+`benchmark/results/hosted-61a6cad-reference-fonts/` are those of the second attempt. Nothing in the workflow or
+the scenarios was changed for it.
+
 ## Not resolved
 
 - **The four edit scenarios** fail everywhere (above). Deciding the row-borrow repair would settle them.
+  *Since decided:* the repair is its own option; the four scenarios are unchanged and still fail, because
+  `--layout keep` alone must still refuse ("The repair round" above).
 - **One small drift in the default layout.** With Inter as the body font (hosted reference fonts and the
   container's default fonts), on `AP-011-b`: after `best`, the default layout moved the type by 5.5% and the tracks
   by 0.13% of the page, then by 0.8% and 0.04%, then settled. The benchmark records this and does not fail it
@@ -357,13 +405,18 @@ machine and re-laid on another can change, which `--layout keep` and the "kept" 
   at another size with its caption in place) would be seen only by the benchmark's advisory picture comparison.
 - **A machine without Poppler can still reach PRINT_READY** with the PDF's text not compared. It is said in a
   warning and in `pdfTextCompared`; whether it should block the verdict is the author's decision.
+  *Since decided:* such a machine gets `PDF_UNVERIFIED` (`48d561d`).
 - **Open from the second review:** `--anonymous` with a term of punctuation only; the editor has no toolbar, and so
   no warning, in a window wider than the poster; a crop cut by a single thin line; tables of very short cells are
   not seen by the plugin's text comparison (`docs/audit/review-response-2.md`).
+  *Since:* all but the crop cut by a single thin line are fixed (`48d561d`, `20649a0`).
 - **Two font sets are not all font sets.** No run on macOS or Windows, where the first font in each list
   (Helvetica Neue, Cambria Math, PingFang, Microsoft YaHei) would be used.
 - **Blank space**: 210 of 271 print-ready pages on the hosted runner have a bare rectangle of 4% of the page or
   more; see `docs/audit/whitespace-study/`. Diagnosed, not changed.
+  *Since:* a first look at posters built from real papers (`docs/research/design-quality-evaluation.md`) finds
+  the large bare rectangles are mostly an effect of the short synthetic fixtures (1 of 36 real pages has one),
+  and finds two pages on which a fresh automatic layout fails badly while every check passes. Not changed either.
 - **Everything here was built, judged and reviewed by automated agents of one kind**, on synthetic fixtures from
   one generator. No person rated a poster and no platform agent ran the skill.
 

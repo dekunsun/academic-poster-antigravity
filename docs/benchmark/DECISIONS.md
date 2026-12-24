@@ -70,3 +70,23 @@ Each entry: what was decided, why, and what would change it.
     they are technical attribution or cross-platform result data; the module-loading restriction stands; the next
     version is planned as 1.1.0 with no tag, release or merge yet; `main` and the marketplace submission are not
     touched; README pictures and the example poster are not regenerated yet.
+21. **The author's decisions of 2026-12-24, second set.** The row-borrow repair goes ahead, as its own option:
+    `--layout keep` keeps its strict meaning, `--layout keep --repair` and a Repair button with Undo are added. Limits
+    for a start: two lines, a boundary move of 2% of the page height, 8% of a neighbouring figure's height. No smaller
+    type, no cropped image, no change of order, no new layout problem; the same result twice; a way back; full health
+    and PDF verification. The 638 scenarios and what they expect stay; a separate repair evaluation reports the
+    original and the repaired pass rate apart; no test is changed to make the hosted job green. Without Poppler a
+    poster may be exported and is `PDF_UNVERIFIED`, not `PRINT_READY`. The leftovers of the second review are fixed.
+    No merge and no release. The author runs L3. The next phase turns to design quality on real papers.
+22. **Decision 17 stands, with one addition.** An edit that no longer fits is still refused under `--layout keep`.
+    The repair is never applied unasked, by the scripts or by the editor: it is a flag or a button, it says what it
+    moved, and outside its limits it does nothing and says why.
+23. **The limits are the author's numbers and were not tuned to the evaluation.** Most refusals come from the 2%
+    limit on landscape and small boards (`benchmark/repair/README.md`). Raising it is a decision, not a fix.
+24. **A limit is held on what a second instrument would measure.** The 8% figure limit was first held on a rounded
+    share of the page height; the evaluation measured the picture itself and found 8.02%. It is now held on the
+    picture's drawn height, rounded against the repair.
+25. **Automated ratings of design are leads, not results.** Two automated raters agree on the worst real-paper
+    posters and on little else that matters for a headline number (12 against 3 "ready as they are"). Nothing in the
+    plugin is tuned on such scores before people have rated the pages, and no white-space or design number becomes a
+    failing check.

@@ -37,6 +37,32 @@ Open:
 - **Everything is still judged by the project's own scripts and automated reviewers.** No person has rated a
   poster.
 
+## After the repair round (`61a6cad`)
+
+Closed since the list above:
+
+- **The repair of a kept layout** was decided by the author and built as its own option; `--layout keep` alone
+  refuses as before.
+- **Poppler missing**: the verdict is `PDF_UNVERIFIED`, not `PRINT_READY`.
+- **From the second review**: `--anonymous` with a term of punctuation only; the editor in a window wider than the
+  poster; overlap measured in screen pixels; a table of short cells lost in print.
+
+Open:
+
+- **The hosted replay is red on 8 of 20 shards, and will stay so by decision.** Each fails on exactly one of the
+  four edit scenarios, which still test that `--layout keep` refuses. They were not changed, skipped or marked as
+  expected failures. The job `repair-eval` (8 parts, green) measures the repair apart. Anyone reading the pull
+  request's checks needs this sentence; a red check is the designed state until the author decides what the four
+  scenarios should expect.
+- **No real agent session of the platform has run the skill.** The author runs L3.
+- **No person has rated a poster.** Two automated raters now have, on 36 real-paper posters, and they disagree on
+  how many are ready as they come out (12 and 3). The page for the author's own rating is prepared privately.
+- **A first automatic layout can fail badly with every check passing** (two of 36 real-paper pages when the saved
+  layout is removed: a bare band of 30% of the page; a main figure shrunk to 4.6% of the page height). Diagnosed
+  in `docs/research/design-quality-evaluation.md`, not changed.
+- **A crop cut by a single thin line** is still not marked.
+- **No macOS or Windows run.**
+
 ## Earlier entry, kept for the record: open after the push at `0984417`
 
 

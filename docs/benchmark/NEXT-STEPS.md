@@ -29,3 +29,21 @@ After the cross-environment work (2026-12-24):
     only; an editor warning in a window wider than the poster; a crop cut by a single thin line; and the author's
     decision on whether a machine without Poppler may reach PRINT_READY when the PDF's text was not compared.
 16. Items 7 and 10 above are done.
+
+After the repair round (2026-12-24, `61a6cad`):
+
+17. Items 11 and 15 are done, except the crop cut by a single thin line. Item 12 (L3) is run by the author.
+18. Design quality on real papers (`docs/research/design-quality-evaluation.md`), in the order that document gives:
+    the author rates the 36 posters on the prepared private page (a pilot, about 75 to 100 minutes); the rubric's
+    weak criteria are reworded or dropped (`finish`, the bar for "as is"); six people rate singles and pairs.
+19. Make a first automatic layout safe (findings A1 and A2 of that document): a figure is not traded for larger
+    type, the emptiest row is never the tallest, and the headline empty share includes the listed bare patches. Two
+    real-paper pages fail this way today with every check passing. Test on the 36 automatic renders and on the 638
+    scenarios; no verdict may change there.
+20. The cheap changes with the widest reach, each tested on rebuilt posters as blind pairs: skill instructions for
+    fewer, larger, one-point figures and for the result being the largest thing on the page; tables at body size
+    and no wider than their content; bar values at the bar's end.
+21. The repair's 2% limit: decide whether landscape and small boards get more (24 of 32 refused rows on the default
+    fonts needed 2.5% or less), with the evaluation run again before and after.
+22. The editor's Repair on real edits: several edits in a row, pasted paragraphs, edits to tables and headings are
+    not covered by the repair evaluation.

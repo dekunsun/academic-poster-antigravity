@@ -76,7 +76,9 @@ needs only its `fig/` folder beside it; `--portable` also writes a single file w
 edit a traced number by hand, it is underlined and reported as user-modified. Update its record and run
 `claims.mjs --accept-edits`: the mark clears only when the new value agrees with the source. If an edit makes a
 panel's text too long for its box, the toolbar says so at once and names the panel; the export refuses the page
-until the text is cut or the page is laid out again.
+until the text is cut, the page is laid out again, or, for a panel at most two lines over, **Repair** is pressed:
+one row boundary moves by at most 2% of the page height, type, columns, order and images stay, and Undo puts it
+back (`render.mjs --layout keep --repair` does the same from the command line).
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
 

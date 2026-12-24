@@ -96,6 +96,28 @@ lost panel or wrong PDF size. The quality score ranged only from 94 to 100 acros
 
 Level 3 (a real Antigravity agent): NOT RUN. `agy` is not signed in where this was built.
 
+### The repair evaluation (`61a6cad`)
+
+Beside the 638 scenarios, not among them (`benchmark/repair/README.md`). Words are added to each of the 502
+paragraphs and list items of the 32 fitted clean cases; two added words make the page spill in 9 to 10% of the
+blocks and an added sentence in 51 to 53%, depending on the fonts. Of a sample of the spilling edits (118 to 120
+per run), the kept layout stays print-ready for 1 to 2%; with `--layout keep --repair` 69 to 80% are print-ready
+(two words 85 to 91%, a sentence 62 to 73%), and the rest are refused and left as they were, nearly all because
+the row needed more than 2% of the page height. On 350 repaired pages over four runs (hosted runner with two font
+sets and the sandbox on; the development container with two font sets and the sandbox off) no repair moved a
+boundary by more than 2.00% of the page height or cost a figure more than 7.45% of its height, none changed type,
+columns, order or widths, every repaired page and its PDF verified, and a second run changed no file.
+
+### Design quality on real papers (first round, automated raters only)
+
+`docs/research/design-quality-evaluation.md`. The 36 posters of the two last blind-build rounds were rendered again
+with the current plugin and rated on a nine-criterion rubric by two automated raters, the second with the pictures
+and the rubric only. They agree on the worst pages (all 4 that the second would not present are among the first's
+6) and not on how many are ready as they are (12 and 3). The commonest defect named is a figure too small or with
+unreadable lettering (28 of 36 for the first rater). The benchmark's rule for a large bare rectangle flags 1 of
+the 36, against 210 of 271 on the synthetic fixtures. The plugin's quality score does not separate the calls
+(medians 98, 96, 96). No person has rated a poster.
+
 ## Limits
 
 - Builder, judge and fixer are the same kind of agent. No human has rated the posters.
