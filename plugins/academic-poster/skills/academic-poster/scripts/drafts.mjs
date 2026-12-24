@@ -11,7 +11,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, galleryHtml, installHint, loadPlaywright, parseArgs, offline, launchBrowser } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, galleryHtml, installHint, loadPlaywright, parseArgs, offline, launchBrowser, unlinked } from "./lib.mjs";
 
 const USAGE = "usage: node drafts.mjs <draft.html> <draft.html> [...] [--out drafts/index.html] [--layout auto|keep] [--require-distinct] [--json]";
 const args = parseArgs(process.argv.slice(2), ["out", "layout", "chrome"]);
@@ -62,7 +62,7 @@ const html = galleryHtml({
     chips: [{ text: r.board || "" }, r.error || r.failed?.length ? { text: r.error ? "did not render" : `${r.failed.length} check(s) fail`, tone: "bad" } : { text: "passes checks", tone: "ok" }, ...(r.advice || []).filter((a) => ADVICE_CHIPS[a]).map((a) => ({ text: ADVICE_CHIPS[a] }))],
   })),
 });
-writeFileSync(outHtml, html);
+writeFileSync(unlinked(outHtml), html);
 
 // One image of the whole page, for chats that show images but not HTML.
 let png = null;
@@ -73,7 +73,7 @@ if (pw) {
     const page = await offline(await browser.newPage({ viewport: { width: 500 * Math.min(3, rows.length) + 60, height: 900 }, deviceScaleFactor: 1 }));
     await page.goto("file://" + outHtml);
     await page.waitForLoadState("load");
-    await page.screenshot({ path: outPng, fullPage: true });
+    await page.screenshot({ path: unlinked(outPng), fullPage: true });
     await browser.close();
     png = outPng;
   } catch (e) { if (!e.launch) throw e; console.error(e.message); }

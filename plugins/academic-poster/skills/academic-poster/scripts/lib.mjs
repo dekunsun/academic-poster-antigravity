@@ -1,6 +1,6 @@
 // Shared helpers for the academic-poster scripts. No network access, no dependencies beyond Node.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -185,7 +185,8 @@ export async function offline(page) {
     else if (/^file:/i.test(u)) ok = fileHost(u) === "" || fileHost(u) === home;
     return ok ? route.continue() : route.abort("blockedbyclient");
   });
-  await page.context().routeWebSocket(/.*/, (ws) => ws.close());
+  // Playwright before 1.48 cannot do this; there the poster's own policy still forbids every connection.
+  await page.context().routeWebSocket?.(/.*/, (ws) => ws.close());
   return page;
 }
 
@@ -293,7 +294,7 @@ function* startTags(html) {
       if (html[i] === "=") {
         i = spaces(i + 1);
         const q = html[i];
-        if (q === '"' || q === "'") { const e = html.indexOf(q, i + 1); if (e < 0) { attrs.push([name, html.slice(i + 1, i + 1000)]); break; } value = html.slice(i + 1, e); i = e + 1; }
+        if (q === '"' || q === "'") { const e = html.indexOf(q, i + 1); if (e < 0) { attrs.push([name, html.slice(i + 1)]); break; } value = html.slice(i + 1, e); i = e + 1; }
         else { const e = until(i, ">"); value = html.slice(i, e); i = e; }
       }
       attrs.push([name, value]);
@@ -336,4 +337,7 @@ export function activeContent(html) {
   if (!DOC_START.test(html)) found.push("a start other than <!doctype html>, <html>, <head>, which leaves the security policy no safe place");
   return found;
 }
+// A name about to be written: when it is a symbolic link the link is removed, so nothing is written where it points.
+export const isLink = (p) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
+export const unlinked = (p) => { if (isLink(p)) rmSync(p, { force: true }); return p; };
 export const sha256File = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");

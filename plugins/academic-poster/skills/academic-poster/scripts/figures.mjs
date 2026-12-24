@@ -13,7 +13,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { parseArgs, isInside } from "./lib.mjs";
+import { parseArgs, isInside, isLink, unlinked } from "./lib.mjs";
 
 const USAGE = `usage:
   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out <dir> [--dpi 300] [--json]
@@ -99,7 +99,9 @@ mkdirSync(outDir, { recursive: true });
 const dpi = Math.max(72, Math.min(1200, parseInt(args.get("dpi") || "300", 10) || 300));
 const figures = [];
 const used = new Set();
-const uniqueName = (base, ext) => { let n = `${base}${ext}`, k = 2; while (used.has(n)) n = `${base}-${k++}${ext}`; used.add(n); return n; };
+// A name that is a link in the output folder is passed over (a page crop adds .png to its name itself).
+const linked = (n) => isLink(join(outDir, n)) || isLink(join(outDir, `${n}.png`));
+const uniqueName = (base, ext) => { let n = `${base}${ext}`, k = 2; while (used.has(n) || linked(n)) n = `${base}-${k++}${ext}`; used.add(n); return n; };
 function record(file, kind, origin) {
   const abs = join(outDir, file);
   figures.push({ id: `F${figures.length + 1}`, file, sha256: sha256(abs), kind, pixels: imagePixels(abs), origin });
@@ -340,7 +342,7 @@ const allFigures = [...kept, ...figures].map((f, i) => ({ ...f, id: `F${i + 1}` 
 // the author keeps their files.
 const newInputs = inputs.map((i) => ({ path: relative(outDir, resolve(i)).split("\\").join("/"), sha256: statSync(i).isFile() ? sha256(i) : null }));
 const manifest = { version: 1, created: new Date().toISOString(), inputs: [...(earlier?.inputs || []).filter((x) => !newInputs.some((n) => n.path === x.path)), ...newInputs], dpi, figures: allFigures, warnings };
-writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+writeFileSync(unlinked(manifestPath), JSON.stringify(manifest, null, 2));
 if (args.has("json")) console.log(JSON.stringify(manifest, null, 2));
 else {
   for (const f of figures) {

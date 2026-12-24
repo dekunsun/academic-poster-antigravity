@@ -3,13 +3,13 @@
 // layout and print checks. It never calls a poster print-ready on its own: evidence is checked by claims.mjs,
 // and health.mjs gives the verdict.
 import { randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, mmToPt, ptToMm,
-  installHint, loadPackage, loadPlaywright, isInside, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser } from "./lib.mjs";
+  installHint, loadPackage, loadPlaywright, isInside, isLink, unlinked, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -52,7 +52,7 @@ if (args.positional[0] === "new") {
     html = html.replace(/(<body\b[^>]*\bdata-board=")[^"]*"/i, `$1${args.get("size")}"`);
   }
   mkdirSync(dirname(resolve(target)), { recursive: true });
-  writeFileSync(target, withPolicy(html));
+  writeFileSync(unlinked(target), withPolicy(html));
   console.log(`created ${target} (${boardFromHtml(html)}) from the template`);
   process.exit(0);
 }
@@ -319,8 +319,6 @@ const previous = readReport(reportPath), previousDraft = readReport(draftReportP
 const ours = new Set([previous, previousDraft].flatMap((r) => Object.values(r?.outputs || {})).map((o) => o?.sha256).filter(Boolean));
 const backups = [], outputs = {};
 // An output name that is a symbolic link is replaced by a file, never written through to where it points.
-const isLink = (p) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
-const unlinked = (p) => { if (isLink(p)) rmSync(p, { force: true }); return p; };
 function place(from, to, key) {
   if (!existsSync(from)) return;
   if (existsSync(to) && !isLink(to) && !ours.has(sha256File(to))) {
