@@ -18,10 +18,10 @@ commit ("128 tests at `48ec5a0`", "34 commits at `e7b418f`") so that they stay t
 | C1 | Modules loaded from the poster's folder in the documented way of running | **Fixed in code by the lead** at `e7b418f`: modules are loaded only from the plugin's folder, the folders on `NODE_PATH` and the person's `~/.academic-poster` (`lib.mjs`, `moduleBases`); a test runs from inside the poster's folder and from a folder below it. Wording fixed in `SECURITY.md`, `CHANGELOG.md`, `README.md`, `references/print.md`, `docs/benchmark/DECISIONS.md` item 12, `docs/audit/current-state.md`, `platform-parity.md`, `technical-debt.md`. **Open for the lead:** `benchmark/l3/README.md` line 78 still gives `npm i -D playwright` in the work folder; a module installed there is no longer found |
 | C2 | `placeholders` fails legitimate text | **Fixed in code by the lead** at `e7b418f` (whole elements are compared; test "gates do not trip on honest posters"). Stated in `references/checks.md`, `SKILL.md`, `CHANGELOG.md`, `DECISIONS.md` item 10. Not checked here: whether "Author Name" is limited to the byline, as the review proposed |
 | C3 | Density gate fails ordinary posters on small boards | **Fixed in code by the lead** at `e7b418f`: a hard failure only when over 1,500 words/m² and the body type is under the board's floor; advice otherwise. Stated in `SKILL.md`, `references/checks.md`, `references/layout.md`, `CHANGELOG.md`, `DECISIONS.md` item 10 |
-| C4 | `tables.mjs` wrote one table's body under another's caption; a `?` table is accepted as a Verified source | **In progress** (write no file when two captions claim one region; mark unchecked tables). Until it lands the documents say what the code does: "refuses rather than guesses" is replaced in `CHANGELOG.md`, `SECURITY.md`, `DECISIONS.md` item 13, `platform-parity.md`; `SKILL.md`, `references/inputs.md`, `references/evidence.md`, both READMEs say a `?` file is a guess to compare row by row with the page |
-| C5 | `figures.mjs --redo` accepts a different PDF | **In progress.** `SECURITY.md` says the PDF is not yet checked against the record |
-| C6 | A truncated crop is marked `✓` | **In progress.** Noted beside the figure-extraction figures in `executive-summary.md` and `science-skill-case-study.md` |
-| C7 | `health.mjs --anonymous` passes when it searched for nothing | **In progress.** `SECURITY.md` says so |
+| C4 | `tables.mjs` wrote one table's body under another's caption; a `?` table is accepted as a Verified source | Ambiguous rows refused; UNCHECKED citations blocked. See evals/review-tests.mjs at 498e78c. |
+| C5 | `figures.mjs --redo` accepts a different PDF | Recorded PDF SHA checked on redo. Legacy records without a digest warn and need human comparison. |
+| C6 | A truncated crop is marked `✓` | Truncated crops downgrade in the review fixture. Other crop boundaries still require visual review. |
+| C7 | `health.mjs --anonymous` passes when it searched for nothing | Empty and unusable term lists stop with usage errors. |
 | N1 | Pass counts reported without what the passing posters look like | **Fixed in** `docs/benchmark/EXPERIMENTS.md` (with the method of recomputation), `PROGRESS.md`, `CHANGELOG.md`, `executive-summary.md`. Figures recomputed from `benchmark/results/20261224T011914Z-48ec5a0/results.jsonl`: 271 renders called print-ready; 204 with a blank rectangle of 4% of the page or more inside one panel; empty-space figure median 12.4%, 90th percentile 28.86%, maximum 62.9%; largest blank 38.13% of the page; 14 with cramped text. **Open for the author:** the pull request description |
 | N2 | 54 cases are not 54 independent inputs | **Fixed in** `EXPERIMENTS.md`, `PROGRESS.md`, `CHANGELOG.md`, `executive-summary.md`. One difference from the review: counting `<h1>` titles in `benchmark/fixtures` now gives one title on 17 posters (the review says 16) and another on 9. **Open for the lead:** `benchmark/README.md` (not editable in this pass); **open for the author:** the pull request description |
 | P1 | The pull request description | **Open: the author decides.** Not a repository file |
@@ -35,13 +35,13 @@ commit ("128 tests at `48ec5a0`", "34 commits at `e7b418f`") so that they stay t
 
 | Item | Finding | Status |
 |---|---|---|
-| C8 | What the anonymity check misses | **Open** in code. Limits stated in `SECURITY.md`; `SKILL.md` tells the agent that terms are matched as written |
+| C8 | What the anonymity check misses | Attribute/comment/style and selected character normalization checks added. Visual marks and unlisted aliases still need a human. |
 | C9 | The advised anonymous byline can fail the evidence check | **Fixed in** `SKILL.md` (a submission number in the byline is marked `data-noclaim` and reported). No code change |
-| C10 | `--dry-run --preview` overwrite rule | **Open** |
-| C11 | The page `<title>` is outside the placeholders gate | **Open** (code, the fixture and the example) |
-| C12 | `--layout rows` rewrites an image's inline style | **Open** |
-| C13 | Empty-panel rule; common filler text passes | **Open** in code. `references/checks.md` now describes the check as what it does: the template's own text and an empty panel |
-| C14 | Messages for bad `--size`, `--preset`, `--layout` with `--preset` | **Open** |
+| C10 | `--dry-run --preview` overwrite rule | Exclusive create for new PNG only. Existing previews are protected regardless of name. |
+| C11 | The page `<title>` is outside the placeholders gate | Use visible h1 when exporting template metadata. Old sample files remain historical. |
+| C12 | `--layout rows` rewrites an image's inline style | Snugging skips author-set height/flex. Verify older files that already lost style separately. |
+| C13 | Empty-panel rule; common filler text passes | Reject whole-element common fillers. CSS-only panels remain unsupported; supply meaningful text and an accessible figure. |
+| C14 | Messages for bad `--size`, `--preset`, `--layout` with `--preset` | Board range, preset list and conflicting selection diagnostics added. |
 | N3 | Expectations changed after the first run; `fixtures_sha256` of the merged run | Noted in `EXPERIMENTS.md` (six scenarios re-run and merged). The hash in `run.json` is **open for the lead** |
 | N4 | Checks that cannot fail or do not count | Stated in `EXPERIMENTS.md` (13 scenarios expect `consistent`). The benchmark code (`l2.mjs`) is **open for the lead** |
 | P3 | An arXiv identifier in the skill text | **Fixed in** `references/evidence.md`: now `arXiv:0000.00000`. No test in `evals/` used the old one. It was on `main` already |
@@ -51,7 +51,7 @@ commit ("128 tests at `48ec5a0`", "34 commits at `e7b418f`") so that they stay t
 | S5 | A normal build stops three times to ask | **Open: a product decision for the author** |
 | S6 | `plugins/academic-poster/README.md` stale | **Fixed in** that file |
 | S7 | `workflow-review.md` has no "since this review" block | **Fixed in** that file |
-| X1 | The anonymity PASS line can claim a PDF search that did not happen | **Open** (code; read from the code by the review, not run) |
+| X1 | The anonymity PASS line can claim a PDF search that did not happen | Incomplete PDF search now blocks anonymous clearance. |
 | R4 | Evidence classes; a second set of labels in `future-directions.md` | **Fixed in** `future-directions.md` (the marks are mapped to the five classes) and under R1 |
 | R5 | Confidence of recommendations 1 and 2 | **Fixed in** `executive-summary.md` and `antigravity-dx-study.md` (R1, R2 rows) |
 
@@ -75,7 +75,7 @@ commit ("128 tests at `48ec5a0`", "34 commits at `e7b418f`") so that they stay t
 - **P3.** The arXiv identifier in `references/evidence.md` was also on `main`; it is replaced on this branch
   only (see above).
 
-## Not done, and why
+## Historical review scope at e7b418f
 
 - No script, template, test, benchmark code, benchmark result or `plugin.json` was edited for this response.
 - No number was added that was not seen in a file or a command output on 2026-12-24. Test counts are given as

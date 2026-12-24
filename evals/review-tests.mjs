@@ -19,7 +19,7 @@ export function register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, re
     const pw = lib.loadPlaywright([ROOT, HERE]);
     const src = join(dir, `${name}.html`), out = join(dir, `${name}.pdf`);
     writeFileSync(src, `<!doctype html><html><head><meta charset="utf-8"></head>${html}</html>`);
-    const b = await pw.chromium.launch(); const p = await b.newPage();
+    const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" }); const p = await b.newPage();
     await p.goto("file://" + src); await p.pdf({ path: out, format: "A4" }); await b.close();
     return out;
   }

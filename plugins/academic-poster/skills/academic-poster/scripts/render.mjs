@@ -75,7 +75,7 @@ if (!board) fail(`unknown board "${boardName}": use ${boardNames().join(", ")} o
 const PLACEHOLDERS = ["Project name · context of this work", "The title states the main finding in one line or two", "one sentence with its number, for example", "Author Name", "One sentence a reader could stop at.", "Replace with the problem.", "Replace with what is missing.", "One sentence on the approach.", "Step one.", "Step two.", "Step three.", "main measure, test set", "Replace with a figure:", "What was not tested.", "First takeaway.", "Source and licence of figures"];
 const layoutMode = args.get("layout") || "auto";
 if (!["auto", "rows", "keep"].includes(layoutMode)) fail("--layout is auto, rows or keep");
-if (args.has("layout") && args.has("preset")) fail("choose either --layout or --preset, not both");
+if (args.get("layout") && args.get("preset")) fail("choose either --layout or --preset, not both");
 const bleedMm = args.get("bleed") ? parseLength(args.get("bleed")) : 0;
 if (args.get("bleed") && !(bleedMm > 0 && bleedMm <= 25)) fail("--bleed takes a length up to 25 mm, such as 3mm, 5mm or 0.125in");
 const round = args.get("round") ? parseInt(args.get("round"), 10) : null;

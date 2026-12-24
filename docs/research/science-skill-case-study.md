@@ -98,8 +98,8 @@ nothing. Outputs are built in a temporary folder and moved into place only when 
 is saved under `-draft` names; a file the plugin did not write is backed up before replacement.
 
 **What it met.** Local-first collides with the platform's Remote surface. A plugin the author installed locally was
-not present in a Remote session (Personal observation, seen once; a documentation page read through a summarising
-tool appears to say the same). The Remote environment,
+absent from one Remote session. Google documents this boundary in [Remote Agents](https://antigravity.google/docs/remote-agents/) and [Agent skills](https://antigravity.google/docs/skills/).
+The Remote environment,
 probed once, had Node v22.23.5 and a Chrome but no Playwright and no Poppler (Personal observation). After
 `npm install playwright-core` and `--chrome /usr/bin/google-chrome`, a template poster rendered with the
 sandbox on. A full build in Remote has not been run. "Local-first" therefore currently means "local only, with
@@ -111,7 +111,7 @@ a partly tested Remote route".
 
 **What the project built and met.** The skill keeps its own instructions small: `SKILL.md` was 10,236 bytes at
 `88aa110` (18,815 at `e7b418f`) against a preloaded limit of 24,000, with detail in five reference files (Official
-documentation, read through a summarising tool, for the limit; Experienced for the sizes). Scripts, not the agent, read the PDF text for evidence matching.
+[Agent skills](https://antigravity.google/docs/skills/), lines 430–433, for the preloaded body limit. Sizes come from the project). Local scripts read PDF text for evidence matching.
 One bug was size-related: `--json` reports over 64 KB were truncated when piped, found by an agent parsing the
 output (fb50ad6).
 
@@ -141,7 +141,7 @@ under about 12 pt.
 **What remains.** Tables: the PDF text layer single-spaces columns, so cells cannot be told apart there.
 `tables.mjs`, added on the branch at `72d4c86`, reads tables from the words' positions instead; it has had no trial on
 real papers, and the independent review found it writing one table's body under another's caption on a synthetic
-page (a fix is in progress). Lettering can be measured only for vector figures. A 600 dpi crop still falls under
+page (C6 has a candidate regression at `498e78c`). Lettering can be measured only for vector figures. A 600 dpi crop still falls under
 150 ppi for a full-width figure on an A0 or 48 in board. Superscripts and composed characters are lost or
 split in extracted text (16384² becomes 163842).
 
@@ -204,6 +204,18 @@ manifest and files and does not run the skill, so all of this validation is the 
 
 ## 3. Launch Readiness Framework for scientific plugins
 
+### Decision record for candidate `498e78c`
+
+**Hold broad release.** The team used independent inspection to challenge the plugin's own pass criteria. A missing dependency boundary could load modules from the input folder. A table could inherit a nearby caption. The same class of evidence error appeared when replacing a source PDF or accepting an incomplete crop. An anonymity check could succeed with no search targets. These failure modes make a positive label unsafe to rely on without a clear record of what ran.
+
+The [review ledger](../audit/review-response.md) records C1–C3 at `e7b418f`. At `498e78c`, [regression tests](../../evals/review-tests.mjs) cover C4–C7. Confirm the candidate in a sandbox, then independently inspect extracted tables, crops, and anonymity scope. Require a fresh source match after edits and an explicit unchecked status where coverage is missing. A user must still approve scientific meaning and the final exported page.
+
+The [offline experiment record](../benchmark/EXPERIMENTS.md) reports 634 of 638 expected outcomes at `48ec5a0`, including deliberate refusals and fixture checks, with sandbox disabled. Four browser-edit cases overflowed with layout preservation requested. Distinguish a safe refusal from a successful repair. Preserve the original layout when requested, identify the affected panel and ask before reflowing it.
+
+The first run's 262 print-ready scores spanned only 94–100. Builders reported weak layouts despite passing checks. Test score discrimination on masked, same-content pairs before using the score to recommend designs. Report ties and double rejections separately. A relative preference does not prove that the other poster is unusable. Human data are pending. L3 remains **NOT RUN**. Freeze shared input and prompt hashes before comparing clients.
+
+**Platform recommendation.** Expose installed source, resolved skill identifier, version and dependency readiness per surface. The [primary-source audit](antigravity-dx-study.md#source-audit-at-candidate-498e78c) separates app updates, local installs, Remote uploads, validation and Marketplace intake. None alone establishes that the skill ran.
+
 The framework below generalises from this one project. Thresholds are the author's proposals, not platform
 rules. The "this plugin" columns give the honest current state.
 
@@ -259,7 +271,7 @@ Likelihood and impact are the author's estimates. Owner is the party that can ac
 | 8 | Users run an old version unknowingly | Medium | Medium | Platform; developer | Version in reports; reinstall instructions | Open: 1.0.1 seen against 1.0.3 |
 | 9 | A different skill is selected for a poster request | Unknown | Medium | Platform | Invoke by name | Open: seen once |
 | 10 | Figure crop includes or loses content | Medium | Medium | Developer; user | `?` marks; "open every crop"; manual crop | Reduced: 53% → 91% agreement |
-| 11 | Tables carried over wrongly | Medium | Medium | Developer | Cell-pinned claims; `tables.mjs` on the branch (a file marked `?` is a guess; review finding C4 in progress) | Open |
+| 11 | Tables carried over wrongly | Medium | Medium | Developer | Cell-pinned claims; `tables.mjs` on the branch (a file marked `?` is a guess; C4 regression added at `498e78c`, real-table review pending) | Open |
 | 12 | Layout differs across machines (fonts) | Medium | Low | Developer | Order kept; tolerant tests | Partly mitigated |
 | 13 | Evaluation overstates quality (same-kind judge; tuned thresholds) | High | Medium | Developer | Hold-out papers; human raters | Open |
 | 14 | Third-party material enters the public repository | Low | High | Developer | Private evidence repository; own-work fixtures only | Enforced by rule |
@@ -321,7 +333,7 @@ Targets are the author's proposals.
 
 Read every "Go" below with this limit: the project's own scripts judged the project's own output. Builder, judge and
 fixer were the same kind of agent, no person rated anything, no platform agent ran, and an independent review of
-the branch found seven Major code faults in an afternoon (three fixed, four in progress; see
+the branch found seven Major code faults in an afternoon (C1–C3 addressed by `e7b418f`, C4–C7 have candidate code and regression coverage at `498e78c`; see
 `docs/audit/review-response.md`). A "Go" here means "the project's own measurement meets the threshold", not
 "ready to release".
 

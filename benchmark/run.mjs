@@ -72,7 +72,7 @@ const ctx = {
   P, tmp, fixtures: FIXTURES,
   cases: new Map(readJson(join(FIXTURES, "index.json")).cases.map((c) => [c.id, readJson(join(FIXTURES, c.id, "case.json"))])),
   script: (script, args, o = {}) => runScript(P.scripts, script, args, { ...o, env: { ...(o.env || {}) } }),
-  browser: () => (browserPromise ||= pw.chromium.launch().then((b) => { environment.chromium = b.version(); return b; })),
+  browser: () => (browserPromise ||= pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" }).then((b) => { environment.chromium = b.version(); return b; })),
 };
 const HANDLERS = { "static-plugin": staticPlugin, "static-fixture": staticFixture, claims: claimsCase, provenance: provenanceCase, "claims-mutation": mutationCase, "render-new": renderNew, function: functionCase, render: runRender, stability: runStability, edit: runEdit, export: runExport };
 

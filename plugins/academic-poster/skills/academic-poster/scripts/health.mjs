@@ -160,7 +160,7 @@ const unsettled = counts ? counts.unverified + counts.conflicting + counts.userM
 const failed = [...list, ...(anonymity ? [anonymity] : [])].filter((c) => c.state === "FAIL");
 const verdict = failed.length ? "NEEDS_REPAIR" : coverage === 1 && unsettled === 0 ? "PRINT_READY" : "DRAFT";
 const why = verdict === "PRINT_READY" ? "every hard gate passed, every check ran and every claim is settled"
-  : failed.length ? `${failed.length} check(s) failed: ${failed.map((c) => c.id).join(", ")}`
+  : failed.length ? `${failed.length} check(s) failed: ${failed.map((c) => c.id).join(", ")}` + (failed.some(c => c.id === "overflow") ? " — Do not print. Shorten the edited text to preserve the layout, or on a copy try --layout rows, then re-export and check again." : "")
     : `${list.length - ran.length ? `${list.length - ran.length} check(s) could not run (${list.filter((c) => c.state === "NOT_VERIFIED").map((c) => c.id).join(", ")})` : ""}${unsettled ? `${list.length - ran.length ? "; " : ""}${unsettled} claim(s) not settled` : ""}`;
 
 stages.HTML_VALIDATED = !!render.out && list.filter((c) => c.id !== "print-size").every((c) => c.state === "PASS" || c.state === "ADVICE");

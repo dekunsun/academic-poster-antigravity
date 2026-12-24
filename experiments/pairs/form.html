@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:"><title>Poster Review · 布局盲评</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:18px;background:#f5f5f0;color:#183b38;font:15px system-ui}header,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(20px,3vw,30px);margin:16px 0 5px}progress{width:100%;accent-color:#18776b;height:7px}small{color:#496866}button,label{font:inherit;padding:10px 14px;border:1px solid #bfd0cb;border-radius:10px;color:inherit;background:white;cursor:pointer}button:disabled{opacity:.4}button:hover,label:has(:checked),button.on{background:#d4ede7;border-color:#268778}#next{background:#10574e;color:white;margin-left:auto}#cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#cards button{padding:6px;min-width:0}img{width:100%;height:min(47vh,63vw);object-fit:contain;display:block}#choices button{flex:auto;font-weight:600}details{margin:14px 0}summary{cursor:pointer}#tags{margin-top:10px}label{padding:6px 8px;font-size:14px}input{accent-color:#107266}dialog{width:98vw;height:96vh;max-width:none;max-height:none;padding:0;border:0;overflow:auto}dialog img{height:auto;width:100%;max-width:none}nav{background:#fff;position:sticky;top:0;left:0;padding:7px}footer{margin-top:16px;padding-top:12px;border-top:1px solid #d2dad7}#msg{font-size:13px}#end{padding:4em 0} @media(max-width:600px){body{padding:10px}button{padding:10px 8px}#choices button{width:44%}}
+</style>
+<header><b>POSTER REVIEW　/　海报盲评</b><span id="count"></span></header><progress id="bar"></progress>
+<section id="review"><h1>哪张更容易看懂研究发现？</h1><small>点图放大，检查阅读顺序和图表。两张都可用且无偏好时选 Tie。</small>
+<div id="cards"><button id="a">A　放大 ↗<img alt="海报 A"></button><button id="b">B　放大 ↗<img alt="海报 B"></button></div>
+<div class="row" id="choices"></div>
+<details open><summary>不可用标记与问题（选填）</summary><div class="row" id="tags"></div></details>
+<div class="row"><button id="prev">上一组</button><span id="msg"></span><button id="next">保存并继续 →</button></div></section>
+<section hidden id="end"><h1>盲评已完成</h1><p>请导出 JSON 用于分析，CSV 可供查看。</p><button id="back">返回检查</button></section>
+<footer class="row"><button id="json">导出 JSON</button><button id="csv">导出 CSV</button><small>仅在本机保存。换浏览器前请导出。</small></footer>
+<dialog><nav class="row"><button id="close">返回</button><button id="minus">−</button><button id="plus">＋</button><button id="swap">切换 A / B</button><b id="side"></b></nav><img alt="放大图"></dialog>
+<script>
+const d=/*DATA*/null,$=x=>document.getElementById(x),key="AP."+d.id, dialog=document.querySelector("dialog"),rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+const labels=['A better','B better','Tie','Both unacceptable'],tags=['A 不可用','B 不可用','Reading order','Too much text','Too much whitespace','Small figures','Weak hierarchy','Poor alignment','Difficult to read','Other'];
+function fresh(){const t=d.pairs.map((_,i)=>({i,flip:rnd()<.5}));for(let i=t.length-1;i>0;i--){let j=Math.floor(rnd()*(i+1));[t[i],t[j]]=[t[j],t[i]]}
+for(let i=0;i<4;i++){const p=t[4*i];t.splice(18+i*4,0,{i:p.i,flip:!p.flip})}return {study:d.id,pos:0,trials:t}}
+let s;try{s=JSON.parse(localStorage.getItem(key))}catch{}if(!s)s=fresh();
+let current=()=>s.trials[s.pos],src=i=>"data:image/png;base64,"+d.images[d.pairs[current().i][i^Number(current().flip)]];
+function save(){try{localStorage.setItem(key,JSON.stringify(s));$('msg').textContent='本机已保存'}catch{$('msg').textContent='无法保存进度，请导出 JSON'}}
+function choose(k){let r=current();r.choice=k;r.flags=(r.flags||[]).filter(j=>j>1);if(k===3)r.flags.unshift(0,1);show()}
+labels.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>choose(i);$('choices').append(b)})
+tags.forEach((v,i)=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';l.append(c,v);$('tags').append(l);c.onchange=()=>{let t=current();t.flags=Array.from($('tags').querySelectorAll('input'),(x,j)=>x.checked?j:null).filter(x=>x!==null);if([0,1].every(j=>t.flags.includes(j)))t.choice=3;show()}})
+function show(){save();const t=current(),n=s.trials.length;$('end').hidden=!!t;$('review').hidden=!t;$('count').textContent=Math.min(s.pos+1,n)+' / '+n;$('bar').max=n;$('bar').value=s.trials.filter(t=>t.choice!=null).length;if(!t)return;
+['a','b'].forEach((v,i)=>{let m=$(v).querySelector('img'),id=s.pos+':'+i;if(m.dataset.id!==id){m.src=src(i);m.dataset.id=id}})
+Array.from($('choices').children).forEach((b,i)=>{b.className=t.choice===i?'on':'';b.setAttribute('aria-pressed',t.choice===i)})
+$('tags').querySelectorAll('input').forEach((c,i)=>{c.checked=(t.flags||[]).includes(i);c.disabled=i<2&&(t.choice===3||t.choice===2||t.choice===i)})
+$('next').disabled=t.choice==null;$('prev').disabled=!s.pos}
+function go(n){s.pos+=n;show();window.scrollTo(0,0)}
+$('next').onclick=()=>go(1);$('back').onclick=$('prev').onclick=()=>go(-1);
+let side,z;function zoom(n){z=Math.min(5,Math.max(1,n));dialog.querySelector('img').style.width=z*100+'%'}
+function openImage(i){side=i;$('side').textContent='AB'[i];dialog.querySelector('img').src=src(i);if(!dialog.open){dialog.showModal();zoom(innerWidth<700?2:1);dialog.scrollTo(0,0)}}
+$('a').onclick=()=>openImage(0);$('b').onclick=()=>openImage(1);$('swap').onclick=()=>openImage(1-side);$('close').onclick=()=>dialog.close();$('minus').onclick=()=>zoom(z-.5);$('plus').onclick=()=>zoom(z+.5);
+function download(type){let rows=s.trials.flatMap((r,j)=>r.choice==null?[]:[{study:d.id,trial:j+1,pair:r.i,flip:+r.flip,choice:labels[r.choice],rejectA:+r.flags.includes(0),rejectB:+r.flags.includes(1),issues:r.flags.filter(i=>i>1).map(i=>tags[i]).join('|')}]);let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([type==='json'?JSON.stringify(rows,null,2):'\ufeffstudy,trial,pair,flip,choice,rejectA,rejectB,issues\r\n'+rows.map(r=>Object.values(r).join(',')).join('\r\n')],{type:type==='json'?'application/json':'text/csv;charset=utf-8'}));a.download='ratings-'+d.id+'.'+type;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('json').onclick=()=>download('json');$('csv').onclick=()=>download('csv');show()
+</script></html>

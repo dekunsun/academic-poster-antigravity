@@ -184,7 +184,7 @@ test("claims: both ends of a range are checked against the quote", () => {
   eq(r.code, 1, "exit code"); ok(codes(r).includes("VALUE_NOT_IN_QUOTE"), `codes were ${codes(r).join(" ")}`);
 });
 test("claims: a claim may cite a PDF, which is read through pdftotext", async () => {
-  const d = workdir(), pw = lib.loadPlaywright([ROOT, HERE]), b = await pw.chromium.launch();
+  const d = workdir(), pw = lib.loadPlaywright([ROOT, HERE]), b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" });
   try {
     const pg = await b.newPage();
     await pg.setContent(`<p style="font:12px sans-serif">A human annotator identified 607 mentions on 22 pages before any model ran.</p>`);
@@ -424,7 +424,7 @@ test("figures: a wrapped figure keeps to its own width; a caption without a colo
   <section>${para(2)}<div class="wrap"><img src="fig/f1-by-text.png"><p class="cap">Figure 1: Value F1 by input text on the locked test pages, shown beside the text.</p></div>${para(7)}</section>
   <section>${para(2)}<h2>4.4&emsp;Efficiency Trade-Offs</h2><div class="full"><img src="fig/link-recall.png"></div><p class="cap">Figure 2 Link recall with a plain lookup, set without a colon after the number.</p>${para(3)}</section>
   </body></html>`);
-  const b = await pw.chromium.launch(); const pg = await b.newPage();
+  const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" }); const pg = await b.newPage();
   await pg.goto("file://" + join(d, "paper.html")); await pg.pdf({ path: join(d, "paper.pdf"), format: "A4" }); await b.close();
   const r = run("figures.mjs", [join(d, "paper.pdf"), "--out", join(d, "out"), "--json"]);
   eq(r.code, 0, "exit code");
@@ -460,7 +460,7 @@ test("figures: a crop that takes in sentences of text is marked for a look, not 
   <section>${para(2)}<img src="fig/f1-by-text.png"><div class="subs">${sub("a")}${sub("b")}</div><p>Figure 1: Training results across two tasks.</p>${para(3)}</section>
   <section>${para(2)}<img src="fig/link-recall.png"><p>Figure 2: Link recall with a plain lookup.</p>${para(3)}</section>
   </body></html>`);
-  const b = await pw.chromium.launch(); const pg = await b.newPage();
+  const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" }); const pg = await b.newPage();
   await pg.goto("file://" + join(d, "paper.html")); await pg.pdf({ path: join(d, "paper.pdf"), format: "A4" }); await b.close();
   const r = run("figures.mjs", [join(d, "paper.pdf"), "--out", join(d, "out"), "--json"]);
   const fig = (n) => r.json.figures.find((f) => f.origin.number === n);
@@ -563,7 +563,7 @@ test("policy: a rendered poster carries a policy under which only the plugin's s
   const server = http.createServer((req, res) => { hits++; res.end("x"); });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   writeFileSync(join(d, "tampered.html"), html.replace("</main>", `<script>window.injected = true</script><img src="http://127.0.0.1:${server.address().port}/x.png"></main>`));
-  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch(); const pg = await b.newPage();
+  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" }); const pg = await b.newPage();
   try {
     await pg.goto("file://" + join(d, "tampered.html"), { waitUntil: "load" }); await pg.waitForTimeout(300);
     const r = await pg.evaluate(() => ({ injected: window.injected === true, poster: typeof window.poster === "object" }));
@@ -577,7 +577,7 @@ test("portable: one HTML file, copied alone to an empty folder, opens offline, e
   ok(r.json.outputs.portable, "no portable file reported");
   const alone = mkdtempSync(join(tmpdir(), "ap-eval-alone-")); temps.push(alone);
   cpSync(join(d, "poster-portable.html"), join(alone, "p.html"));
-  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch();
+  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" });
   try {
     const open = async (file) => { const pg = await lib.offline(await b.newPage()); await pg.goto("file://" + file, { waitUntil: "load" }); await pg.waitForTimeout(200); return pg; };
     const imgs = (pg) => pg.evaluate(() => [...document.images].map((i) => i.complete && i.naturalWidth > 0));
@@ -756,6 +756,9 @@ test("layout: --layout rows leaves the columns alone; a dry run with --preview w
   const now = readFileSync(p, "utf8"), listing = readdirSync(d).sort().join(",");
   const pic = join(d, "trial-preview.png");
   const dry = run("render.mjs", [p, "--preset", "columns-2", "--dry-run", "--preview", pic]);
+  const original = readFileSync(pic);
+  eq(run("render.mjs", [p, "--dry-run", "--preview", pic]).code, 2, "C10: never overwrite a trial or final preview");
+  ok(original.equals(readFileSync(pic)), "preview intact");
   ok(existsSync(pic) && statSync(pic).size > 20000, "the picture is written");
   eq(readFileSync(p, "utf8"), now, "the poster is unchanged");
   eq(readdirSync(d).filter((f) => f !== "trial-preview.png").sort().join(","), listing, "no other file appears");
@@ -1034,7 +1037,7 @@ test("toolbar: the Check dialog shows text as written and never parses it as HTM
   edit(join(d, "poster.html"), "</main>", '<p class="stat-value">&lt;0.05 &lt;b&gt;bold&lt;/b&gt; &amp; more</p></main>');
   // Rendering refreshes the poster's copy of the template script.
   run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-pdf", "--no-png", "--draft"]);
-  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch();
+  const pw = lib.loadPlaywright([ROOT, HERE]); const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" });
   try {
     const pg = await lib.offline(await b.newPage()); await pg.goto("file://" + join(d, "poster.html") + "#tools", { waitUntil: "load" }); await pg.waitForTimeout(300);
     await pg.locator('.ap-tools [data-act="check"]').click(); await pg.waitForSelector(".ap-report");
@@ -1113,7 +1116,7 @@ async function makePdf(out, dir) {
   <section>${para(3)}<img src="fig/f1-by-text.png"><p class="cap">Figure 1: Value F1 by input text on the locked test pages.</p>${para(3)}<p>As Figure 3 shows in the appendix, the results hold.</p></section>
   <section><img src="fig/link-recall.png"><p class="cap">Figure 2: Link recall with a plain lookup.</p>${para(4)}</section>
   </body></html>`);
-  const b = await pw.chromium.launch(); const p = await b.newPage();
+  const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" }); const p = await b.newPage();
   await p.goto("file://" + html); await p.pdf({ path: out, format: "A4" }); await b.close();
 }
 
@@ -1135,6 +1138,20 @@ test("modules: a node_modules folder inside the poster's own folder is never loa
   }
 }, ["browser"]);
 (await import("./tables-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
+test("kept layout: oversized browser text must block printing and explain recovery", () => {
+  const d=workdir(), p=join(d,"poster.html");
+  const source=readFileSync(p,"utf8");
+  const revised=source.replace('<div class="panel-body">','<div class="panel-body"><p>'+ "Extra edited content. ".repeat(400) + '</p>');
+  ok(revised!==source,"fixture must actually change");
+  writeFileSync(p,revised);
+  const r=run("health.mjs",[p,"--json"]).json;
+  eq(r.verdict,"NEEDS_REPAIR","refused");
+  ok(r.why.includes("--layout rows"),"offers a safe retry");
+  eq(readFileSync(p,"utf8"),revised,"no automatic layout changes");
+},["browser"]);
+test("C14: contradictory layout and preset stop before rendering",()=>{
+  eq(run("render.mjs",[join(workdir(),"poster.html"),"--layout","rows","--preset","best"]).code,2,"usage");
+});
 (await import("./review-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 test("claims: a table file still marked UNCHECKED cannot verify a number until the marker is taken out", () => {
   const d = workdir("unchecked-table");

@@ -26,16 +26,8 @@ Three findings carry most of the weight.
    in the platform tooling the project could use said whether the skill works: script tests (105 when this was written, 128
    at `48ec5a0`) and four recorded rounds of agent builds (rounds 2 to 5) were built to fill that gap, and none of them used the platform's own agent, because
    the CLI in the build environment was not signed in.
-2. **"Runs on Antigravity" is several statements, one per surface.** A plugin the author installed locally
-   was not present in a Remote session (Personal observation, seen once). A documentation page, read through a
-   summarising tool, appears to say the same (Official documentation, quotation not re-checked); it is not the
-   build guide. The Remote
-   environment, probed once by the author (Personal observation), had Node.js and a Chrome but neither of the two other tools the skill needs. The
-   documentation opened does not list what the Remote environment contains.
-3. **After the validator, the path goes quiet.** The only submission route found on the pages opened
-   is an intake form (Official documentation, read through a summarising tool). The pages
-   opened do not describe review, timing, eligibility of individuals, privacy expectations or how a developer
-   hears back. The project has no first-hand evidence about review and this study makes no claim about it.
+2. **Installation scope determines availability.** A locally installed plugin was absent from one Remote session. D5 and D7 document this boundary. One Remote environment had Node and Chrome but lacked Playwright and Poppler. This observation describes that image only.
+3. **Submission evidence has a boundary.** D3 specifies the Marketplace checklist and partner intake form. The public instructions reviewed here do not establish an individual applicant's eligibility, expected response time, or the disposition of this plugin.
 
 The recommendations in section 8 follow from these: a runtime contract per surface, a behavioural test path
 for skills, a visible submission lifecycle, a structured data-handling declaration, and version visibility.
@@ -86,10 +78,21 @@ All opened on 2026-12-23.
 | D10 | https://antigravity.google/schemas/v1/plugin.json | Manifest schema |
 | D11 | https://antigravity.google/use-cases/science/ | Science positioning |
 
-The pages were read through a fetching tool that returns a rendered summary with quotations rather than the
-raw HTML. Quotations in this study are as that tool returned them and should be checked against the live pages
-before external use. "Not covered" always means "not covered on these eleven pages". The intake form linked
-from D3 was not opened.
+### Source audit at candidate `498e78c`
+
+This audit used the original Google documentation and JSON schema linked above, accessed 23 December 2026 Pacific. The entries below supersede the earlier summary-based notes in the friction log. D1, D2 and D11 provide context only. D2 redirects to Getting started. No partner intake form, private portal or authenticated session was inspected.
+
+| Question | Primary evidence and decision |
+|---|---|
+| Local installation | D4, CLI installation, lines 487–507. The CLI accepts a local folder, GitHub or Marketplace source. Record the detected version, source and enabled components before a run. |
+| Remote availability | D5 line 349 and D7 lines 550 and 682. Local-only skills and plugins do not transfer. A personal skill upload (2 MiB and 100 files maximum) or repository skill is a separate delivery path. D7 line 512 documents setup per repository or project. |
+| Updates | D4 lines 436 and 482 and D6 line 335 document automatic updates and CLI visibility for App installs. The local 1.0.1 observation does not establish a failed update or a policy for local folders. |
+| Plugin and skill names | D10 permits a wider plugin identifier alphabet than D3's pre-publish checklist (lines 1032–1034). Use lower-case kebab-case and match skill name to directory. |
+| Invocation | D3 lines 611 and 634 and D4 line 372 describe a short slash command. D8 line 500 gives a qualified name for collision avoidance. A discovery identifier does not establish which chat aliases work. Verify the installed listing, starter prompt and short command in clean sessions. Try the qualified form only as an experiment and record the loaded path. No invocation is confirmed here. |
+| Submission | D3 lines 1032–1044 give the validator, branding, skill folders, logo, helper permissions and intake requirements. Include README, author and starter prompts. A successful validation provides no receipt or review outcome. |
+| Validation | D10 lines 4–21 and 35–36 restrict extra editor properties, describe tolerant handling of unknown keys by the loader and type version as a string. D3 line 477 recommends semantic versions. Apply both the schema and the stricter submission checklist. D9 line 362 requires prior authentication for a headless run. |
+
+**What remains unverified.** F-17's claim that the directory guide calls README optional was not substantiated in this check. We require it for submission under D3. Review timing, exact installation provenance, starter-prompt resolution and L3 behaviour remain unknown. The historical log contains second-hand wording, which must not be quoted as a first-party source.
 
 CLI evidence: `agy` 1.6.3, not signed in; `agy --help`, `agy plugin --help`, `agy plugin validate --help`, and
 one validation run.
@@ -137,18 +140,13 @@ Entry numbers (F-xx) refer to the [Developer Friction Log](developer-friction-lo
 
 The skills model has a low floor: a folder, a `SKILL.md` with a description, optional scripts (D5). The first
 commit already held a loadable plugin. The first wall is authentication: validation works offline, agent runs
-do not (F-01). Headless mode exists and is documented for CI, but "uses your cached credentials" (D9); the
-page does not say whether skills run in it. The CLI's own flag list includes
-`--disable-slash-commands  Disable slash command and skill expansion in print mode`, which implies they do;
-this was not tested.
+do not (F-01). D9 documents cached credentials for headless runs. The project's CLI help mentions slash expansion in print mode. We did not verify which skill is loaded.
 
 ### Documentation discovery
 
 The documentation is broad: the index lists separate pages for plugins, building plugins, skills, the
 Marketplace, customisation discovery and Remote agents. The facts a skill author needs are present but
-distributed (F-04). The author learned the local/Remote split by trying it on 22 December; the Plugins page
-states it directly ("Local-only plugins … aren't carried over to remote sessions"). The submission path is one
-sentence and a link (F-03).
+distributed (F-04). The author observed the local and Remote boundary on 22 December. D5 and D7 document the behaviour. D3 links to partner intake (F-03).
 
 ### Plugin architecture
 
@@ -167,7 +165,7 @@ untagged number is always untraced (de4abd0) replaced an instruction that agents
 in round 3 a strict re-check passed only 22 of 27 posters, with 31 untagged numbers on 5 posters waved
 through.
 
-The limits on the Skills page (D5, read through a summarising tool) were comfortably met at `88aa110`: body 10,236
+The limits on the Skills page (D5, lines 430–433) were comfortably met at `88aa110`: body 10,236
 bytes against 24,000; 241 lines against a recommended 500 (18,815 bytes and 335 lines at `e7b418f`); description about 790 characters against 1,024. The validator did not report headroom
 (F-10).
 
@@ -181,10 +179,7 @@ the Remote image ships a Chrome, and a skill author has no documented statement 
 
 ### Packaging and manifest
 
-The manifest was uneventful. All fields the build guide lists for submission are present; the validator
-returns no findings. Three small inconsistencies between schema and guide are noted in F-17 with low
-confidence. The build guide mentions a "Marketplace bundle" without describing how to produce one locally
-(F-16); the project compensated with a test that installs from the plugin folder alone.
+The project recorded a clean validator run. F-17 conflates JSON schema validity, loader tolerance and submission readiness. The source audit above separates those checks. A folder-only installation test addresses an additional risk, dependencies that exist only in the development checkout (F-16).
 
 ### Validation tooling
 
@@ -224,8 +219,8 @@ guide to check it against (F-27). On review itself there is no first-hand eviden
 
 ### Version updates and feedback loop
 
-Each distribution route has its own update mechanics (F-30). No structured channel from the platform to an
-independent developer was found on the pages opened (F-31), and the project's own quality loop has no human
+The update expectation depends on the installation route (F-30). The pages checked did not establish an individual submission feedback process for an
+independent developer (F-31), and the project's own quality loop has no human
 rater yet (F-32).
 
 ## 5. What worked well
@@ -235,8 +230,8 @@ rater yet (F-32).
 | Offline validator | Ran in CI-like containers without an account; clear scope; JSON output; no findings on three CLI versions. | Validator output; SECURITY.md | Experienced |
 | Skills-only model | Whole runtime is one skill with scripts that run and exit. Made "no server, no account, no telemetry" true by construction and easy to verify. | Validator component counts; SECURITY.md "At a glance" | Experienced |
 | Open skill format | The same folder worked as a plugin skill and, unmodified, as an uploaded personal skill in a conversation with no project. Seen once; inside an existing project a different skill was offered instead. | Handoff facts (upload worked in "No project") | Personal observation |
-| Documented limits | Body, read and description limits are stated with numbers on the Skills page as summarised, so the skill could be sized against them. | D5 | Official documentation, read through a summarising tool; numbers not re-checked against the raw page |
-| Upload route for Remote | A third party can get a skill into Remote sessions without a listing; the bundle fits the 2 MiB / 100 files shown in the upload dialog. | D7 (through a summarising tool); the dialog as seen by the author | Official documentation; Personal observation (seen once) |
+| Documented limits | D5 separates a 24,000-byte preloaded body cutoff, a per-read ceiling of 800 lines or 46,080 bytes, and recommended bounds. | D5 lines 430–433 | Official documentation |
+| Upload route for Remote | A third party can get a skill into Remote sessions without a listing; the bundle fits the 2 MiB / 100 files shown in the upload dialog. | D7 line 550; the dialog as seen by the author | Official documentation; Personal observation (seen once) |
 | Remote runs as a normal user | The Remote probe found uid 1001 (not root); the template rendered with `browserSandbox: true`. | SECURITY.md platform coverage | Personal observation |
 | Guidance matches practice | The Skills page advises moving logic into `scripts/`, detail into `references/`, and having agents run `--help`; the project arrived at the same structure. | D5; SKILL.md | Official documentation; Experienced |
 | Script permissions preserved | The build guide says helper executables keep 0755 in bundles; scripts are committed with that mode. | D3; b5d91a2 | Official documentation; Experienced |
@@ -244,7 +239,7 @@ rater yet (F-32).
 ## 6. Themes
 
 1. **Package validity is not behavioural validity.** The platform verifies the first well. The second is left
-   to the developer, who cannot use the platform's own agent in CI. (F-01, F-09, F-18, F-32)
+   to the developer, whose CI lacked a signed-in client. (F-01, F-09, F-18, F-32)
 2. **Surfaces are different products for a skill.** Availability, environment and update path differ between
    desktop, CLI and Remote, and the differences are documented in pieces or not at all. (F-04, F-07, F-25,
    F-30)
@@ -284,7 +279,7 @@ developer's experience, not statements about what the platform lacks in general.
 
 | # | Recommendation | Evidence | Confidence | Who benefits |
 |---|---|---|---|---|
-| R1 | **Publish a runtime contract per surface.** List what the Remote image contains (OS, user, runtimes, browser, fonts) and version it. Add an optional `requires` block to the manifest that the validator reads and the listing shows. | F-04, F-06, F-07, F-08, F-14 | High that the need was met by this project; Medium that the platform lacks it (one probe; pages read through a summary) | Skill authors; users on Remote; reviewers, who can check a claim instead of trusting it |
+| R1 | **Publish a runtime contract per surface.** List what the Remote image contains (OS, user, runtimes, browser, fonts) and version it. Add an optional `requires` block to the manifest that the validator reads and the listing shows. | F-04, F-06, F-07, F-08, F-14 | High that the need was met by this project; Medium that the platform lacks it (one probe; limited public sample) | Skill authors; users on Remote; reviewers, who can check a claim instead of trusting it |
 | R2 | **Give skills a behavioural test path.** A documented way to run a skill non-interactively against a fixture in CI (scoped test credential or session replay), and an optional self-test command the validator can run. | F-01, F-09, F-18, F-32 | High that the need was met by this project; Medium that the platform lacks it | Skill authors; users, through fewer wording regressions; the Marketplace, through evidence at submission |
 | R3 | **Make the submission lifecycle visible.** State eligibility, stages and typical duration; return a receipt with an identifier and the digest of what was received; provide a status view. | F-03, F-28, F-29, F-31 | High that the pages opened lack this; no claim about the process itself | Independent developers; programme staff, through fewer status questions |
 | R4 | **Add a structured data-handling declaration.** Manifest fields for network use, telemetry, credentials and writes outside the workspace, shown on the listing; presence checked by the validator. Start with the Science shelf, where inputs are often unpublished. | F-23, D11 | Medium | Researchers choosing a plugin; institutions with data rules; developers, who get a bar to meet |
@@ -303,8 +298,7 @@ developer's experience, not statements about what the platform lacks in general.
 - **Screenshots and single observations.** The per-surface plugin counts, the menu path for uploads, the
   "make-poster" substitution and the Remote probe were each seen once by the author. They are labelled
   Personal observation throughout and should not be cited as platform behaviour.
-- **Documentation read through a summarising tool.** Quotations may be inexact; "not covered" is limited to
-  eleven pages. In particular the three inconsistencies in F-17 need checking against the raw pages.
+- **Documentation scope.** Only the public pages listed in section 2 were checked. Statements about unavailable evidence apply to those pages. Runtime observations remain separate.
 - **No real agent run on the candidate.** All behavioural evidence comes from a general coding agent, not the
   platform's agent. Model, tool permissions and skill loading may differ.
 - **Same-kind judge, builder and fixer.** Layout judgements come from agents of the same kind that built the
