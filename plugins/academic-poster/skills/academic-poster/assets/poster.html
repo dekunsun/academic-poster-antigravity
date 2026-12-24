@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WWnInzX3+7hLJ93hD2AmH2dyeZVROYaymqebVO9cDYk='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d9GqKtGR/1CD1lJl/8CkqGyuY9IJwDEZIv5SG0w+tXM='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -425,7 +425,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   function snug() {
     unsnug();
     const sizes = [...poster.querySelectorAll(".fig img")].map((i) => [i, drawnSize(i), i.clientHeight]);
-    for (const [i, d, h] of sizes) if (d.h > 2 && d.h < h - 1) { i.style.height = `${d.h.toFixed(1)}px`; i.style.flex = "none"; i.setAttribute("data-snug", ""); }
+    for (const [i, d, h] of sizes) if (!i.style.height && !i.style.flex && d.h > 2 && d.h < h - 1) { i.style.height = `${d.h.toFixed(1)}px`; i.style.flex = "none"; i.setAttribute("data-snug", ""); }
   }
 
   // A headline number must stay inside its card. One that is too wide for it (a long value in a narrow column)

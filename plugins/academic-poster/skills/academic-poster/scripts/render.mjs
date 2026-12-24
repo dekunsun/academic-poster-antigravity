@@ -52,7 +52,7 @@ if (args.positional[0] === "new") {
   if (existsSync(target) && !args.has("force")) fail(`${target} exists; pass --force to replace it`);
   let html = readFileSync(TEMPLATE, "utf8");
   if (args.get("size")) {
-    if (!parseBoard(args.get("size"))) fail(`unknown board "${args.get("size")}": use ${boardNames().join(", ")} or width x height with a unit (48x36in)`);
+    if (!parseBoard(args.get("size"))) fail(`unknown board "${args.get("size")}": use ${boardNames().join(", ")} or width x height with a required unit (48x36in), each side 100–5000 mm`);
     html = html.replace(/(<body\b[^>]*\bdata-board=")[^"]*"/i, `$1${args.get("size")}"`);
   }
   mkdirSync(dirname(resolve(target)), { recursive: true });
@@ -70,11 +70,12 @@ if (!/window\.poster|id="poster-script"/.test(source)) fail(`${basename(htmlPath
 const boardName = args.get("size") || boardFromHtml(source) || "A1-portrait";
 if (!args.get("size") && !boardFromHtml(source)) console.error(`note: ${basename(htmlPath)} has no data-board on <body>; using A1-portrait (pass --size to choose)`);
 const board = parseBoard(boardName);
-if (!board) fail(`unknown board "${boardName}": use ${boardNames().join(", ")} or width x height with a unit (48x36in)`);
+if (!board) fail(`unknown board "${boardName}": use ${boardNames().join(", ")} or width x height with a required unit (48x36in), each side 100–5000 mm`);
 // The wording render.mjs new puts in a fresh poster. Kept in step with assets/poster.html by a test.
 const PLACEHOLDERS = ["Project name · context of this work", "The title states the main finding in one line or two", "one sentence with its number, for example", "Author Name", "One sentence a reader could stop at.", "Replace with the problem.", "Replace with what is missing.", "One sentence on the approach.", "Step one.", "Step two.", "Step three.", "main measure, test set", "Replace with a figure:", "What was not tested.", "First takeaway.", "Source and licence of figures"];
 const layoutMode = args.get("layout") || "auto";
 if (!["auto", "rows", "keep"].includes(layoutMode)) fail("--layout is auto, rows or keep");
+if (args.has("layout") && args.has("preset")) fail("choose either --layout or --preset, not both");
 const bleedMm = args.get("bleed") ? parseLength(args.get("bleed")) : 0;
 if (args.get("bleed") && !(bleedMm > 0 && bleedMm <= 25)) fail("--bleed takes a length up to 25 mm, such as 3mm, 5mm or 0.125in");
 const round = args.get("round") ? parseInt(args.get("round"), 10) : null;
@@ -154,13 +155,20 @@ async function withPlaywright(pw) {
     if (errors.length) throw new Error(`the poster's script failed: ${errors[0]}`);
 
     const changed = { layout: false };
+    // Keep the exported document metadata in step with the visible finding.
+    if (await page.evaluate(() => {
+      const title = document.querySelector(".poster h1")?.textContent.trim();
+      if (document.title.trim() !== "Poster title" || !title) return false;
+      document.title = title;
+      return true;
+    })) changed.layout = true;
     // A named style first, then any single part given on its own.
     if (styleName) { await page.evaluate((n) => window.poster.applyStyle(n), styleName); changed.layout = true; }
     if (Object.keys(styleParts).length) { await page.evaluate((p) => window.poster.applyStyle(p), styleParts); changed.layout = true; }
     if (palette) { await page.evaluate((p) => window.poster.setPalette(...p), palette); changed.layout = true; }
     if (args.get("preset")) {
       layoutResult = await page.evaluate(([n, o]) => window.poster.applyPreset(n, o), [args.get("preset"), { reorder: args.has("allow-reorder") }]);
-      if (!layoutResult) fail(`unknown preset "${args.get("preset")}": ${Object.keys(await page.evaluate(() => window.poster.presets)).join(", ")}`);
+      if (!layoutResult) fail(`unknown preset "${args.get("preset")}": ${Object.keys(await page.evaluate(() => window.poster.presets)).join(", ")}, best`);
       changed.layout = true;
     } else if (layoutMode === "auto" || layoutMode === "rows") {
       layoutResult = await page.evaluate((only) => window.poster.autoLayout({ only }), layoutMode === "rows" ? "rows" : null);
@@ -171,7 +179,7 @@ async function withPlaywright(pw) {
     // Text the template ships with, still on the page: a poster with it is not finished, whatever else passes.
     // A whole element that says exactly what the template said; a sentence of the work's own that happens to
     // contain the same words ("Author Name Disambiguation") is not one.
-    facts.placeholders = await page.evaluate((list) => { const norm = (t) => t.replace(/\s+/g, " ").trim(); const seen = new Set([...document.querySelectorAll(".poster h1, .poster h2, .poster p, .poster li, .poster span, .poster strong, .poster figcaption, .poster div, .poster td")].map((e) => norm([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" "))).filter(Boolean)); return list.filter((x) => seen.has(norm(x)) || (x.endsWith(":") && [...seen].some((s) => s.startsWith(norm(x))))); }, PLACEHOLDERS);
+    facts.placeholders = await page.evaluate((list) => { const norm = (t) => t.replace(/\s+/g, " ").trim(); const seen = new Set([...document.querySelectorAll(".poster h1, .poster h2, .poster p, .poster li, .poster span, .poster strong, .poster figcaption, .poster div, .poster td")].map((e) => norm([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" "))).filter(Boolean)); return [...list, "TODO", "Lorem ipsum", "XX%", "[insert result here]", "."].filter((x) => seen.has(norm(x)) || (x.endsWith(":") && [...seen].some((s) => s.startsWith(norm(x))))); }, PLACEHOLDERS);
 
     // Write the layout back, so the HTML, the PDF and the preview agree.
     if (changed.layout && !dryRun) {
@@ -440,8 +448,8 @@ let dryPreview = null;
 if (dryRun && facts && args.get("preview") && existsSync(wPng)) {
   dryPreview = resolve(args.get("preview"));
   if (!/\.png$/i.test(dryPreview)) fail("--preview takes a .png file name");
-  if (existsSync(dryPreview) && !/dry|preview|trial|scratch|tmp/i.test(basename(dryPreview))) fail(`--preview would overwrite ${basename(dryPreview)}: choose another name`);
-  writeFileSync(dryPreview, readFileSync(wPng));
+  if (existsSync(dryPreview)) fail(`--preview would overwrite ${basename(dryPreview)}: choose another name`);
+  writeFileSync(dryPreview, readFileSync(wPng), { flag: "wx" });
   report.dryRunPreview = relative(process.cwd(), dryPreview);
 }
 if (args.has("json")) console.log(JSON.stringify(report, null, 2));

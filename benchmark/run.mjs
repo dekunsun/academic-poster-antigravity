@@ -30,6 +30,7 @@ const levels = (opt("--level", "L0,L1,L2")).split(",").map((s) => s.trim().toUpp
 const only = opt("--only");
 const onlyRe = only ? (only.startsWith("/") ? new RegExp(only.slice(1, only.lastIndexOf("/"))) : null) : null;
 let scenarios = manifest.scenarios.filter((s) => levels.includes(s.level) && (!only || (onlyRe ? onlyRe.test(s.id) : s.id.includes(only))));
+if (opt("--partition")) { const [k,n]=opt("--partition").split("/").map(Number); if (!Number.isInteger(k)||!Number.isInteger(n)||k<1||k>n) throw Error("partition k/n"); scenarios=scenarios.filter((_,i)=>i%n===k-1); }
 if (opt("--limit")) scenarios = scenarios.slice(0, parseInt(opt("--limit"), 10));
 const workers = Math.max(1, parseInt(opt("--workers", "3"), 10));
 
@@ -117,7 +118,7 @@ const order = new Map(manifest.scenarios.map((s, i) => [s.id, i]));
 results.sort((a, b) => order.get(a.scenario_id) - order.get(b.scenario_id));
 const kept = new Set(), perCat = {};
 // --keep-previews keeps one for every scenario of a (small) run, for collecting evidence of a named scenario.
-for (const r of results) if ((r._keep || flag("--keep-previews")) && r._shot && kept.size < 40) kept.add(r);
+for (const r of results) if ((r._keep || flag("--keep-previews") || (flag("--study") && r.scenario.kind === "render" && r.metrics.plugin?.verdict === "PRINT_READY")) && r._shot && kept.size < (flag("--study") ? 638 : 40)) kept.add(r);
 for (const r of results) {
   // Besides the named scenarios: the first failure of each category that has a picture, up to 20 pictures in all.
   if (!r._shot || r.status === "pass" || kept.has(r) || kept.size >= 20) continue;
@@ -125,7 +126,7 @@ for (const r of results) {
   if (perCat[r.failure_category] <= 1) kept.add(r);
 }
 for (const r of kept) {
-  try { const small = shrink(decodePng(readFileSync(r._shot)), 900); const name = `${r.scenario_id}.png`; writeFileSync(join(outDir, "artifacts", name), encodePng(small)); r.artifact_paths.push(`artifacts/${name}`); } catch (e) { r.limitations.push(`preview not saved: ${e.message}`); }
+  try { const small = shrink(decodePng(readFileSync(r._shot)), flag("--study") ? 1700 : 900); const name = `${r.scenario_id}.png`; writeFileSync(join(outDir, "artifacts", name), encodePng(small)); r.artifact_paths.push(`artifacts/${name}`); } catch (e) { r.limitations.push(`preview not saved: ${e.message}`); }
 }
 for (const r of results) { delete r._shot; delete r._keep; r.execution_environment = environment; }
 writeFileSync(join(outDir, "results.jsonl"), results.map((r) => JSON.stringify(r)).join("\n") + "\n");

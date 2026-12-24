@@ -127,8 +127,10 @@ if (anonTerms) {
   // The text with the tags taken out twice: as gaps (words in separate elements) and as nothing (a word cut by a tag).
   const visible = decode(pageHtml.replace(/<[^>]+>/g, " ")), joinedText = decode(pageHtml.replace(/<[^>]+>/g, ""));
   const places = [["the poster's text", visible], ["a link, picture name, label or other attribute", attrs]];
+  let incompletePdf = false;
   if (delivered && existsSync(delivered.path)) {
     const r1 = spawnSync("pdftotext", [delivered.path, "-"], { encoding: "utf8", maxBuffer: 1 << 26 }), r2 = spawnSync("pdfinfo", [delivered.path], { encoding: "utf8" });
+    incompletePdf = r1.status !== 0 || r2.status !== 0;
     if (r1.status === 0) places.push(["the exported PDF's text", r1.stdout]);
     if (r2.status === 0) places.push(["the exported PDF's document properties", r2.stdout.split("\n").filter((l) => /^(Title|Author|Subject|Keywords|Creator):/.test(l)).join(" \n ")]);
   }
@@ -147,8 +149,9 @@ if (anonTerms) {
   const byline = (pageHtml.match(/<p class="byline"[^>]*>([\s\S]*?)<\/p>/) || [])[1];
   if (byline && !/anonym|under review|double.blind|submission\s*#?\d*/i.test(byline.replace(/<[^>]+>/g, " ")) && byline.replace(/<[^>]+>/g, "").trim()) found.push(`an author line ("${byline.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60)}")`);
   for (const [re, what] of [[/acknowledg/i, "an acknowledgement"], [/\b(?:funded|supported) by\b|\bgrant\s+(?:no\.?|number|#)?\s*[\w-]*\d/i, "a funding statement or grant number"], [/\b(?:our|my) (?:previous|prior|earlier|recent) (?:work|paper|study)\b|\bwe (?:previously|earlier) (?:showed|proposed|introduced)\b/i, "a self-citation in the first person"]]) { const m = visible.match(re); if (m) advice.push(`${what} ("${visible.slice(Math.max(0, m.index - 20), m.index + 50).replace(/\s+/g, " ").trim()}")`); }
+  if (incompletePdf) found.push("PDF anonymity check incomplete: verify pdftotext and pdfinfo, then rerun");
   anonymity = { id: "anonymity", state: found.length ? "FAIL" : advice.length ? "ADVICE" : "PASS", terms: terms.length,
-    detail: found.length ? `identifying content: ${found.join("; ")}${advice.length ? `; also check ${advice.join("; ")}` : ""}`
+    detail: found.length ? `anonymity check failed: ${found.join("; ")}${advice.length ? `; also check ${advice.join("; ")}` : ""}`
       : advice.length ? `none of the ${terms.length} term(s) given was found; check by eye: ${advice.join("; ")}`
         : `none of the ${terms.length} term(s) given, and no e-mail address, account address, QR code or author line, was found${delivered && existsSync(delivered.path) ? " in the poster or its PDF" : " in the poster (no exported PDF to search)"}. Searched: the poster's text, every attribute (links, picture names, alt, title, aria-label), comments and style sheets${delivered && existsSync(delivered.path) ? ", the PDF's text and properties" : ""}; case, spacing, tags, invisible characters and look-alike letters are ignored. Terms are matched as given: add surnames alone, initials and short forms. Pictures are not read: look at each figure for names, logos and watermarks` };
 }
