@@ -643,6 +643,19 @@ test("render: output names that are links are replaced, not followed, and an old
   for (const f of [...kept, own]) ok(existsSync(f) && readFileSync(f, "utf8") === "keep me", `${relative(d, f)} was changed or removed`);
   ok(!existsSync(join(away, "new.pdf")), "a backup was written through a link"); ok(!lstatSync(join(d, "poster.pdf")).isSymbolicLink() && statSync(join(d, "poster.pdf")).size > 1000, "the PDF is not a file of its own");
 }, ["browser"]);
+test("output links: figures, a picked look and the drafts page never write through a link", () => {
+  const d = workdir(), away = mkdtempSync(join(tmpdir(), "ap-eval-away-")); temps.push(away);
+  const kept = ["a.json", "b.png", "c.html", "d.html", "e.png"].map((n) => join(away, n)); for (const f of kept) writeFileSync(f, "keep me");
+  mkdirSync(join(d, "out")); symlinkSync(kept[0], join(d, "out", "figures.json")); symlinkSync(kept[1], join(d, "out", "link-recall.png"));
+  eq(run("figures.mjs", [join(d, "fig", "link-recall.png"), "--out", join(d, "out")]).code, 0, "figures exit code"); ok(existsSync(join(d, "out", "link-recall-2.png")), "the figure was not saved under another name");
+  mkdirSync(join(d, "variants")); cpSync(join(d, "poster.html"), join(d, "variants", "A.html")); symlinkSync(kept[2], join(d, "poster.before-A.html"));
+  eq(run("variants.mjs", ["pick", join(d, "poster.html"), "A"]).code, 0, "pick exit code"); ok(statSync(join(d, "poster.before-A.html")).size > 1000, "no backup");
+  mkdirSync(join(d, "drafts")); for (const n of ["1", "2"]) cpSync(join(d, "poster.html"), join(d, `p${n}.html`));
+  symlinkSync(kept[3], join(d, "drafts", "index.html")); symlinkSync(kept[4], join(d, "drafts", "index.png"));
+  run("drafts.mjs", [join(d, "p1.html"), join(d, "p2.html"), "--out", join(d, "drafts", "index.html")]);
+  ok(!lstatSync(join(d, "drafts", "index.html")).isSymbolicLink(), "the drafts page is still a link");
+  for (const f of kept) eq(readFileSync(f, "utf8"), "keep me", `${f} was written through a link`);
+}, ["browser"]);
 test("figures: a LaTeX figure outside the named folder is listed, not copied", () => {
   const d = mkdtempSync(join(tmpdir(), "ap-eval-")); temps.push(d);
   mkdirSync(join(d, "paper", "fig"), { recursive: true });
@@ -682,6 +695,10 @@ test("packages: Playwright's optional packages are not taken from a folder above
   const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"], { cwd: d, env });
   eq(r.json?.engine, "playwright", "engine"); ok(!existsSync(note), "an optional package was loaded from the poster's folder");
 }, ["browser"]);
+test("render: the request rule works with a Playwright that cannot block WebSockets itself", async () => {
+  let rule = null; const context = { route: async (_, h) => { rule = h; } }, page = { context: () => context };
+  ok((await lib.offline(page)) === page && rule, "the request rule was not set");
+});
 test("render: a base address on another computer is refused, and unclosed markup cannot hold up the scan", () => {
   const page = (head, body = "") => lib.withPolicy(`<!doctype html>\n<html lang="en"><head><meta charset="utf-8">${head}<title>t</title></head><body>${body}</body></html>`);
   ok(lib.activeContent(page('<base href="file://other-host/x/">')).length > 0, "base on another computer"); eq(lib.activeContent(page('<base href="file:///home/me/">')).join(), "", "local base");

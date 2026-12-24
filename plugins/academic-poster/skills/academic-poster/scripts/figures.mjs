@@ -107,7 +107,9 @@ mkdirSync(outDir, { recursive: true });
 const dpi = Math.max(72, Math.min(1200, parseInt(args.get("dpi") || "600", 10) || 600));
 const figures = [];
 const used = new Set();
-const uniqueName = (base, ext) => { let n = `${base}${ext}`, k = 2; while (used.has(n) || isLink(join(outDir, n))) n = `${base}-${k++}${ext}`; used.add(n); return n; };
+// A name that is a link in the output folder is passed over (a page crop adds .png to its name itself).
+const linked = (n) => isLink(join(outDir, n)) || isLink(join(outDir, `${n}.png`));
+const uniqueName = (base, ext) => { let n = `${base}${ext}`, k = 2; while (used.has(n) || linked(n)) n = `${base}-${k++}${ext}`; used.add(n); return n; };
 function record(file, kind, origin) {
   const abs = join(outDir, file);
   figures.push({ id: `F${figures.length + 1}`, file, sha256: sha256(abs), kind, pixels: imagePixels(abs), origin });

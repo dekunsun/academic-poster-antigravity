@@ -151,11 +151,6 @@ export function loadPlaywright(extraDirs = []) {
   return null;
 }
 
-/* ---------- Writing results ---------- */
-// An output name that is a symbolic link is replaced by a file, never written through to where it points.
-export const isLink = (p) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
-export const unlinked = (p) => { if (isLink(p)) rmSync(p, { force: true }); return p; };
-
 /* ---------- Fonts ---------- */
 // On Linux, MathML needs an OpenType maths font; macOS and Windows ship one.
 export function mathFontAvailable() {
@@ -248,7 +243,8 @@ export async function offline(page) {
     else if (/^file:/i.test(u)) ok = fileHost(u) === "" || fileHost(u) === home;
     return ok ? route.continue() : route.abort("blockedbyclient");
   });
-  await page.context().routeWebSocket(/.*/, (ws) => ws.close());
+  // Playwright before 1.48 cannot do this; there the poster's own policy still forbids every connection.
+  await page.context().routeWebSocket?.(/.*/, (ws) => ws.close());
   return page;
 }
 
@@ -328,7 +324,7 @@ const WS = "[\\t\\n\\f\\r ]";
 const ATTRS = `(?:${WS}+[a-zA-Z][\\w:-]*(?:${WS}*=${WS}*(?:"[^"<>]*"|'[^'<>]*'|[^\\s"'<>=\`]+))?)*${WS}*`;
 const DOC_START = new RegExp(`^\\uFEFF?${WS}*<!doctype html>${WS}*<html${ATTRS}>${WS}*<head${ATTRS}>`, "i");
 export function withPolicy(html) {
-  const cleaned = lf(html).replace(/\s*<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, "");
+  const cleaned = lf(html).replace(/(?<!\s)\s*<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, "");
   const start = cleaned.match(DOC_START)?.[0];
   if (!start) return cleaned; // no safe place for the policy: activeContent reports it, and the poster is refused
   const hash = PLUGIN_SCRIPT && cleaned.includes(PLUGIN_SCRIPT) ? PLUGIN_HASH : null;
@@ -356,7 +352,7 @@ function* startTags(html) {
       if (html[i] === "=") {
         i = spaces(i + 1);
         const q = html[i];
-        if (q === '"' || q === "'") { const e = html.indexOf(q, i + 1); if (e < 0) { attrs.push([name, html.slice(i + 1, i + 1000)]); break; } value = html.slice(i + 1, e); i = e + 1; }
+        if (q === '"' || q === "'") { const e = html.indexOf(q, i + 1); if (e < 0) { attrs.push([name, html.slice(i + 1)]); break; } value = html.slice(i + 1, e); i = e + 1; }
         else { const e = until(i, ">"); value = html.slice(i, e); i = e; }
       }
       attrs.push([name, value]);
@@ -399,6 +395,9 @@ export function activeContent(html) {
   if (!DOC_START.test(html)) found.push("a start other than <!doctype html>, <html>, <head>, which leaves the security policy no safe place");
   return found;
 }
+// A name about to be written: when it is a symbolic link the link is removed, so nothing is written where it points.
+export const isLink = (p) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
+export const unlinked = (p) => { if (isLink(p)) rmSync(p, { force: true }); return p; };
 export const sha256File = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 
 /* ---------- PDF text with positions ---------- */
