@@ -195,8 +195,9 @@ export function measurePage() {
   // them in another order). inspect.mjs looks for every one of them in the PDF: a count of words over the whole
   // page cannot see a lost caption whose words all occur somewhere else on the page.
   const textBlocks = [...poster.querySelectorAll("p, li, figcaption, td, th, h1, h2")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => {
-    const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, .num").forEach((x) => x.replaceWith(" "));
-    return { tag: e.tagName.toLowerCase(), panel: titleOf(e.closest(".panel") || poster), text: c.textContent.replace(/\s+/g, " ").trim() };
+    const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, .num").forEach((x) => x.replaceWith(" \n "));
+    // One entry per stretch of text between formulas and raised or lowered characters.
+    return { tag: e.tagName.toLowerCase(), panel: titleOf(e.closest(".panel") || poster), parts: c.textContent.split("\n").map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean), text: c.textContent.replace(/\s+/g, " ").trim() };
   }).filter((b) => b.text.length >= 8);
   return { page: { w: pageW, h: pageH, x: PR.left, y: PR.top }, board: document.body.dataset.board, panels, bands, tracks, order, structure,
     clipped: clipped.slice(0, 40), clippedCount: clipped.length, offPage: offPage.slice(0, 20), offPageCount: offPage.length, outOfPanel: outOfPanel.slice(0, 20), outOfPanelCount: outOfPanel.length,

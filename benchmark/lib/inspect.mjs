@@ -7,7 +7,7 @@ import { boardMm, boardPx } from "./common.mjs";
 import { measurePage } from "./page-checks.mjs";
 import { decodePng } from "./png.mjs";
 import { findMark, gridDiff, largestBlank } from "./pixels.mjs";
-import { blocksMissing, pdfFacts, pdfRaster, pdfText, squash, textRecall } from "./pdf.mjs";
+import { blocksMissing, pdfFacts, pdfRaster, pdfText, pdfTextDrawn, squash, textRecall } from "./pdf.mjs";
 
 export const SHOT_WIDTH = 1000;
 
@@ -99,13 +99,20 @@ export async function inspect(browser, { html, pdf, board, caseMeta, tmp, bleedM
       const facts = pdfFacts(pdf);
       if (!facts.ok) pdfOut = facts;
       else {
-        const text = pdfText(pdf), want = mm.map((v) => v + 2 * bleedMm);
+        // The PDF's text twice: in reading order, as pdftotext arranges it, and in the order it was drawn. Reading
+        // order alone loses words that are there: on a line that mixes two fonts of different height (Latin digits
+        // in Chinese text), and where a value wraps with another column's line between its halves, the pieces land
+        // apart ("NTU。" and "< 0.001" were reported missing from PDFs that show and carry both: found when the
+        // hosted run got a second font set, docs/audit/cross-environment.md). A word, a claim or a string that
+        // must be kept is present when either order has it; one that must not appear is a leak in either.
+        const drawn = pdfTextDrawn(pdf);
+        const text = pdfText(pdf) + "\n\u241E\n" + drawn, want = mm.map((v) => v + 2 * bleedMm);
         const recall = textRecall(m.text, text), hay = squash(text);
         const claimMissing = m.claims.filter((c) => !hay.includes(squash(c.text))).map((c) => `${c.id}=${c.text}`);
         let visual = null;
         if (img && facts.sizePt && !bleedMm) { const r = pdfRaster(pdf, img.width, facts.sizePt, join(tmp, `pdfpage-${process.pid}-${Math.random().toString(36).slice(2, 8)}`)); if (r) visual = gridDiff(img, r); }
         pdfOut = { ...facts, wantMm: want.map((v) => +v.toFixed(2)), sizeErrorMm: facts.sizeMm ? [+(facts.sizeMm[0] - want[0]).toFixed(2), +(facts.sizeMm[1] - want[1]).toFixed(2)] : null,
-          textRecall: recall.recall, wordsOnPage: recall.words, wordsMissing: recall.missing, cjkChars: recall.cjkChars, cjkRecall: recall.cjkRecall, claimsOnPage: m.claims.length, claimsMissingInPdf: claimMissing, blocksOnPage: (m.textBlocks || []).length, blocksMissingInPdf: blocksMissing(m.textBlocks, text), visual, text };
+          textRecall: recall.recall, wordsOnPage: recall.words, wordsMissing: recall.missing, cjkChars: recall.cjkChars, cjkRecall: recall.cjkRecall, claimsOnPage: m.claims.length, claimsMissingInPdf: claimMissing, blocksOnPage: (m.textBlocks || []).length, blocksMissingInPdf: blocksMissing(m.textBlocks, drawn), visual, text };
       }
     }
     return { m, fonts, png, blank, pageBlankSharePct: pageBlank, pdf: pdfOut, blockedRequests: o.blocked, pageErrors: o.errors };
