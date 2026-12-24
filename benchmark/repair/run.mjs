@@ -34,6 +34,7 @@ import { BENCH, BENCHMARK_NAME, FIXTURES, ROOT, SCHEMA_VERSION, gitInfo, hashTre
 import { inspect, openPoster } from "../lib/inspect.mjs";
 import { measurePage } from "../lib/page-checks.mjs";
 import { LIMITS } from "../lib/l2.mjs";
+import { summarize } from "./summarize.mjs";
 
 const argv = process.argv.slice(2);
 const opt = (k, d = null) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
@@ -233,52 +234,9 @@ rows.sort((a, b) => a.scenario_id.localeCompare(b.scenario_id));
 writeFileSync(join(outDir, "results.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
 rmSync(partial, { force: true });
 
-/* ---------- summary: the two rates apart, and whether the repair kept its word ---------- */
-const spilled = rows.filter((r) => r.metrics?.edit?.spills_by_benchmark_measure), bySize = (s) => spilled.filter((r) => r.metrics.edit.size === s);
-const rate = (list, f) => `${list.filter(f).length} of ${list.length}`;
-const pct = (list, f) => (list.length ? `${(100 * list.filter(f).length / list.length).toFixed(0)}%` : "n/a");
-const table = (rs) => `| ${rate(rs, (r) => r.metrics.print_ready_with_layout_kept)} (${pct(rs, (r) => r.metrics.print_ready_with_layout_kept)}) | ${rate(rs, (r) => r.metrics.print_ready_after_repair)} (${pct(rs, (r) => r.metrics.print_ready_after_repair)}) | ${rs.filter((r) => r.metrics.outcome === "repaired").length} | ${rs.filter((r) => r.metrics.outcome === "refused").length} | ${rs.filter((r) => r.status === "fail").length} |`;
-const census = jobs.census || {}, tot = (k) => Object.values(census).reduce((t, c) => t + c[k], 0);
-const repairedRows = rows.filter((r) => r.metrics?.outcome === "repaired" || r.metrics?.outcome === "repaired-with-violation");
-const max = (f) => (repairedRows.length ? Math.max(...repairedRows.map(f)) : null);
-const reasons = {}; for (const r of rows.filter((x) => x.metrics?.outcome === "refused")) { const w = (r.metrics.repair.reported?.why || "no reason given").replace(/"[^"]*"/g, "a panel").replace(/\d+(\.\d+)?/g, "N"); reasons[w] = (reasons[w] || 0) + 1; }
-const mainFour = ["AP-001-a", "AP-004-b", "AP-006-a", "AP-011-a"].map((id) => rows.find((r) => r.case_id === id && r.scenario?.the_main_benchmarks_edit)).filter(Boolean);
-const summary = {
-  run_id: runId, commit: git.commit, environment, limits: REPAIR_LIMITS, clean_cases: cases.length, cases_skipped: skipped,
-  census: { blocks: tot("blocks"), two_words_spill: tot("spill_two_words"), sentence_spill: tot("spill_sentence"), by_case: census },
-  edits_run: rows.length, pass: rows.filter((r) => r.status === "pass").length, fail: rows.filter((r) => r.status === "fail").length, error: rows.filter((r) => r.status === "error").length,
-  spilling_edits_run: spilled.length,
-  print_ready_with_layout_kept: spilled.filter((r) => r.metrics.print_ready_with_layout_kept).length,
-  print_ready_after_repair: spilled.filter((r) => r.metrics.print_ready_after_repair).length,
-  outcomes: rows.reduce((o, r) => { const k = r.metrics?.outcome || r.status; o[k] = (o[k] || 0) + 1; return o; }, {}),
-  measured_on_repaired_pages: { boundary_move_pct_of_page_max: max((r) => r.metrics.measured.boundary_move_pct_of_page), figure_height_loss_pct_max: max((r) => r.metrics.measured.figure_height_loss_pct_max), lines_over_max: max((r) => r.metrics.edit.lines_over ?? 0) },
-  refusal_reasons: reasons, violations: rows.filter((r) => r.status === "fail").map((r) => ({ scenario: r.scenario_id, evidence: r.evidence })),
-};
-writeFileSync(join(outDir, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
-const md = [`# Repair evaluation: run ${runId}`, "",
-  `Plugin ${manifest.version} at commit \`${(git.commit || "unknown").slice(0, 7)}\` · ${cases.length - skipped.length} clean cases · ${environment.os}, Chromium ${environment.chromium}, sandbox ${environment.chromium_sandbox}.`, "",
-  "This run stands beside the main benchmark (638 scenarios, unchanged). It adds words to fitted posters and asks how often the kept layout still holds, how often `--layout keep --repair` makes it hold, and whether a repair ever does more than it says.", "",
-  "## How often an added line spills", "",
-  `${tot("blocks")} paragraphs and list items in ${Object.keys(census).length} fitted posters. Two words added (" Checked twice."): the page no longer holds in ${tot("spill_two_words")}. A sentence added: ${tot("spill_sentence")}. (Measured with this benchmark's own page measure.)`, "",
-  "## The two pass rates, on the edits that spill", "",
-  `Of the spilling edits, ${spilled.length} were run through the plugin (all of them where a case has at most ${perCase} of a size; else ${perCase} spread over the page).`, "",
-  "| Edit | Print-ready with the layout kept (original) | Print-ready after `--repair` | Repaired | Refused | Repair broke its word |", "|---|---|---|---|---|---|",
-  `| two words ${table(bySize("two-words"))}`, `| a sentence ${table(bySize("sentence"))}`, `| all ${table(spilled)}`, "",
-  "\"Refused\" is the designed answer outside the limits, not a failure of this run: the page is left as it was and stays NEEDS_REPAIR.", "",
-  "## Did every repair stay inside its limits", "",
-  `Limits: at most ${REPAIR_LIMITS.maxLines} lines over; a boundary moves at most ${REPAIR_LIMITS.maxMovePctOfPage}% of the page height; a figure loses at most ${REPAIR_LIMITS.maxFigureLossPct}% of its height; type, columns, order, widths unchanged; no figure cropped or distorted; the page and its PDF verify; a second run changes no byte; the file as it was is kept.`, "",
-  repairedRows.length ? `On ${repairedRows.length} repaired pages, measured here: largest boundary move ${summary.measured_on_repaired_pages.boundary_move_pct_of_page_max}% of the page height; largest loss of a figure's height ${summary.measured_on_repaired_pages.figure_height_loss_pct_max}%; most lines over before the repair ${summary.measured_on_repaired_pages.lines_over_max}.` : "No page was repaired in this run.", "",
-  `Rows where the plugin did not keep its word: **${summary.fail}**${summary.fail ? "" : " (none)"}.`, "",
-  ...(summary.fail ? ["| Scenario | What |", "|---|---|", ...summary.violations.map((v) => `| ${v.scenario} | ${v.evidence.join("; ").replace(/\|/g, "/").slice(0, 300)} |`), ""] : []),
-  "## Why repairs were refused", "", Object.keys(reasons).length ? ["| Reason (numbers and panel names folded) | Edits |", "|---|---|", ...Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => `| ${k} | ${v} |`)].join("\n") : "None refused.", "",
-  "## The four edit scenarios of the main benchmark", "",
-  "In the main benchmark they are unchanged and still fail (`--layout keep` must refuse). The same edit with `--repair`:", "",
-  "| Case | Layout kept | After `--repair` | Boundary moved | Figure shorter by |", "|---|---|---|---|---|",
-  ...mainFour.map((r) => `| ${r.case_id} | ${r.metrics.keep.verdict} | ${r.metrics.repair.verdict} (${r.metrics.outcome}) | ${r.metrics.measured ? r.metrics.measured.boundary_move_pct_of_page + "% of the page height" : "-"} | ${r.metrics.measured ? r.metrics.measured.figure_height_loss_pct_max + "%" : "-"} |`), "",
-  "## Edits that still fit", "",
-  `${rows.filter((r) => r.metrics?.outcome === "nothing-to-repair").length} edits that did not spill were run with and without \`--repair\`: ${rows.filter((r) => r.metrics?.outcome === "nothing-to-repair" && r.status === "pass").length} gave the same file both ways.`, "",
-  skipped.length ? `Cases left out: ${skipped.map((s) => `${s.case_id} (${s.why})`).join("; ")}.` : "", ""];
-writeFileSync(join(outDir, "summary.md"), md.join("\n"));
+/* ---------- summary: the two rates apart, and whether the repair kept its word (summarize.mjs) ---------- */
+const summary = summarize({ outDir, rows, census: jobs.census || {}, skipped, runId, commit: git.commit, environment, limits: REPAIR_LIMITS, perCase, pluginVersion: manifest.version });
+const spilled = { length: summary.spilling_edits_run };
 writeFileSync(join(outDir, "run.json"), JSON.stringify({ benchmark: BENCHMARK_NAME, schema_version: SCHEMA_VERSION, run_id: runId, command: `node benchmark/repair/run.mjs ${argv.join(" ")}`.trim(), git, environment, limits: REPAIR_LIMITS, edits: EDITS }, null, 2) + "\n");
 rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${rows.length} edits: ${summary.pass} pass, ${summary.fail} fail, ${summary.error} error · spilling edits ${spilled.length}: print-ready with the layout kept ${summary.print_ready_with_layout_kept}, after repair ${summary.print_ready_after_repair} → ${relative(process.cwd(), outDir)}`);
