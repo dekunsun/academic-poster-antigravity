@@ -1,6 +1,6 @@
 // Shared helpers for the academic-poster scripts. No network access, no dependencies beyond Node.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -124,9 +124,13 @@ const PATH_SEP = platform() === "win32" ? ";" : ":";
     console.error(`note: ignored on NODE_PATH: ${all.filter((e) => !isAbsolute(e)).join(", ")} (not absolute paths, so entries that are not absolute paths were ignored)`);
   }
 }
-export const MODULE_HOME = join(homedir(), ".academic-poster");
+// An account can have no home folder, or a HOME that is not a full path: then there is no such place.
+const HOME = (() => { try { const h = homedir(); return isAbsolute(h) ? h : ""; } catch { return ""; } })();
+export const MODULE_HOME = HOME ? join(HOME, ".academic-poster") : "";
+// Playwright's connection has two optional speed-ups that Node would look for in every folder above Playwright.
+process.env.WS_NO_BUFFER_UTIL = process.env.WS_NO_UTF_8_VALIDATE = "1";
 export const moduleFolders = () => [join(SCRIPT_DIR, "node_modules"), join(dirname(SCRIPT_DIR), "node_modules"),
-  ...(process.env.NODE_PATH || "").split(PATH_SEP).filter((e) => e && isAbsolute(e)), join(MODULE_HOME, "node_modules")];
+  ...(process.env.NODE_PATH || "").split(PATH_SEP).filter((e) => e && isAbsolute(e)), ...(MODULE_HOME ? [join(MODULE_HOME, "node_modules")] : [])];
 export function loadPackage(name, usable = () => true, extraDirs = []) {
   const req = createRequire(import.meta.url);
   for (const folder of [...moduleFolders(), ...extraDirs.map((d) => join(d, "node_modules"))]) {
@@ -146,6 +150,11 @@ export function loadPlaywright(extraDirs = []) {
   }
   return null;
 }
+
+/* ---------- Writing results ---------- */
+// An output name that is a symbolic link is replaced by a file, never written through to where it points.
+export const isLink = (p) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
+export const unlinked = (p) => { if (isLink(p)) rmSync(p, { force: true }); return p; };
 
 /* ---------- Fonts ---------- */
 // On Linux, MathML needs an OpenType maths font; macOS and Windows ship one.
@@ -228,14 +237,18 @@ export const ADVICE_CHIPS = { resolution: "low-dpi images", "figure-size": "smal
 // Every browser page the scripts open may load local files and inline data only. A poster that points at a
 // web address gets nothing back, so rendering never makes a network request.
 export async function offline(page) {
-  await page.route("**/*", (route) => {
+  let home = null; // the computer the poster itself is on ("" for this one); null until it has been opened
+  // The rule covers the page and any window it could open. Once the poster is open, nothing may lead elsewhere.
+  await page.context().route("**/*", (route) => {
     const q = route.request(), u = q.url();
     let ok = /^(file|data|blob|about):/i.test(u);
-    // A file: address can name another computer (file://host/share). Only the poster itself may be on one, with
-    // its own figures: anything else on another host stays unopened.
-    if (/^file:/i.test(u) && !q.isNavigationRequest()) ok = fileHost(u) === "" || fileHost(u) === fileHost(q.frame().url());
+    if (q.isNavigationRequest()) { ok = ok && home === null; if (ok) home = fileHost(u); }
+    // A file: address can name another computer (file://host/share). Only the poster itself may be on one, with its
+    // own figures: anything else on another host stays unopened.
+    else if (/^file:/i.test(u)) ok = fileHost(u) === "" || fileHost(u) === home;
     return ok ? route.continue() : route.abort("blockedbyclient");
   });
+  await page.context().routeWebSocket(/.*/, (ws) => ws.close());
   return page;
 }
 
@@ -268,12 +281,14 @@ const NOT_INSTALLED = /Executable doesn't exist|is not found at|ENOENT|not insta
 // turns it off. So the running browser is asked for its real command line, and it counts as sandboxed only if that
 // can be read and does not turn the sandbox off.
 const AUTOMATION = ["--enable-automation"]; // lets the browser report its own command line
+// Chromium takes one dash as well as two, and has more than one switch that weakens the sandbox.
+const SANDBOX_OFF = /^(?:--?|\/)(?:no-(?:zygote-)?sandbox|disable-(?:setuid-|namespace-|seccomp-filter-)?sandbox|single-process)\b/i;
 async function reallySandboxed(browser) {
   try {
     const cdp = await browser.newBrowserCDPSession();
     const { arguments: argv } = await cdp.send("Browser.getBrowserCommandLine");
     await cdp.detach().catch(() => {});
-    return Array.isArray(argv) && !argv.some((a) => /^--(no|disable)-sandbox\b/.test(a));
+    return Array.isArray(argv) && !argv.some((a) => SANDBOX_OFF.test(a.trim()));
   } catch { return false; }
 }
 export async function launchBrowser(pw, executablePath) {
@@ -301,7 +316,11 @@ export async function launchBrowser(pw, executablePath) {
 // A poster may run exactly one script: this plugin's own, identified by its SHA-256 in a Content-Security-Policy
 // that also forbids loading anything from the web. The policy travels with the file, so it also applies when a
 // person opens the poster in their own browser.
-const POSTER_SCRIPT = /<script id="poster-script">([\s\S]*?)<\/script>/;
+// It is recognised by its whole text, never by its name: anything else that calls itself the poster's script is not.
+// Line ends are compared as a browser reads them.
+const lf = (t) => t.replace(/\r\n?/g, "\n");
+const [PLUGIN_SCRIPT, PLUGIN_CODE] = lf(readFileSync(TEMPLATE, "utf8")).match(/<script id="poster-script">([\s\S]*?)<\/script>/) || ["", ""];
+const PLUGIN_HASH = createHash("sha256").update(PLUGIN_CODE, "utf8").digest("base64");
 // HTML's own white space. JavaScript's \s holds more (a no-break space), and would cut attributes in other places.
 const WS = "[\\t\\n\\f\\r ]";
 // The start of the file, as every poster this plugin writes has it: doctype, <html>, <head>, with nothing between
@@ -309,11 +328,10 @@ const WS = "[\\t\\n\\f\\r ]";
 const ATTRS = `(?:${WS}+[a-zA-Z][\\w:-]*(?:${WS}*=${WS}*(?:"[^"<>]*"|'[^'<>]*'|[^\\s"'<>=\`]+))?)*${WS}*`;
 const DOC_START = new RegExp(`^\\uFEFF?${WS}*<!doctype html>${WS}*<html${ATTRS}>${WS}*<head${ATTRS}>`, "i");
 export function withPolicy(html) {
-  const cleaned = html.replace(/\s*<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, "");
+  const cleaned = lf(html).replace(/\s*<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, "");
   const start = cleaned.match(DOC_START)?.[0];
   if (!start) return cleaned; // no safe place for the policy: activeContent reports it, and the poster is refused
-  const m = cleaned.match(POSTER_SCRIPT);
-  const hash = m ? createHash("sha256").update(m[1], "utf8").digest("base64") : null;
+  const hash = PLUGIN_SCRIPT && cleaned.includes(PLUGIN_SCRIPT) ? PLUGIN_HASH : null;
   const policy = `default-src 'none'; script-src ${hash ? `'sha256-${hash}'` : "'none'"}; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'`;
   const rest = cleaned.slice(start.length).replace(/^\s*<meta charset=["']?utf-8["']?\s*\/?>/i, "");
   return `${start}\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${policy}">${rest}`;
@@ -324,23 +342,28 @@ export function withPolicy(html) {
 const SPACE = new Set(["\t", "\n", "\f", "\r", " "]);
 function* startTags(html) {
   const open = /<([a-zA-Z][^\t\n\f\r />]*)/g;
+  // Each unclosed tag is read to the end of the file, so many of them take very long. No real poster needs this
+  // much reading: one that does is refused.
+  let spent = 0; const most = 20 * html.length + 2e7;
   for (let m; (m = open.exec(html));) {
-    const attrs = []; let i = open.lastIndex, closed = false;
+    const attrs = []; let i = open.lastIndex;
     const until = (from, stop) => { let j = from; while (j < html.length && !SPACE.has(html[j]) && !stop.includes(html[j])) j++; return j; };
     const spaces = (from, also = "") => { let j = from; while (j < html.length && (SPACE.has(html[j]) || (also && html[j] === also))) j++; return j; };
     while ((i = spaces(i, "/")) < html.length) {
-      if (html[i] === ">") { closed = true; break; }
+      if (html[i] === ">") break;
       const end = until(i + 1, "/>="), name = html.slice(i, end).toLowerCase(); let value = "";
       i = spaces(end);
       if (html[i] === "=") {
         i = spaces(i + 1);
         const q = html[i];
-        if (q === '"' || q === "'") { const e = html.indexOf(q, i + 1); if (e < 0) break; value = html.slice(i + 1, e); i = e + 1; }
+        if (q === '"' || q === "'") { const e = html.indexOf(q, i + 1); if (e < 0) { attrs.push([name, html.slice(i + 1, i + 1000)]); break; } value = html.slice(i + 1, e); i = e + 1; }
         else { const e = until(i, ">"); value = html.slice(i, e); i = e; }
       }
       attrs.push([name, value]);
     }
-    if (closed) yield { tag: m[1].toLowerCase(), attrs };
+    if ((spent += i - open.lastIndex) > most) { yield { tag: "", attrs: [], tangled: true }; return; }
+    // A tag with no end is reported as well: what closes it in a browser may be the plugin's own script, left out here.
+    yield { tag: m[1].toLowerCase(), attrs };
   }
 }
 // A link as the browser reads it: character references decoded, spaces and control characters dropped.
@@ -356,7 +379,8 @@ const FRAMES = new Set(["iframe", "frame", "frameset", "object", "embed", "apple
 export function activeContent(html) {
   const n = {};
   const hit = (what) => { n[what] = (n[what] || 0) + 1; };
-  for (const { tag, attrs } of startTags(html.replace(POSTER_SCRIPT, " "))) {
+  for (const { tag, attrs, tangled } of startTags(PLUGIN_SCRIPT ? lf(html).replace(PLUGIN_SCRIPT, " ") : html)) {
+    if (tangled) hit("run(s) of unclosed markup too long to read");
     const get = (k) => linkText(attrs.find(([a]) => a === k)?.[1] ?? "");
     if (tag === "script" || tag.endsWith(":script")) hit("script(s) that are not the plugin's own");
     if (attrs.some(([a]) => /^on[a-z]/.test(a))) hit("inline event handler(s)");
@@ -369,7 +393,7 @@ export function activeContent(html) {
       if (equiv === "refresh") hit("page refresh(es)");
       if ((attrs.some(([a]) => a === "charset") && get("charset") !== "utf-8") || (equiv === "content-type" && !/charset=utf-8$/.test(get("content")))) hit("character set(s) other than UTF-8");
     }
-    if ((tag === "link" || tag === "base") && /^(?:https?:)?[\\/]{2}/.test(get("href"))) hit("link(s) to the web in the page head");
+    if ((tag === "link" || tag === "base") && /^(?:(?:https?:)?[\\/]{2}|file:(?:[\\/]{2}(?![\\/])|[\\/]{4}))/.test(get("href"))) hit("link(s) to the web in the page head");
   }
   const found = Object.entries(n).map(([what, k]) => `${k} ${what}`);
   if (!DOC_START.test(html)) found.push("a start other than <!doctype html>, <html>, <head>, which leaves the security policy no safe place");

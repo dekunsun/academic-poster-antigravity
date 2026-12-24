@@ -166,12 +166,15 @@ In development on the branch `feature/v1.1-evidence-layout` (50 commits after `m
 
 ## 1.0.4 — unreleased
 
-Security fixes to 1.0.3, on `claude/fix-module-lookup-main` (`2c76e4c`) and included in 1.1.0.
+Security fixes to 1.0.3, on `claude/fix-module-lookup-main` and included in 1.1.0.
 
 - npm packages (Playwright, `jsqr`, `pngjs`) are taken from fixed folders only: the skill's own, the absolute
   folders on `NODE_PATH` and `~/.academic-poster`. A project the plugin is installed in is not searched.
 - A poster that contains code of its own is refused however the code is written, and is read again before saving.
 - `--portable` embeds only real images from the poster's folder.
+- Results are written only in the output folder: a link there under the name of a result is replaced, not followed,
+  and only draft files of the same poster are cleared. A named image that links out of its folder is refused.
+- Windows and web sockets opened by a page are held to the same offline rule.
 
 ## 1.0.3 — 2026-12-22
 

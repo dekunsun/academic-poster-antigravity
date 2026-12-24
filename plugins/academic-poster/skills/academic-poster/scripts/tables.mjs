@@ -19,7 +19,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
-import { parseArgs, finish, readPdfPages, sha256File } from "./lib.mjs";
+import { parseArgs, finish, readPdfPages, sha256File, unlinked } from "./lib.mjs";
 
 const USAGE = `usage:
   node tables.mjs <paper.pdf> --out <dir> [--json]
@@ -624,7 +624,7 @@ for (const f of chosen) {
   // the list carries "checked": false with the doubt, so it cannot pass for a table that was compared with the page.
   const doubt = r.warnings.length ? r.warnings.join("; ") : null;
   const md = [...(doubt ? [`<!-- UNCHECKED: compare every row with page ${f.page} before citing -->`] : []), f.caption, "", line(rows[0]), `|${rows[0].map(() => " --- ").join("|")}|`, ...rows.slice(1).map(line), ""].join("\n");
-  writeFileSync(path, md);
+  writeFileSync(unlinked(path), md);
   tables.push({ number: f.number, file, sha256: createHash("sha256").update(md).digest("hex"), caption: f.caption, page: f.page, bbox_pt: r.box.map((v) => +v.toFixed(1)),
     ruled: r.ruled, columns: rows[0].length, header_rows: r.header, ...(doubt ? { checked: false, doubt } : {}), rows, warnings: r.warnings });
 }
@@ -658,7 +658,7 @@ if (only !== null && existsSync(manifestPath)) {
     }
   } catch {}
 }
-writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+writeFileSync(unlinked(manifestPath), JSON.stringify(manifest, null, 2) + "\n");
 
 const where = relative(process.cwd(), outDir) || ".";
 if (only !== null && !chosen.length) {
