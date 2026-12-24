@@ -8,7 +8,9 @@
 // one is the run of rows under or above the caption. The words inside are grouped into rows by height on the page
 // and into columns by the gaps that stay empty down the table. Output: <out>/table-N.md (a pipe table, "-" for an
 // empty cell) and <out>/tables.json (caption, page, box, rows, SHA-256, warnings). A table that cannot be told
-// into columns with confidence is listed under not_extracted with the reason, and no file is written for it.
+// into columns with confidence, or whose rows two captions could both claim, is listed under not_extracted with
+// the reason, and no file is written for it. A table written with a warning is marked: "checked": false and a
+// "doubt" in tables.json, and "<!-- UNCHECKED: ... -->" as the first line of its file.
 // Every cell is text from the PDF; nothing is guessed. Needs Poppler (pdftotext, pdftoppm).
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -473,12 +475,22 @@ for (const f of found) {
   if (!have || (!have.result.cells && f.result.cells)) byNumber.set(f.number, f);
   else if (have.result.cells && f.result.cells) have.result.warnings.push(`another caption "Table ${f.number}" is on page ${f.page}: only the first was read`);
 }
-// Two captions must not own the same region.
+// Two captions must not own the same region. Which of them the rows belong to cannot be told from positions, and
+// a table under the wrong caption is worse than no table: neither is written. The region a caption tried and
+// could not read counts as well, when it is the region another caption was given.
 const everyTable = [...byNumber.values()].sort((a, b) => a.number - b.number);
+const sameRegion = (A, B) => overlap(A[0], A[2], B[0], B[2]) > 2 && overlap(A[1], A[3], B[1], B[3]) > 2;
+const contested = new Map();
 for (const a of everyTable) for (const b of everyTable) {
-  if (a === b || !a.result.cells || !b.result.cells || a.page !== b.page) continue;
-  const [A, B] = [a.result.box, b.result.box];
-  if (overlap(A[0], A[2], B[0], B[2]) > 2 && overlap(A[1], A[3], B[1], B[3]) > 2 && a.result.gap >= b.result.gap) a.result = { ...a.result, cells: null, reason: `its region is also the region of Table ${b.number}, which is nearer to its own caption` };
+  if (a === b || a.page !== b.page || !a.result.box || !b.result.box || !(a.result.cells || b.result.cells)) continue;
+  if (!sameRegion(a.result.box, b.result.box)) continue;
+  if (!contested.has(a)) contested.set(a, []);
+  contested.get(a).push(b.number);
+}
+for (const [f, others] of contested) {
+  const list = others.map((n) => `Table ${n}`).join(" and ");
+  const reason = `its rows cannot be told from those of ${list}: both captions lie next to the same region of page ${f.page}, so neither table was written`;
+  f.result = f.result.cells ? { ...f.result, cells: null, reason } : { ...f.result, reason: `${f.result.reason}; ${reason}` };
 }
 
 /* ---------- Write ---------- */
@@ -494,10 +506,13 @@ for (const f of chosen) {
   }
   const rows = r.cells.map((row) => row.map(escapeCell));
   const line = (row) => `| ${row.join(" | ")} |`;
-  const md = [f.caption, "", line(rows[0]), `|${rows[0].map(() => " --- ").join("|")}|`, ...rows.slice(1).map(line), ""].join("\n");
+  // A table written with any warning has not been checked by anyone: the file says so in its first line, and
+  // the list carries "checked": false with the doubt, so it cannot pass for a table that was compared with the page.
+  const doubt = r.warnings.length ? r.warnings.join("; ") : null;
+  const md = [...(doubt ? [`<!-- UNCHECKED: compare every row with page ${f.page} before citing -->`] : []), f.caption, "", line(rows[0]), `|${rows[0].map(() => " --- ").join("|")}|`, ...rows.slice(1).map(line), ""].join("\n");
   writeFileSync(path, md);
   tables.push({ number: f.number, file, sha256: createHash("sha256").update(md).digest("hex"), caption: f.caption, page: f.page, bbox_pt: r.box.map((v) => +v.toFixed(1)),
-    ruled: r.ruled, columns: rows[0].length, header_rows: r.header, rows, warnings: r.warnings });
+    ruled: r.ruled, columns: rows[0].length, header_rows: r.header, ...(doubt ? { checked: false, doubt } : {}), rows, warnings: r.warnings });
 }
 const manifestPath = join(outDir, "tables.json");
 const source = { file: basename(pdf), sha256: sha256File(pdf) };
@@ -529,6 +544,6 @@ else {
   }
   for (const t of notExtracted) console.log(`✗ Table ${t.number} (page ${t.page}) not extracted: ${t.reason}. Read it on the page; cite the PDF itself for its numbers.`);
   if (!chosen.length) console.log(`no table captions ("Table N:") found in ${basename(pdf)}`);
-  else console.log(`${tables.length} table${tables.length === 1 ? "" : "s"} written in ${where}/ (list: tables.json)${notExtracted.length ? `, ${notExtracted.length} not extracted` : ""}. Compare each with its page before citing it: the columns are read from positions, not from the PDF's structure.`);
+  else console.log(`${tables.length} table${tables.length === 1 ? "" : "s"} written in ${where}/ (list: tables.json)${tables.some((t) => t.warnings.length) ? `, ${tables.filter((t) => t.warnings.length).length} of them unchecked (?: "checked": false, first line of the file says UNCHECKED)` : ""}${notExtracted.length ? `, ${notExtracted.length} not extracted` : ""}. Compare each with its page before citing it: the columns are read from positions, not from the PDF's structure.`);
 }
 await finish(0);

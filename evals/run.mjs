@@ -1135,6 +1135,21 @@ test("modules: a node_modules folder inside the poster's own folder is never loa
   }
 }, ["browser"]);
 (await import("./tables-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
+(await import("./review-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
+test("claims: a table file still marked UNCHECKED cannot verify a number until the marker is taken out", () => {
+  const d = workdir("unchecked-table");
+  mkdirSync(join(d, "source"), { recursive: true });
+  const table = "| Method | Score |\n| --- | --- |\n| Ours | 71.3 |\n";
+  writeFileSync(join(d, "source", "table-1.md"), "<!-- UNCHECKED: compare every row with page 3 before citing -->\n" + table);
+  writeFileSync(join(d, "poster.html"), `<!doctype html><html><body><main class="poster"><section class="panel"><p><span data-claim="c1">71.3</span></p></section></main></body></html>`);
+  writeFileSync(join(d, "claims.json"), JSON.stringify({ sources: { root: "source" }, claims: [{ id: "c1", value: "71.3", status: "Verified", source: { file: "table-1.md", quote: "| Ours | 71.3 |" } }] }));
+  let r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  ok(JSON.stringify(r.json).includes("SOURCE_UNCHECKED"), "the marked file is refused as a source");
+  ok(r.code !== 0, "and the run does not pass");
+  writeFileSync(join(d, "source", "table-1.md"), table);
+  r = run("claims.mjs", [join(d, "poster.html"), "--json"]);
+  ok(!JSON.stringify(r.json).includes("SOURCE_UNCHECKED"), "with the marker gone the file is read as any other");
+});
 
 /* ---------- run ---------- */
 const need = { browser: HAS_BROWSER, poppler: HAS_POPPLER };

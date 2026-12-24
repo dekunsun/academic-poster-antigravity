@@ -17,6 +17,22 @@ const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", 
 if (args.has("help")) { console.log(USAGE); process.exit(0); }
 const poster = args.positional[0];
 if (!poster || !existsSync(poster)) { console.error(USAGE); process.exit(2); }
+// --anonymous must say what to look for. A check that searched for nothing would pass every poster, so an empty
+// value, a list file that is not there, or the next flag taken as the value is a usage error, never a PASS.
+let anonTerms = null;
+if (process.argv.slice(2).some((a) => a === "--anonymous" || a.startsWith("--anonymous="))) {
+  const stop = (m) => { console.error(`--anonymous: ${m}\n  give the names, institutions, lab, grant numbers and repository that would identify the authors:\n  --anonymous '<name>; <institution>; ...'   or   --anonymous @terms.txt  (one term a line)\n${USAGE}`); process.exit(2); };
+  const given = args.get("anonymous");
+  if (given === undefined || given === null || !String(given).trim()) stop("no terms were given");
+  if (String(given).startsWith("--")) stop(`"${given}" is a flag, not a list of terms (the terms must follow --anonymous)`);
+  let raw;
+  if (String(given).startsWith("@")) {
+    const file = String(given).slice(1);
+    try { raw = readFileSync(file, "utf8").split(/\r?\n/); } catch { stop(`the list of terms could not be read: ${file}`); }
+  } else raw = String(given).split(";");
+  anonTerms = [...new Set(raw.map((t) => t.trim()).filter((t) => [...t.replace(/\s+/g, "")].length >= 2))];
+  if (!anonTerms.length) stop("no term of two or more characters was given, so nothing would be searched for");
+}
 
 const runJson = (script, argv) => {
   const r = spawnSync(process.execPath, [join(SCRIPT_DIR, script), ...argv, "--json"], { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -98,22 +114,32 @@ const coverage = +(ran.length / list.length).toFixed(3);
 // The poster's text, link targets, picture names and alternative text are searched, and the exported PDF's text
 // and document properties when there is one. Patterns that identify by themselves are searched too.
 let anonymity = null;
-if (args.get("anonymous") !== undefined && args.get("anonymous") !== null) {
-  const given = String(args.get("anonymous") || "");
-  const terms = (given.startsWith("@") && existsSync(given.slice(1)) ? readFileSync(given.slice(1), "utf8").split(/\r?\n/) : given.split(";")).map((t) => t.trim()).filter((t) => t.length >= 2);
+if (anonTerms) {
+  const terms = anonTerms;
   const html = readFileSync(poster, "utf8");
-  const pageHtml = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ");
-  const attrs = [...pageHtml.matchAll(/\b(?:href|src|alt|title|content|data-[\w-]+)\s*=\s*"([^"]*)"/gi)].map((m) => m[1]).join(" \n ");
-  const visible = pageHtml.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ");
-  const places = [["the poster's text", visible], ["a link, picture name or alternative text", attrs]];
+  const refs = { amp: "&", nbsp: " ", lt: "<", gt: ">", quot: '"', apos: "'", shy: "\u00ad", ndash: "–", mdash: "—", zwnj: "\u200c", zwj: "\u200d" };
+  const decode = (t) => t.replace(/&#x([0-9a-f]+);?|&#(\d+);?|&(\w+);/gi, (m, hex, dec, name) => { try { return hex || dec ? String.fromCodePoint(hex ? parseInt(hex, 16) : +dec) : refs[name.toLowerCase()] ?? m; } catch { return m; } });
+  const comments = [...html.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1]).join(" \n ");
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join(" \n ");
+  const pageHtml = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, " ");
+  // Every attribute value, in either quote style or unquoted: href, src, alt, title, aria-label, content, data-*, ...
+  const attrs = [...pageHtml.matchAll(/<[a-z][^<>]*>/gi)].flatMap((tag) => [...tag[0].matchAll(/[\s"'\/]([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)].map((m) => decode(m[2] ?? m[3] ?? m[4] ?? ""))).join(" \n ");
+  // The text with the tags taken out twice: as gaps (words in separate elements) and as nothing (a word cut by a tag).
+  const visible = decode(pageHtml.replace(/<[^>]+>/g, " ")), joinedText = decode(pageHtml.replace(/<[^>]+>/g, ""));
+  const places = [["the poster's text", visible], ["a link, picture name, label or other attribute", attrs]];
   if (delivered && existsSync(delivered.path)) {
     const r1 = spawnSync("pdftotext", [delivered.path, "-"], { encoding: "utf8", maxBuffer: 1 << 26 }), r2 = spawnSync("pdfinfo", [delivered.path], { encoding: "utf8" });
     if (r1.status === 0) places.push(["the exported PDF's text", r1.stdout]);
     if (r2.status === 0) places.push(["the exported PDF's document properties", r2.stdout.split("\n").filter((l) => /^(Title|Author|Subject|Keywords|Creator):/.test(l)).join(" \n ")]);
   }
-  const squash = (t) => t.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+  // Compared after folding: compatibility forms (full-width letters, ligatures) by NFKC, invisible format characters
+  // (zero-width space, soft hyphen) removed, letters of other scripts that look like Latin ones, case, and runs of
+  // white space. The same folding is applied to the terms.
+  const ALIKE = { "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d", "к": "k", "м": "m", "т": "t", "в": "b", "н": "h", "ο": "o", "α": "a", "ν": "v", "ι": "i", "κ": "k", "ρ": "p", "τ": "t", "υ": "u", "ı": "i", "ɡ": "g" };
+  const squash = (t) => t.normalize("NFKC").replace(/\p{Cf}/gu, "").toLowerCase().replace(/[а-яѐ-џԁοανικρτυıɡ]/g, (ch) => ALIKE[ch] ?? ch).replace(/\s+/g, " ");
+  const searched = [...places, ["the poster's text", joinedText], ["an HTML comment", comments], ["a style sheet", styles]].map(([where, text]) => [where, squash(text)]);
   const found = [], advice = [];
-  for (const term of terms) for (const [where, text] of places) if (squash(text).includes(squash(term))) { found.push(`"${term}" in ${where}`); break; }
+  for (const term of terms) for (const [where, text] of searched) if (text.includes(squash(term).trim())) { found.push(`"${term}" in ${where}`); break; }
   const all = places.map(([, t]) => t).join(" \n ");
   const email = all.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/); if (email) found.push(`an e-mail address (${email[0]})`);
   const repo = all.match(/\b(?:github\.com|gitlab\.com|bitbucket\.org|huggingface\.co|orcid\.org)\/[\w.-]+/i); if (repo) found.push(`an address that names an account (${repo[0]})`);
@@ -124,7 +150,7 @@ if (args.get("anonymous") !== undefined && args.get("anonymous") !== null) {
   anonymity = { id: "anonymity", state: found.length ? "FAIL" : advice.length ? "ADVICE" : "PASS", terms: terms.length,
     detail: found.length ? `identifying content: ${found.join("; ")}${advice.length ? `; also check ${advice.join("; ")}` : ""}`
       : advice.length ? `none of the ${terms.length} term(s) given was found; check by eye: ${advice.join("; ")}`
-        : `none of the ${terms.length} term(s) given, and no e-mail address, account address, QR code or author line, was found${delivered && existsSync(delivered.path) ? " in the poster or its PDF" : " in the poster (no exported PDF to search)"}. Pictures are not read: look at each figure for names, logos and watermarks` };
+        : `none of the ${terms.length} term(s) given, and no e-mail address, account address, QR code or author line, was found${delivered && existsSync(delivered.path) ? " in the poster or its PDF" : " in the poster (no exported PDF to search)"}. Searched: the poster's text, every attribute (links, picture names, alt, title, aria-label), comments and style sheets${delivered && existsSync(delivered.path) ? ", the PDF's text and properties" : ""}; case, spacing, tags, invisible characters and look-alike letters are ignored. Terms are matched as given: add surnames alone, initials and short forms. Pictures are not read: look at each figure for names, logos and watermarks` };
 }
 const counts = claims.out?.counts || null;
 const unsettled = counts ? counts.unverified + counts.conflicting + counts.userModified + counts.notVerified : null;

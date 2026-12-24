@@ -3,7 +3,8 @@
 //
 //   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out fig [--dpi 600] [--json]
 //   node figures.mjs <paper.pdf> --crop <page>:<x0>,<y0>,<x1>,<y1> [--name fig-3] --out fig
-//   node figures.mjs <paper.pdf> --redo figure-3 --dpi 1200 --out fig     (same box, sharper; the record is kept)
+//   node figures.mjs <paper.pdf> --redo figure-3 --dpi 1200 --out fig     (same box, sharper; the record is kept;
+//                                                                           only from the PDF the crop came from)
 //   node figures.mjs --check <poster.html> [--manifest fig/figures.json] [--json]
 //
 // PDF: each "Figure N" / "Fig. N" caption is found, and the region above it, back to the text before it, is drawn
@@ -136,6 +137,44 @@ function trimBox(pdf, page, box) {
   return saved > 0.08 ? nb : null;
 }
 
+// Does the picture go on past the left or right side of the crop? A small grey render of the box and a few points
+// on either side of it is read row by row. A row counts for a side when ink that is not a word of the page's text
+// lies just outside the box, on its edge and just inside it: something drawn runs through the edge there. A frame
+// line down the inside of the box leaves the outside white and does not count; one rule or axis that crosses is
+// a single row, too little to count. Returns the sides where enough rows count, e.g. ["right"].
+const wordCache = new Map();
+function edgeInk(pdf, page, box) {
+  const r = 144, k = r / 72, out = 8 * k, [X0, Y0, X1, Y1] = box;
+  const px = Math.round(X0 * k), pw = Math.max(1, Math.round((X1 - X0) * k)), py = Math.round(Y0 * k), ph = Math.max(1, Math.round((Y1 - Y0) * k));
+  const tmp = join(outDir, `.edge-${process.pid}`);
+  const ok = runPoppler("pdftoppm", ["-gray", "-r", String(r), "-singlefile", "-f", String(page), "-l", String(page), "-x", String(px - out), "-y", String(py), "-W", String(pw + 2 * out), "-H", String(ph), pdf, tmp], "trim probe");
+  const file = `${tmp}.pgm`;
+  if (ok === null || !existsSync(file)) return [];
+  let buf; try { buf = readFileSync(file); } finally { try { unlinkSync(file); } catch {} }
+  const head = buf.toString("latin1", 0, 64).match(/^P5\s+(?:#.*\s+)*(\d+)\s+(\d+)\s+(\d+)\s/);
+  if (!head) return [];
+  const [w, h] = [+head[1], +head[2]], off = head[0].length;
+  if (w !== pw + 2 * out || h !== ph) return []; // the box reaches the side of the page: nothing lies beyond it
+  // Words of the page's text near a side are text set beside the figure, not the picture: their rows are left out.
+  if (!wordCache.has(pdf)) { try { wordCache.set(pdf, readPdfPages(pdf)); } catch { wordCache.set(pdf, []); } }
+  const words = wordCache.get(pdf)[page - 1]?.words || [];
+  const ink = (x, y) => buf[off + y * w + x] < 235;
+  const sides = [];
+  for (const [side, at, dir, edge] of [["left", out, 1, X0], ["right", out + pw - 1, -1, X1]]) {
+    const texted = new Uint8Array(h);
+    for (const wd of words) if (wd.x1 > edge - 10 && wd.x0 < edge + 10) for (let y = Math.max(0, Math.floor((wd.y0 - Y0) * k) - 1); y <= Math.min(h - 1, Math.ceil((wd.y1 - Y0) * k) + 1); y++) texted[y] = 1;
+    const any = (y, from, to) => { for (let d = Math.round(from * k); d <= Math.round(to * k); d++) if (ink(at + d * dir, y)) return true; return false; };
+    let total = 0, runs = 0, last = -9;
+    for (let y = 0; y < h; y++) {
+      if (texted[y] || !(any(y, -0.5, 0.5) && any(y, -6, -3) && any(y, 2, 4))) continue;
+      total++; if (y - last > 2 * k) runs++; last = y;
+    }
+    if (total / k >= EDGE_MIN_PT && runs >= EDGE_MIN_RUNS) sides.push(side);
+  }
+  return sides;
+}
+const EDGE_MIN_PT = 4, EDGE_MIN_RUNS = 3;
+
 // Horizontal rules on a page, from a grey render: long thin dark runs. Used to find where a ruled table ends.
 const ruleCache = new Map();
 function pageRules(pdf, page) {
@@ -182,7 +221,13 @@ function cropPage(pdf, page, box, name, origin) {
       "-x", String(Math.round(T0 * k)), "-y", String(Math.round(T1 * k)), "-W", String(Math.round((T2 - T0) * k)), "-H", String(Math.round((T3 - T1) * k)), pdf, join(outDir, name)], `${name}.png (page ${page}, trimmed)`);
   }
   used.add(`${name}.png`);
-  record(`${name}.png`, origin.manual ? "pdf-crop-manual" : "pdf-crop", { file: basename(pdf), page, bbox_pt: box.map((v) => +v.toFixed(1)), dpi, ...origin });
+  // A crop that cuts through the picture is not a figure, however sharp: it is named, and printed with "?".
+  // A box set by hand is the person's own choice and is left alone.
+  const cut = origin.manual ? [] : edgeInk(pdf, page, box);
+  const CUT = /the picture seems to continue past the (?:left|right|left and right) edge of the crop/;
+  if (cut.length && !CUT.test(origin.doubt || "")) origin = { ...origin, doubt: [origin.doubt, `the picture seems to continue past the ${cut.join(" and ")} edge of the crop`].filter(Boolean).join("; ") };
+  // The PDF the crop was cut from, by content: --redo takes no other.
+  record(`${name}.png`, origin.manual ? "pdf-crop-manual" : "pdf-crop", { file: basename(pdf), pdf_sha256: sha256(pdf), page, bbox_pt: box.map((v) => +v.toFixed(1)), dpi, ...origin });
   return true;
 }
 
@@ -435,11 +480,22 @@ if (args.get("redo")) {
   // The same crop again at another resolution: same file name, same box, same caption, number and id.
   if (inputs.length !== 1 || !/\.pdf$/i.test(inputs[0])) bad("--redo needs exactly one PDF");
   needPoppler("pdftocairo");
-  let list = []; try { list = JSON.parse(readFileSync(join(outDir, "figures.json"), "utf8")).figures || []; } catch {}
+  let earlierList = {}; try { earlierList = JSON.parse(readFileSync(join(outDir, "figures.json"), "utf8")) || {}; } catch {}
+  const list = earlierList.figures || [];
   const want = String(args.get("redo"));
   const old = list.find((f) => f.origin?.bbox_pt && (f.file === want || f.file === `${want}.png` || String(f.origin.number) === want.replace(/^(figure|fig)[-. ]*/i, "")));
   if (!old) bad(`--redo: no PDF crop called "${want}" in ${relative(process.cwd(), join(outDir, "figures.json"))}. Crops listed: ${list.filter((f) => f.origin?.bbox_pt).map((f) => f.file).join(", ") || "none"}`);
-  const { file: _f, page, bbox_pt, dpi: _d, ...rest } = old.origin;
+  // The crop is made again only from the PDF it came from: the same box on another PDF is another picture under
+  // the old caption. The PDF's SHA-256 is in the crop's record; older records have it in the list of inputs.
+  const given = sha256(resolve(inputs[0]));
+  let recorded = old.origin.pdf_sha256 || null;
+  if (!recorded) {
+    const named = (earlierList.inputs || []).filter((x) => x.sha256 && basename(String(x.path || "")) === old.origin.file);
+    if (named.length) recorded = named.some((x) => x.sha256 === given) ? given : named[0].sha256;
+  }
+  if (recorded && recorded !== given) bad(`--redo: ${basename(inputs[0])} is not the PDF that ${old.file} was cut from (${old.origin.file || "unknown"}, SHA-256 ${recorded.slice(0, 12)}…; this file: ${given.slice(0, 12)}…). Nothing was changed. Give the same PDF, or make a new crop from this one with --crop or a fresh run.`);
+  if (!recorded) warnings.push(`--redo ${old.file}: the record holds no SHA-256 of its source PDF, so it could not be confirmed that ${basename(inputs[0])} is the file it was cut from; open the new crop and compare`);
+  const { file: _f, pdf_sha256: _s, page, bbox_pt, dpi: _d, ...rest } = old.origin;
   if (!cropPage(resolve(inputs[0]), page, bbox_pt, old.file.replace(/\.png$/i, ""), { ...rest, manual: old.kind === "pdf-crop-manual" ? true : undefined, fixedBox: true })) bad(`could not crop page ${page}: ${warnings.at(-1) || "unknown error"}`);
 } else if (args.get("crop")) {
   if (inputs.length !== 1 || !/\.pdf$/i.test(inputs[0])) bad("--crop needs exactly one PDF");

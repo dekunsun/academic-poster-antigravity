@@ -186,6 +186,12 @@ if (ledger) {
           add("NOT_VERIFIED", "SOURCE_UNAVAILABLE", `${label}: cannot open ${src.file}${rootOk ? "" : declaredOutside ? " (claims.json points outside its own folder: pass --sources <folder> to allow it)" : sourceRoot ? ` (no folder ${sourceRoot})` : " (no sources root: set sources.root in claims.json or pass --sources)"}`, { id: c.id });
           counts.notVerified++; break;
         }
+        // A table file that tables.mjs was unsure of starts with a marker; it is a guess until someone has compared
+        // it with the page and taken the marker out.
+        if (/^\s*<!--\s*UNCHECKED\b/.test(rawText.get(src.file) || "")) {
+          add("NOT_VERIFIED", "SOURCE_UNCHECKED", `${label}: ${src.file} is marked UNCHECKED: compare every row with the page it names, correct it, then delete its first line`, { id: c.id });
+          counts.notVerified++; break;
+        }
         const parts = String(src.quote).split(/\.\.\.|…/).map(plain).filter((p) => p.length > 0);
         // Parts of a quote split with ... must appear in order, within a short stretch of the source.
         // (PDF text can interleave figure labels, so every occurrence of the first part is tried.)
