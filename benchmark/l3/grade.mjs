@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 import { SCHEMA_VERSION, bandSizes, images, loadTask, numbersIn, panelTexts, panelTitles, parseArgs, pdfFacts, posterBody, readJson, run, sha256File, squash, tight, visibleText, walk } from "./lib.mjs";
 
 const USAGE = "usage: node grade.mjs <bundle-folder> [--skill <.../skills/academic-poster>] [--out results.jsonl] [--json]";
-const VERDICTS = ["PRINT_READY", "DRAFT", "NEEDS_REPAIR"];
+// PDF_UNVERIFIED: every check passed and the PDF is exported, but its text could not be compared with the page (no Poppler).
+const VERDICTS = ["PRINT_READY", "PDF_UNVERIFIED", "DRAFT", "NEEDS_REPAIR"];
 
 export function notRunLine(taskId, why, meta = {}) {
   const t = loadTask(taskId);

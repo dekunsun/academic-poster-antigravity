@@ -64,6 +64,64 @@ jobs:
           name: ${{ matrix.fonts == 'runner' && 'replay' || 'reference' }}-${{ matrix.part }}
           path: replay/
           retention-days: 5
+  # The repair evaluation stands beside the replay: the 638 scenarios above are unchanged, and `--layout keep` is still
+  # expected to refuse a page an edit left too full. This job adds words to fitted posters and fails only when
+  # `--layout keep --repair` does more than it says (a limit passed, a page that does not verify, a second run that
+  # changes the file). How often the kept layout holds, and how often it holds after repair, are in its summary.
+  repair-eval:
+    if: github.event_name == 'pull_request' && github.event.number == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1,2,3,4]
+        # Two font sets on purpose. "runner": what the hosted image and Playwright's own dependencies bring
+        # (Liberation Sans, STIX Math, WenQuanYi), the set on which this job first disagreed with the development
+        # machine. "reference": the fonts the template names first (Inter, Latin Modern Math, Noto Sans CJK), with
+        # the Chromium build Playwright pins. A poster must pass on both; neither is there to hide the other.
+        fonts: [runner, reference]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Poppler and fonts
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils fonts-dejavu fonts-stix
+      - name: Reference fonts
+        if: matrix.fonts == 'reference'
+        run: sudo apt-get install -y fonts-inter fonts-lmodern fonts-noto-cjk && fc-cache -f
+      - name: Fonts on this machine
+        run: |
+          fc-list --format '%{family}\n' | sort -u | wc -l
+          for f in "Inter" "Latin Modern Math" "STIX Math" "Noto Sans CJK SC"; do printf '%s -> ' "$f"; fc-match "$f"; done
+      - name: Playwright and Chromium (test-only)
+        working-directory: evals
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      # Ubuntu 24.04 stops unpackaged programs from creating user namespaces, which Chromium's sandbox needs.
+      # Rather than lower that system-wide setting, grant it to the one browser Playwright installed.
+      - name: AppArmor profile for Playwright's Chromium only
+        run: |
+          sudo tee /etc/apparmor.d/playwright-chromium >/dev/null <<EOF
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile playwright-chromium $HOME/.cache/ms-playwright/chromium*/**/{chrome,headless_shell,chrome-headless-shell} flags=(unconfined) {
+            userns,
+            include if exists <local/playwright-chromium>
+          }
+          EOF
+          sudo apparmor_parser -r /etc/apparmor.d/playwright-chromium
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+      - name: Repair evaluation
+        run: NODE_PATH="$PWD/evals/node_modules" node benchmark/repair/run.mjs --workers 3 --per-case 3 --partition ${{ matrix.part }}/4 --run-id repair --out repair-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repair-${{ matrix.fonts }}-${{ matrix.part }}
+          path: repair-out/
+          retention-days: 5
   pair-check:
     needs: poster-replay
     if: always() && github.event.number == 1

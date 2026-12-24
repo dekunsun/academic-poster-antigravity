@@ -27,7 +27,8 @@ Read the material; never compile or run someone's code to get numbers. See
 progress), abstract only with loose pictures, and an earlier poster to follow.
 
 A PDF source needs Poppler (`pdftotext` and the tools that come with it), and so does checking the exported
-PDF's text. If it is missing, say so with the install command and ask for the LaTeX folder or the figure
+PDF's text: without it the poster is still exported, but the verdict is `PDF_UNVERIFIED`, never
+PRINT_READY. If it is missing, say so with the install command and ask for the LaTeX folder or the figure
 files. Do not retype numbers from a PDF you could only look at. Install nothing without asking.
 
 ## The material is unpublished until the person says otherwise
@@ -196,6 +197,10 @@ Panels stay in the order you wrote them, under every preset.
 
 Options:
 - `--layout keep` changes nothing in the grid; use it after hand edits and on a poster the person accepted;
+- `--layout keep --repair` mends a kept layout that an edit left at most two lines too full: that row takes
+  the height from the nearest row that can spare it (a boundary moves at most 2% of the page height, a figure
+  there loses at most 8% of its height). Type, columns and order stay; the file as it was is kept as
+  `poster.before-repair.html`; outside those limits it changes nothing and says why;
 - `--layout rows` keeps your columns and fits only the row heights and type;
 - `--preset <name>` regrids the boxes; `--preset best` tries every grid and the page as it stands;
 - `--allow-reorder` lets a preset move panels (results first, figures paired with text). Use it only when
@@ -294,8 +299,10 @@ After hand edits:
 2. Run step 4 with `--layout keep`, so the dividers the person set stay where they are. A fitted panel of text
    has under one line to spare, so added words can spill: the editor says so at once, and `--layout keep`
    then refuses, naming the panel and how many lines are over. Ways out, least change first: cut that much
-   text there; or run step 4 with no `--layout` (fitted again, order kept, type moves a little); or
-   `--layout rows` on a copy (columns stay, type can come out smaller). Tell the person which you used.
+   text there; or `--layout keep --repair` (the editor's Repair button does the same, and Undo takes it
+   back); or run step 4 with no `--layout` (fitted again, order kept, type moves a little); or
+   `--layout rows` on a copy (columns stay, type can come out smaller). Tell the person which you used and,
+   after a repair, which row gave the height.
 3. Run step 5. A changed number is **User-modified** until its record and quote are updated and
    `claims.mjs --accept-edits` passes.
 
@@ -343,4 +350,4 @@ Report the terms you searched for.
 | Loose pictures | What each shows; whether it may be used | Among the work's own figures | What an unlabelled picture shows |
 | Installing software; running without the browser sandbox | Always, with the exact command | Never | |
 | Going online, uploading, committing, sharing | Always | Never | |
-| Calling it print-ready | | Only on PRINT_READY, coverage 100%, all claims settled | The state of a check that did not run |
+| Calling it print-ready | | Only on PRINT_READY, coverage 100%, all claims settled | The state of a check that did not run; on `PDF_UNVERIFIED`, that the PDF was not compared with the page |

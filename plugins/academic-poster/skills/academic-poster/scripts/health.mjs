@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // The full check: layout and print (render.mjs), evidence (claims.mjs) and figure provenance (figures.mjs).
 // Reports a quality score and the verification coverage separately, and the verdict:
-// PRINT_READY only when nothing failed, every check ran and every claim is settled.
+// PRINT_READY only when nothing failed, every check ran, every claim is settled and the PDF's text was compared
+// with the page. PDF_UNVERIFIED when all of that holds except the last: the files are exported and may be used,
+// but nobody has checked that the PDF carries what the page shows (Poppler is missing, or pdftotext failed).
 //
 //   node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--json]
 //
-// Exit: 0 PRINT_READY · 1 NEEDS_REPAIR · 2 usage error · 3 DRAFT
+// Exit: 0 PRINT_READY · 1 NEEDS_REPAIR · 2 usage error · 3 DRAFT or PDF_UNVERIFIED
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,8 +32,13 @@ if (process.argv.slice(2).some((a) => a === "--anonymous" || a.startsWith("--ano
     const file = String(given).slice(1);
     try { raw = readFileSync(file, "utf8").split(/\r?\n/); } catch { stop(`the list of terms could not be read: ${file}`); }
   } else raw = String(given).split(";");
-  anonTerms = [...new Set(raw.map((t) => t.trim()).filter((t) => [...t.replace(/\s+/g, "")].length >= 2))];
-  if (!anonTerms.length) stop("no term of two or more characters was given, so nothing would be searched for");
+  // A term must hold at least two letters or digits: "--", "..." or "·" would be found in every poster or in none,
+  // and either way say nothing about who wrote it.
+  const usable = (t) => (t.normalize("NFKC").match(/[\p{L}\p{N}]/gu) || []).length >= 2;
+  const dropped = raw.map((t) => t.trim()).filter((t) => t && !usable(t));
+  anonTerms = [...new Set(raw.map((t) => t.trim()).filter(usable))];
+  if (!anonTerms.length) stop(`no term with two or more letters or digits was given${dropped.length ? ` (${dropped.map((t) => `"${t}"`).join(", ")} cannot be searched for)` : ""}, so nothing would be searched for`);
+  if (dropped.length) console.error(`--anonymous: left out, because it has fewer than two letters or digits: ${dropped.map((t) => `"${t}"`).join(", ")}`);
 }
 
 const runJson = (script, argv) => {
@@ -90,7 +97,7 @@ let textCompared = null, textWhy = null;
       const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
       // The delivered PDF must carry the text the poster shows now.
       const loss = pdfTextLoss(delivered.path, render.out?.pageText || []);
-      state = ok && !loss.lost.length ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok && !loss.lost.length;
+      state = ok && !loss.lost.length ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok && !loss.lost.length && loss.ran;
       detail = `${shortName(delivered.path)}: ${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ((v / 72) * 25.4).toFixed(1)).join(" × ") : "?"} mm; board ${b.mm.join(" × ")} mm${b.bleedMm ? ` + ${b.bleedMm} mm bleed each side` : ""}`
         + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): ${PDF_TEXT_HELP}` : loss.ran ? "; the page's text is in the PDF" : `; the PDF's text was NOT compared with the page: ${loss.why}`);
       textCompared = loss.ran; textWhy = loss.why || null;
@@ -155,7 +162,9 @@ if (anonTerms) {
   // (zero-width space, soft hyphen) removed, letters of other scripts that look like Latin ones, case, and runs of
   // white space. The same folding is applied to the terms.
   const ALIKE = { "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d", "к": "k", "м": "m", "т": "t", "в": "b", "н": "h", "ο": "o", "α": "a", "ν": "v", "ι": "i", "κ": "k", "ρ": "p", "τ": "t", "υ": "u", "ı": "i", "ɡ": "g" };
-  const squash = (t) => t.normalize("NFKC").replace(/\p{Cf}/gu, "").toLowerCase().replace(/[а-яѐ-џԁοανικρτυıɡ]/g, (ch) => ALIKE[ch] ?? ch).replace(/\s+/g, " ");
+  // Apostrophes and hyphens come in several forms (O’Brien, O'Brien; Jean‑Luc with a non-breaking hyphen, Jean-Luc):
+  // each kind is folded to its plain form on both sides.
+  const squash = (t) => t.normalize("NFKC").replace(/[\u2018\u2019\u02BC\u02B9\u2032\u0060\u00B4]/g, "'").replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-").replace(/\p{Cf}/gu, "").toLowerCase().replace(/[а-яѐ-џԁοανικρτυıɡ]/g, (ch) => ALIKE[ch] ?? ch).replace(/\s+/g, " ");
   const searched = [...places, ["the poster's text", joinedText], ["an HTML comment", comments], ["a style sheet", styles]].map(([where, text]) => [where, squash(text)]);
   const found = [], advice = [];
   for (const term of terms) for (const [where, text] of searched) if (text.includes(squash(term).trim())) { found.push(`"${term}" in ${where}`); break; }
@@ -175,8 +184,12 @@ if (anonTerms) {
 const counts = claims.out?.counts || null;
 const unsettled = counts ? counts.unverified + counts.conflicting + counts.userModified + counts.notVerified : null;
 const failed = [...list, ...(anonymity ? [anonymity] : [])].filter((c) => c.state === "FAIL");
-const verdict = failed.length ? "NEEDS_REPAIR" : coverage === 1 && unsettled === 0 ? "PRINT_READY" : "DRAFT";
-const why = verdict === "PRINT_READY" ? "every hard gate passed, every check ran and every claim is settled"
+// Everything passed and ran, but the exported PDF's text could not be compared with the page: not print-ready.
+// Print layout has differed from the screen before (a caption dropped, captions moved), and this comparison is
+// what would say so.
+const verdict = failed.length ? "NEEDS_REPAIR" : coverage === 1 && unsettled === 0 ? (textCompared === false ? "PDF_UNVERIFIED" : "PRINT_READY") : "DRAFT";
+const why = verdict === "PRINT_READY" ? "every hard gate passed, every check ran, every claim is settled and the PDF's text was compared with the page"
+  : verdict === "PDF_UNVERIFIED" ? `every check passed and the PDF is exported, but its text was not compared with the page (${textWhy}). Install Poppler (pdftotext) and run health.mjs again; until then open the PDF beside the preview and compare every panel and caption yourself`
   : failed.length ? `${failed.length} check(s) failed: ${failed.map((c) => c.id).join(", ")}` + (failed.some((c) => c.id === "overflow") ? ` — Do not print: ${(render.out?.facts?.overflow || []).map((o) => `"${o.panel}" is ${o.px}px too tall${o.lines ? ` (about ${Math.max(1, Math.round(o.lines))} line${Math.round(o.lines) > 1 ? "s" : ""} of its text)` : ""}`).join("; ") || "content overflows or overlaps"}. Ways out: (1) cut that much text there, then render.mjs --layout keep (nothing else on the page changes); (2) render.mjs with no --layout (the page is fitted again: boundaries and type size can move a little, panels keep their order); (3) render.mjs --layout rows on a copy (your columns stay; the type can come out smaller). Then run health.mjs again.` : "")
     : `${list.length - ran.length ? `${list.length - ran.length} check(s) could not run (${list.filter((c) => c.state === "NOT_VERIFIED").map((c) => c.id).join(", ")})` : ""}${unsettled ? `${list.length - ran.length ? "; " : ""}${unsettled} claim(s) not settled` : ""}`;
 
@@ -187,7 +200,7 @@ const report = {
   deliverable: stages.PDF_VERIFIED ? { pdf: shortName(delivered.path), sha256: delivered.sha256 } : null,
   qualityScore, coverage,
   warning: coverage < 1 ? `Coverage is ${Math.round(coverage * 100)}%: the quality score covers only the checks that ran. This poster is not verified.`
-    : textCompared === false ? `The PDF's text was not compared with the page (${textWhy}). Every other check ran. Open the PDF and look at every panel and caption before printing.` : null,
+    : textCompared === false ? `PDF_UNVERIFIED: the PDF's text was not compared with the page (${textWhy}). Every other check ran. This is not PRINT_READY: open the PDF and look at every panel and caption before printing.` : null,
   pdfTextCompared: textCompared,
   board: render.out?.board || null,
   claims: counts,
