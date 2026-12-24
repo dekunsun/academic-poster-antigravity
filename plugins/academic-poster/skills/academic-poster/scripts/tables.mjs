@@ -11,6 +11,9 @@
 // into columns with confidence, or whose rows two captions could both claim, is listed under not_extracted with
 // the reason, and no file is written for it. A table written with a warning is marked: "checked": false and a
 // "doubt" in tables.json, and "<!-- UNCHECKED: ... -->" as the first line of its file.
+// Every caption line that was seen ends in one of the two lists: "captions" in tables.json counts, page by page,
+// the lines seen, the tables written and the entries of not_extracted, and the three numbers add up. A second
+// line for a number that already has its table is listed there too, with "repeat": true.
 // Every cell is text from the PDF; nothing is guessed. Needs Poppler (pdftotext, pdftoppm).
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -49,7 +52,17 @@ const sentence = (tokens) => tokens.filter((t) => /^[a-z]{3,}[,.;:]?$/.test(t)).
 const isText = (t) => /\p{L}{2,}/u.test(t) && !bareNumber(t);
 
 /* ---------- Horizontal rules on a page, from a grey render: long, thin, dark runs ---------- */
-const ruleCache = new Map();
+const ruleCache = new Map(), inkCache = new Map();
+// Is the page white inside this box (PDF points)? Anything darker than near-white counts: a word, a rule, a
+// picture, a shaded band. A page that could not be drawn is not known to be empty.
+function blank(page, x0, y0, x1, y1) {
+  pageRules(page);
+  const g = inkCache.get(page);
+  if (!g) return false;
+  const X0 = Math.max(0, Math.floor(x0 * g.k)), X1 = Math.min(g.w, Math.ceil(x1 * g.k)), Y0 = Math.max(0, Math.ceil(y0 * g.k)), Y1 = Math.min(g.h, Math.floor(y1 * g.k));
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) if (g.buf[g.off + y * g.w + x] < 235) return false;
+  return true;
+}
 function pageRules(page) {
   if (ruleCache.has(page)) return ruleCache.get(page);
   const rules = [];
@@ -61,6 +74,7 @@ function pageRules(page) {
   const head = buf.toString("latin1", 0, 64).match(/^P5\s+(?:#.*\s+)*(\d+)\s+(\d+)\s+(\d+)\s/);
   if (!head) return rules;
   const [w, h] = [+head[1], +head[2]], off = head[0].length, minRun = 60 * k;
+  if (buf.length >= off + w * h) inkCache.set(page, { buf, off, w, h, k });
   let open = [];
   for (let y = 0; y < h; y++) {
     const next = [];
@@ -328,6 +342,8 @@ for (const p of pages) {
 ratios.sort((a, b) => a - b);
 const spaceRatio = Math.min(0.45, Math.max(0.18, ratios.length >= 30 ? ratios[Math.floor(ratios.length * 0.2)] : 0.28));
 
+// In lines of body text: how far from its caption a table is looked for (see ruled()).
+const NEAR = 3, FAR = 6;
 const ROMAN = { I: 1, V: 5, X: 10, L: 50 };
 const roman = (s) => [...s].reduce((t, ch, i, a) => t + (ROMAN[ch] < (ROMAN[a[i + 1]] || 0) ? -ROMAN[ch] : ROMAN[ch]), 0);
 function captionNumber(text) {
@@ -384,7 +400,21 @@ for (const p of pages) {
     const ruled = (dir) => {
       const list = dir > 0 ? rules.filter((q) => q.y0 >= capBot - 1 && q.y1 <= limitDown && fits(q)) : rules.filter((q) => q.y1 <= capTop + 1 && q.y0 >= limitUp && fits(q)).reverse();
       const first = list.length ? nearest(list) : null;
-      if (!first || Math.abs(dir > 0 ? first.y0 - capBot : capTop - first.y1) > bodyH * 3) return null;
+      if (!first) return null;
+      // How far a caption may stand from its table. Up to NEAR lines of text, whatever lies between (a note, a
+      // unit line). From there up to FAR lines only when the page is empty between the two: no word in the text
+      // column, and no ink over the width of the caption and the rule. FAR is 6 lines, about 60 to 70 pt in 10 pt
+      // type: half as much again as the 40 and 44 pt of the cases that showed the need, and still less than the
+      // space a page leaves between two things that do not belong together when it has room to spare. It is a
+      // choice, not a measurement. A table found this way is marked ("far") and is weaker than one found close by.
+      const gap = Math.abs(dir > 0 ? first.y0 - capBot : capTop - first.y1);
+      let far = false;
+      if (gap > bodyH * NEAR) {
+        const [y0, y1] = dir > 0 ? [capBot, first.y0] : [first.y1, capTop];
+        if (gap > bodyH * FAR || wordsIn(R[0], R[1], y0, y1).length) return null;
+        if (!blank(p.n, Math.max(R[0], Math.min(first.x0, cx0)), y0 + 1.5, Math.min(R[1], Math.max(first.x1, cx1)), y1 - 1.5)) return null;
+        far = true;
+      }
       const group = [first];
       for (const q of list.slice(1)) {
         if (!same(q, first)) continue;
@@ -397,7 +427,7 @@ for (const p of pages) {
       if (group.length < 2) return null;
       const g = group.sort((a, b) => a.y0 - b.y0);
       if (g.at(-1).y0 - g[0].y1 < bodyH) return null;
-      return { ruled: true, dir, rules: g, box: [first.x0, g[0].y0, first.x1, g.at(-1).y1], gap: Math.abs(dir > 0 ? first.y0 - capBot : capTop - first.y1) };
+      return { ruled: true, dir, far, rules: g, box: [first.x0, g[0].y0, first.x1, g.at(-1).y1], gap };
     };
     // Unruled: rows that follow the caption closely, until a wide empty band or a line of running text.
     const unruled = (dir) => {
@@ -443,54 +473,138 @@ for (const p of pages) {
       return { ...cand, ...s };
     };
     found.push({ number, page: p.n, caption: capLines.map((l) => l.text).join(" ").replace(/\s+/g, " ").slice(0, 400), capBox: [cx0, capTop, cx1, capBot],
-      ruledDown: ruled(1), ruledUp: ruled(-1), unruled, build });
+      ruledDown: ruled(1), ruledUp: ruled(-1), unruled, build,
+      // For the question "could that table be this caption's?": the caption's text column, how far it could look
+      // (up to the caption or figure caption before it, down to the one after it), and the running text between.
+      col: R, reach: { up: limitUp, top: capTop, bot: capBot, down: limitDown }, proseIn: (y0, y1) => prose(R[0], R[1], y0, y1) });
   }
 }
 
-// Where this paper puts its tables: under or over their captions. Captions with rules on one side only decide.
-const votes = found.filter((f) => !!f.ruledDown !== !!f.ruledUp).map((f) => (f.ruledDown ? 1 : -1));
-const habit = votes.length && Math.abs(votes.reduce((a, b) => a + b, 0)) > votes.length * 0.34 ? Math.sign(votes.reduce((a, b) => a + b, 0)) : 0;
+// Where this paper puts its tables: under or over their captions. Captions with rules close by on one side only
+// decide. When they do not, the tables found far from their captions are counted too: a caption with a table on
+// one side only, near or far, votes for that side. The first answer ("habit") is used wherever only tables close
+// to their captions are involved, so those are chosen as before; the second ("lean") where a far one is.
+const side = (c) => (c.dir > 0 ? "under" : "over");
+const pt = (v) => Math.round(v);
+const majority = (votes) => { const s = votes.reduce((a, b) => a + b, 0); return votes.length && Math.abs(s) > votes.length * 0.34 ? Math.sign(s) : 0; };
+for (const f of found) {
+  const nd = !!f.ruledDown && !f.ruledDown.far, nu = !!f.ruledUp && !f.ruledUp.far;
+  f.vote = nd !== nu ? (nd ? 1 : -1) : 0;
+  f.wideVote = !!f.ruledDown !== !!f.ruledUp ? (f.ruledDown ? 1 : -1) : 0;
+}
+const habitOf = (list) => majority(list.map((f) => f.vote).filter(Boolean));
+const leanOf = (list) => habitOf(list) || majority(list.map((f) => f.wideVote).filter(Boolean));
+const habit = habitOf(found), lean = leanOf(found);
 for (const f of found) {
   const notes = [];
-  let cand;
-  if (f.ruledDown && f.ruledUp) {
+  f.cands = [f.ruledDown, f.ruledUp].filter(Boolean);
+  // A table far from the caption is looked at only on the side where this paper sets its tables, when that is known.
+  const all = f.cands.filter((c) => !c.far || !lean || c.dir === lean);
+  const near = all.filter((c) => !c.far), far = all.filter((c) => c.far);
+  let cand = null;
+  if (near.length === 2) {
     cand = habit ? (habit > 0 ? f.ruledDown : f.ruledUp) : f.ruledDown.gap <= f.ruledUp.gap ? f.ruledDown : f.ruledUp;
     const other = cand === f.ruledDown ? f.ruledUp : f.ruledDown;
     if (!habit && other.gap < cand.gap * 1.5 + 2) notes.push("ruled tables stand both above and below this caption: check that the right one was taken");
-    f.result = f.build(cand);
-  } else if (f.ruledDown || f.ruledUp) f.result = f.build(f.ruledDown || f.ruledUp);
+  } else if (near.length === 1 && far.length === 1 && lean) {
+    // One table close by on the side where this paper does not set its tables, another further off on the side
+    // where it does: the paper's way decides, and the table is marked, because nearness says the opposite.
+    cand = far[0];
+    notes.push(`a ruled table stands ${pt(near[0].gap)} pt ${side(near[0])} this caption and another ${pt(far[0].gap)} pt ${side(far[0])} it; the farther one was taken, because the other tables of this paper stand ${side(far[0])} their captions: check that it is the right one`);
+  } else if (near.length === 1) cand = near[0];
+  if (cand) f.result = f.build(cand);
   else {
     const order = habit < 0 ? [-1, 1] : [1, -1];
     const tries = order.map((d) => f.build(f.unruled(d))).filter(Boolean);
-    f.result = tries.find((t) => t.cells) || tries[0] || { reason: "no rows of a table were found next to its caption (it may be a picture, on another page, or set beside text)" };
-    if (f.result.cells) notes.push("no rules: its extent was taken from the spacing of the rows; check the first and last row");
+    const rows = tries.find((t) => t.cells);
+    if (rows) { f.result = rows; notes.push("no rules: its extent was taken from the spacing of the rows; check the first and last row"); }
+    else if (far.length) {
+      // Nothing close by: the ruled table across an empty stretch of the page.
+      cand = far.length === 2 && far[1].gap < far[0].gap ? far[1] : far[0];
+      f.result = f.build(cand);
+      if (far.length === 2) notes.push(`ruled tables stand ${pt(far[0].gap)} pt ${side(far[0])} and ${pt(far[1].gap)} pt ${side(far[1])} this caption, both further off than a table usually is: check that the right one was taken`);
+    } else f.result = tries[0] || { reason: "no rows of a table were found next to its caption (it may be a picture, on another page, or set beside text)" };
   }
   if (f.result.cells) f.result.warnings = [...notes, ...f.result.warnings];
+  // A ruled table the caption could see and did not take: named if nothing is written for the caption.
+  f.left = f.cands.filter((c) => c !== cand);
   delete f.build; delete f.unruled; delete f.ruledDown; delete f.ruledUp;
 }
-// One table per number: the caption that gave a table wins over a line of text that only starts with "Table N.".
+// One table per number: the caption that gave a table wins over a line of text that only starts with "Table N.",
+// and a table close to its caption wins over one found across an empty stretch.
+const rank = (f) => (f.result.cells ? (f.result.far ? 1 : 2) : 0);
 const byNumber = new Map();
 for (const f of found) {
   const have = byNumber.get(f.number);
-  if (!have || (!have.result.cells && f.result.cells)) byNumber.set(f.number, f);
-  else if (have.result.cells && f.result.cells) have.result.warnings.push(`another caption "Table ${f.number}" is on page ${f.page}: only the first was read`);
+  if (!have) { byNumber.set(f.number, f); continue; }
+  const [keep, drop] = rank(f) > rank(have) ? [f, have] : [have, f];
+  byNumber.set(f.number, keep);
+  if (keep.result.cells && drop.result.cells) keep.result.warnings.push(`another caption "Table ${f.number}" is on page ${drop.page}: only the ${keep === have ? "first" : "one with its table close by"} was read`);
 }
+const winner = (f) => byNumber.get(f.number) === f;
 // Two captions must not own the same region. Which of them the rows belong to cannot be told from positions, and
 // a table under the wrong caption is worse than no table: neither is written. The region a caption tried and
 // could not read counts as well, when it is the region another caption was given.
+//
+// A caption can also claim rows it was not given. Such a claim is weaker, and it is of two kinds:
+//   far:  the caption was given the same rows across an empty stretch of the page (see FAR);
+//   open: the caption found no table at all, the rows lie in its text column between it and the next caption
+//         (or the one before it), and fewer than two lines of running text stand between it and them. The first
+//         rule being too far away, a note or a picture in between: none of these says the rows are not its own.
+// A weak claim counts like any other, unless the paper's other captions (the two in question left out) say that
+// its tables stand on the owner's side of their captions: then the owner keeps its rows, as it would on a page
+// where two tables follow one another. So a table is written without a mark only when no other caption could
+// have it, or when the rest of the paper says whose it is.
 const everyTable = [...byNumber.values()].sort((a, b) => a.number - b.number);
 const sameRegion = (A, B) => overlap(A[0], A[2], B[0], B[2]) > 2 && overlap(A[1], A[3], B[1], B[3]) > 2;
-const contested = new Map();
-for (const a of everyTable) for (const b of everyTable) {
-  if (a === b || a.page !== b.page || !a.result.box || !b.result.box || !(a.result.cells || b.result.cells)) continue;
-  if (!sameRegion(a.result.box, b.result.box)) continue;
+const between = (u, T) => {
+  if (overlap(T[0], T[2], u.col[0], u.col[1]) < 0.45 * (T[2] - T[0])) return false;
+  const below = T[1] >= u.reach.bot - 2 && T[3] <= u.reach.down + 2, above = T[3] <= u.reach.top + 2 && T[1] >= u.reach.up - 2;
+  if (!below && !above) return false;
+  // Rows of its own that the caption tried on its other side say its table is there, readable or not.
+  if (u.result.box && (u.result.dir > 0) !== below) return false;
+  return u.proseIn(below ? u.reach.bot : T[3], below ? T[1] : u.reach.top) < 2;
+};
+const contested = new Map(), open = new Map();
+for (const a of everyTable) for (const b of found) {
+  if (a === b || a.page !== b.page || !a.result.box) continue;
+  let claim = null;
+  if (winner(b) && b.result.box && (a.result.cells || b.result.cells) && sameRegion(a.result.box, b.result.box)) claim = b.result.far ? "far" : "near";
+  else if (a.result.cells && !b.result.cells && !b.result.ruled && !byNumber.get(b.number).result.cells && between(b, a.result.box)) claim = "open";
+  if (!claim) continue;
+  if (claim !== "near" && a.result.cells && leanOf(found.filter((f) => f !== a && f !== b)) === a.result.dir) continue;
   if (!contested.has(a)) contested.set(a, []);
-  contested.get(a).push(b.number);
+  contested.get(a).push({ by: b, claim });
+  if (claim === "open") { if (!open.has(b)) open.set(b, []); open.get(b).push(a.number); }
 }
-for (const [f, others] of contested) {
-  const list = others.map((n) => `Table ${n}`).join(" and ");
-  const reason = `its rows cannot be told from those of ${list}: both captions lie next to the same region of page ${f.page}, so neither table was written`;
+const names = (list) => [...new Set(list)].map((n) => `Table ${n}`).join(" and ");
+const reasons = new Map();
+for (const [f, rivals] of contested) {
+  const parts = [];
+  const same = rivals.filter((r) => r.claim !== "open"), kept = same.filter((r) => r.by.result.cells && !contested.has(r.by)), tied = same.filter((r) => !kept.includes(r));
+  if (tied.length) parts.push(`its rows cannot be told from those of ${names(tied.map((r) => r.by.number))}: both captions lie next to the same region of page ${f.page}, so neither table was written`);
+  if (kept.length) parts.push(`the rows ${pt(f.result.gap)} pt ${side(f.result)} its caption were written as ${names(kept.map((r) => r.by.number))}, whose caption stands close to them; no table of its own was found`);
+  const unplaced = rivals.filter((r) => r.claim === "open").map((r) => r.by.number);
+  if (unplaced.length) parts.push(`the caption of ${names(unplaced)} stands on the other side of its rows on page ${f.page} and found no table of its own: the rows could be that table's, so they were written under neither caption`);
+  reasons.set(f, parts);
+}
+for (const [u, owners] of open) reasons.set(u, [...(reasons.get(u) || []), `the rows between its caption and that of ${names(owners)} on page ${u.page} could be this table's: they were written under neither caption`]);
+for (const [f, parts] of reasons) {
+  const reason = parts.join("; ");
   f.result = f.result.cells ? { ...f.result, cells: null, reason } : { ...f.result, reason: `${f.result.reason}; ${reason}` };
+}
+// A caption that ends with nothing is told of a ruled table it could see and did not take, so that the reader
+// knows where else to look.
+for (const f of found) {
+  if (f.result.cells) continue;
+  const seen = f.left.filter((c) => !f.result.box || !sameRegion(c.box, f.result.box)).map((c) => `a ruled table also stands ${pt(c.gap)} pt ${side(c)} its caption and was not taken`);
+  if (seen.length) f.result = { ...f.result, reason: [f.result.reason, ...seen].join("; ") };
+}
+// A table kept across an empty stretch, with another caption that could see the same rows: written, and marked.
+for (const f of everyTable) {
+  if (!f.result.cells || !f.result.far) continue;
+  const others = found.filter((g) => g !== f && g.page === f.page && g.cands.some((c) => sameRegion(c.box, f.result.box))).map((g) => g.number);
+  if (others.length) f.result.warnings.unshift(`its rows were found ${pt(f.result.gap)} pt ${side(f.result)} its caption, and the caption of ${names(others)} stands next to the same rows: check that they are this table's`);
 }
 
 /* ---------- Write ---------- */
@@ -514,9 +628,23 @@ for (const f of chosen) {
   tables.push({ number: f.number, file, sha256: createHash("sha256").update(md).digest("hex"), caption: f.caption, page: f.page, bbox_pt: r.box.map((v) => +v.toFixed(1)),
     ruled: r.ruled, columns: rows[0].length, header_rows: r.header, ...(doubt ? { checked: false, doubt } : {}), rows, warnings: r.warnings });
 }
+// A caption line that is not the one its number was read from: a line of running text that starts with
+// "Table N.", or a second caption. Nothing is written for it, and it is listed, so that no line that was taken
+// for a caption goes missing.
+for (const f of found.filter((f) => !winner(f) && (only === null || f.number === only))) {
+  const first = byNumber.get(f.number);
+  notExtracted.push({ number: f.number, page: f.page, caption: f.caption, repeat: true,
+    reason: first.result.cells ? `a second line that starts with "Table ${f.number}": the table was read at the caption on page ${first.page} (table-${f.number}.md), and nothing was written for this line`
+      : `a second line that starts with "Table ${f.number}": neither it nor the one on page ${first.page} gave a table${f.result.reason ? ` (here: ${f.result.reason})` : ""}` });
+}
+// The count: on every page, the caption lines seen are the tables written plus the entries not extracted.
+const seen = found.filter((f) => only === null || f.number === only);
+const captions = [...new Set(seen.map((f) => f.page))].sort((a, b) => a - b).map((page) => ({ page, seen: seen.filter((f) => f.page === page).length,
+  written: tables.filter((t) => t.page === page).length, not_extracted: notExtracted.filter((t) => t.page === page).length }));
+const adrift = captions.filter((c) => c.seen !== c.written + c.not_extracted);
 const manifestPath = join(outDir, "tables.json");
 const source = { file: basename(pdf), sha256: sha256File(pdf) };
-let manifest = { version: 1, generator: "academic-poster tables.mjs", source, tables, not_extracted: notExtracted };
+let manifest = { version: 1, generator: "academic-poster tables.mjs", source, captions, tables, not_extracted: notExtracted };
 // --table adds to the list already there, when it is from the same PDF.
 if (only !== null && existsSync(manifestPath)) {
   try {
@@ -525,6 +653,8 @@ if (only !== null && existsSync(manifestPath)) {
       const keep = (list) => (list || []).filter((t) => t.number !== only);
       manifest.tables = [...keep(old.tables), ...tables].sort((a, b) => a.number - b.number);
       manifest.not_extracted = [...keep(old.not_extracted), ...notExtracted].sort((a, b) => a.number - b.number);
+      // The count is of a whole run: the one in the list is kept; without one, this run's own count stands.
+      if (old.captions) manifest.captions = old.captions;
     }
   } catch {}
 }
@@ -536,14 +666,18 @@ if (only !== null && !chosen.length) {
   console.error(`no caption "Table ${only}" was found in ${basename(pdf)}`);
   await finish(1);
 }
+// Cannot happen while every caption line goes to one of the two lists; said aloud if it ever does.
+for (const c of adrift) console.error(`page ${c.page}: ${c.seen} caption line(s) seen, but ${c.written} written and ${c.not_extracted} listed as not extracted: a caption went missing. Read the tables of this page on the page itself.`);
 if (args.has("json")) console.log(JSON.stringify(manifest, null, 2));
 else {
   for (const t of tables) {
     console.log(`${t.warnings.length ? "?" : "✓"} ${t.file} ← page ${t.page} · ${t.rows.length} rows × ${t.columns} columns · ${t.caption.slice(0, 70)}`);
     for (const w of t.warnings) console.log(`    ${w}`);
   }
-  for (const t of notExtracted) console.log(`✗ Table ${t.number} (page ${t.page}) not extracted: ${t.reason}. Read it on the page; cite the PDF itself for its numbers.`);
+  const refused = notExtracted.filter((t) => !t.repeat), repeats = notExtracted.filter((t) => t.repeat);
+  for (const t of refused) console.log(`✗ Table ${t.number} (page ${t.page}) not extracted: ${t.reason}. Read it on the page; cite the PDF itself for its numbers.`);
+  for (const t of repeats) console.log(`· page ${t.page}, "${t.caption.slice(0, 50)}": ${t.reason}.`);
   if (!chosen.length) console.log(`no table captions ("Table N:") found in ${basename(pdf)}`);
-  else console.log(`${tables.length} table${tables.length === 1 ? "" : "s"} written in ${where}/ (list: tables.json)${tables.some((t) => t.warnings.length) ? `, ${tables.filter((t) => t.warnings.length).length} of them unchecked (?: "checked": false, first line of the file says UNCHECKED)` : ""}${notExtracted.length ? `, ${notExtracted.length} not extracted` : ""}. Compare each with its page before citing it: the columns are read from positions, not from the PDF's structure.`);
+  else console.log(`${seen.length} caption line${seen.length === 1 ? "" : "s"} seen, ${tables.length} table${tables.length === 1 ? "" : "s"} written in ${where}/ (list: tables.json)${tables.some((t) => t.warnings.length) ? `, ${tables.filter((t) => t.warnings.length).length} of them unchecked (?: "checked": false, first line of the file says UNCHECKED)` : ""}${refused.length ? `, ${refused.length} not extracted` : ""}${repeats.length ? `, ${repeats.length} second line${repeats.length === 1 ? "" : "s"} for a number already counted` : ""}. Compare each with its page before citing it: the columns are read from positions, not from the PDF's structure.`);
 }
-await finish(0);
+await finish(adrift.length ? 1 : 0);

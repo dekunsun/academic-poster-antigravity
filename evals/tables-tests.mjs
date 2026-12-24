@@ -118,6 +118,31 @@ export function register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, re
     eq(run("tables.mjs", [pdf, "--out", out2, "--table", "7"]).code, 1, "an unknown table number is an error");
   }, needs);
 
+  test("tables: every caption line seen is a table written or an entry not extracted, page by page; a second line for a number is listed as a repeat", async () => {
+    const d = workdir(), out = join(d, "tables");
+    const pdf = await makePdf(d, `<section>${para(2)}<p class="cap">Table 1: Counts per site.</p>
+      ${table("ruled", [["Site", "Nodes", "Faults"]], [["North", "18", "2"], ["South", "21", "5"]])}${para(2)}
+      <p>Table 1. is named again at the start of this line of running text, which is no caption and has no rows of its own.</p>${para(2)}</section>
+      <section>${para(2)}<p class="cap">Table 2: Uptime per site, set as a picture.</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" style="display:block;margin:0 auto 12pt;width:200pt"><rect width="200" height="60" fill="#ccc"/></svg>${para(2)}</section>`);
+    const r = extract(pdf, out);
+    eq(r.code, 0, "exit code");
+    same(r.json.captions, [{ page: 1, seen: 2, written: 1, not_extracted: 1 }, { page: 2, seen: 1, written: 0, not_extracted: 1 }], "the count, page by page");
+    for (const c of r.json.captions) eq(c.written + c.not_extracted, c.seen, `page ${c.page} adds up`);
+    const t = one(r, 1);
+    same(t?.rows, [["Site", "Nodes", "Faults"], ["North", "18", "2"], ["South", "21", "5"]], "Table 1");
+    eq(t.warnings.length, 0, "a second line without rows puts no mark on the table");
+    const again = r.json.not_extracted.find((x) => x.number === 1);
+    ok(again && again.repeat === true && again.page === 1 && /table-1\.md/.test(again.reason), `the second line is listed as a repeat: ${JSON.stringify(again)}`);
+    const picture = r.json.not_extracted.find((x) => x.number === 2);
+    ok(picture && !picture.repeat && picture.reason.length > 10, "Table 2 is listed with a reason");
+    const text = run("tables.mjs", [pdf, "--out", join(d, "tables-text")]).out;
+    ok(/^✓ table-1\.md/m.test(text) && /^✗ Table 2 \(page 2\) not extracted/m.test(text) && /^· page 1, "Table 1\. is named again/m.test(text), `one line for each caption line: ${text.slice(0, 600)}`);
+    ok(/3 caption lines seen, 1 table written/.test(text) && /1 not extracted, 1 second line for a number already counted/.test(text), `the last line counts all three: ${text.slice(-420)}`);
+    // --table counts the lines of that number only.
+    const r1 = extract(pdf, join(d, "tables-one"), ["--table", "1"]);
+    same(r1.json.captions, [{ page: 1, seen: 2, written: 1, not_extracted: 1 }], "--table 1: its two lines");
+  }, needs);
+
   test("tables + claims: columns one space apart in pdftotext are told apart, and a wrong cell fails", async () => {
     const d = workdir(), out = join(d, "source", "tables");
     const pdf = await makePdf(d, `<section>${para(2)}<p class="cap">Table 3: Mean error by method and split (invented numbers).</p>

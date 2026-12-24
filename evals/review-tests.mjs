@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Regression tests for four findings of the independent review (docs/audit/independent-review.md: C4, C5, C6, C7).
+// Regression tests for four findings of the independent review (docs/audit/independent-review.md: C4, C5, C6, C7)
+// and for three of the second one (docs/audit/independent-review-2.md: A1, A2, A5; their names start "review 2").
 //
 //   node evals/review-tests.mjs [--only <text>] [--verbose]      run these tests alone
 //
@@ -99,6 +100,98 @@ delta-long name 9 10 11 12</pre>
     ok(/1 of them unchecked/.test(text), "the last line counts the unchecked tables");
   }, needs);
 
+  /* ---------- Second review, A1: tables ---------- */
+  // The second reviewer's pages (docs/audit/independent-review-2.md, A1), made again here with invented numbers:
+  // a caption that stands far from its table, or with notes between, and a second caption just under that table.
+  const A1_CSS = `<style>@page { margin: 0; } body { margin: 72pt; font: 10pt/1.3 "Liberation Serif", "Times New Roman", serif; }
+    table { border-collapse: collapse; margin: 0 auto; } td, th { padding: 2pt 12pt; text-align: right; font-weight: normal; } td:first-child, th:first-child { text-align: left; }
+    table.r { border-top: 1pt solid #000; border-bottom: 1pt solid #000; } table.r thead tr { border-bottom: .6pt solid #000; }
+    p { margin: 0 0 8pt; } .cap { margin: 10pt 0 4pt; } .note { margin: 0 0 0 60pt; font-style: italic; }</style>`;
+  const ruledTable = (head, rows) => `<table class="r"><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const T_ACC = [["Model", "Top-1", "Top-5", "Params"], [["Baseline", "71.9", "90.1", "25"], ["Wide", "74.2", "91.8", "68"], ["Ours", "78.6", "94.0", "31"]]];
+  const T_ERR = [["Condition", "Spring", "Summer", "Autumn"], [["Dry", "9.8", "8.1", "10.4"], ["Wet", "22.5", "19.7", "24.3"], ["Frozen", "31.0", "28.8", "33.6"]]];
+  const T_COST = [["Run", "Hours", "Nodes"], [["Small", "4.5", "2"], ["Medium", "12.0", "4"], ["Large", "40.5", "16"]]];
+  const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 90" style="display:block;margin:6pt auto;width:300pt;height:90pt"><rect width="300" height="90" fill="#ddd"/></svg>`;
+  const CAP1 = `<p class="cap">Table 1: Accuracy of each invented model on the held-out set.</p>`;
+  const a1Page = (middle) => `<body>${A1_CSS}${para(3)}${CAP1}${ruledTable(...T_ACC)}${para(3)}${middle}${para(3)}</body>`;
+  const same = (a, b, what) => eq(JSON.stringify(a), JSON.stringify(b), what);
+  const tablesOf = (r, n) => r.json.tables.find((t) => t.number === n);
+  const refusedOf = (r, n) => r.json.not_extracted.find((x) => x.number === n && !x.repeat);
+  const addsUp = (r, what) => { for (const c of r.json.captions) eq(c.written + c.not_extracted, c.seen, `${what}: page ${c.page}, tables written plus not extracted against caption lines seen`); };
+  const extractTables = (pdf, out) => { const r = run("tables.mjs", [pdf, "--out", out, "--json"]); ok(r.json, `tables.mjs printed no JSON (exit ${r.code}): ${(r.err || r.out).slice(0, 300)}`); return r; };
+
+  test("review 2 A1: a caption that finds no table still claims the rows up to the next caption: they are written under neither, and both captions are listed", async () => {
+    const pages = {
+      // Three short notes stand between the caption of Table 2 and its table; "Table 3" follows 6 pt under the table.
+      "notes between": `<p class="cap">Table 2: Error by condition and season.</p><p class="note">Bold marks the best value in a column.</p><p class="note" style="margin-left:90pt">Dry and wet refer to the state of the sample at collection.</p>
+        <p class="note" style="margin-left:40pt">Seasons follow the calendar of the northern station.</p><p>&nbsp;</p>${ruledTable(...T_ERR)}<p class="cap" style="margin-top:6pt">Table 3: Cost of each run in hours.</p>${PICTURE}`,
+      // No notes: the caption of Table 2 stands 40 pt over its table.
+      "40 pt of empty page": `<p class="cap" style="margin-bottom:40pt">Table 2: Error by condition and season.</p>${ruledTable(...T_ERR)}<p class="cap" style="margin-top:6pt">Table 3: Cost of each run in hours.</p>${PICTURE}`,
+    };
+    for (const [what, middle] of Object.entries(pages)) {
+      const d = workdir(), out = join(d, "tables");
+      const pdf = await makePdf(d, "a1", a1Page(middle));
+      const r = extractTables(pdf, out);
+      eq(r.code, 0, `${what}: exit code`);
+      // The fault: Table 2's rows in table-3.md, with a tick and no mark.
+      for (const t of r.json.tables) ok(!/22\.5|Condition/.test(JSON.stringify(t.rows)), `${what}: Table 2's cells were written under "${t.caption}"`);
+      for (const n of [2, 3]) {
+        ok(!tablesOf(r, n) && !existsSync(join(out, `table-${n}.md`)), `${what}: no table-${n}.md`);
+        const no = refusedOf(r, n);
+        ok(no, `${what}: Table ${n} is listed under not_extracted`);
+        ok(new RegExp(`Table ${n === 2 ? 3 : 2}\\b`).test(no.reason) && /neither/.test(no.reason), `${what}: the reason for Table ${n} names the other caption and says neither was written: ${no.reason}`);
+      }
+      same(tablesOf(r, 1)?.rows, [T_ACC[0], ...T_ACC[1]], `${what}: Table 1, which stands alone, is still read`);
+      ok(!("checked" in tablesOf(r, 1)), `${what}: and carries no mark`);
+      eq(JSON.stringify(r.json.captions), JSON.stringify([{ page: 1, seen: 3, written: 1, not_extracted: 2 }]), `${what}: the count of caption lines`);
+      const text = run("tables.mjs", [pdf, "--out", join(d, "tables-text")]).out;
+      ok(/^✗ Table 2 .*not extracted/m.test(text) && /^✗ Table 3 .*not extracted/m.test(text), `${what}: one line for each caption that got nothing: ${text.slice(0, 500)}`);
+      ok(/3 caption lines seen, 1 table written/.test(text) && /2 not extracted/.test(text), `${what}: the last line counts them: ${text.slice(-400)}`);
+    }
+  }, needs);
+
+  test("review 2 A1: a table 40 pt under its caption is found across the empty page; with another caption next to the same rows it is written UNCHECKED, alone it is clean", async () => {
+    // The reviewer's third page: both tables stand 40 and 44 pt under their captions, "Table 3" 6 pt under Table 2's rows.
+    const d = workdir(), out = join(d, "tables");
+    const r = extractTables(await makePdf(d, "a1", a1Page(`<p class="cap" style="margin-bottom:40pt">Table 2: Error by condition and season.</p>${ruledTable(...T_ERR)}
+      <p class="cap" style="margin-top:6pt;margin-bottom:44pt">Table 3: Cost of each run in hours.</p>${ruledTable(...T_COST)}`)), out);
+    const [t1, t2, t3] = [1, 2, 3].map((n) => tablesOf(r, n));
+    ok(t1 && t2 && t3, `all three are written: ${JSON.stringify(r.json.not_extracted)}`);
+    same(t2.rows, [T_ERR[0], ...T_ERR[1]], "Table 2 holds its own rows"); same(t3.rows, [T_COST[0], ...T_COST[1]], "Table 3 holds its own rows, not Table 2's");
+    for (const t of [t2, t3]) {
+      eq(t.checked, false, `Table ${t.number}: "checked": false`);
+      ok(/check that/.test(t.doubt || ""), `Table ${t.number}: the doubt says what to check: ${t.doubt}`);
+      ok(readFileSync(join(out, t.file), "utf8").startsWith("<!-- UNCHECKED:"), `Table ${t.number}: the file starts with the UNCHECKED line`);
+    }
+    ok(/caption of Table 3 stands next to the same rows/.test(t2.doubt), `Table 2 names the caption that stands nearer to its rows: ${t2.doubt}`);
+    ok(/farther one was taken/.test(t3.doubt), `Table 3 says that the nearer table was passed over: ${t3.doubt}`);
+    ok(!("checked" in t1), "Table 1 carries no mark");
+    addsUp(r, "three tables");
+    // Alone on its page, 40 pt under its caption, with running text after it: nothing else could own the rows.
+    const d2 = workdir(), r2 = extractTables(await makePdf(d2, "a1", a1Page(`<p class="cap" style="margin-bottom:40pt">Table 2: Error by condition and season.</p>${ruledTable(...T_ERR)}`)), join(d2, "tables"));
+    same(tablesOf(r2, 2)?.rows, [T_ERR[0], ...T_ERR[1]], "a table alone, 40 pt under its caption");
+    ok(!("checked" in tablesOf(r2, 2)) && tablesOf(r2, 2).warnings.length === 0, `and it is clean: ${JSON.stringify(tablesOf(r2, 2).warnings)}`);
+    // 90 pt is past the limit of six lines: not found, and said.
+    const d3 = workdir(), r3 = extractTables(await makePdf(d3, "a1", a1Page(`<p class="cap" style="margin-bottom:90pt">Table 2: Error by condition and season.</p>${ruledTable(...T_ERR)}`)), join(d3, "tables"));
+    ok(!tablesOf(r3, 2) && refusedOf(r3, 2), `a table 90 pt under its caption is not taken, and Table 2 is listed: ${JSON.stringify(r3.json.not_extracted)}`);
+    addsUp(r3, "90 pt");
+  }, needs);
+
+  test("review 2 A1: two tables that follow one another: the first keeps its rows when the paper's other tables say where tables stand, and loses them when nothing does", async () => {
+    // "Table 4" is a picture, 44 pt under the rows of the table before it. With two more tables under their
+    // captions on the page, the rows are the earlier table's. With no other table, positions cannot tell.
+    const tail = `<p class="cap">Table 3: Cost of each run in hours.</p>${ruledTable(...T_COST)}<p class="cap" style="margin-top:44pt">Table 4: The same runs, drawn.</p>${PICTURE}`;
+    const d = workdir(), r = extractTables(await makePdf(d, "a1", a1Page(`<p class="cap">Table 2: Error by condition and season.</p>${ruledTable(...T_ERR)}${para(2)}${tail}`)), join(d, "tables"));
+    same(tablesOf(r, 3)?.rows, [T_COST[0], ...T_COST[1]], "Table 3 keeps its rows");
+    ok(!("checked" in tablesOf(r, 3)), `and no mark: ${tablesOf(r, 3).doubt}`);
+    ok(!tablesOf(r, 4) && refusedOf(r, 4), "Table 4 is listed as not extracted");
+    addsUp(r, "four captions");
+    const d2 = workdir(), out2 = join(d2, "tables"), r2 = extractTables(await makePdf(d2, "a1", `<body>${A1_CSS}${para(3)}${tail}${para(3)}</body>`), out2);
+    for (const n of [3, 4]) ok(!tablesOf(r2, n) && !existsSync(join(out2, `table-${n}.md`)) && refusedOf(r2, n), `with no other table on which to go, Table ${n} is not written: ${JSON.stringify(r2.json.tables.map((t) => t.number))}`);
+    ok(/Table 4\b/.test(refusedOf(r2, 3).reason) && /neither/.test(refusedOf(r2, 3).reason) && /Table 3\b/.test(refusedOf(r2, 4).reason), `each names the other: ${refusedOf(r2, 3).reason} / ${refusedOf(r2, 4).reason}`);
+    addsUp(r2, "two captions");
+  }, needs);
+
   /* ---------- C5, C6: figures ---------- */
   // A drawn chart with no lettering: bars of several lengths, so that a cut through it meets ink in several places.
   const chart = (wMm, colour) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" style="width:${wMm}mm;display:block">
@@ -131,12 +224,59 @@ delta-long name 9 10 11 12</pre>
     const swapDir = join(d, "swap"); mkdirSync(swapDir); cpSync(b, join(swapDir, "paper-a.pdf"));
     eq(run("figures.mjs", [join(swapDir, "paper-a.pdf"), "--redo", "1", "--dpi", "200", "--out", out]).code, 2, "an old record: another PDF of the same name is refused by the inputs' hash");
     eq(run("figures.mjs", [a, "--redo", "1", "--dpi", "200", "--out", out]).code, 0, "an old record: the same PDF is taken");
-    // No hash anywhere: it goes on, and says that the source could not be confirmed.
+    // No hash anywhere: it goes on, and says that the source could not be confirmed (the next test looks closer).
     strip(true);
     const blind = run("figures.mjs", [a, "--redo", "1", "--dpi", "150", "--out", out]);
     eq(blind.code, 0, "no recorded hash: the crop is made");
-    ok(/could not be confirmed/.test(blind.out), `with a warning: ${blind.out.slice(0, 400)}`);
-    eq(figuresJson(out).figures.find((f) => f.file === rec.file).origin.pdf_sha256, lib.sha256File(a), "and the hash is recorded from now on");
+    ok(/^\? figure-1\.png: .*could not be confirmed/m.test(blind.out), `with a doubt: ${blind.out.slice(0, 400)}`);
+  }, needs);
+
+  test("review 2 A5: --redo on a record with no hash anywhere makes the crop with a doubt, prints ?, and marks the hash it writes as unconfirmed", async () => {
+    const d = workdir(), out = join(d, "figs");
+    const a = await makePdf(d, "paper-a", figurePage("#1f3a5f")), b = await makePdf(d, "paper-b", figurePage("#8a1c1c"));
+    eq(run("figures.mjs", [a, "--out", out, "--json"]).code, 0, "first extraction");
+    const rec = figuresJson(out).figures.find((f) => f.origin?.number === 1);
+    ok(rec && !rec.origin.doubt && !("pdf_unconfirmed" in rec.origin), `Figure 1 was cropped, without a doubt: ${JSON.stringify(rec?.origin)}`);
+    // A record of an old version: no hash in the record and none in the list of inputs.
+    const old = figuresJson(out); for (const f of old.figures) delete f.origin.pdf_sha256; for (const i of old.inputs) i.sha256 = null;
+    writeFileSync(join(out, "figures.json"), JSON.stringify(old, null, 2));
+    // The reviewer's case: made again from another PDF.
+    const r = run("figures.mjs", [b, "--redo", "1", "--dpi", "150", "--out", out]);
+    eq(r.code, 0, `the crop is made: ${r.err.slice(0, 200)}`);
+    ok(/^\? figure-1\.png ←/m.test(r.out) && !/^✓ figure-1\.png/m.test(r.out), `it prints ?, not ✓: ${r.out.slice(0, 300)}`);
+    ok(/^\? figure-1\.png: .*source PDF could not be confirmed/m.test(r.out), "and the reason is printed");
+    const one = figuresJson(out).figures.find((f) => f.file === rec.file);
+    ok(/source PDF could not be confirmed/.test(one.origin.doubt || "") && /paper-b\.pdf/.test(one.origin.doubt), `origin.doubt says so and names the file used: ${one.origin.doubt}`);
+    eq(one.origin.pdf_unconfirmed, true, "the record says that its hash was never confirmed");
+    eq(one.origin.pdf_sha256, lib.sha256File(b), "the hash is that of the file the picture was drawn from");
+    eq(one.origin.caption, rec.origin.caption, "the old caption is still on it, which is why the doubt is there");
+    // The provenance check still finds the picture equal to its record, and says what the record says.
+    writeFileSync(join(d, "redo-poster.html"), `<!doctype html><html><body><figure class="fig"><img src="figs/${rec.file}" alt=""></figure></body></html>`);
+    const check = run("figures.mjs", ["--check", join(d, "redo-poster.html"), "--manifest", join(out, "figures.json"), "--json"]);
+    ok(check.json && /never confirmed as their source/.test(check.json.detail) && check.json.items[0].unconfirmed === true, `--check names the unconfirmed source: ${check.out.slice(0, 300)}`);
+    // A second --redo is not silent, and the unconfirmed hash refuses nothing: the first PDF is taken, still with the doubt.
+    const again = run("figures.mjs", [a, "--redo", "1", "--dpi", "200", "--out", out]);
+    eq(again.code, 0, `an unconfirmed hash does not refuse another PDF: ${again.err.slice(0, 200)}`);
+    ok(/^\? figure-1\.png ←/m.test(again.out), `still ?: ${again.out.slice(0, 300)}`);
+    const two = figuresJson(out).figures.find((f) => f.file === rec.file);
+    eq(two.origin.pdf_unconfirmed, true, "still marked unconfirmed");
+    eq((two.origin.doubt.match(/source PDF could not be confirmed/g) || []).length, 1, `the doubt is said once: ${two.origin.doubt}`);
+    ok(/paper-a\.pdf/.test(two.origin.doubt) && !/paper-b\.pdf/.test(two.origin.doubt), "and names the file used this time");
+    // A fresh run from the PDF is the way out: a new record, confirmed by construction.
+    eq(run("figures.mjs", [a, "--out", out, "--json"]).code, 0, "a fresh run");
+    const fresh = figuresJson(out).figures.find((f) => f.file === rec.file);
+    ok(!fresh.origin.doubt && !("pdf_unconfirmed" in fresh.origin) && fresh.origin.pdf_sha256 === lib.sha256File(a), `a fresh run clears it: ${JSON.stringify(fresh.origin)}`);
+    eq(run("figures.mjs", [b, "--redo", "1", "--out", out]).code, 2, "and from then on another PDF is refused again");
+    // An old record whose list of inputs holds two different PDFs of the crop's file name: either could be the
+    // source, so the one given is taken with the same doubt; a third file of that name is refused.
+    const two2 = figuresJson(out); for (const f of two2.figures) delete f.origin.pdf_sha256;
+    two2.inputs = [{ path: "../paper-a.pdf", sha256: lib.sha256File(a) }, { path: "../elsewhere/paper-a.pdf", sha256: lib.sha256File(b) }];
+    writeFileSync(join(out, "figures.json"), JSON.stringify(two2, null, 2));
+    const other = join(d, "third"); mkdirSync(other); writeFileSync(join(other, "paper-a.pdf"), Buffer.concat([readFileSync(a), Buffer.from("\n")]));
+    eq(run("figures.mjs", [join(other, "paper-a.pdf"), "--redo", "1", "--out", out]).code, 2, "a PDF of that name that is neither of the two is refused");
+    const either = run("figures.mjs", [a, "--redo", "1", "--out", out]);
+    eq(either.code, 0, `one of the two is taken: ${either.err.slice(0, 200)}`);
+    ok(/^\? figure-1\.png: .*could not be confirmed \(the list of inputs holds 2 different PDFs called paper-a\.pdf\)/m.test(either.out), `with the doubt, and why: ${either.out.slice(0, 400)}`);
   }, needs);
 
   test("review C6: a crop that cuts through the picture is marked ?, a figure with a frame inside the crop is not", async () => {
@@ -159,6 +299,38 @@ delta-long name 9 10 11 12</pre>
     const text = run("figures.mjs", [pdf, "--out", join(d, "figs-text")]).out;
     ok(/^✓ figure-1\.png/m.test(text) && /^\? figure-2\.png ←/m.test(text), `✓ for the whole figure, ? for the cut one: ${text.slice(0, 400)}`);
     ok(/\? figure-2\.png: .*continue past the right edge/.test(text), "and the reason is printed");
+  }, needs);
+
+  test("review 2 A2: a crop that cuts through a filled picture or through the bars of a chart is marked ?; one rule that crosses the edge is not", async () => {
+    const d = workdir(), out = join(d, "figs");
+    // The second reviewer's page (A2): the text block is 451 pt wide, each picture 551 pt, set 50 pt into both
+    // margins, so a crop as wide as the text cuts it on both sides. A filled picture is one unbroken run of ink at
+    // the edge, and so is a bar: three separate runs are not there to count. The text is justified, so that the
+    // crop's sides do not move with the fonts of the machine.
+    const wide = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="551pt" height="150pt" viewBox="0 0 551 150" style="display:block;margin-left:-50pt">${inner}</svg>`;
+    const bar = (i, x0, step) => { const h = [30, 67, 104, 51, 88, 35, 72, 109, 56, 93][i]; return `<rect x="${x0 + i * step}" y="${130 - h}" width="36" height="${h}" fill="#1f4e79"/>`; };
+    const photograph = wide(`<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#223"/><stop offset="1" stop-color="#765"/></linearGradient></defs>
+      <rect width="551" height="150" fill="url(#g)"/><circle cx="180" cy="70" r="40" fill="#998"/><circle cx="410" cy="90" r="30" fill="#544"/>`);
+    // Ten bars and a y-axis; the first bar starts just inside the crop, the last is cut through.
+    const bars = wide(`<line x1="30" y1="10" x2="30" y2="130" stroke="#000"/><line x1="30" y1="130" x2="546" y2="130" stroke="#000"/>${[...Array(10).keys()].map((i) => bar(i, 45, 49)).join("")}`);
+    // Controls. The bars lie inside the text block; one 2 pt rule runs through both sides of the crop.
+    const ruleAcross = wide(`<line x1="8" y1="131" x2="543" y2="131" stroke="#000" stroke-width="2"/>${[...Array(10).keys()].map((i) => bar(i, 70, 42)).join("")}`);
+    const pdf = await makePdf(d, "filled", `<body style="margin:72pt;font:10pt/1.3 serif"><style>@page { margin: 0; } p { margin: 0 0 8pt; text-align: justify; } figure { margin: 10pt 0; } .cap { margin: 6pt 0 10pt; }</style>${para(3)}
+      <figure>${photograph}<p class="cap">Figure 1: A photograph of the invented northern station in winter.</p></figure>${para(3)}
+      <figure>${bars}<p class="cap">Figure 2: Link recall by invented method on the test pages.</p></figure>${para(3)}
+      <div style="break-before:page"></div>${para(3)}<figure>${ruleAcross}<p class="cap">Figure 3: The same bars inside the text block, over a rule that is wider than the text.</p></figure>${para(3)}</body>`);
+    const r = run("figures.mjs", [pdf, "--out", out, "--json"]);
+    ok(r.json, `figures.mjs printed no JSON (exit ${r.code}): ${(r.err || r.out).slice(0, 300)}`);
+    const [photo, chart2, ruled] = [1, 2, 3].map((n) => r.json.figures.find((f) => f.origin?.number === n));
+    ok(photo && chart2 && ruled, `all three figures cropped: ${JSON.stringify(r.json.warnings)}`);
+    // The case is the reviewer's only if the crops really are narrower than the pictures.
+    for (const f of [photo, chart2, ruled]) ok(f.origin.bbox_pt[2] - f.origin.bbox_pt[0] < 470, `the crop of Figure ${f.origin.number} is no wider than the text: ${JSON.stringify(f.origin.bbox_pt)}`);
+    ok(/continue past the left and right edge of the crop/.test(photo.origin.doubt || ""), `the filled picture carries the doubt, for both sides: ${JSON.stringify(photo.origin)}`);
+    ok(/continue past the (?:left and )?right edge of the crop/.test(chart2.origin.doubt || ""), `the bar chart carries the doubt: ${JSON.stringify(chart2.origin)}`);
+    ok(!ruled.origin.doubt, `one rule through the edge is not a cut picture: ${ruled.origin.doubt}`);
+    const text = run("figures.mjs", [pdf, "--out", join(d, "figs-text")]).out;
+    ok(/^\? figure-1\.png ←/m.test(text) && /^\? figure-2\.png ←/m.test(text) && /^✓ figure-3\.png ←/m.test(text), `? for the two cut pictures, ✓ for the third: ${text.slice(0, 500)}`);
+    ok(/only its left and right sides are tested/.test(text), "the last line says which sides are tested");
   }, needs);
 
   /* ---------- C7: anonymity ---------- */

@@ -81,12 +81,17 @@ if (args.has("check")) {
       const rec = byFile.get(abs);
       if (!rec) { items.push({ src, state: "FAIL", detail: `not listed in ${relative(dir, manifestPath)}` }); continue; }
       const now = sha256(abs);
-      items.push(now === rec.sha256 ? { src, state: "PASS", detail: `matches ${rec.origin?.file || "its source"}${rec.origin?.page ? ` p.${rec.origin.page}` : ""}` } : { src, state: "FAIL", detail: "SHA-256 differs from figures.json: the file changed after it was extracted" });
+      // A crop made again by --redo from a record that held no hash of its PDF matches its record, and the record
+      // says that its source was never confirmed: the match is reported, and so is that.
+      const loose = rec.origin?.pdf_unconfirmed === true;
+      items.push(now === rec.sha256 ? { src, state: "PASS", detail: `matches ${rec.origin?.file || "its source"}${rec.origin?.page ? ` p.${rec.origin.page}` : ""}${loose ? " (source PDF never confirmed)" : ""}`, ...(loose ? { unconfirmed: true } : {}) } : { src, state: "FAIL", detail: "SHA-256 differs from figures.json: the file changed after it was extracted" });
     }
   }
   const failed = items.filter((i) => i.state === "FAIL");
   const state = !items.length ? "PASS" : !manifest ? "NOT_VERIFIED" : failed.length ? "FAIL" : "PASS";
-  const detail = !items.length ? "no figures on the poster" : !manifest ? `no ${relative(dir, manifestPath)}: run figures.mjs on the source first` : failed.length ? `${failed.length} of ${items.length} figures fail: ${failed.map((f) => `${f.src} (${f.detail})`).join("; ")}` : `all ${items.length} figures match figures.json`;
+  const loose = items.filter((i) => i.unconfirmed);
+  const detail = !items.length ? "no figures on the poster" : !manifest ? `no ${relative(dir, manifestPath)}: run figures.mjs on the source first` : failed.length ? `${failed.length} of ${items.length} figures fail: ${failed.map((f) => `${f.src} (${f.detail})`).join("; ")}`
+    : `all ${items.length} figures match figures.json${loose.length ? `; ${loose.length} of them (${loose.map((i) => i.src).join(", ")}) come from a PDF that was never confirmed as their source: compare them with their captions, or extract them again from the PDF` : ""}`;
   const out = { check: "figure-provenance", state, detail, manifest: manifest ? manifestPath : null, items };
   if (args.has("json")) console.log(JSON.stringify(out, null, 2));
   else { console.log(`${state === "PASS" ? "✓" : state === "FAIL" ? "✗" : "?"} figure-provenance: ${detail}`); }
@@ -137,11 +142,20 @@ function trimBox(pdf, page, box) {
   return saved > 0.08 ? nb : null;
 }
 
-// Does the picture go on past the left or right side of the crop? A small grey render of the box and a few points
-// on either side of it is read row by row. A row counts for a side when ink that is not a word of the page's text
-// lies just outside the box, on its edge and just inside it: something drawn runs through the edge there. A frame
-// line down the inside of the box leaves the outside white and does not count; one rule or axis that crosses is
-// a single row, too little to count. Returns the sides where enough rows count, e.g. ["right"].
+// Does the picture go on past the left or right side of the crop? (Only these two sides are tested: the top is
+// where the text above ends and the bottom is the caption.) A small grey render of the box and a few points on
+// either side of it is read row by row. A row counts for a side when ink that is not a word of the page's text
+// lies 3 to 6 pt outside the box, on its edge and 2 to 4 pt inside it: something drawn runs through the edge
+// there. Rows that count and lie no more than 2 pt apart are one run. A side is cut when either
+//   - at least EDGE_MIN_RUNS separate runs count and they add up to EDGE_MIN_PT: several strokes cross the edge
+//     (the lines of a chart, a row of bars seen from the side, lettering drawn as shapes); or
+//   - one run alone holds EDGE_RUN_PT of rows: a filled shape crosses the edge (a photograph, a heat map, a bar,
+//     a shaded panel).
+// Not cut: a frame line down the inside of the box (the outside stays white, so no row counts); one rule or axis
+// that crosses or ends at the edge, or two of them (a table's rules, a frame's top and bottom): each is a run of
+// its own thickness. EDGE_RUN_PT is 6 pt, twice the 2.5 to 3 pt of the thickest rule a page is likely to carry
+// and about half a line of text, so a rule cannot reach it and a bar or a picture always does.
+// Returns the sides that are cut, e.g. ["right"].
 const wordCache = new Map();
 function edgeInk(pdf, page, box) {
   const r = 144, k = r / 72, out = 8 * k, [X0, Y0, X1, Y1] = box;
@@ -164,16 +178,17 @@ function edgeInk(pdf, page, box) {
     const texted = new Uint8Array(h);
     for (const wd of words) if (wd.x1 > edge - 10 && wd.x0 < edge + 10) for (let y = Math.max(0, Math.floor((wd.y0 - Y0) * k) - 1); y <= Math.min(h - 1, Math.ceil((wd.y1 - Y0) * k) + 1); y++) texted[y] = 1;
     const any = (y, from, to) => { for (let d = Math.round(from * k); d <= Math.round(to * k); d++) if (ink(at + d * dir, y)) return true; return false; };
-    let total = 0, runs = 0, last = -9;
+    let total = 0, runs = 0, last = -9, run = 0, longest = 0;
     for (let y = 0; y < h; y++) {
       if (texted[y] || !(any(y, -0.5, 0.5) && any(y, -6, -3) && any(y, 2, 4))) continue;
-      total++; if (y - last > 2 * k) runs++; last = y;
+      total++; if (y - last > 2 * k) { runs++; run = 0; } last = y;
+      if (++run > longest) longest = run;
     }
-    if (total / k >= EDGE_MIN_PT && runs >= EDGE_MIN_RUNS) sides.push(side);
+    if ((total / k >= EDGE_MIN_PT && runs >= EDGE_MIN_RUNS) || longest / k >= EDGE_RUN_PT) sides.push(side);
   }
   return sides;
 }
-const EDGE_MIN_PT = 4, EDGE_MIN_RUNS = 3;
+const EDGE_MIN_PT = 4, EDGE_MIN_RUNS = 3, EDGE_RUN_PT = 6;
 
 // Horizontal rules on a page, from a grey render: long thin dark runs. Used to find where a ruled table ends.
 const ruleCache = new Map();
@@ -488,14 +503,28 @@ if (args.get("redo")) {
   // The crop is made again only from the PDF it came from: the same box on another PDF is another picture under
   // the old caption. The PDF's SHA-256 is in the crop's record; older records have it in the list of inputs.
   const given = sha256(resolve(inputs[0]));
-  let recorded = old.origin.pdf_sha256 || null;
-  if (!recorded) {
-    const named = (earlierList.inputs || []).filter((x) => x.sha256 && basename(String(x.path || "")) === old.origin.file);
-    if (named.length) recorded = named.some((x) => x.sha256 === given) ? given : named[0].sha256;
+  // A hash that was written by an earlier --redo without confirmation (see below) is not a reference: it says
+  // where the picture was last drawn from, not where the figure came from.
+  let recorded = old.origin.pdf_unconfirmed ? null : old.origin.pdf_sha256 || null, unsure = null;
+  if (old.origin.pdf_unconfirmed) unsure = "the SHA-256 in its record was written by an earlier --redo that could not confirm it either";
+  else if (!recorded) {
+    const named = [...new Set((earlierList.inputs || []).filter((x) => x.sha256 && basename(String(x.path || "")) === old.origin.file).map((x) => x.sha256))];
+    if (named.length === 1 || (named.length && !named.includes(given))) recorded = named[0];
+    // Two different PDFs of that name are in the list: the one given is one of them, and which the crop came from is not known.
+    else if (named.length) unsure = `the list of inputs holds ${named.length} different PDFs called ${old.origin.file}`;
+    else unsure = "its record held no SHA-256 of the source PDF";
   }
   if (recorded && recorded !== given) bad(`--redo: ${basename(inputs[0])} is not the PDF that ${old.file} was cut from (${old.origin.file || "unknown"}, SHA-256 ${recorded.slice(0, 12)}…; this file: ${given.slice(0, 12)}…). Nothing was changed. Give the same PDF, or make a new crop from this one with --crop or a fresh run.`);
-  if (!recorded) warnings.push(`--redo ${old.file}: the record holds no SHA-256 of its source PDF, so it could not be confirmed that ${basename(inputs[0])} is the file it was cut from; open the new crop and compare`);
   const { file: _f, pdf_sha256: _s, page, bbox_pt, dpi: _d, ...rest } = old.origin;
+  // Nothing says which PDF the crop came from: it is made, and it carries a doubt from now on (it prints "?").
+  // The hash written into the record is that of the file the picture was drawn from this time, and
+  // "pdf_unconfirmed": true says that this file was never checked against the PDF the box and the caption were
+  // taken from. A later --redo does not lean on it. Only a fresh run from the PDF clears the doubt.
+  if (!recorded) {
+    const UNSURE = "the source PDF could not be confirmed";
+    const kept = String(rest.doubt || "").split("; ").filter((t) => t && !t.startsWith(UNSURE));
+    Object.assign(rest, { pdf_unconfirmed: true, doubt: [...kept, `${UNSURE} (${unsure}): this crop was made again from ${basename(inputs[0])}, which may not be the PDF its box and caption were taken from, so compare the picture with its caption`].join("; ") });
+  }
   if (!cropPage(resolve(inputs[0]), page, bbox_pt, old.file.replace(/\.png$/i, ""), { ...rest, manual: old.kind === "pdf-crop-manual" ? true : undefined, fixedBox: true })) bad(`could not crop page ${page}: ${warnings.at(-1) || "unknown error"}`);
 } else if (args.get("crop")) {
   if (inputs.length !== 1 || !/\.pdf$/i.test(inputs[0])) bad("--crop needs exactly one PDF");
@@ -536,5 +565,5 @@ else {
   const blind = figures.filter((f) => f.origin?.page != null && !f.origin.lettering_pt && !f.missing).map((f) => f.file);
   if (blind.length) console.log(`  lettering not readable in ${blind.join(", ")} (a picture inside the PDF, or too little text): no check can size it, so judge the small text in ${blind.length > 1 ? "these" : "this"} by eye`);
   const made = figures.filter((f) => !f.missing).length, listed = allFigures.filter((f) => !f.missing).length;
-  console.log(`${made} figure file${made === 1 ? "" : "s"} written${listed > made ? `, ${listed} listed in all` : ""} in ${relative(process.cwd(), outDir) || "."}/ (list: figures.json). Open each crop before using it: a crop is a guess at where a figure starts.`);
+  console.log(`${made} figure file${made === 1 ? "" : "s"} written${listed > made ? `, ${listed} listed in all` : ""} in ${relative(process.cwd(), outDir) || "."}/ (list: figures.json). Open each crop before using it: a crop is a guess at where a figure starts, and only its left and right sides are tested for a cut.`);
 }
