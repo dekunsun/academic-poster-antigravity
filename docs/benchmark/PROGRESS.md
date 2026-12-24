@@ -52,3 +52,30 @@ Branch `feature/v1.1-evidence-layout`, from `main` at `168afaa` (plugin version 
 - 2026-12-24: test suite 136 passed at `498e78c`, recorded by the lead's session as run by an unprivileged user with the
   sandbox on; `agy plugin validate --strict --json plugins/academic-poster` gave findings `[]`.
 - Third run at `498e78c` (`benchmark/results/20261224T023545Z-498e78c`): 630 pass, 8 fail of 638 as first run; 634 pass, 4 fail after a harness change. Four of the eight were the wall-of-text case (AP-011-g): the export step refused it under `density`, the later check of the kept layout named `overflow`, and the harness looked only at the later check. The poster was refused in all four; the harness now also counts a check named by the export step, and the seven AP-011-g scenarios were re-run and merged (the plugin was not changed; the summary says so). This is a change to the harness after seeing a fail, so read it as such. The other four are the known limit: a two-word edit in the browser with the layout kept overflows on four posters. Same caveats as the earlier runs: synthetic finished posters from one generator, sandbox off.
+- 2026-12-24, cross-environment work (`db0b7cc` to `a6cb636`; account in `docs/audit/cross-environment.md`): the 20
+  hosted failures at `0c01f53` reproduced in the container with the hosted font set (the same 20) and each was
+  traced. Plugin: the printed page is one unbreakable box and its text is compared with the page; a named layout no
+  longer inherits an earlier run's type size; a wall of text that does not fit is named `density`; the editor says at
+  once when an edit no longer fits. Benchmark: maths text measured by the formula's box; every block of page text
+  looked for in the PDF; PDF text read in reading and in drawing order; false pass, false reject, blocked and named
+  counted apart; a self-test of its detectors; the hosted job on two font sets. Offline suite 143 passed (unprivileged,
+  sandbox on); validator findings `[]`.
+- 2026-12-24, full benchmark at `a6cb636`, 638 scenarios each: hosted runner fonts 634 pass, 4 fail; hosted reference
+  fonts 634, 4; container default fonts with the sandbox on 634, 4; container runner-like fonts with the sandbox off
+  634, 4. The four failures are the same everywhere: the edit limit.
+- 2026-12-24: two detectors written during this work were wrong at first (the plugin's PDF text comparison refused
+  long author lines; the benchmark's block check reported wrapped table cells). Both were caught by the next hosted
+  run and corrected before `a6cb636`; the counts are in the audit document.
+- 2026-12-24: white-space diagnosis of 20 sampled print-ready pages in `docs/audit/whitespace-study/`.
+- 2026-12-24, second independent review at `a6cb636` (`docs/audit/independent-review-2.md`): 0 Blockers, 6 Majors, 13
+  Minors, 6 Notes. Three Majors were faults of the cross-environment changes themselves (the PDF text comparison
+  refused right-to-left text; a widened density rule misnamed a small board one line over; the benchmark's block
+  check was not independent of the plugin's), three were remains of the first review's C2, C4 and C6. All six changed
+  by `2deeb01`; item by item in `docs/audit/review-response-2.md`.
+- 2026-12-24: the benchmark's block check, rewritten to compare places, found at once that every exported PDF had its
+  figure captions lower than the screen shows them (up to 130 px on A0): `check()` left the figures un-snugged before
+  export. Fixed at `3ee6183`.
+- 2026-12-24, at `2deeb01`: hosted `offline-tests` 154 passed; hosted benchmark 634 of 638 on the runner fonts and 634
+  of 638 on the reference fonts (sandbox on); container runs in `docs/audit/cross-environment.md`. False pass 0, false
+  reject 0, planted defects kept from passing 67 of 67 and named by `health.mjs` 67 of 67 on both hosted runs. The
+  hosted job is red on 8 of 20 shards, each for one of the four edit scenarios.

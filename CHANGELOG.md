@@ -5,8 +5,8 @@ The plugin is in development and submission stage. Versions are the `version` fi
 
 ## 1.1.0 — unreleased
 
-In development on the branch `feature/v1.1-evidence-layout` (37 commits after `main` at `168afaa`, made from
-2026-12-22 to 2026-12-24, up to `498e78c`; 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on this branch still says
+In development on the branch `feature/v1.1-evidence-layout` (50 commits after `main` at `168afaa`, made from
+2026-12-22 to 2026-12-24, up to `2deeb01`; 47 up to `a6cb636`, 37 of them up to `498e78c`, 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on this branch still says
 `1.0.3` until the author decides the version. Commit hashes are given so each line can be checked with
 `git show`.
 
@@ -49,6 +49,9 @@ In development on the branch `feature/v1.1-evidence-layout` (37 commits after `m
 ### Layout
 
 - Rendering a laid-out poster that still fits changes nothing unless a clearly better layout is found (`0214e94`).
+- A named layout comes out the same wherever the page started from: it is fitted from normal type and no longer
+  inherits the size an earlier run left. Before, `--preset best` could change its own output on a second run (seen
+  on a machine with other fonts) (`db0b7cc`).
 - Every preset keeps the panel order; `--allow-reorder` lets one move panels and the report says so (`211f4ae`, `0214e94`).
 - `--layout rows` keeps the columns and fits only the row heights and type (`211f4ae`).
 - `--dry-run --preview <file.png>` writes a picture of the trial and nothing else (`211f4ae`).
@@ -62,6 +65,27 @@ In development on the branch `feature/v1.1-evidence-layout` (37 commits after `m
 ### Checks
 
 - New hard check `placeholders`: template text left on the poster fails; required checks go from 18 to 19 (`5897b6d`).
+- The printed page is the page that was measured. In print the poster is one box that cannot break across pages;
+  before, a figure in a short last row could be drawn taller in the PDF than on screen and push its caption out of
+  the panel, in the PDF only, and the poster still read print-ready (`db0b7cc`).
+- Figure captions are printed where the screen shows them. A check undid the "snug" figures (picture and caption
+  drawn together) and did not put them back, so every exported PDF had its captions at the bottom of their boxes,
+  up to 130 px below the preview on A0 (`3ee6183`).
+- `print-size` also fails when a block of text on the page is not in the PDF's text (compared with `pdftotext`).
+  Right-to-left text, ß printed as SS and ruby glosses are handled; a short block counts; without Poppler the
+  detail says the text was NOT compared and `health.mjs` warns and sets `pdfTextCompared: false` (`db0b7cc`,
+  `7b1ed19`, `3ee6183`).
+- A wall of text is named `density` by `health.mjs` when fitting the page again in a dry run shows it only fits with
+  type under the floor; a page that is a line over with its layout kept is an overflow and nothing more
+  (`3ee6183`; a wider rule at `db0b7cc` was taken back after the second review).
+- `placeholders` compares whole blocks: a sentence in bold closed with a full stop, a bold label inside a longer
+  item and "Author Name" in a table pass; the template's key-finding line and its text inside `<em>` are caught
+  (`3ee6183`).
+- An edit that no longer fits: the editor says so at once and outlines the panel, Print asks first, and
+  `render.mjs --layout keep` and `health.mjs` name the panel, the lines over and the ways out, least change first.
+  The page is not refitted behind the author's back; a fitted text panel has under one line to spare, and that
+  limit is documented (`7b1ed19`).
+- With no browser, `render.mjs` says once that nothing was rendered and how to install the module (`db0b7cc`).
 - `placeholders` also fails a panel that has a title and nothing in it (`48ec5a0`).
 - `placeholders` compares whole elements with the template's strings, so "Author Name Disambiguation" or a method
   written as "Step one. ..." no longer fails (`e7b418f`).
@@ -100,6 +124,22 @@ In development on the branch `feature/v1.1-evidence-layout` (37 commits after `m
 - A long `--json` report is written in full before the script exits (`fb50ad6`).
 
 ### Docs and tests
+
+- 154 tests at `2deeb01` (hosted `offline-tests`); 148 at `be0dee4` and 143 at `a6cb636` in the development
+  container as an unprivileged user with the sandbox on. New: `evals/xenv-tests.mjs` (layout from any start, the
+  printed caption, the PDF text comparison, the editor warning, the precise refusal).
+- The benchmark was run on a second machine and on three font sets. All 20 failures of the first hosted run are
+  accounted for in `docs/audit/cross-environment.md`: 14 were an error of the benchmark's own overlap detector,
+  2 were plugin defects (above), 4 are the edit limit. The benchmark's detectors were corrected with the evidence
+  kept, a self-test added, and the hosted job now runs two font sets. At `a6cb636` and at `2deeb01`: 634 of 638 on
+  each run; the four are the edit limit.
+- A second independent review at `a6cb636` found six Majors; what was done about each is in
+  `docs/audit/review-response-2.md`. Tables: rows that a caption without a table could also claim are written under
+  neither, and every caption seen is accounted for. Figures: a crop that cuts one long run of ink is marked `?`; a
+  figure redone from a PDF that could not be confirmed is marked `?`. Modules: an entry on `NODE_PATH` that is not
+  an absolute path is dropped with a note (`3ee6183`, `2deeb01`).
+- A diagnosis of blank space on 20 sampled pages (`docs/audit/whitespace-study/`), a second independent review
+  (`docs/audit/independent-review-2.md`) and a prototype kept out of the plugin (`experiments/keep-repair/`).
 
 - 124 tests at `72d4c86`, 128 at `48ec5a0` and 136 at `498e78c`, up from 88 on `main`. At `498e78c`: 136 passed as an
   unprivileged user with the browser sandbox on (the maintainer's record), and

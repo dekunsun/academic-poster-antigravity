@@ -74,7 +74,9 @@ The delivered `poster.html` carries a screen-only toolbar: edit text inline, swa
 dividers, switch presets or styles, pick a colour (keeping 4.5:1 title contrast), undo, save and print. It
 needs only its `fig/` folder beside it; `--portable` also writes a single file with the images inside. If you
 edit a traced number by hand, it is underlined and reported as user-modified. Update its record and run
-`claims.mjs --accept-edits`: the mark clears only when the new value agrees with the source.
+`claims.mjs --accept-edits`: the mark clears only when the new value agrees with the source. If an edit makes a
+panel's text too long for its box, the toolbar says so at once and names the panel; the export refuses the page
+until the text is cut or the page is laid out again.
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
 

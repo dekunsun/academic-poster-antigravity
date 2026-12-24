@@ -45,6 +45,27 @@ browser sandbox was off for every scenario (`chromium_sandbox: off (root contain
 
 Third run at `498e78c` (`benchmark/results/20261224T023545Z-498e78c`): 630 pass, 8 fail of 638 as first run; 634 pass, 4 fail after a harness change. Four of the eight were the wall-of-text case (AP-011-g): the export step refused it under `density`, the later check of the kept layout named `overflow`, and the harness looked only at the later check. The poster was refused in all four; the harness now also counts a check named by the export step, and the seven AP-011-g scenarios were re-run and merged (the plugin was not changed; the summary says so). This is a change to the harness after seeing a fail, so read it as such. The other four are the known limit: a two-word edit in the browser with the layout kept overflows on four posters. Same caveats as the earlier runs: synthetic finished posters from one generator, sandbox off.
 
+Runs on more than one machine and font set (2026-12-24; the full account, the 20 scenarios one by one and the
+corrections made to the benchmark itself are in `docs/audit/cross-environment.md`):
+
+| Run (folder under `benchmark/results/`) | Commit | Machine, fonts, sandbox | Pass | Fail | False pass | False reject |
+|---|---|---|---|---|---|---|
+| `hosted-0c01f53-runner-fonts-original` | `0c01f53` | hosted runner, its fonts, on | 618 | 20 | 15 reported; 14 were the benchmark's error, 1 real | 0 |
+| `local-0c01f53-ci-fonts-before` | `0c01f53` | container, runner-like fonts, off | 618 | 20 (the same 20) | the same | 0 |
+| (rows not kept; summary in the audit document) | `a6cb636` | four runs: hosted on two font sets, container on two | 634 each | 4 each | 0 measured; a caption-place defect was present and not yet measured | 0 |
+| `hosted-2deeb01-runner-fonts` | `2deeb01` | hosted runner, its fonts, on | 634 | 4 | 0 | 0 |
+| `hosted-2deeb01-reference-fonts` | `2deeb01` | hosted runner, Inter, Latin Modern Math, Noto Sans CJK, on | 634 | 4 | 0 | 0 |
+| `local-2deeb01-default-fonts-sandboxed` | `2deeb01` | container, default fonts, on (unprivileged user) | 634 | 4 | 0 | 0 |
+| `local-2deeb01-runner-fonts-unsandboxed` | `2deeb01` | container, runner-like fonts, off | 634 | 4 | 0 | 0 |
+
+The four failures at `2deeb01` are the same in every run: a two-word edit in the browser followed by `--layout keep`.
+Planted defects at `2deeb01` on the hosted runs: kept from passing in 67 of 67 and named by `health.mjs` in 67 of 67.
+Between `a6cb636` and `2deeb01` the benchmark's check of text in the PDF was rewritten to compare places, after a
+second review found the first version too close to the plugin's own check; the rewritten check found a plugin defect
+that four clean runs at `a6cb636` had not (captions printed lower than shown).
+These are still finished synthetic posters from one generator; a clean run says the plugin and the benchmark agree
+on them on these machines, and nothing about how a poster looks.
+
 **A pass is about verdicts and measurements agreeing, not about looks.** Blank blocks, whitespace and cramped text are
 not part of a pass. In the second run, 271 rendered scenarios expected a print-ready poster and all 271 were called
 PRINT_READY. Of those 271:

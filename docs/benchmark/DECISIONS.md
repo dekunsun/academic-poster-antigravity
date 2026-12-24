@@ -46,3 +46,27 @@ Each entry: what was decided, why, and what would change it.
     checks that it was done before the line was deleted. An unmarked table has not been checked by anyone either.
 14. **The plugin version on this branch is still 1.0.3.** The changelog calls the work 1.1.0, unreleased; the author sets
     the number and makes the tag.
+15. **A failing benchmark scenario is a finding about the plugin unless the measurement is shown to be wrong.** Then
+    the measurement is corrected, the original rows are kept, and the evidence and the before and after are written
+    down (`docs/audit/cross-environment.md`). No threshold was changed and no case removed to get a clean run. A
+    change made to the judge after seeing a failure (counting a check named by the export step) was reverted; the
+    plugin was changed instead.
+16. **The hosted job runs two font sets and neither is the "official" one.** The `reference` set is what the
+    template names first; the `runner` set is what a bare Linux machine has. A poster must pass on both. One pinned
+    font set had hidden two plugin defects.
+17. **An edit that no longer fits is refused, not repaired.** A safety margin in every text panel was measured and
+    rejected (type −6% on average). The page is not refitted behind the author's back under `--layout keep`; the
+    editor, Print and the scripts say exactly what is over and how to get out. The four benchmark scenarios that
+    expect otherwise stay as they are and fail.
+18. **For text in the PDF the plugin compares strings and the benchmark compares places.** The benchmark's first
+    version of that check shared its design with the plugin's; the second review called it a second reading of the
+    same instrument, and it was rewritten. A check that is rewritten to be independent is worth more than one that
+    agrees: this one found a print defect on its first run.
+19. **A check is not widened to make the benchmark name what it expects.** The density rule was widened so that
+    `health.mjs` would name `density` on the wall-of-text case; the second review showed it misnamed an honest small
+    board. It was taken back, and `health.mjs` now proves the wall by fitting the page again.
+20. **The author's decisions of 2026-12-24:** the two commits from the other session stay; no history is rewritten
+    and nothing is force-pushed; names of other vendors are removed where a reader does not need them and kept where
+    they are technical attribution or cross-platform result data; the module-loading restriction stands; the next
+    version is planned as 1.1.0 with no tag, release or merge yet; `main` and the marketplace submission are not
+    touched; README pictures and the example poster are not regenerated yet.

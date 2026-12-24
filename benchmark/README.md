@@ -142,7 +142,7 @@ between the two columns is the point of the exercise.
 |---|---|---|
 | Overflow | `overflow` | Each panel's scroll size against its box; the grid against its space; the document against the board |
 | Text clipping | `overflow` | The rectangle of every line of text (DOM ranges) against every ancestor that hides its overflow; over 2.5 px outside counts |
-| Element overlap | `overflow` | Lines of different text blocks drawn on top of each other (over 3 px wide and over a third of a line high); text over a drawn figure; panels over panels |
+| Element overlap | `overflow` | Lines of different text blocks drawn on top of each other (over 3 px wide and over a third of a line high); text over a drawn figure; panels over panels. Text inside a formula is measured by the box of its own token element, not by its font's reserved height (a maths font can reserve 1.6 em around a character; corrected on 2026-12-24 after 14 false reports, see `docs/audit/cross-environment.md`) |
 | Blank blocks | `whitespace` (advice) | A panel with a title and nothing else (`blank-block`) |
 | Excessive whitespace | `whitespace` (advice) | From a 1000 px screenshot: the largest rectangle of uniform colour inside each panel, figures masked out, as a share of the page; flagged from 4% when the plugin gave no advice |
 | Cramped text | none (it only weighs on layout choice) | Blocks of four or more lines averaging under 16 characters a line |
@@ -153,7 +153,7 @@ between the two columns is the point of the exercise.
 | Reading order | panels "keep their order" | Panel titles before and after; positions on the page against order in the file; numbering 01, 02, … |
 | Font fallback | `fonts` | The fonts Chromium really used (DevTools `CSS.getPlatformFontsForNode`); every Chinese character of the page present in the PDF's text; fonts embedded in the PDF (`pdffonts`) |
 | PDF dimensions | `print-size` | `pdfinfo`: one page, size within 0.5 mm of the board (plus bleed, where the sheet may be up to 0.6 mm larger because it is rounded up to 0.01 in) |
-| PDF content loss | none | `pdftotext`: the share of the page's words found in the PDF's text (under 98.5% fails); every claim value present; raster images counted with `pdfimages`; the PDF page turned into pixels and compared with the screen on a coarse grid |
+| PDF content loss | `print-size` (since 2026-12-24 the plugin compares the PDF's text with the page) | Every block of page text (paragraph, list item, caption, cell, heading) looked for where the page shows it: the PDF's words with their boxes (`pdftotext -bbox`) inside the block's rectangle, runs of two words in reading order, three characters for Chinese; missing under one half. This asks about place, so it also sees a block printed elsewhere than shown, and it shares only Poppler with the plugin's own comparison of strings. Also: `pdftotext`: the share of the page's words found in the PDF's text (under 98.5% fails); every claim value present (a word or value counts when the PDF's text has it in reading order or in drawing order: reading order alone splits lines that mix two fonts and values that wrap); raster images counted with `pdfimages`; the PDF page turned into pixels and compared with the screen on a coarse grid |
 | Broken image references | `images` | `naturalWidth` of every image; requests the page tried to make (the benchmark's browser blocks and lists them) |
 | Missing source references | `evidence`, `figure-provenance` | A plain re-check of the ledger that shares no code with `claims.mjs` (file exists, quote in file, digits in quote); SHA-256 of every figure against `figures.json` |
 | Evidence under mutation | `evidence`, `qualifiers` | Single edits to passing posters (a digit changed, a claim unwrapped, a sign added, a per cent sign dropped, a new number, a quote altered, the wrong table cell, a formula altered, a claim removed): each must be caught |
@@ -162,7 +162,13 @@ between the two columns is the point of the exercise.
 | Content that must stay or must not appear | none | `must_keep_strings` (placeholders, qualifiers, signed numbers) on the page and in the PDF; `forbidden_strings` (names on an anonymous poster) in the page text, image alt text, page title, PDF text and PDF properties |
 
 Thresholds are fixed in `lib/l2.mjs` (`LIMITS`) and copied into each run's `run.json`. They were set once, before
-the full run, and are the same for every case.
+the full run, and are the same for every case. They have not been changed since; three measurements were
+corrected on 2026-12-24 (maths measured by each token's own box, the check of where each block is printed, the two
+reading orders), each with its evidence in `docs/audit/cross-environment.md`.
+
+`node benchmark/tools/selftest-detectors.mjs` tests the overlap detector on its own: a page with formulas as
+written must report no overlapping lines, and the same page with a formula pulled over the sentence above it
+must report them. Run it under each font set the benchmark is run with; the hosted job does.
 
 ## Results
 
@@ -209,6 +215,10 @@ id shapes) with no extra dependency.
 | Folder | What |
 |---|---|
 | `results/20261224-ae2d931` | The full run: 638 scenarios in one pass (28 min 27 s, 4 workers) on a `git archive` snapshot of commit ae2d931. 607 pass, 31 fail, 0 error. |
+| `results/hosted-0c01f53-runner-fonts-original` | The hosted run that first disagreed with the development container: 618 pass, 20 fail. Rows as uploaded by the ten shards, summarised by the summariser of that commit. Kept untouched. |
+| `results/local-0c01f53-ci-fonts-before` | The same commit in the development container with the hosted runner's fonts: the same 20 fail. |
+| `results/hosted-2deeb01-runner-fonts`, `results/hosted-2deeb01-reference-fonts` | The hosted run after the fixes and the second review, on its two font sets: 634 pass, 4 fail each (sandbox on). |
+| `results/local-2deeb01-default-fonts-sandboxed`, `results/local-2deeb01-runner-fonts-unsandboxed` | The development container at the same commit: default fonts as an unprivileged user with the sandbox on, and the runner's fonts as root with it off. |
 | `results/baseline-88aa110-selected` | Thirteen scenarios on the commit the work started from, to show what changed since (see `findings/README.md`). |
 
 ## How L3 plugs in

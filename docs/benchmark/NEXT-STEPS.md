@@ -15,3 +15,17 @@ benchmark run at that commit is running and its numbers are not in yet.
 9. Close the open review items: C8 (name variants, initials, obfuscated e-mail, text in pictures) and the Minors C10 to
    C14 and X1 in `docs/audit/review-response.md`; the pull request description is the author's.
 10. A second independent review after the fixes: none has been done.
+
+After the cross-environment work (2026-12-24):
+
+11. Author's decision: the smallest repair of a kept layout (`experiments/keep-repair/`). It is the only measured
+    option that makes the four edit scenarios pass without shrinking type everywhere.
+12. Run the L3 package in a signed-in agent session of the platform (`benchmark/l3/`). The offline evidence is now
+    the same on two machines and three font sets; nothing in it says how the agent uses the skill.
+13. Layout quality, from `docs/audit/whitespace-study/`: figures held at the 12% height floor beside free space,
+    short lists stretched to a figure row's height, text ending inside the bottom padding. Diagnosed, not changed.
+14. A run on macOS and one on Windows, where other fonts come first in the template's lists.
+15. From the second review, still open (`docs/audit/review-response-2.md`): `--anonymous` with a term of punctuation
+    only; an editor warning in a window wider than the poster; a crop cut by a single thin line; and the author's
+    decision on whether a machine without Poppler may reach PRINT_READY when the PDF's text was not compared.
+16. Items 7 and 10 above are done.

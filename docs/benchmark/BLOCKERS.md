@@ -10,7 +10,35 @@
 | The papers behind the table counts (46 / 91 / 24 on 18 papers) are private | Those counts cannot be reproduced from this repository, and how many written tables are right is not recorded here | A set of papers that can be shared, or the author's own | open |
 | No human rating of poster quality | Layout quality is judged only by scripts and by builder agents' notes, which disagree | A person rates a sample (a rating page is proposed in `NEXT-STEPS.md`) | open |
 
-## Open after the last push (`0984417`)
+## After the cross-environment work and the second review (`2deeb01`)
+
+Closed (full account in `docs/audit/cross-environment.md`):
+
+- **The 20 failures of the hosted replay at `0c01f53`** are all accounted for: 14 were an error of the
+  benchmark's overlap detector under one maths font, 1 was a real false pass of the plugin (a caption dropped
+  from the PDF by the print layout), 1 was a real instability of `--preset best`, 4 are the edit limit below.
+  The same 20 fail in the development container when it is given the hosted runner's fonts.
+- **Two lines of work met on this branch** at `1e9fbde` and `823a927`; the author has confirmed both were
+  arranged. Nothing was rewritten.
+
+Open:
+
+- **A second review found six Majors; five are changed in code and one reworked** (`docs/audit/review-response-2.md`).
+  Open from it: `--anonymous` with a term of punctuation only; no editor warning in a window wider than the poster;
+  a crop cut by a single thin line; whether a machine without Poppler may reach PRINT_READY (the PDF's text is then
+  not compared, and the report says so).
+- **The hosted replay is still red on 8 of 20 shards**, each for exactly one scenario of the same four:
+  `L2-edit-text-AP-001-a`, `-AP-004-b`, `-AP-006-a`, `-AP-011-a`, on both font sets. A fitted text panel has
+  under one line to spare; two added words that wrap are refused with `--layout keep`. The scenarios were not
+  changed or marked as expected failures. A repair that would make them pass is measured and waiting for the
+  author's decision in `experiments/keep-repair/`.
+- **No real agent session of the platform has run the skill.** Unchanged; see the first section.
+- **No second machine type.** Two font sets on Linux with Chromium is all that was run: no macOS, no Windows.
+- **Everything is still judged by the project's own scripts and automated reviewers.** No person has rated a
+  poster.
+
+## Earlier entry, kept for the record: open after the push at `0984417`
+
 
 - **The sandbox replay in CI fails on every shard.** The workflow `benchmark-pr1.yml` (added by another working
   session on this branch at `1e9fbde`) runs the benchmark on the hosted runner with the sandbox on. At `0984417`
