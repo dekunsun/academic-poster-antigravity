@@ -10,7 +10,7 @@
 import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
-import { parseArgs, finish } from "./lib.mjs";
+import { parseArgs, finish, unlinked } from "./lib.mjs";
 
 const USAGE = "usage: node claims.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--accept-edits] [--json]";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources"]);
@@ -53,7 +53,7 @@ const closest = (n, pred) => { for (let p = n; p; p = p.parent) if (p.tag && pre
 // Same text for matching: no Markdown emphasis, no table pipes or bullets, one kind of dash and minus, single spaces.
 // Composed first: a PDF's text can give "Å" as A plus a combining ring, which must equal the one-character form.
 // Full-width digits and signs (９５％) are the same digits; "∼" and "≃" say "about", as "≈" does.
-const plain = (s) => String(s).normalize("NFC")
+const plainCased = (s) => String(s).normalize("NFC")
   .replace(/[\uFF10-\uFF19]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\uFF05/g, "%").replace(/\uFF0E/g, ".").replace(/\uFF0C/g, ",")
   .replace(/[\u223C\u2243\u2245\u2248]/g, "≈")
   // TeX writes a literal percent, ampersand, underscore, hash and dollar with a backslash before it.
@@ -62,15 +62,33 @@ const plain = (s) => String(s).normalize("NFC")
   .replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/[\u00a0\u2009\u202f\u2007]/g, " ").replace(/≤/g, "<=").replace(/≥/g, ">=")
   .replace(/[*_`]/g, "").replace(/\|/g, " ").replace(/^\s*[-+>#]+\s+/gm, " ")
   .replace(/\$([^$]*)\$/g, "$1").replace(/\\(?:rightarrow|to)\b/g, "→")
-  .replace(/\s+/g, " ").trim().toLowerCase();
+  .replace(/\s+/g, " ").trim();
+const plain = (s) => plainCased(s).toLowerCase();
 // Numbers as written. 1,234 is 1234 (commas or thin spaces only, so table cells "1.76 312.0" stay apart).
 // A minus counts only when it is not a hyphen inside a name: "ResNet-50" and "rank-256" are 50 and 256.
 // Number words (one … twenty, thirty … ninety, hundred) count as numbers, so "nine" never matches "eight".
 const WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, twice: 2, thrice: 3, half: 0.5, single: 1, double: 2, triple: 3 };
 const WORD_RE = new RegExp(`\\b(${Object.keys(WORDS).join("|")})\\b`, "g");
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+// Units joined to a number: the same rules as the Claude and Codex edition of this plugin.
+// A unit written straight after the digits: 500ms, 3.2GHz, 40mAh. Case counts (mM is not mm). Left out because they
+// are also names: G, T, A, B, M, D, F, S, L, C, N, J (5G, 3T, 2A, 7B, 3D, 16S), k, d, m, pm and in. For K see isKelvin.
+const UNIT_AFTER = new RegExp("^(?:" + [
+  "[fpnµμum]?s|secs?|mins?|hrs?|h|yrs?", "[fnµμumck]m", "[pnµμumk]?g", "[pnµμumk]?mol", "[pnµμum]M", "[nµμumd][Ll]", "[kM]?Da",
+  "[kMGT]?Hz", "[mkMG]?eV", "[mkMGh]?Pa", "[nµμumk]?V", "[nµμumkMG]?W", "[mkMGT]?Wh", "[nµμumk]A", "m?Ah", "[mkM]J", "k?cal", "[mkM]N", "[mµμun]T", "[mµμ]K", "[mkM]?[ΩΩ]",
+  "[kKMGTP]i?B", "[kMG]bp?", "bp|bps|[kMGT]bps", "dB[mi]?", "pp[mbt]?", "rpm|fps|mph|dpi|ppi|px", "wt%|at%|vol%", "lbs?|oz|ft",
+].join("|") + ")(?![\\p{L}\\d]|[_@#])", "u");
+// 300K is a temperature, 4K a screen and "ImageNet 21K" a name. A joined K counts beside a word for temperature, and
+// otherwise from two digits (or a decimal) on, unless a capitalised name stands before it.
+const KELVIN_NEAR = /[温溫]度|[低高室常][温溫]|退火|冷却|冷卻|temperature|cryogenic|cooled|heated|annealed|kelvin/i;
+const START_WORD = /(?:^|[^\p{L}])(?:At|From|To|In|Near|Below|Above|Between|Around|About|Only|Over|Under)\s$/u;
+const isKelvin = (t) => /^K(?![\p{LC}\d_@#])/u.test(t.tail)
+  && (KELVIN_NEAR.test(t.lead + " " + t.tail) || (/^-?(?:\d{2,}|\d+\.\d+)$/.test(t.value) && (!/\p{Lu}[\p{LC}\d-]*\s$/u.test(t.lead) || START_WORD.test(t.lead))));
+// The same before Chinese, Japanese or Korean text, where the unit ends at the script change.
+const hasUnit = (tail) => UNIT_AFTER.test(tail.replace(/[^\P{L}\p{LC}]/gu, " "));
 function numberTokens(raw) {
-  const s = plain(String(raw).replace(/(\d)[\u2009\u202f](?=\d{3}\b)/g, "$1")).replace(/(?<![\d.])(\d{1,3})((?:,\d{3})+)(?![\d])/g, (_, a, b) => a + b.replace(/,/g, ""));
+  const cased0 = plainCased(String(raw).replace(/(\d)[\u2009\u202f](?=\d{3}\b)/g, "$1")).replace(/(?<![\d.])(\d{1,3})((?:,\d{3})+)(?![\d])/g, (_, a, b) => a + b.replace(/,/g, ""));
+  const s = cased0.toLowerCase(), cased = s.length === cased0.length ? cased0 : s; // case tells mM from mm and K from k
   const out = [];
   // A number, with an exponent if it has one: 1e-3, 2 × 10^-3, 10^-3 (superscripts were turned into ^).
   for (const m of s.matchAll(/(-?)(\d+(?:\.\d+)?)(?:e(?=[+-]?\d)([+-]?\d+)|\s?[x×]\s?10\^([+-]?\d+)|\^([+-]?\d+))?/g)) {
@@ -95,7 +113,7 @@ function numberTokens(raw) {
     // The word after a number is its unit, unless it only joins it to what follows ("48, 64 and 96 frames").
     const word = (tail.match(/^\s?([\p{L}µ°][\p{L}µ°/]{0,11})/u) || [])[1] || "";
     const unit = pct ? "%" : /^(and|or|to|of|in|on|at|by|for|with|vs|versus|the|a|an|is|are|was|were|as|from|than|but)$/.test(word) ? "" : word;
-    out.push({ value: (minus ? "-" : "") + num, index: m.index, length: m[0].length, named: !!named, unitAfter: after, cmp, pct, unit });
+    out.push({ value: (minus ? "-" : "") + num, index: m.index, length: m[0].length, named: !!named, unitAfter: after, lead: cased.slice(Math.max(0, m.index - 24), m.index), tail: cased.slice(m.index + m[0].length, m.index + m[0].length + 24), cmp, pct, unit });
   }
   for (const m of s.matchAll(WORD_RE)) out.push({ value: String(WORDS[m[1]]), index: m.index, length: m[0].length, named: false, word: true, cmp: "", pct: false, unit: "" });
   return { text: s, tokens: out };
@@ -323,7 +341,7 @@ if (ledger) {
 // an element marked data-noclaim (use it only for numbers that are not findings: dates, section numbers).
 if (ledger) {
   const SKIP_TAGS = new Set(["script", "style", "math", "svg", "img", "title", "head", "template", "noscript"]);
-  const skip = (n) => (n.tag && SKIP_TAGS.has(n.tag)) || n.tag === "sub" || (n.tag === "sup" && /^\^?[\d,\s*†‡§¶#]{1,9}$/.test(textOf(n).trim()) && closest(n, (p) => hasClass(p, "masthead") || hasClass(p, "authors"))) || (n.attrs && ("data-claim" in n.attrs || "data-noclaim" in n.attrs || hasClass(n, "num") || hasClass(n, "toolbar") || hasClass(n, "qr") || (n.attrs["aria-hidden"] === "true")));
+  const skip = (n) => (n.tag && SKIP_TAGS.has(n.tag)) || n.tag === "sub" || (n.tag === "sup" && /^\^?[\d,\s*†‡§¶#]{1,9}$/.test(textOf(n).trim()) && closest(n, (p) => hasClass(p, "masthead") || hasClass(p, "authors"))) || (n.attrs && ("data-claim" in n.attrs || "data-noclaim" in n.attrs || hasClass(n, "num") || hasClass(n, "toolbar") || (n.attrs["aria-hidden"] === "true")));
   const LABEL = /(?:§|\b(?:arxiv|doi|isbn)\s*:?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|§|app(?:endix)?|alg(?:orithm)?|thm|theorem|lemma|corollary|prop(?:osition)?|def(?:inition)?|step|stage|level|track|panel|phase|part|round|ref|chapter|line|row|col(?:umn)?|version|assumption|remark|example|exp(?:eriment)?|case|setting|task|layer|block|seed|fold|run|trial)s?\.?)\s*$/;
   const untraced = [];
   const visit = (n) => {
@@ -331,7 +349,7 @@ if (ledger) {
       const { text, tokens } = numberTokens(decode(n.text));
       for (const t of tokens) {
         if (t.named || t.word) continue;
-        if (/^\p{L}/u.test(t.unitAfter) && !CJK.test(t.unitAfter) && !/^[x×]\b/i.test(t.unitAfter + text.slice(t.index + t.length + 1, t.index + t.length + 2))) continue; // 3D, 27B, 4o are names; 2x counts
+        if (/^\p{L}/u.test(t.unitAfter) && !CJK.test(t.unitAfter) && !hasUnit(t.tail) && !isKelvin(t) && !/^[x×]\b/i.test(t.unitAfter + text.slice(t.index + t.length + 1, t.index + t.length + 2))) continue; // 3D, 27B, 4o are names; 2x and 500ms count
         const lead = text.slice(Math.max(0, t.index - 14), t.index);
         if (LABEL.test(lead)) continue;
         // The later numbers of a label that names several: "Tables 2-5", "Figs. 3 and 4", "Sections 1, 2 and 4".
@@ -363,7 +381,7 @@ if (accepted.length) {
     const esc = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     out = out.replace(new RegExp(`<[^<>]*\\bdata-claim="${esc}"[^<>]*>`, "g"), (tag) => tag.replace(/\s+data-edited="true"/, "").replace(/\s+data-original="[^"]*"/, ""));
   }
-  if (out !== html) writeFileSync(posterPath, out);
+  if (out !== html) writeFileSync(unlinked(posterPath), out);
 }
 const fails = items.filter((i) => i.state === "FAIL");
 const evidenceFails = fails.filter((i) => i.code !== "QUALIFIER_DROPPED");

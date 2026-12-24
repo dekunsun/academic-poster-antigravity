@@ -82,6 +82,22 @@ back (`render.mjs --layout keep --repair` does the same from the command line).
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
 
+## Known limits of the number check
+
+Numbers beside Chinese, Japanese or Korean text, the upper end of a range, full-width digits and units such as
+`300K` or `73ms` are checked (version 1.0.4 missed them). Still not checked: a number joined to a letter that is
+also part of names, such as `73B`, `73G`, `73d` or `73m`. Write a space before the unit.
+
+A passing check does not mean that every number was verified. Before you publish or print, check the key
+numbers against the original paper yourself.
+
+**数字检查的已知限制**
+
+紧贴中日韩文字的数字、范围的上限、全角数字，以及 `300K`、`73ms` 这类连写单位都会检查（1.0.4 版会漏掉）。
+仍不检查的是与某些字母连写的数字，例如 `73B`、`73G`、`73d`、`73m`，因为它们也常是名称。请在单位前加空格。
+
+检查通过不代表所有数字都已验证。正式发布或打印前，请自行对照原始论文核对关键数字。
+
 ## Install
 
 Clone this repository and install the plugin with the Antigravity CLI:
@@ -113,7 +129,7 @@ No additional API keys, accounts or developer-operated services.
 | `evals/` | The offline test suite and its fixtures; run on every push by [CI](.github/workflows/ci.yml) |
 | `docs/images/` | The pictures on this page |
 
-**Status:** in development and submission stage. `main` carries version 1.0.3. Version 1.1.0 is in
+**Status:** in development and submission stage. This branch includes the security fixes of 1.0.4. Version 1.1.0 is in
 development on the branch `feature/v1.1-evidence-layout` and is not released; [CHANGELOG.md](CHANGELOG.md)
 lists what it changes. The test suite (128 tests at `48ec5a0` on that branch; more since, see CI) runs on Ubuntu with Node.js 22, Chromium and
 Poppler. End-to-end runs across Antigravity clients, and macOS and Windows test results, are not yet

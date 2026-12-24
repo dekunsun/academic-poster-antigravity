@@ -7,10 +7,10 @@
 // Tests that need a browser or Poppler are skipped when those are missing, unless --require-* says otherwise.
 // Exit: 0 all ran tests passed · 1 a test failed, or a required tool is missing.
 import { spawn, spawnSync, execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -27,9 +27,11 @@ const AS_ROOT = typeof process.getuid === "function" && process.getuid() === 0;
 if (AS_ROOT && !argv.includes("--require-sandbox")) { process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED = "1"; console.log("! running as root: browser tests run without Chromium's sandbox (ACADEMIC_POSTER_ALLOW_UNSANDBOXED=1)"); }
 else delete process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED;
 
+// The plugin looks for npm packages in fixed places; the test-only Playwright is pointed to through NODE_PATH.
+process.env.NODE_PATH = [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":");
 const lib = await import(join(SCRIPTS, "lib.mjs"));
-const HAS_BROWSER = !!lib.loadPlaywright([ROOT, HERE]);
-const HAS_PLAYWRIGHT = !!lib.loadPlaywright([ROOT, HERE]);
+const HAS_BROWSER = !!lib.loadPlaywright();
+const HAS_PLAYWRIGHT = !!lib.loadPlaywright();
 const has = (tool) => { try { execFileSync(tool, ["-v"], { stdio: "ignore" }); return true; } catch (e) { return e.code !== "ENOENT"; } };
 const HAS_POPPLER = has("pdftotext") && has("pdftocairo") && has("pdftoppm");
 
@@ -49,7 +51,7 @@ function workdir() {
   return d;
 }
 function run(script, args, { cwd = ROOT, env = {} } = {}) {
-  const r = spawnSync(process.execPath, [join(SCRIPTS, script), ...args], { cwd, encoding: "utf8", maxBuffer: 1 << 26, env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":"), ...env } });
+  const r = spawnSync(process.execPath, [join(SCRIPTS, script), ...args], { cwd, encoding: "utf8", maxBuffer: 1 << 26, env: { ...process.env, ...env } });
   let json = null; try { json = JSON.parse(r.stdout); } catch {}
   return { code: r.status, out: r.stdout, err: r.stderr, json };
 }
@@ -88,7 +90,7 @@ test("scripts: all parse; none imports a network module or calls fetch", () => {
     const r = spawnSync(process.execPath, ["--check", join(SCRIPTS, f)], { encoding: "utf8" });
     eq(r.status, 0, `${f} parses`);
     const s = readFileSync(join(SCRIPTS, f), "utf8");
-    ok(!/node:(https?|net|tls|dgram)["']|require\(["'](https?|net|tls|dgram)["']\)|\bfetch\(|XMLHttpRequest|WebSocket/.test(s), `${f} uses the network`);
+    ok(!/node:(https?|net|tls|dgram)["']|require\(["'](https?|net|tls|dgram)["']\)|\bfetch\(|XMLHttpRequest|\bWebSocket\b/.test(s), `${f} uses the network`);
     ok(!/shell:\s*true|\bexecSync\(|\beval\(/.test(s), `${f} uses a shell or eval`);
   }
 });
@@ -174,6 +176,12 @@ test("claims: a number set against Chinese text, or in full-width digits, is a n
   ok(!/COMPARATOR_DIFFERS/.test(about) && !/"FAIL"[^}]*ZT/.test(about), `recorded and shown as about, it passes: ${(about.match(/[^{]*ZT[^}]*/) || [""])[0].slice(0, 200)}`);
 }, []);
 
+test("claims: a unit written straight after a number (500ms, 300K) does not hide it; names such as 3D and ImageNet 21K stay names", () => {
+  const found = (text) => { const d = workdir(); edit(join(d, "poster.html"), "</main>", `<p>${text}</p></main>`); const r = run("claims.mjs", [join(d, "poster.html"), "--claims", join(d, "claims.json"), "--json"]); return r.json.items.filter((i) => i.code === "UNTRACED_NUMBER").map((i) => i.message).join(" "); };
+  const seen = [["Latency fell to 517ms.", "517"], ["延迟降到517ms。", "517"], ["退火温度317K，保持17min。", "317"], ["Samples were annealed at 317K.", "317"], ["A 3.7GHz clock.", "3.7"], ["有效率从41%升到93.7％。", "93.7"], ["有效率85-93.7%。", "93.7"], ["准确率达到９３．７％。", "93.7"]];
+  for (const [text, n] of seen) ok(found(text).includes(n), `not reported: ${text}`);
+  eq(found("A 3D model, a 27B network, a 4K screen, 5G and ImageNet 21K."), found(""), "names were reported as numbers");
+});
 test("claims: both ends of a range are checked against the quote", () => {
   const d = workdir();
   const before = run("claims.mjs", [join(d, "poster.html"), "--json"]); eq(before.code, 0, "as shipped");
@@ -410,6 +418,12 @@ test("figures: PDF figures found by caption, with page and box; hand crop record
   ok(again.pixels[0] < one.pixels[0] * 0.6, `fewer pixels at 300 dpi (${one.pixels[0]} to ${again.pixels[0]})`);
   eq(r3.json.figures.length, all.length, "nothing else added or dropped");
   eq(run("figures.mjs", [pdf, "--out", join(d, "out"), "--redo", "figure-9"]).code, 2, "an unknown figure is refused");
+  // The list of figures is a file like any other: a name in it that leaves the folder is not written to.
+  const listed = join(d, "out", "figures.json"), l = JSON.parse(readFileSync(listed, "utf8"));
+  for (const name of ["../away.png", join(d, "away.png"), "..\\away.png"]) {
+    l.figures.find((f) => f.origin.number === 1).file = name; writeFileSync(listed, JSON.stringify(l));
+    eq(run("figures.mjs", [pdf, "--out", join(d, "out"), "--redo", "1"]).code, 2, `exit code for ${name}`); ok(!existsSync(join(d, "away.png")), `written: ${name}`);
+  }
 }, ["browser", "poppler"]);
 
 test("figures: a wrapped figure keeps to its own width; a caption without a colon is found; a heading above a figure is left out", async () => {
@@ -552,6 +566,167 @@ test("render: a poster with another script, a handler or a frame is refused, not
     ok(!existsSync(join(d, "poster.pdf")), `${what}: a PDF was written`);
   }
 }, ["browser"]);
+test("render: active content is refused however it is written, and the policy comes first in the head", () => {
+  const start = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>t</title></head><body>', end = "</body></html>";
+  const clean = (body) => lib.activeContent(lib.withPolicy(start + body + end));
+  for (const [what, body] of [["upper case", '<P ONCLICK="1">x</P>'], ["slash as separator", '<img/src="a.png"/onload="1">'], ["no-break space", '<p title=a\u00a0b="c onclick=1 d="e">x</p>'], ["encoded link", '<a href="java&#115;cript&colon;1">x</a>'], ["link with a line break", '<a href="java\nscript:1">x</a>'],
+    ["form target", '<button formaction="javascript:1">x</button>'], ["animated link", '<svg><a><set attributeName="href" to="javascript:1"/></a></svg>'], ["in a comment", "<!-- <script>1</script> -->"], ["in a style", "<style>/* <script>1</script> */</style>"], ["noscript", "<noscript>x</noscript>"], ["other character set", '<meta charset="utf-16">']])
+    ok(clean(body).length > 0, `${what}: not reported`);
+  for (const body of ["<p>p &lt; 0.05, on = 3, a &lt;script&gt; tag in text</p>", '<a href="https://example.org/on=1">x</a>', "<p>if a <b>b</b> and c</p>", '<img src="fig/a.png" alt="onset = 5">', "<style>.a > .b { color: red }</style>"])
+    eq(clean(body).join(), "", `plain content reported: ${body}`);
+  ok(/^<!doctype html>\n<html lang="en"><head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy"/.test(lib.withPolicy(start + end)), "the policy is not the first thing after the character set");
+  ok(lib.activeContent(lib.withPolicy(`<!-- note -->${start}${end}`)).some((f) => /safe place/.test(f)), "text before the document start was accepted");
+  eq(lib.withPolicy(lib.withPolicy(start + end)), lib.withPolicy(start + end), "adding the policy twice");
+});
+test("portable: only images in the poster's own folder are embedded", () => {
+  const d = workdir(), away = mkdtempSync(join(tmpdir(), "ap-eval-away-")); temps.push(away);
+  cpSync(join(d, "fig", "link-recall.png"), join(away, "other.png")); writeFileSync(join(away, "notes.txt"), "private notes, not an image");
+  const go = (src) => { edit(join(d, "poster.html"), "</main>", `<img src="${src}" alt="x"></main>`); const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-pdf", "--no-png", "--portable", "--draft", "--json"]); edit(join(d, "poster.html"), `<img src="${src}" alt="x">`, ""); return check(r, "portable"); };
+  symlinkSync(join(away, "other.png"), join(d, "fig", "linked.png")); writeFileSync(join(d, "fig", "text.png"), "private notes, not an image");
+  for (const [src, why] of [["fig/linked.png", /outside the poster's folder/], ["file://" + join(away, "other.png"), /could not embed|outside/], ["fig/text.png", /not an image/]]) {
+    const c = go(src); eq(c?.state, "FAIL", `${src}: portable`); ok(why.test(c.detail), `${src}: ${c.detail}`);
+  }
+}, ["browser"]);
+test("render: only a script that is the template's own, letter for letter, is accepted or allowed by the policy", () => {
+  const own = readFileSync(join(SCRIPTS, "..", "assets", "poster.html"), "utf8").match(/<script id="poster-script">[\s\S]*?<\/script>/)[0];
+  const page = (script) => lib.withPolicy(`<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>t</title></head><body>${script}</body></html>`);
+  eq(lib.activeContent(page(own)).join(), "", "the template's own script was refused"); ok(/script-src 'sha256-/.test(page(own)), "the template's own script is not allowed by the policy");
+  const other = '<script id="poster-script">document.title = 1</script>', policy = '<meta http-equiv="Content-Security-Policy" content="x">';
+  // Whatever the policy step removes, and wherever, what is left must not become an accepted script.
+  const cases = [other, own.replace("</script>", ";1</script>"), own + own, own.replace("<script id", "<script  id"), ...Array.from({ length: 27 }, (_, i) => other.slice(0, i) + policy + other.slice(i))];
+  for (const c of cases) { const h = page(c); ok(lib.activeContent(h).length > 0 || !/<script[\s/>]/i.test(h), `accepted: ${c.slice(0, 90)}`); if (!c.includes(own)) ok(/script-src 'none'/.test(h), `allowed by the policy: ${c.slice(0, 90)}`); }
+});
+test("render: everything this repository ships, with Windows line ends or a byte-order mark, is plain content", () => {
+  for (const f of [join(SKILL, "assets", "poster.html"), join(FIX, "poster.html"), join(ROOT, "examples", "bioevidencebench", "poster.html"), join(ROOT, "examples", "bioevidencebench", "poster-portable.html")]) {
+    // An older poster carries an older script: render.mjs puts the template's in first, and so does this.
+    const own = readFileSync(join(SKILL, "assets", "poster.html"), "utf8").match(/<script id="poster-script">[\s\S]*?<\/script>/)[0], s = readFileSync(f, "utf8").replace(/<script id="poster-script">[\s\S]*?<\/script>/, () => own);
+    for (const h of [s, s.replace(/\r?\n/g, "\r\n"), "\uFEFF" + s]) eq(lib.activeContent(lib.withPolicy(h)).join("; "), "", relative(ROOT, f));
+  }
+  const t = readFileSync(join(SKILL, "assets", "poster.html"), "utf8"), scan = (x) => lib.activeContent(lib.withPolicy(t.replace("</main>", () => `${x}</main>`))).join("; ");
+  for (const x of ["<p>a < b, p<0.05, n<30, <5%</p>", "<pre>&lt;script&gt;1&lt;/script&gt;</pre>", "<style>.a>.b::before{content:'<'}</style>", "<math><mi>a</mi><mo>&lt;</mo><mi>b</mi></math>", '<p data-only="1" title="one">x</p>']) eq(scan(x), "", `plain content reported: ${x}`);
+});
+test("render: an attribute left open just before the plugin's script does not hide its tag from the check", () => {
+  const t = readFileSync(join(SKILL, "assets", "poster.html"), "utf8");
+  for (const tag of ["<iframe title=\"", "<iframe title='", "<p onclick=1 title=\""])
+    ok(lib.activeContent(lib.withPolicy(t.replace('<script id="poster-script">', (m) => tag + m))).length, `not reported: ${tag}`);
+});
+test("render: an image address that is a folder, broken or not a picture gives a report, and no hash of it", () => {
+  const d = workdir(); writeFileSync(join(d, "notes.txt"), "private");
+  edit(join(d, "poster.html"), "</main>", '<img src="fig" alt="a"><img src="fig/100%.png" alt="b"><img src="notes.txt" alt="c"></main>');
+  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--json"]); ok(r.json, `no report: ${r.err?.slice(0, 200)}`);
+  const at = (src) => r.json.source.images.find((i) => i.src === src); for (const src of ["fig", "fig/100%.png", "notes.txt"]) eq(at(src)?.sha256 ?? null, null, src);
+  ok(r.json.source.images.some((i) => /^[0-9a-f]{64}$/.test(i.sha256)), "real pictures keep their hash");
+}, ["browser"]);
+test("looks, drafts and tables: a link under the name of a result is replaced, not followed", () => {
+  const top = mkdtempSync(join(tmpdir(), "ap-eval-")), d = join(top, "poster"), away = join(top, "away"); temps.push(top);
+  cpSync(FIX, d, { recursive: true }); mkdirSync(away); mkdirSync(join(d, "variants")); cpSync(join(d, "poster.html"), join(d, "b.html"));
+  const link = (at) => { const n = at.replace(/\W/g, "-"); symlinkSync(join(away, n), join(d, at)); }; // nothing is there yet: anything that appears was written through a link
+  for (const at of ["variants/index.html", "variants/index.png", "variants/A.html", "variants/A.png", "variants/variants.json", "poster.before-A.html", "index.html", "index.png"]) link(at);
+  eq(run("variants.mjs", [join(d, "poster.html"), "--count", "1"]).code, 0, "looks"); eq(run("variants.mjs", ["pick", join(d, "poster.html"), "A"]).code, 0, "pick");
+  run("drafts.mjs", [join(d, "poster.html"), join(d, "b.html"), "--layout", "keep"]);
+  eq(readdirSync(away).join(), "", "written outside the folder"); ok(existsSync(join(d, "index.html")) && existsSync(join(d, "variants", "A.html")), "the results are missing");
+  const linked = readdirSync(d, { recursive: true }).filter((n) => lstatSync(join(d, n)).isSymbolicLink()); eq(linked.join(), "", "links left");
+}, ["browser"]);
+test("figures: a named image that is a link to a file somewhere else is not copied", () => {
+  const top = mkdtempSync(join(tmpdir(), "ap-eval-")), d = join(top, "in"); temps.push(top); mkdirSync(d);
+  writeFileSync(join(top, "private.txt"), "private"); symlinkSync(join(top, "private.txt"), join(d, "a.png")); cpSync(join(FIX, "fig", "link-recall.png"), join(d, "b.png")); symlinkSync("b.png", join(d, "c.png"));
+  ok(run("figures.mjs", [join(d, "a.png"), "--out", join(top, "out")]).code !== 0, "exit code"); ok(!existsSync(join(top, "out", "a.png")), "it was copied");
+  eq(run("figures.mjs", [join(d, "b.png"), join(d, "c.png"), "--out", join(top, "out")]).code, 0, "a file, and a link beside it");
+});
+test("offline: a window opened by the page is held to the same rule as the page", async () => {
+  const http = await import("node:http"), seen = [], server = http.createServer((q, a) => { seen.push(q.url); a.end("x"); }); await new Promise((go) => server.listen(0, "127.0.0.1", go));
+  const browser = await lib.loadPlaywright().chromium.launch(AS_ROOT ? { args: ["--no-sandbox"] } : {});
+  try {
+    const d = workdir(); writeFileSync(join(d, "a.html"), "<p>a</p>");
+    const page = await lib.offline(await browser.newPage()); await page.goto(pathToFileURL(join(d, "a.html")).href);
+    await page.evaluate((u) => { window.open(u); }, `http://127.0.0.1:${server.address().port}/popup`); await page.waitForTimeout(500);
+    eq(seen.join(), "", "requests that arrived");
+    eq(await page.evaluate((u) => new Promise((go) => { const w = new WebSocket(u); w.onmessage = () => go("message"); w.onclose = w.onerror = () => go("closed"); }), `ws://127.0.0.1:${server.address().port}/ws`), "closed", "web socket"); eq(seen.join(), "", "requests that arrived after the web socket");
+    writeFileSync(join(d, "b.html"), "<title>second file</title>"); await page.evaluate((u) => { location.href = u; }, pathToFileURL(join(d, "b.html")).href).catch(() => {}); await page.waitForTimeout(500);
+    ok(!/second file/.test(await page.title()) && !/b\.html$/.test(page.url()), `the page moved on to another file: ${page.url()}`);
+  } finally { await browser.close(); server.close(); }
+}, ["browser"]);
+test("render: output names that are links are replaced, not followed, and an old report cannot remove other files", () => {
+  const d = workdir(), away = mkdtempSync(join(tmpdir(), "ap-eval-away-")); temps.push(away);
+  const kept = ["a.pdf", "b.png", "c.json", "d.html"].map((n) => join(away, n)); for (const f of kept) writeFileSync(f, "keep me");
+  symlinkSync(kept[0], join(d, "poster.pdf")); symlinkSync(kept[1], join(d, "poster-preview.png")); symlinkSync(kept[2], join(d, "poster-report.json")); symlinkSync(join(away, "new.pdf"), join(d, "poster.pdf.bak"));
+  const own = join(d, "notes.txt"); writeFileSync(own, "keep me");
+  writeFileSync(join(d, "poster-draft-report.json"), JSON.stringify({ outputs: { html: { path: kept[3], sha256: lib.sha256File(kept[3]) }, pdf: { path: "notes.txt", sha256: lib.sha256File(own) } } }));
+  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--json"]); eq(r.code, 0, "exit code");
+  for (const f of [...kept, own]) ok(existsSync(f) && readFileSync(f, "utf8") === "keep me", `${relative(d, f)} was changed or removed`);
+  ok(!existsSync(join(away, "new.pdf")), "a backup was written through a link"); ok(!lstatSync(join(d, "poster.pdf")).isSymbolicLink() && statSync(join(d, "poster.pdf")).size > 1000, "the PDF is not a file of its own");
+}, ["browser"]);
+test("output links: figures, a picked look and the drafts page never write through a link", () => {
+  const d = workdir(), away = mkdtempSync(join(tmpdir(), "ap-eval-away-")); temps.push(away);
+  const kept = ["a.json", "b.png", "c.html", "d.html", "e.png"].map((n) => join(away, n)); for (const f of kept) writeFileSync(f, "keep me");
+  mkdirSync(join(d, "out")); symlinkSync(kept[0], join(d, "out", "figures.json")); symlinkSync(kept[1], join(d, "out", "link-recall.png"));
+  eq(run("figures.mjs", [join(d, "fig", "link-recall.png"), "--out", join(d, "out")]).code, 0, "figures exit code"); ok(existsSync(join(d, "out", "link-recall-2.png")), "the figure was not saved under another name");
+  mkdirSync(join(d, "variants")); cpSync(join(d, "poster.html"), join(d, "variants", "A.html")); symlinkSync(kept[2], join(d, "poster.before-A.html"));
+  eq(run("variants.mjs", ["pick", join(d, "poster.html"), "A"]).code, 0, "pick exit code"); ok(statSync(join(d, "poster.before-A.html")).size > 1000, "no backup");
+  mkdirSync(join(d, "drafts")); for (const n of ["1", "2"]) cpSync(join(d, "poster.html"), join(d, `p${n}.html`));
+  symlinkSync(kept[3], join(d, "drafts", "index.html")); symlinkSync(kept[4], join(d, "drafts", "index.png"));
+  run("drafts.mjs", [join(d, "p1.html"), join(d, "p2.html"), "--out", join(d, "drafts", "index.html")]);
+  ok(!lstatSync(join(d, "drafts", "index.html")).isSymbolicLink(), "the drafts page is still a link");
+  for (const f of kept) eq(readFileSync(f, "utf8"), "keep me", `${f} was written through a link`);
+}, ["browser"]);
+test("links: a poster that is a link is replaced on saving, and a named image that links out of its folder is refused", () => {
+  const top = mkdtempSync(join(tmpdir(), "ap-eval-")), d = join(top, "poster"), away = join(top, "away.html"); temps.push(top);
+  cpSync(FIX, d, { recursive: true }); const html = join(d, "poster.html"), before = readFileSync(html, "utf8"); writeFileSync(away, before); rmSync(html); symlinkSync(away, html);
+  mkdirSync(join(d, "variants")); writeFileSync(join(d, "variants", "A.html"), before.replace("</title>", " look</title>"));
+  eq(run("variants.mjs", ["pick", html, "A"]).code, 0, "pick exit code"); eq(readFileSync(away, "utf8"), before, "the linked file after pick"); ok(!lstatSync(html).isSymbolicLink(), "still a link after pick");
+  rmSync(html); symlinkSync(away, html); eq(run("render.mjs", [html, "--layout", "auto"]).code, 0, "render exit code"); eq(readFileSync(away, "utf8"), before, "the linked file after rendering");
+  writeFileSync(join(top, "private.txt"), "private"); symlinkSync(join(top, "private.txt"), join(d, "a.png")); symlinkSync("link-recall.png", join(d, "fig", "same.png"));
+  ok(run("figures.mjs", [join(d, "a.png"), "--out", join(top, "out")]).code !== 0, "a link out of the folder was taken"); ok(!existsSync(join(top, "out", "a.png")), "it was copied");
+  eq(run("figures.mjs", [join(d, "fig", "same.png"), "--out", join(top, "out")]).code, 0, "a link to a file beside it");
+}, ["browser"]);
+test("figures: a LaTeX figure outside the named folder is listed, not copied", () => {
+  const d = mkdtempSync(join(tmpdir(), "ap-eval-")); temps.push(d);
+  mkdirSync(join(d, "paper", "fig"), { recursive: true });
+  cpSync(join(FIX, "fig", "link-recall.png"), join(d, "other.png")); cpSync(join(FIX, "fig", "f1-by-text.png"), join(d, "paper", "fig", "in.png"));
+  writeFileSync(join(d, "paper", "m.tex"), "\\begin{figure}\\includegraphics{../other.png}\\end{figure}\n\\includegraphics{fig/in.png}");
+  run("figures.mjs", [join(d, "paper"), "--out", join(d, "out")]);
+  eq(readdirSync(join(d, "out")).filter((n) => n.endsWith(".png")).join(), "in.png", "copied files");
+  ok(/outside the LaTeX folder/.test(readFileSync(join(d, "out", "figures.json"), "utf8")), "the skipped figure is not explained");
+  run("figures.mjs", [d, "--out", join(d, "out2")]);
+  ok(readdirSync(join(d, "out2")).includes("other.png"), "naming the folder above does not include it");
+});
+test("claims: a number in a QR code's caption is checked", () => {
+  const d = workdir();
+  edit(join(d, "poster.html"), "</main>", '<div class="qr"><img src="fig/link-recall.png" alt="x"><p>Recall is 97.31% in the full paper</p></div></main>');
+  const r = run("claims.mjs", [join(d, "poster.html"), "--claims", join(d, "claims.json"), "--json"]);
+  eq(r.code, 1, "exit code"); ok(codes(r).includes("UNTRACED_NUMBER") && /97\.31/.test(r.out), "the caption's number was not reported");
+});
+test("sandbox: every switch that weakens the sandbox is recognised in the browser's own command line", async () => {
+  // A stand-in for Playwright whose browser reports the given command line.
+  const pw = (line) => ({ chromium: { launch: async () => ({ newBrowserCDPSession: async () => ({ send: async () => ({ arguments: line }), detach: async () => {} }), close: async () => {} }) } });
+  const on = async (...line) => { try { return (await lib.launchBrowser(pw(["chrome", ...line]))).sandboxed; } catch { return false; } };
+  eq(await on("--enable-automation", "--disable-gpu-sandbox"), true, "an ordinary command line");
+  for (const flag of ["--no-sandbox", "-no-sandbox", " --no-sandbox", "--no-sandbox=1", "--disable-sandbox", "--disable-seccomp-filter-sandbox", "--disable-namespace-sandbox", "--single-process"]) eq(await on(flag), false, `sandboxed with ${flag}`);
+});
+test("packages: a HOME that is not a full path, or no HOME, never points into the poster's folder and stops nothing", () => {
+  const d = workdir(), note = join(d, "LOADED");
+  for (const n of PACKAGES) { standIn(d, n, note); standIn(join(d, ".academic-poster"), n, note); }
+  for (const HOME of [".", "", "./"]) {
+    run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run"], { cwd: d, env: { NODE_PATH: "", HOME } }); ok(!existsSync(note), `loaded with HOME "${HOME}"`);
+    eq(run("claims.mjs", [join(d, "poster.html"), "--json"], { cwd: d, env: { HOME } }).code, 0, `claims.mjs with HOME "${HOME}"`);
+  }
+});
+test("packages: Playwright's optional packages are not taken from a folder above it", () => {
+  // The poster lies in the home folder itself, next to ~/.academic-poster.
+  const d = workdir(), note = join(d, "LOADED"), env = installPlaywright(d);
+  for (const n of ["bufferutil", "utf-8-validate"]) standIn(d, n, note);
+  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"], { cwd: d, env });
+  eq(r.json?.engine, "playwright", "engine"); ok(!existsSync(note), "an optional package was loaded from the poster's folder");
+}, ["browser"]);
+test("render: the request rule works with a Playwright that cannot block WebSockets itself", async () => {
+  let rule = null; const context = { route: async (_, h) => { rule = h; } }, page = { context: () => context };
+  ok((await lib.offline(page)) === page && rule, "the request rule was not set");
+});
+test("render: a base address on another computer is refused, and unclosed markup cannot hold up the scan", () => {
+  const page = (head, body = "") => lib.withPolicy(`<!doctype html>\n<html lang="en"><head><meta charset="utf-8">${head}<title>t</title></head><body>${body}</body></html>`);
+  ok(lib.activeContent(page('<base href="file://other-host/x/">')).length > 0, "base on another computer"); eq(lib.activeContent(page('<base href="file:///home/me/">')).join(), "", "local base");
+  const t0 = Date.now(); ok(lib.activeContent(page("", "<a ".repeat(100000))).length > 0, "unclosed markup was accepted"); ok(Date.now() - t0 < 5000, `the scan took ${Date.now() - t0} ms`);
+});
 test("policy: a rendered poster carries a policy under which only the plugin's script runs and nothing loads from the web", async () => {
   const d = workdir();
   run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-pdf", "--no-png", "--json"]);
@@ -601,7 +776,7 @@ test("sandbox: when not root, Chromium runs with its sandbox", () => {
 test("sandbox: when Chromium's sandbox cannot start, nothing is rendered unless the person allows it", () => {
   // A stand-in browser that starts only when told to run without its sandbox: what a system that refuses the
   // sandbox looks like to the plugin.
-  const d = workdir(), real = lib.loadPlaywright([ROOT, HERE]).chromium.executablePath(), fake = join(d, "refuses-sandbox.sh");
+  const d = workdir(), real = lib.loadPlaywright().chromium.executablePath(), fake = join(d, "refuses-sandbox.sh");
   writeFileSync(fake, `#!/bin/sh\nfor a in "$@"; do [ "$a" = "--no-sandbox" ] && exec "${real}" "$@"; done\necho "No usable sandbox!" >&2\nexit 1\n`, { mode: 0o755 });
   writeFileSync(join(d, "poster.pdf"), "the person's own file");
   const before = readFileSync(join(d, "poster.html"), "utf8");
@@ -615,8 +790,50 @@ test("sandbox: when Chromium's sandbox cannot start, nothing is rendered unless 
   r = run("render.mjs", [join(d, "poster.html"), "--chrome", fake, "--layout", "keep", "--no-png", "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "1" } });
   eq(r.json.engine, "playwright", "engine when allowed"); eq(r.json.browserSandbox, false, "browserSandbox when allowed");
 }, ["browser"]);
+// A stand-in npm package that only leaves a note when it is loaded.
+const standIn = (folder, name, note) => { const p = join(folder, "node_modules", name); mkdirSync(p, { recursive: true }); writeFileSync(join(p, "package.json"), JSON.stringify({ name, version: "0.0.0", main: "index.js" })); writeFileSync(join(p, "index.js"), `require("node:fs").appendFileSync(${JSON.stringify(note)}, ${JSON.stringify(name + "\n")}); throw new Error("stand-in");`); };
+// A real copy of the test's own Playwright in a home folder, as npm install --prefix leaves it (links followed).
+const installPlaywright = (home) => {
+  const from = (process.env.NODE_PATH || "").split(":").find((f) => f && existsSync(join(f, "playwright"))), dest = join(home, ".academic-poster", "node_modules");
+  ok(from, "the test's own Playwright was not found"); mkdirSync(dest, { recursive: true });
+  const real = realpathSync(join(from, "playwright")), core = [join(real, "node_modules", "playwright-core"), join(dirname(real), "playwright-core"), join(from, "playwright-core")].find((f) => existsSync(f));
+  cpSync(real, join(dest, "playwright"), { recursive: true, dereference: true }); ok(core, "playwright-core was not found"); cpSync(realpathSync(core), join(dest, "playwright-core"), { recursive: true, dereference: true });
+  return { NODE_PATH: "", HOME: home, PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || dirname(dirname(dirname(lib.loadPlaywright().chromium.executablePath()))) };
+};
+const PACKAGES = ["playwright", "playwright-core", "@playwright/test", "jsqr", "pngjs"];
+test("packages: nothing is loaded from the poster's folder, the current folder or a folder above them", () => {
+  const top = mkdtempSync(join(tmpdir(), "ap-eval-")); temps.push(top);
+  const d = join(top, "poster"), sub = join(d, "sub"), note = join(top, "LOADED"); cpSync(FIX, d, { recursive: true }); mkdirSync(sub);
+  for (const f of [top, d, sub]) for (const n of PACKAGES) standIn(f, n, note);
+  for (const cwd of [d, sub, top, ROOT]) for (const [script, a] of [["render.mjs", ["--layout", "keep", "--dry-run"]], ["health.mjs", []], ["drafts.mjs", ["--out", join(d, "g.html")]], ["variants.mjs", ["--count", "1"]]]) {
+    run(script, [join(d, "poster.html"), ...a], { cwd, env: { NODE_PATH: "", HOME: join(top, "home") } });
+    ok(!existsSync(note), `${script} run from ${relative(top, cwd) || "above"} loaded ${existsSync(note) ? readFileSync(note, "utf8").trim() : ""}`);
+  }
+  run("style.mjs", [join(d, "fig", readdirSync(join(d, "fig")).find((f) => f.endsWith(".png")))], { cwd: d, env: { NODE_PATH: "", HOME: join(top, "home") } });
+  ok(!existsSync(note), "style.mjs loaded a package from the poster's folder");
+});
+test("packages: a relative NODE_PATH entry is ignored, and a skill kept inside the project does not use the project's packages", () => {
+  const top = mkdtempSync(join(tmpdir(), "ap-eval-")); temps.push(top);
+  const d = join(top, "poster"), note = join(top, "LOADED"), copy = join(d, ".agents", "skills", "academic-poster"); cpSync(FIX, d, { recursive: true }); cpSync(join(SCRIPTS, ".."), copy, { recursive: true });
+  for (const n of PACKAGES) standIn(d, n, note);
+  const go = (scripts, NODE_PATH) => spawnSync(process.execPath, [join(scripts, "render.mjs"), join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"], { cwd: d, encoding: "utf8", env: { ...process.env, NODE_PATH, HOME: join(top, "home") } });
+  for (const [where, np] of [[SCRIPTS, "node_modules"], [SCRIPTS, "."], [SCRIPTS, "./node_modules:"], [join(copy, "scripts"), ""]]) {
+    const r = go(where, np); eq(r.status, 3, `exit code with NODE_PATH "${np}"`); ok(!existsSync(note), `loaded with NODE_PATH "${np}"`);
+    ok(/--prefix ~\/\.academic-poster/.test(r.stdout + r.stderr), "the message does not say where to install");
+  }
+});
+test("packages: the QR packages are not taken from the poster's folder while the real Playwright renders", () => {
+  const d = workdir(), note = join(d, "LOADED");
+  for (const n of ["jsqr", "pngjs"]) standIn(d, n, note);
+  for (const cwd of [d, ROOT]) { const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"], { cwd }); eq(r.json?.engine, "playwright", "engine"); ok(check(r, "qr"), "the QR check did not run"); ok(!existsSync(note), "a QR package was loaded from the poster's folder"); }
+}, ["browser"]);
+test("packages: a package installed in ~/.academic-poster is found", () => {
+  const d = workdir(), env = installPlaywright(join(d, "home"));
+  const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"], { cwd: d, env });
+  eq(r.json?.engine, "playwright", "engine");
+}, ["browser"]);
 test("sandbox: a browser wrapper that quietly turns the sandbox off is not reported as sandboxed", () => {
-  const d = workdir(), real = lib.loadPlaywright([ROOT, HERE]).chromium.executablePath(), sly = join(d, "adds-no-sandbox.sh");
+  const d = workdir(), real = lib.loadPlaywright().chromium.executablePath(), sly = join(d, "adds-no-sandbox.sh");
   writeFileSync(sly, `#!/bin/sh\nexec "${real}" --no-sandbox "$@"\n`, { mode: 0o755 });
   let r = run("render.mjs", [join(d, "poster.html"), "--chrome", sly, "--layout", "keep", "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "" } });
   eq(r.code, 3, "exit code"); eq(r.json.engine, "none", "rendered with the sandbox off"); ok(!existsSync(join(d, "poster.pdf")), "a PDF was written");
@@ -626,7 +843,7 @@ test("sandbox: a browser wrapper that quietly turns the sandbox off is not repor
 test("browser: with no Chromium of Playwright's own, a browser installed on the machine is driven through Playwright", () => {
   // Playwright's browser folder is pointed at nothing, and a "chromium" is put on the PATH: what a cloud
   // workspace with a system browser and the small playwright-core package looks like.
-  const d = workdir(), real = lib.loadPlaywright([ROOT, HERE]).chromium.executablePath(), bin = join(d, "bin");
+  const d = workdir(), real = lib.loadPlaywright().chromium.executablePath(), bin = join(d, "bin");
   mkdirSync(bin); writeFileSync(join(bin, "chromium"), `#!/bin/sh\nexec "${real}" "$@"\n`, { mode: 0o755 });
   const env = { PLAYWRIGHT_BROWSERS_PATH: join(d, "no-browsers-here"), PATH: `${bin}:${process.env.PATH}` };
   const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--no-png", "--json"], { env });
@@ -1106,7 +1323,7 @@ test("settings: save, show, forget, and refuse bad values", () => {
 
 /* ---------- a small PDF made here, from the author's own figures ---------- */
 async function makePdf(out, dir) {
-  const pw = lib.loadPlaywright([ROOT, HERE]);
+  const pw = lib.loadPlaywright();
   const html = join(dir, "paper.html");
   const para = (n) => `<p>${"This paragraph of running text describes the evaluation of entity extraction from historical pages in some detail. ".repeat(n)}</p>`;
   writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8"><style>

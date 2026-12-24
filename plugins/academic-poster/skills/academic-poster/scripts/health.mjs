@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, pdfTextLoss, PDF_TEXT_HELP, printChecks, sha256File, finish, smallLettering } from "./lib.mjs";
+import { SCRIPT_DIR, mmToPt, parseArgs, pdfPages, pdfTextLoss, PDF_TEXT_HELP, printChecks, sha256File, pictureHash, finish, smallLettering } from "./lib.mjs";
 
 const USAGE = "usage: node health.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--manifest fig/figures.json] [--report <poster-report.json>] [--anonymous '<name>; <institution>; ...'] [--chrome <path>] [--json]\n  --report  the report render.mjs wrote, when it is not beside the poster (render.mjs --out <folder>)";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources", "manifest", "chrome", "report", "anonymous"]);
@@ -88,8 +88,8 @@ let textCompared = null, textWhy = null;
     stages.PDF_EXPORTED = true;
     if (sha256File(delivered.path) !== delivered.sha256) detail = `${shortName(delivered.path)} is not the file render.mjs exported (it changed afterwards): export it again`;
     else if (lastReport.source?.sha256 !== sha256File(posterAbs)) detail = "the poster changed after the PDF was exported: run render.mjs again";
-    else if ((lastReport.source?.images || []).some((i) => { const f = resolve(dirname(posterAbs), decodeURIComponent(String(i.src).split(/[?#]/)[0])); return i.sha256 && (!existsSync(f) || sha256File(f) !== i.sha256); }))
-      detail = `a picture changed after the PDF was exported (${(lastReport.source.images || []).filter((i) => { const f = resolve(dirname(posterAbs), decodeURIComponent(String(i.src).split(/[?#]/)[0])); return i.sha256 && (!existsSync(f) || sha256File(f) !== i.sha256); }).map((i) => i.src).join(", ")}): the PDF still shows the old one, so run render.mjs again`;
+    else if ((lastReport.source?.images || []).some((i) => i.sha256 && pictureHash(dirname(posterAbs), i.src) !== i.sha256))
+      detail = `a picture changed after the PDF was exported (${(lastReport.source.images || []).filter((i) => i.sha256 && pictureHash(dirname(posterAbs), i.src) !== i.sha256).map((i) => i.src).join(", ")}): the PDF still shows the old one, so run render.mjs again`;
     else {
       const b = lastReport.board, { count, sizePt } = pdfPages(delivered.path);
       const want = b.bleedMm ? b.sheetIn.map((v) => v * 72) : b.mm.map(mmToPt);

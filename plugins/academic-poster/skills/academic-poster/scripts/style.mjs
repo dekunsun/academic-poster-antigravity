@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
-import { loadPlaywright, parseArgs, offline, launchBrowser } from "./lib.mjs";
+import { installHint, loadPlaywright, parseArgs, offline, launchBrowser } from "./lib.mjs";
 
 const USAGE = "usage: node style.mjs <old-poster.pdf|png|jpg> [--page 1] [--chrome <path>] [--json]";
 const args = parseArgs(process.argv.slice(2), ["page", "chrome"]);

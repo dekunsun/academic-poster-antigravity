@@ -6,8 +6,8 @@ The plugin is in development and submission stage. Versions are the `version` fi
 ## 1.1.0 — unreleased
 
 In development on the branch `feature/v1.1-evidence-layout` (55 commits after `main` at `168afaa`, made from
-2026-12-22 to 2026-12-24, up to `61a6cad`; 50 up to `2deeb01`; 47 up to `a6cb636`, 37 of them up to `498e78c`, 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on this branch still says
-`1.0.3` until the author decides the version. Commit hashes are given so each line can be checked with
+2026-12-22 to 2026-12-24, up to `61a6cad`; 50 up to `2deeb01`; 47 up to `a6cb636`, 37 of them up to `498e78c`, 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on this branch says
+`1.0.4`, whose security fixes it includes, until the author decides the version. Commit hashes are given so each line can be checked with
 `git show`.
 
 ### Evidence
@@ -16,6 +16,8 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
 - Both ends of a range are checked against the quote (`de4abd0`).
 - A claim may cite the PDF itself; it is read through `pdftotext` (`de4abd0`).
 - A number beside Chinese text, or in full-width digits, is counted as a number (`72d4c86`).
+- A number with its unit written straight after it (500ms, 300K) is counted; names such as 3D and ImageNet 21K are not. The
+  rules are those of the Claude and Codex edition.
 - `∼` before a number in the source means "about": showing the number as exact fails (`72d4c86`).
 - Affiliation marks and the later numbers of a label ("Tables 2–5") are not findings (`3a0c769`).
 - Names with a slash and seed, fold and layer labels are not findings (`72d4c86`).
@@ -196,6 +198,18 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
 - Skill instructions: anonymous posters, unpublished material, asking once, replacing a figure, unfinished work,
   an unchecked table.
 - `SECURITY.md`: dry run, backups and module loading stated as the code does them.
+
+## 1.0.4 — unreleased
+
+Security fixes to 1.0.3, on `claude/fix-module-lookup-main` and included in 1.1.0.
+
+- npm packages (Playwright, `jsqr`, `pngjs`) are taken from fixed folders only: the skill's own, the absolute
+  folders on `NODE_PATH` and `~/.academic-poster`. A project the plugin is installed in is not searched.
+- A poster that contains code of its own is refused however the code is written, and is read again before saving.
+- `--portable` embeds only real images from the poster's folder.
+- Results are written only in the output folder: a link there under the name of a result is replaced, not followed,
+  and only draft files of the same poster are cleared. A named image that links out of its folder is refused.
+- Windows and web sockets opened by a page are held to the same offline rule.
 
 ## 1.0.3 — 2026-12-22
 

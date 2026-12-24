@@ -15,7 +15,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { parseArgs, finish, readPdfPages } from "./lib.mjs";
+import { parseArgs, finish, readPdfPages, isInside, isLink, unlinked } from "./lib.mjs";
 
 const USAGE = `usage:
   node figures.mjs <paper.pdf | latex-folder | workspace-folder | image...> --out <dir> [--dpi 600] [--json]
@@ -107,7 +107,9 @@ mkdirSync(outDir, { recursive: true });
 const dpi = Math.max(72, Math.min(1200, parseInt(args.get("dpi") || "600", 10) || 600));
 const figures = [];
 const used = new Set();
-const uniqueName = (base, ext) => { let n = `${base}${ext}`, k = 2; while (used.has(n)) n = `${base}-${k++}${ext}`; used.add(n); return n; };
+// A name that is a link in the output folder is passed over (a page crop adds .png to its name itself).
+const linked = (n) => isLink(join(outDir, n)) || isLink(join(outDir, `${n}.png`));
+const uniqueName = (base, ext) => { let n = `${base}${ext}`, k = 2; while (used.has(n) || linked(n)) n = `${base}-${k++}${ext}`; used.add(n); return n; };
 function record(file, kind, origin) {
   const abs = join(outDir, file);
   figures.push({ id: `F${figures.length + 1}`, file, sha256: sha256(abs), kind, pixels: imagePixels(abs), origin });
@@ -223,6 +225,7 @@ function pageRules(pdf, page) {
 
 function cropPage(pdf, page, box, name, origin) {
   const [X0, Y0, X1, Y1] = box, k = dpi / 72;
+  unlinked(join(outDir, `${name}.png`));
   const out = runPoppler("pdftocairo", ["-png", "-r", String(dpi), "-singlefile", "-f", String(page), "-l", String(page),
     "-x", String(Math.round(X0 * k)), "-y", String(Math.round(Y0 * k)), "-W", String(Math.round((X1 - X0) * k)), "-H", String(Math.round((Y1 - Y0) * k)), pdf, join(outDir, name)], `${name}.png (page ${page})`);
   if (out === null || !existsSync(join(outDir, `${name}.png`))) return false;
@@ -453,6 +456,8 @@ function fromLatex(dir) {
       if (!file) { figures.push({ id: `F${figures.length + 1}`, file: null, missing: true, origin }); continue; }
       if (done.has(file)) continue;
       done.set(file, true);
+      // As in a workspace scan, a file outside the folder the person named is not copied.
+      if (!isInside(dir, file)) { figures.push({ id: `F${figures.length + 1}`, file: null, missing: true, origin: { ...origin, note: "outside the LaTeX folder; run again on the folder that holds both" } }); continue; }
       origin.source = relative(dir, file);
       const ext = extname(file).toLowerCase(), base = slug(basename(file, ext));
       if (ext === ".pdf") {
@@ -500,6 +505,8 @@ if (args.get("redo")) {
   const want = String(args.get("redo"));
   const old = list.find((f) => f.origin?.bbox_pt && (f.file === want || f.file === `${want}.png` || String(f.origin.number) === want.replace(/^(figure|fig)[-. ]*/i, "")));
   if (!old) bad(`--redo: no PDF crop called "${want}" in ${relative(process.cwd(), join(outDir, "figures.json"))}. Crops listed: ${list.filter((f) => f.origin?.bbox_pt).map((f) => f.file).join(", ") || "none"}`);
+  // figures.json is a file like any other: the name in it is used only when it is a name in this folder.
+  if (!/^[^\\/:]+\.png$/i.test(old.file)) bad(`--redo: "${old.file}" in figures.json is not the name of a file in ${relative(process.cwd(), outDir) || "."}. Nothing was changed.`);
   // The crop is made again only from the PDF it came from: the same box on another PDF is another picture under
   // the old caption. The PDF's SHA-256 is in the crop's record; older records have it in the list of inputs.
   const given = sha256(resolve(inputs[0]));
@@ -534,6 +541,7 @@ if (args.get("redo")) {
   const abs = resolve(input);
   if (statSync(abs).isDirectory()) (texFiles(abs).length ? fromLatex : fromWorkspace)(abs);
   else if (/\.pdf$/i.test(abs)) fromPdf(abs);
+  else if (IMAGE_EXT.has(extname(abs).toLowerCase()) && !isInside(dirname(abs), abs)) bad(`${input} is a link to a file outside its folder: name that file itself if it is the figure`);
   else if (IMAGE_EXT.has(extname(abs).toLowerCase())) { const name = uniqueName(slug(basename(abs, extname(abs))), extname(abs).toLowerCase()); copyFileSync(abs, join(outDir, name)); record(name, "file", { file: basename(abs) }); }
   else bad(`not a PDF, folder or image: ${input}`);
 }
@@ -552,7 +560,7 @@ const allFigures = [...before.map((f) => (byFile.has(f.file) ? { ...byFile.get(f
 // the author keeps their files.
 const newInputs = inputs.map((i) => ({ path: relative(outDir, resolve(i)).split("\\").join("/"), sha256: statSync(i).isFile() ? sha256(i) : null }));
 const manifest = { version: 1, created: new Date().toISOString(), inputs: [...(earlier?.inputs || []).filter((x) => !newInputs.some((n) => n.path === x.path)), ...newInputs], dpi: args.get("redo") || args.get("crop") ? earlier?.dpi ?? dpi : dpi, figures: allFigures, warnings };
-writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+writeFileSync(unlinked(manifestPath), JSON.stringify(manifest, null, 2));
 if (args.has("json")) console.log(JSON.stringify(manifest, null, 2));
 else {
   for (const f of figures) {
