@@ -291,8 +291,11 @@ the colour, undo and save.
 After hand edits:
 1. If the browser saved a copy elsewhere (for example in Downloads), put it back over `poster.html`, beside
    `fig/`.
-2. Run step 4 with `--layout keep`, so the dividers the person set stay where they are; use `--layout rows`
-   if something now overflows.
+2. Run step 4 with `--layout keep`, so the dividers the person set stay where they are. A fitted panel of text
+   has under one line to spare, so added words can spill: the editor says so at once, and `--layout keep`
+   then refuses, naming the panel and how many lines are over. Ways out, least change first: cut that much
+   text there; or run step 4 with no `--layout` (fitted again, order kept, type moves a little); or
+   `--layout rows` on a copy (columns stay, type can come out smaller). Tell the person which you used.
 3. Run step 5. A changed number is **User-modified** until its record and quote are updated and
    `claims.mjs --accept-edits` passes.
 

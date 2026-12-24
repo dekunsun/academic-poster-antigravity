@@ -83,11 +83,14 @@ export function pdfTextLoss(pdf, blocks) {
   catch { return { ran: false, lost: [] }; }
   const hay = letters(text), lost = [];
   for (const b of blocks || []) {
-    const t = letters(b); if (t.length < 8) continue;
-    const n = Math.min(12, t.length), step = Math.max(1, Math.floor(n / 3));
+    // A block comes in pieces, cut at ‖ where a raised or lowered character or a formula stood on the page.
     let all = 0, hit = 0;
-    for (let i = 0; i + n <= t.length; i += step) { all++; if (hay.includes(t.slice(i, i + n))) hit++; }
-    if (all && hit / all < 0.5) lost.push(String(b).replace(/\s+/g, " ").trim().slice(0, 70));
+    for (const piece of String(b).split("\u2016")) {
+      const t = letters(piece); if (t.length < 4) continue;
+      const n = Math.min(12, t.length), step = Math.max(1, Math.floor(n / 3));
+      for (let i = 0; i + n <= t.length; i += step) { all++; if (hay.includes(t.slice(i, i + n))) hit++; }
+    }
+    if (all >= 2 && hit / all < 0.5) lost.push(String(b).replace(/\s*\u2016\s*/g, " ").replace(/\s+/g, " ").trim().slice(0, 70));
   }
   return { ran: true, lost };
 }

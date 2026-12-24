@@ -189,8 +189,9 @@ async function withPlaywright(pw) {
     // QR codes, decoded from the rendered page when jsqr and pngjs are available.
     qr = await decodeQr(page);
     // The page's blocks of text, to compare with the PDF's text afterwards. Maths and raised or lowered characters
-    // are left out: a PDF's text gives them in another order.
-    pageText = await page.evaluate(() => [...document.querySelectorAll(".poster h1, .poster h2, .poster .lead, .poster .byline, .poster p, .poster li, .poster figcaption, .poster td, .poster th, .poster .stat-label, .poster .node")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => { const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, script, style, .num").forEach((x) => x.replaceWith(" ")); return c.textContent.replace(/\s+/g, " ").trim().slice(0, 240); }).filter((t) => t.length >= 8).slice(0, 600));
+    // are left out: a PDF's text gives them in another order. Where one stood the block is cut (the mark ‖), so no
+    // run of letters is taken across it: in the PDF the raised character stands between the two halves.
+    pageText = await page.evaluate(() => [...document.querySelectorAll(".poster h1, .poster h2, .poster .lead, .poster .byline, .poster p, .poster li, .poster figcaption, .poster td, .poster th, .poster .stat-label, .poster .node")].filter((e) => e.getClientRects().length && !e.querySelector("p, li, td, th, figcaption")).map((e) => { const c = e.cloneNode(true); c.querySelectorAll("math, sup, sub, script, style, .num").forEach((x) => x.replaceWith(" \u2016 ")); return c.textContent.replace(/\s+/g, " ").trim().slice(0, 400); }).filter((t) => t.replace(/\u2016/g, "").trim().length >= 8).slice(0, 600));
 
     if (!args.has("no-pdf")) {
       if (bleedMm) await page.evaluate(([b, inch]) => {
@@ -277,8 +278,11 @@ if (noBrowser) {
 } else {
   const f = facts;
   // Hard gates owned by the renderer.
-  const over = [...f.overflow.map((o) => `${o.panel} +${o.px}px`), ...(f.gridOverflowPx > 1 ? [`grid +${f.gridOverflowPx}px`] : [])];
-  add("overflow", over.length ? "FAIL" : "PASS", over.length ? `content overflows or overlaps: ${over.join("; ")}${layoutMode === "keep" && !args.get("preset") ? " (the layout was kept as it was: run again with --layout rows to refit the row heights and type around your columns, or without --layout to lay the page out again)" : ""}` : "no text is clipped, overflows or overlaps");
+  const about = (o) => (o.lines ? `, about ${Math.max(1, Math.round(o.lines))} line${Math.round(o.lines) > 1 ? "s" : ""} of its text` : "");
+  const over = [...f.overflow.map((o) => `${o.panel} +${o.px}px${about(o)}`), ...(f.gridOverflowPx > 1 ? [`grid +${f.gridOverflowPx}px`] : [])];
+  // With the layout kept nothing is moved to make room. The three ways out, from the least change to the most.
+  const waysOut = ` The layout was kept as it was, so nothing moved to make room. Ways out: (1) cut that much text from the panel named and run --layout keep again: nothing else on the page changes; (2) run again without --layout: rows, columns and type are fitted again, the panels keep their order, and boundaries and type size can move a little; (3) --layout rows on a copy: your columns stay and rows and type are fitted again, which can leave the type smaller than (2).`;
+  add("overflow", over.length ? "FAIL" : "PASS", over.length ? `content overflows or overlaps: ${over.join("; ")}.${layoutMode === "keep" && !args.get("preset") ? waysOut : ""}` : "no text is clipped, overflows or overlaps", over.length ? { panels: f.overflow } : {});
   // A figure squeezed to a sliver is as broken as a missing one.
   const figs = f.figures || [];
   const gone = figs.filter((x) => x.hPct < 3), tiny = figs.filter((x) => x.hPct >= 3 && x.hPct < 8);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xp+8C4hIt3WG94r0PApPOZKfEcvMJjPfjXoZ6LhNnPc='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jvES0FeHEbNKWSa5SxXr3JKRr+WycBVkfjCYFyM0WoI='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -241,6 +241,7 @@ body.ap-swapping .panel:hover, .panel.ap-picked { outline: 4px dashed #e8b33a; o
 body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
 .ap-grip.row { cursor: row-resize; height: 10px; }
 .ap-grip.col { cursor: col-resize; width: 10px; }
+.ap-over { position: absolute; z-index: 39; pointer-events: none; box-shadow: inset 0 0 0 4px #b3261e; border-radius: 6px; }
 [data-edited="true"] { box-shadow: inset 0 -3px 0 #e8b33a; }
 .ap-report { position: fixed; right: 12px; bottom: 12px; z-index: 60; width: min(440px, 90vw); max-height: 60vh; overflow: auto; background: #fff; color: #10151d;
   border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25); font: 13px/1.45 system-ui, sans-serif; padding: 12px 14px; }
@@ -249,7 +250,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
 
 @media print {
   body { background: #fff; }
-  .ap-tools, .ap-grip, .ap-report { display: none !important; }
+  .ap-tools, .ap-grip, .ap-report, .ap-over { display: none !important; }
   /* One box that cannot break across pages: see render.mjs. */
   .poster { transform: none !important; margin: 0; contain: layout size; }
   [data-edited="true"] { box-shadow: none; }
@@ -1001,7 +1002,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const pxToPt = 72 / 96;
     const m = measure();
     // Panels
-    const overflow = m.panels.filter((p) => p.overflowPx > 1).map((p) => ({ panel: p.title, px: p.overflowPx }));
+    const lineOf = panels().map((p) => parseFloat(getComputedStyle(p.querySelector(":scope > .panel-body") || p).lineHeight) || 0);
+    const overflow = m.panels.map((p, i) => ({ panel: p.title, px: p.overflowPx, lines: lineOf[i] ? +(p.overflowPx / lineOf[i]).toFixed(1) : null })).filter((p) => p.px > 1);
     const gridOver = Math.max(0, grid.scrollHeight - grid.clientHeight);
     // Images
     const images = [...poster.querySelectorAll("img")].map((img) => {
@@ -1115,12 +1117,37 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     poster.style.transform = `scale(${s})`;
     poster.style.margin = "64px 20px 20px";
     body.style.height = `${poster.offsetHeight * s + 90}px`;
-    snug(); placeGrips();
+    snug(); placeGrips(); warnSoon();
   }
 
   /* ---------- Editing tools ---------- */
   let tools = null, msg = null, editing = false, swapping = false, picked = null;
   const say = (t) => { if (msg) msg.textContent = t; };
+
+  // After every edit, drag and layout the page is measured again, with the measure the Check button and render.mjs
+  // use, and a panel that no longer holds its content is named in the toolbar and outlined, without a click.
+  // The outline is drawn beside the poster, not on it: the poster's own markup is not touched.
+  let overTimer = null, wasOver = false;
+  const overText = (over) => over.map((o) => `"${o.panel}" is ${o.px}px too tall${o.lines ? ` (about ${Math.max(1, Math.round(o.lines))} line${Math.round(o.lines) > 1 ? "s" : ""})` : ""}`).join("; ");
+  function warnOverflow() {
+    doc.querySelectorAll(".ap-over").forEach((g) => g.remove());
+    if (!tools || rendering()) return [];
+    const m = measure(); snug();
+    const over = [];
+    panels().forEach((p, i) => {
+      const px = m.panels[i]?.overflowPx || 0; if (px <= 1) return;
+      const lh = parseFloat(getComputedStyle(p.querySelector(":scope > .panel-body") || p).lineHeight) || 0;
+      over.push({ panel: titleOf(p), px, lines: lh ? +(px / lh).toFixed(1) : null });
+      const r = p.getBoundingClientRect(), g = doc.createElement("div"); g.className = "ap-over";
+      Object.assign(g.style, { left: `${r.left + scrollX}px`, top: `${r.top + scrollY}px`, width: `${r.width}px`, height: `${r.height}px` });
+      body.appendChild(g);
+    });
+    if (over.length) say(`Does not fit: ${overText(over)}. Cut that much text there, drag a yellow bar to give the panel room, or press Layout. It will not export until this is gone.`);
+    else if (wasOver) say("Everything fits again.");
+    wasOver = over.length > 0;
+    return over;
+  }
+  const warnSoon = () => { clearTimeout(overTimer); overTimer = setTimeout(warnOverflow, 200); };
 
   function placeGrips() {
     doc.querySelectorAll(".ap-grip").forEach((g) => g.remove());
@@ -1130,7 +1157,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const drag = (g, onMove) => g.addEventListener("pointerdown", (e) => {
       e.preventDefault(); const x0 = e.clientX, y0 = e.clientY; snapshot();
       const mv = (ev) => onMove((ev.clientX - x0) / s, (ev.clientY - y0) / s);
-      const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); placeGrips(); };
+      const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); placeGrips(); warnSoon(); };
       addEventListener("pointermove", mv); addEventListener("pointerup", up);
     });
     const bs = bands();
@@ -1174,6 +1201,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   poster.addEventListener("focusin", (e) => { const el = e.target.closest?.("[data-claim]"); if (el && !el.dataset.original) el.dataset.original = el.textContent.trim(); });
   poster.addEventListener("input", (e) => {
     const t = e.target.closest?.("[contenteditable]"); if (!t) return;
+    warnSoon();
     for (const el of [t, ...t.querySelectorAll("[data-claim]")]) {
       if (!el.dataset?.claim) continue;
       if (el.dataset.original && el.textContent.trim() !== el.dataset.original) el.dataset.edited = "true"; else el.removeAttribute("data-edited");
@@ -1222,7 +1250,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
 
   function savedHtml() {
     const clone = doc.documentElement.cloneNode(true);
-    clone.querySelectorAll(".ap-tools, .ap-grip, .ap-report").forEach((e) => e.remove());
+    clone.querySelectorAll(".ap-tools, .ap-grip, .ap-report, .ap-over").forEach((e) => e.remove());
     clone.querySelectorAll("[data-snug]").forEach((e) => { e.style.removeProperty("height"); e.style.removeProperty("flex"); e.removeAttribute("data-snug"); if (!e.getAttribute("style")) e.removeAttribute("style"); });
     clone.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"));
     clone.querySelectorAll(".ap-picked").forEach((e) => e.classList.remove("ap-picked"));
@@ -1265,13 +1293,14 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       if (act === "smaller" || act === "larger") { snapshot(); body.style.setProperty("--scale", String(+(scaleNow() * (act === "larger" ? 1.05 : 1 / 1.05)).toFixed(3))); fit(); say(`Type scale ${scaleNow()}`); }
       if (act === "undo") say(undo() ? "Undone." : "Nothing to undo.");
       if (act === "check") showReport(check());
-      if (act === "print") print();
+      if (act === "print") { const over = warnOverflow(); if (!over.length || confirm(`This poster does not fit yet: ${overText(over)}. The text that does not fit will be cut off in print. Print anyway?`)) print(); }
       if (act === "save") {
         const a = doc.createElement("a");
         a.href = URL.createObjectURL(new Blob([savedHtml()], { type: "text/html" }));
         a.download = (location.pathname.split("/").pop() || "poster.html").replace(/(\.html?)?$/, ".html");
         a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        say("Saved. Run claims.mjs again if you changed any number.");
+        const over = warnOverflow();
+        say(over.length ? `Saved, but it does not fit yet: ${overText(over)}. render.mjs will refuse to export it until it does.` : "Saved. Run claims.mjs again if you changed any number.");
       }
     });
     tools.addEventListener("change", (e) => {
