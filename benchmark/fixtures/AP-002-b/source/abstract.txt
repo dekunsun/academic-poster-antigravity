@@ -1,0 +1,4 @@
+A small image model names common mosses from phone photographs
+Mira Testcase, Jon Fixture and Lin Sample (Example Institute of Field Science; Placeholder University)
+
+Abstract. Mosses are hard to name in the field. We collected phone photographs with expert labels and trained a small image model that runs on the phone. The collection holds 8,640 photographs. It covers 36 species of common mosses. On held-out photographs the model reached a top-1 accuracy of 87.4%. The baseline model reached 71.9% on the same photographs.

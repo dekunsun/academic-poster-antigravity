@@ -1,0 +1,59 @@
+{
+  "id": "AP-002-b",
+  "category_id": "AP-002",
+  "category": "Abstract only",
+  "title": "Abstract and two pictures",
+  "hard": "An abstract plus two raster images supplied by the author; the pictures are the only figures.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-landscape",
+  "panels": [
+    "Background",
+    "Data",
+    "Result",
+    "Scope"
+  ],
+  "bands": [
+    2,
+    2
+  ],
+  "tags": [
+    "abstract",
+    "raster"
+  ],
+  "source_kind": "abstract",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.png": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26,
+      "pixels": 1200
+    },
+    "fig/wet.png": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26,
+      "pixels": 1100
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "b240e6fd2bce42e108e644efc5860b2a3f360994a0713eb301f85da9bc29fff1"
+}

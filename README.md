@@ -32,17 +32,22 @@ the agent's model. See [PRIVACY.md](PRIVACY.md).
 
 **1. Numbers that drift from the paper.** The plugin traces numerical findings back to source files and flags
 missing or inconsistent evidence. Where a script cannot judge, the report lists the item for the author to
-confirm.
+confirm. On the development branch, tables in a PDF are read into rows and cells, so a number can be pinned to its
+column and a value from the wrong column fails; this holds only for a table that was read correctly. Most
+table files come out marked unchecked and are refused as a source until every row has been compared with the page and
+the mark removed; an unmarked one still needs that comparison.
 
 ![Numbers traced to their sources](docs/images/numbers.png)
 
 **2. Figures with no provenance.** Figures come from the work itself (LaTeX, PDF or workspace files) at print
-resolution, each recorded with its source, page, crop box and SHA-256.
+resolution, each recorded with its source, page, crop box and SHA-256. One figure that prints too coarse can
+be cropped again, sharper, without touching the others.
 
 ![Figures come from the work, with a record of where](docs/images/figures.png)
 
 **3. Clipped text, squeezed figures, the wrong print size.** The poster is laid out and measured in a real
-browser, and the PDF is read back to check its exact page size.
+browser, and the PDF is read back to check its exact page size. Panels stay in the order you wrote them, and
+rendering an unchanged poster again leaves it as it is.
 
 ![Laid out and measured in a real browser](docs/images/layout.png)
 
@@ -53,11 +58,15 @@ not count towards coverage.
 ![Honest about what was checked](docs/images/verdict.png)
 
 **5. Every venue has its own board.** Pick a common size by name (`A0`, `A1` or `A2`, portrait or landscape),
-use a venue's board from the table below, or give any custom size such as `--size 140x90cm` or `48x36in`. The
+or give the venue's own size, such as `--size 140x90cm` or `48x36in`. The
 same checked poster is laid out again for that board, with optional `--bleed 3mm`, and printed at its exact
 physical size.
 
 ![One poster, every board](docs/images/sizes.png)
+
+**6. Double-blind submissions.** Ask for an anonymous poster and give the names to look for: a check searches
+the poster's text and its PDF for them, and for addresses, QR codes and an author line. It does not read
+pictures, so figures still need a look.
 
 ## Stays editable in any browser
 
@@ -65,7 +74,11 @@ The delivered `poster.html` carries a screen-only toolbar: edit text inline, swa
 dividers, switch presets or styles, pick a colour (keeping 4.5:1 title contrast), undo, save and print. It
 needs only its `fig/` folder beside it; `--portable` also writes a single file with the images inside. If you
 edit a traced number by hand, it is underlined and reported as user-modified. Update its record and run
-`claims.mjs --accept-edits`: the mark clears only when the new value agrees with the source.
+`claims.mjs --accept-edits`: the mark clears only when the new value agrees with the source. If an edit makes a
+panel's text too long for its box, the toolbar says so at once and names the panel; the export refuses the page
+until the text is cut, the page is laid out again, or, for a panel at most two lines over, **Repair** is pressed:
+one row boundary moves by at most 2% of the page height, type, columns, order and images stay, and Undo puts it
+back (`render.mjs --layout keep --repair` does the same from the command line).
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
 
@@ -86,8 +99,8 @@ Then type `/academic-poster` in any session.
 | Need | For |
 |---|---|
 | Node.js 18 or later | Every script. No npm packages are installed by the plugin. |
-| Playwright, driving its own Chromium or a Chrome, Chromium or Edge already on the machine | Layout checks, the PDF and the preview, with the browser's sandbox on. With a browser already installed, the small `playwright-core` package is enough. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
-| Poppler (`pdftotext`, `pdftoppm`, `pdftocairo`) | Reading PDF inputs: text, page images and figure crops. Not needed when the input is LaTeX, text or image files. |
+| Playwright, driving its own Chromium or a Chrome, Chromium or Edge already on the machine | Layout checks, the PDF and the preview, with the browser's sandbox on. With a browser already installed, the small `playwright-core` package is enough. Install it for yourself, not beside a poster: `npm install --prefix ~/.academic-poster playwright-core`. The scripts load it only from the plugin's folder, `NODE_PATH` and `~/.academic-poster`, never from the working folder or the poster's folder. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
+| Poppler (`pdftotext`, `pdftoppm`, `pdftocairo`) | Reading PDF inputs: text, tables, page images and figure crops. Not needed when the input is LaTeX, text or image files. |
 
 No additional API keys, accounts or developer-operated services.
 
@@ -100,8 +113,11 @@ No additional API keys, accounts or developer-operated services.
 | `evals/` | The offline test suite and its fixtures; run on every push by [CI](.github/workflows/ci.yml) |
 | `docs/images/` | The pictures on this page |
 
-**Status:** version 1.0.3. The test suite runs on Ubuntu with Node.js 22, Chromium and Poppler. End-to-end
-runs across Antigravity clients, and macOS and Windows test results, are not yet documented.
+**Status:** in development and submission stage. `main` carries version 1.0.3. Version 1.1.0 is in
+development on the branch `feature/v1.1-evidence-layout` and is not released; [CHANGELOG.md](CHANGELOG.md)
+lists what it changes. The test suite (128 tests at `48ec5a0` on that branch; more since, see CI) runs on Ubuntu with Node.js 22, Chromium and
+Poppler. End-to-end runs across Antigravity clients, and macOS and Windows test results, are not yet
+documented.
 
 ## Security, privacy and terms
 

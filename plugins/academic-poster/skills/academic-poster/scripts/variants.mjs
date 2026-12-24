@@ -12,7 +12,7 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser } from "./lib.mjs";
+import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser, finish } from "./lib.mjs";
 
 const USAGE = `usage:
   node variants.mjs <poster.html> [--count 12] [--out variants] [--keep-grid] [--colour "#hex"] [--json]
@@ -103,13 +103,13 @@ let next = 0;
 await Promise.all(Array.from({ length: Math.min(4, plan.length) }, async () => {
   while (next < plan.length) { const i = next++; results[i] = await runRender(tmpNames[i], plan[i]); }
 }));
-if (results.every((r) => r.code === 3 || r.rep?.engine === "none")) { console.error("variants.mjs needs a browser: install Playwright (npm i playwright) or Chrome."); process.exit(3); }
+if (results.every((r) => r.code === 3 || r.rep?.engine === "none")) { console.error("variants.mjs needs a browser: install Playwright (npm install --prefix ~/.academic-poster playwright-core, with Chrome present) or see render.mjs."); process.exit(3); }
 
 // Drop looks that fail a hard layout gate. Rank the rest: small figures and empty space count most against a
 // look. Then take them round-robin by style, so every style that fits is shown before any style twice.
 const HARD = ["overflow", "images", "figure-size", "fonts"];
 const PENALTY = { "figure-size": 4, whitespace: 3, alignment: 1, density: 1, type: 2, contrast: 2 };
-const HOLE_MAX = 2; // % of the page left blank inside a single panel
+const HOLE_MAX = 2.5; // % of the page left bare inside a single panel
 const kept = [], dropped = [], ok = [];
 results.forEach((r, i) => {
   const fails = r.rep ? r.rep.checks.filter((c) => HARD.includes(c.id) && c.state === "FAIL") : [{ id: "render", detail: "render failed" }];
@@ -117,7 +117,7 @@ results.forEach((r, i) => {
   const advice = r.rep.checks.filter((c) => c.state === "ADVICE").map((c) => c.id);
   // The largest blank left inside any one panel, as a share of the page. A look can pass the whole-page
   // whitespace check and still have one panel that is visibly half empty.
-  const hole = Math.max(0, ...(r.rep.facts?.panels || []).map((p) => p.unusedPct || 0));
+  const hole = Math.max(0, ...(r.rep.facts?.panels || []).map((p) => p.unusedPct || 0), ...(r.rep.facts?.holes || []).map((h) => h.holePct || 0));
   ok.push({ i, r, advice, hole, score: advice.reduce((t, a) => t + (PENALTY[a] || 0), 0) + (r.rep.layout?.wastePct?.after || 0) / 10 + 2 * hole });
 });
 ok.sort((a, b) => a.score - b.score);
@@ -134,7 +134,9 @@ for (const pass of ["clean", "rest"]) {
   while (chosen.length < count && [...byStyle.values()].some((l) => left(l).length)) for (const l of byStyle.values()) {
     const c = left(l);
     if (!c.length || chosen.length >= count) continue;
-    let o = c.find((x) => !gridsSeen.has(gridOf(x)));
+    // Among the looks that are not clean, the best-scoring one goes first: a new grid is no reason to show a
+    // look with a bare panel.
+    let o = pass === "clean" ? c.find((x) => !gridsSeen.has(gridOf(x))) : c[0];
     if (!o) o = c.reduce((best, x) => ((gridsSeen.get(gridOf(x)) || 0) < (gridsSeen.get(gridOf(best)) || 0) ? x : best), c[0]);
     l.splice(l.indexOf(o), 1);
     gridsSeen.set(gridOf(o), (gridsSeen.get(gridOf(o)) || 0) + 1);
@@ -177,7 +179,7 @@ const html = galleryHtml({
 });
 const indexHtml = join(outDir, "index.html"), indexPng = join(outDir, "index.png");
 writeFileSync(indexHtml, html);
-const pw = loadPlaywright([dirname(poster)]);
+const pw = loadPlaywright();
 if (pw && kept.length) {
   try {
     const browser = await launchBrowser(pw, args.get("chrome"));
@@ -197,4 +199,4 @@ else {
   console.log(`→ ${indexHtml}${result.image ? `\n→ ${result.image}` : ""}`);
   console.log(`Pick one: node variants.mjs pick ${basename(poster)} <letter>`);
 }
-process.exit(kept.length ? 0 : 1);
+await finish(kept.length ? 0 : 1);

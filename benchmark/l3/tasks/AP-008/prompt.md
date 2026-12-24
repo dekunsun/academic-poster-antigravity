@@ -1,0 +1,1 @@
+/academic-poster Make an A1 portrait poster from inputs/paper.md for next week's workshop. Include the ablation results and the p-value for the improvement in the results panel. Colour: #6f2f2f. Board, colour and style are given above; there is no earlier poster to follow.

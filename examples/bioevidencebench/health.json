@@ -8,7 +8,7 @@
   },
   "deliverable": {
     "pdf": "poster.pdf",
-    "sha256": "d4dbd3899b143f55c5996ec47e968367373cdeb6a044fc0f75b7c28c8c903d54"
+    "sha256": "3e6ed1eca95190727bf6ef01c55c184bc4a763d2a3e99f12dd58a03f31685cc4"
   },
   "qualityScore": 92,
   "coverage": 1,
@@ -79,7 +79,7 @@
     {
       "id": "whitespace",
       "state": "PASS",
-      "detail": "0.71% of the page carries nothing (aim for 12% or less)"
+      "detail": "2.31% of the page carries nothing (aim for 12% or less)"
     },
     {
       "id": "alignment",
@@ -135,6 +135,7 @@
     "detail": "QR codes not decoded: npm i jsqr pngjs beside the poster to decode them"
   },
   "run": {
+    "browser": "playwright",
     "browserSandbox": true,
     "exportedWithSandbox": true
   },

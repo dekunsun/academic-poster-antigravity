@@ -1,0 +1,57 @@
+{
+  "id": "AP-008-b",
+  "category_id": "AP-008",
+  "category": "Missing scientific results",
+  "title": "A missing result filled in with an invented number",
+  "hard": "The sheltered-site retreat does not exist, but the poster shows a number for it with no claim behind it. The evidence check must fail.",
+  "topic": "ferry",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Question",
+    "What we do",
+    "First results",
+    "Not yet measured",
+    "Next steps"
+  ],
+  "bands": [
+    2,
+    1,
+    2
+  ],
+  "tags": [
+    "must-fail"
+  ],
+  "source_kind": "workspace",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "evidence"
+    ],
+    "claim_codes": [
+      "UNTRACED_NUMBER"
+    ]
+  },
+  "defect": "The Not yet measured panel states 0.12 m for the sheltered site; no claim and no source exist for it.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/retreat.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "273f04d5384eb2b72c6af82fbed6dfef393ffca6d866f51bd3c797dd478d6eeb"
+}

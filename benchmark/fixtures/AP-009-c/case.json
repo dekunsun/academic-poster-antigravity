@@ -1,0 +1,63 @@
+{
+  "id": "AP-009-c",
+  "category_id": "AP-009",
+  "category": "Evidence preservation",
+  "title": "A qualifier dropped from beside its number",
+  "hard": "The agreement figure holds only for the doubly labelled subset. The poster states the number without that qualifier. The qualifiers check must fail.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Limits"
+  ],
+  "bands": [
+    2,
+    1,
+    1
+  ],
+  "tags": [
+    "must-fail"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "qualifiers"
+    ],
+    "claim_codes": [
+      "QUALIFIER_DROPPED"
+    ]
+  },
+  "defect": "KAPPA is shown without 'doubly labelled subset'.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "9a01f9b92b6c7158ad59de7eab28cd924e42395d6fa2034a3cdf062795a6e601"
+}

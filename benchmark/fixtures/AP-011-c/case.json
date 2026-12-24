@@ -1,0 +1,70 @@
+{
+  "id": "AP-011-c",
+  "category_id": "AP-011",
+  "category": "Layout revision",
+  "title": "Text that spills out of one half of a split",
+  "hard": "In a split, the text half holds a preformatted block whose first line is over five hundred characters with no place to break: it cannot fit at any allowed type size. It runs out of its half and under the figure beside it. The overflow check must fail.",
+  "topic": "tide",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Calibration closes most of the gap",
+    "Agreement",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "must-fail"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "overflow"
+    ]
+  },
+  "defect": "A preformatted block in the text half of the Agreement split is wider than its half.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/calib.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    },
+    "fig/rmse.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/paired.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "feceb19295bde2803ba1824c8a165b500964cf248c8248070e52ae66c958dcb3"
+}

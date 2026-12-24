@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/tiny.svg",
+      "sha256": "71fbff9ce8d54f3ae05ecf0ba554bbb6265c42ba29623ad2fee5cc1968040755"
+    },
+    {
+      "path": "../source/figures/acc.svg",
+      "sha256": "76474a675d66579f5f285a4ff2ff89a00a1597a06a6872651940a781ed80499c"
+    },
+    {
+      "path": "../source/figures/curve.svg",
+      "sha256": "b701ec71ce368f2962da0aecd69b0909dd2e79deab5330f6b6801e12dbf350f4"
+    },
+    {
+      "path": "../source/figures/wet.png",
+      "sha256": "4c21d67ba5bd627413d283e729e0a8860e7d249b69632740ae68b78eacf39a51"
+    },
+    {
+      "path": "../source/figures/confusion.png",
+      "sha256": "23b32fb3b8c986c197c59587e1ff138cd95afcb545026987721d276e0b70c637"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "tiny.svg",
+      "sha256": "71fbff9ce8d54f3ae05ecf0ba554bbb6265c42ba29623ad2fee5cc1968040755",
+      "kind": "file",
+      "pixels": [
+        1600,
+        1200
+      ],
+      "origin": {
+        "file": "tiny.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "acc.svg",
+      "sha256": "76474a675d66579f5f285a4ff2ff89a00a1597a06a6872651940a781ed80499c",
+      "kind": "file",
+      "pixels": [
+        800,
+        600
+      ],
+      "origin": {
+        "file": "acc.svg"
+      }
+    },
+    {
+      "id": "F3",
+      "file": "curve.svg",
+      "sha256": "b701ec71ce368f2962da0aecd69b0909dd2e79deab5330f6b6801e12dbf350f4",
+      "kind": "file",
+      "pixels": [
+        900,
+        520
+      ],
+      "origin": {
+        "file": "curve.svg"
+      }
+    },
+    {
+      "id": "F4",
+      "file": "wet.png",
+      "sha256": "4c21d67ba5bd627413d283e729e0a8860e7d249b69632740ae68b78eacf39a51",
+      "kind": "file",
+      "pixels": [
+        1400,
+        1200
+      ],
+      "origin": {
+        "file": "wet.png"
+      }
+    },
+    {
+      "id": "F5",
+      "file": "confusion.png",
+      "sha256": "23b32fb3b8c986c197c59587e1ff138cd95afcb545026987721d276e0b70c637",
+      "kind": "file",
+      "pixels": [
+        1500,
+        1382
+      ],
+      "origin": {
+        "file": "confusion.png"
+      }
+    }
+  ],
+  "warnings": []
+}

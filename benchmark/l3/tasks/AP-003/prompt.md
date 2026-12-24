@@ -1,0 +1,1 @@
+/academic-poster This is research in progress: no paper yet, just my notes and partial results in inputs/ (README.md, results.csv, figures/). Make an A1 portrait poster that is honest about what is preliminary. Colour: #5b3f8f. Board, colour and style are given above; there is no earlier poster to follow.

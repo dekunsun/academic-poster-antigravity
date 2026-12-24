@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/onset.svg",
+      "sha256": "4e84264c4329d7d531eb51fa0351cd65442a03bc17b0d04d20ae68755185c1dc"
+    },
+    {
+      "path": "../source/figures/forest.svg",
+      "sha256": "b803e5301478cbe38ac841509bf70ad33c1df5cb9ad93c9b6754c89f7aeed47b"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "onset.svg",
+      "sha256": "4e84264c4329d7d531eb51fa0351cd65442a03bc17b0d04d20ae68755185c1dc",
+      "kind": "file",
+      "pixels": [
+        800,
+        600
+      ],
+      "origin": {
+        "file": "onset.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "forest.svg",
+      "sha256": "b803e5301478cbe38ac841509bf70ad33c1df5cb9ad93c9b6754c89f7aeed47b",
+      "kind": "file",
+      "pixels": [
+        900,
+        480
+      ],
+      "origin": {
+        "file": "forest.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

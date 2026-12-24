@@ -1,0 +1,42 @@
+{
+  "id": "AP-005-c",
+  "category_id": "AP-005",
+  "category": "Table-heavy",
+  "title": "A results panel with no figure",
+  "hard": "The results are stat cards and a table, with no picture at all: the layout must not leave that panel the narrowest column.",
+  "topic": "leaf",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-landscape",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Tolerant lines lose far less yield",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    3,
+    2
+  ],
+  "tags": [
+    "table",
+    "figureless-results"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {},
+  "resize": true,
+  "files": [
+    "claims.json",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "681ea387457637f626164c4f2dd366b47467a549ca0fb9c7e8134028b13f278a"
+}

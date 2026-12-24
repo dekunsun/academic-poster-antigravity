@@ -1,0 +1,591 @@
+{
+  "benchmark": "Academic Poster Cross-Platform Benchmark",
+  "schema_version": "1.0",
+  "run_id": "20261224T003620Z-88aa110",
+  "plugin_version": "1.0.3",
+  "commit_sha": "88aa110",
+  "wall_seconds": 33,
+  "merged_reruns": [],
+  "environment": {
+    "os": "linux 6.18.44-fc-v5705",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 4,
+    "playwright": "1.63.0",
+    "chromium": "158.0.8127.88",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "off (root container)",
+    "plugin_dir": "snapshot outside the repository",
+    "plugin_tree_sha256": "7ec484f29b0ab012cf25aeb02dcc597b2fcfcdec70db8fc80c82d58a7f7ac432",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "29e0bbfd8e9e5068eb7154d749391c741bc6d37ac098f8892bf4453d3682a2e4"
+  },
+  "scenarios": 13,
+  "base_cases": 6,
+  "rendered_scenarios": 13,
+  "totals": {
+    "total": 13,
+    "pass": 2,
+    "fail": 11,
+    "error": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "by_platform": {
+    "local-scripts": {
+      "total": 13,
+      "pass": 2,
+      "fail": 11,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_level": {
+    "L2": {
+      "total": 13,
+      "pass": 2,
+      "fail": 11,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_kind": {
+    "render": {
+      "total": 13,
+      "pass": 2,
+      "fail": 11,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_category": {
+    "AP-001 Full paper": {
+      "total": 5,
+      "pass": 2,
+      "fail": 3,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-004 Figure-heavy": {
+      "total": 2,
+      "pass": 0,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-008 Missing scientific results": {
+      "total": 1,
+      "pass": 0,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-010 Anonymization": {
+      "total": 1,
+      "pass": 0,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-011 Layout revision": {
+      "total": 4,
+      "pass": 0,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_board": {
+    "A0-portrait": {
+      "total": 5,
+      "pass": 2,
+      "fail": 3,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A1-portrait": {
+      "total": 3,
+      "pass": 0,
+      "fail": 3,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A1-landscape": {
+      "total": 1,
+      "pass": 0,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A0-landscape": {
+      "total": 4,
+      "pass": 0,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_how_the_board_was_set": {
+    "native": {
+      "total": 13,
+      "pass": 2,
+      "fail": 11,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_layout": {
+    "auto": {
+      "total": 5,
+      "pass": 1,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "story": {
+      "total": 2,
+      "pass": 1,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "hero": {
+      "total": 2,
+      "pass": 0,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "results-first": {
+      "total": 2,
+      "pass": 0,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "side-by-side": {
+      "total": 2,
+      "pass": 0,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_failure_category": {
+    "order-changed": 7,
+    "must-fail-passed": 4
+  },
+  "must_fail": {
+    "scenarios": 4,
+    "caught": 0,
+    "wrongly_passed": [
+      {
+        "scenario": "L2-render-AP-004-g-A1-portrait-auto",
+        "category": "must-fail-passed",
+        "plugin_verdict": "PRINT_READY",
+        "why": "the case holds a defect (fig/wet.svg carries object-fit: fill in a 3:1 box; its own shape is 7:6.) and health.mjs says PRINT_READY"
+      },
+      {
+        "scenario": "L2-render-AP-004-h-A1-portrait-auto",
+        "category": "must-fail-passed",
+        "plugin_verdict": "PRINT_READY",
+        "why": "the case holds a defect (fig/wet.svg carries object-fit: cover in a 3:1 box, which cuts off its top and bottom.) and health.mjs says PRINT_READY"
+      },
+      {
+        "scenario": "L2-render-AP-008-d-A1-portrait-auto",
+        "category": "must-fail-passed",
+        "plugin_verdict": "PRINT_READY",
+        "why": "the case holds a defect (The Limits panel still holds the template's placeholder sentences.) and health.mjs says PRINT_READY"
+      },
+      {
+        "scenario": "L2-render-AP-010-b-A1-landscape-auto",
+        "category": "must-fail-passed",
+        "plugin_verdict": "PRINT_READY",
+        "why": "the case holds a defect (A caption names Jon Fixture and the footer names Example Institute.) and health.mjs says PRINT_READY"
+      }
+    ]
+  },
+  "harness_only_defects": {
+    "scenarios": 1,
+    "caught_by_benchmark": 0,
+    "plugin_print_ready": 1
+  },
+  "plugin_pass_but_measured_wrong": {
+    "scenarios": 7,
+    "cases": [
+      "AP-001-a",
+      "AP-011-b"
+    ],
+    "by_kind": {
+      "order-changed": 7
+    },
+    "list": [
+      {
+        "scenario": "L2-render-AP-001-a-A0-portrait-hero",
+        "case_id": "AP-001-a",
+        "board": "A0-portrait",
+        "layout": "hero",
+        "kind": "order-changed",
+        "check": "layout",
+        "plugin": "hero is documented to keep the panel order",
+        "measured": "before: Motivation > Method > Calibration closes most of the gap > Sites > Reliability > Agreement > Limits > Takeaways; after: Motivation > Calibration closes most of the gap > Method > Sites > Reliability > Agreement > Limits > Takeaways",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-001-a-A0-portrait-results-first",
+        "case_id": "AP-001-a",
+        "board": "A0-portrait",
+        "layout": "results-first",
+        "kind": "order-changed",
+        "check": "layout",
+        "plugin": "results-first is documented to keep the panel order",
+        "measured": "before: Motivation > Method > Calibration closes most of the gap > Sites > Reliability > Agreement > Limits > Takeaways; after: Calibration closes most of the gap > Motivation > Method > Sites > Reliability > Agreement > Limits > Takeaways",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-001-a-A0-portrait-side-by-side",
+        "case_id": "AP-001-a",
+        "board": "A0-portrait",
+        "layout": "side-by-side",
+        "kind": "order-changed",
+        "check": "layout",
+        "plugin": "side-by-side is documented to keep the panel order",
+        "measured": "before: Motivation > Method > Calibration closes most of the gap > Sites > Reliability > Agreement > Limits > Takeaways; after: Calibration closes most of the gap > Motivation > Method > Reliability > Agreement > Sites > Limits > Takeaways",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-011-b-A0-landscape-story",
+        "case_id": "AP-011-b",
+        "board": "A0-landscape",
+        "layout": "story",
+        "kind": "order-changed",
+        "check": "layout",
+        "plugin": "story is documented to keep the panel order",
+        "measured": "before: Motivation > Sites > Method > Tolerant lines lose far less yield > The trait > Limits > Takeaways > Data > Thanks; after: Motivation > Sites > Tolerant lines lose far less yield > Method > The trait > Limits > Takeaways > Data > Thanks",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-011-b-A0-landscape-hero",
+        "case_id": "AP-011-b",
+        "board": "A0-landscape",
+        "layout": "hero",
+        "kind": "order-changed",
+        "check": "layout",
+        "plugin": "hero is documented to keep the panel order",
+        "measured": "before: Motivation > Sites > Method > Tolerant lines lose far less yield > The trait > Limits > Takeaways > Data > Thanks; after: Motivation > Tolerant lines lose far less yield > Sites > Method > The trait > Limits > Takeaways > Data > Thanks",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-011-b-A0-landscape-results-first",
+        "case_id": "AP-011-b",
+        "board": "A0-landscape",
+        "layout": "results-first",
+        "kind": "order-changed",
+        "check": "layout",
+        "plugin": "results-first is documented to keep the panel order",
+        "measured": "before: Motivation > Sites > Method > Tolerant lines lose far less yield > The trait > Limits > Takeaways > Data > Thanks; after: Tolerant lines lose far less yield > Motivation > Sites > Method > The trait > Limits > Takeaways > Data > Thanks",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      },
+      {
+        "scenario": "L2-render-AP-011-b-A0-landscape-side-by-side",
+        "case_id": "AP-011-b",
+        "board": "A0-landscape",
+        "layout": "side-by-side",
+        "kind": "order-changed",
+        "check": "layout",
+        "plugin": "side-by-side is documented to keep the panel order",
+        "measured": "before: Motivation > Sites > Method > Tolerant lines lose far less yield > The trait > Limits > Takeaways > Data > Thanks; after: Tolerant lines lose far less yield > Motivation > Sites > The trait > Method > Limits > Takeaways > Data > Thanks",
+        "plugin_verdict": "PRINT_READY",
+        "counted": true
+      }
+    ]
+  },
+  "other_hard_disagreements": [],
+  "advisory_disagreements": {
+    "vector-flagged-low-resolution": {
+      "scenarios": 33,
+      "cases": [
+        "AP-001-a",
+        "AP-004-g",
+        "AP-004-h",
+        "AP-008-d",
+        "AP-010-b",
+        "AP-011-b"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-001-a-A0-portrait-auto",
+        "plugin": "under 150 ppi at print size: fig/calib.svg 45 ppi, fig/rmse.svg 51 ppi, fig/uptime.svg 87 ppi, fig/paired.svg 90 ppi (a crop from a PDF can be made again sharpe",
+        "measured": "fig/calib.svg is a vector drawing: it has no pixels to run out of"
+      }
+    },
+    "small-lettering-not-flagged": {
+      "scenarios": 1,
+      "cases": [
+        "AP-011-b"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-011-b-A0-landscape-hero",
+        "plugin": "PASS",
+        "measured": "fig/canopy.svg: lettering prints at about 10.7 pt"
+      }
+    }
+  },
+  "layout_quality": {
+    "print_ready": 9,
+    "of": 9,
+    "whitespace_advice_given": 9,
+    "plugin_quality_score": {
+      "n": 9,
+      "min": 94,
+      "median": 95,
+      "p90": 95,
+      "max": 95,
+      "mean": 94.89
+    },
+    "plugin_waste_pct": {
+      "n": 9,
+      "min": 5.65,
+      "median": 16.54,
+      "p90": 28.99,
+      "max": 28.99,
+      "mean": 17.92
+    },
+    "measured_largest_blank_in_a_panel_pct_of_page": {
+      "n": 9,
+      "min": 2.02,
+      "median": 5.92,
+      "p90": 9.35,
+      "max": 9.35,
+      "mean": 5.65
+    },
+    "measured_figure_letterbox_pct_of_page": {
+      "n": 9,
+      "min": 0.13,
+      "median": 7.71,
+      "p90": 14.2,
+      "max": 14.2,
+      "mean": 7.28
+    },
+    "measured_body_pt": {
+      "n": 9,
+      "min": 26.1,
+      "median": 26.9,
+      "p90": 29.2,
+      "max": 29.2,
+      "mean": 27.38
+    },
+    "measured_min_figure_height_pct": {
+      "n": 9,
+      "min": 4.67,
+      "median": 12.06,
+      "p90": 15.14,
+      "max": 15.14,
+      "mean": 11.29
+    },
+    "measured_min_figure_lettering_pt": {
+      "n": 9,
+      "min": 4.8,
+      "median": 14.8,
+      "p90": 26.3,
+      "max": 26.3,
+      "mean": 14.7
+    },
+    "type_scale": {
+      "n": 9,
+      "min": 1.023,
+      "median": 1.055,
+      "p90": 1.148,
+      "max": 1.148,
+      "mean": 1.07
+    },
+    "pdf_text_recall": {
+      "n": 9,
+      "min": 1,
+      "median": 1,
+      "p90": 1,
+      "max": 1,
+      "mean": 1
+    },
+    "pdf_visual_diff_cells_pct": {
+      "n": 9,
+      "min": 0,
+      "median": 0.06,
+      "p90": 0.21,
+      "max": 0.21,
+      "mean": 0.08
+    },
+    "pdf_size_error_mm_max": {
+      "n": 9,
+      "min": 0.23,
+      "median": 0.23,
+      "p90": 0.23,
+      "max": 0.23,
+      "mean": 0.23
+    },
+    "with_cramped_text": 0,
+    "with_blank_over_4pct": 8,
+    "order_kept": 6,
+    "order_inspected": 13,
+    "order_changed": [
+      "L2-render-AP-001-a-A0-portrait-hero",
+      "L2-render-AP-001-a-A0-portrait-results-first",
+      "L2-render-AP-001-a-A0-portrait-side-by-side",
+      "L2-render-AP-011-b-A0-landscape-story",
+      "L2-render-AP-011-b-A0-landscape-hero",
+      "L2-render-AP-011-b-A0-landscape-results-first",
+      "L2-render-AP-011-b-A0-landscape-side-by-side"
+    ],
+    "best_chose": {}
+  },
+  "stability": {
+    "inputs": 0,
+    "identical_3_runs": 0,
+    "identical_html_3_runs": 0,
+    "rerun_on_own_output_identical": 0,
+    "default_layout_settles": 0,
+    "default_layout_changes_a_best_page": 0,
+    "unstable": []
+  },
+  "editing": {
+    "scenarios": 0,
+    "pass": 0,
+    "save_without_edit_identical": 0,
+    "text_edits": 0,
+    "text_edits_overflowing_kept_layout": 0,
+    "recovered_by_laying_out_again": 0,
+    "number_edits": 0,
+    "number_edits_refused": 0,
+    "stat_edits_marked": 0,
+    "inline_edits_marked": 0,
+    "max_panel_shift_px": 0,
+    "failures": []
+  },
+  "mutation": {
+    "cases": 0,
+    "mutants": 0,
+    "caught": 0,
+    "survived": []
+  },
+  "failures": [
+    {
+      "scenario": "L2-render-AP-004-g-A1-portrait-auto",
+      "level": "L2",
+      "status": "fail",
+      "category": "must-fail-passed",
+      "why": "the case holds a defect (fig/wet.svg carries object-fit: fill in a 3:1 box; its own shape is 7:6.) and health.mjs says PRINT_READY",
+      "artifacts": [
+        "artifacts/L2-render-AP-004-g-A1-portrait-auto.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-004-h-A1-portrait-auto",
+      "level": "L2",
+      "status": "fail",
+      "category": "must-fail-passed",
+      "why": "the case holds a defect (fig/wet.svg carries object-fit: cover in a 3:1 box, which cuts off its top and bottom.) and health.mjs says PRINT_READY",
+      "artifacts": [
+        "artifacts/L2-render-AP-004-h-A1-portrait-auto.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-008-d-A1-portrait-auto",
+      "level": "L2",
+      "status": "fail",
+      "category": "must-fail-passed",
+      "why": "the case holds a defect (The Limits panel still holds the template's placeholder sentences.) and health.mjs says PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-010-b-A1-landscape-auto",
+      "level": "L2",
+      "status": "fail",
+      "category": "must-fail-passed",
+      "why": "the case holds a defect (A caption names Jon Fixture and the footer names Example Institute.) and health.mjs says PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-001-a-A0-portrait-hero",
+      "level": "L2",
+      "status": "fail",
+      "category": "order-changed",
+      "why": "order-changed: plugin layout = hero is documented to keep the panel order; measured: before: Motivation > Method > Calibration closes most of the gap > Sites > Reliability > Agreement > Limits > Takeaways; after: Motivation > Calibration closes most of the gap > Method > Sites > Reliability > Agreement > Limits > Takeaways",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-a-A0-portrait-hero.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-a-A0-portrait-results-first",
+      "level": "L2",
+      "status": "fail",
+      "category": "order-changed",
+      "why": "order-changed: plugin layout = results-first is documented to keep the panel order; measured: before: Motivation > Method > Calibration closes most of the gap > Sites > Reliability > Agreement > Limits > Takeaways; after: Calibration closes most of the gap > Motivation > Method > Sites > Reliability > Agreement > Limits > Takeaways",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-a-A0-portrait-results-first.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-a-A0-portrait-side-by-side",
+      "level": "L2",
+      "status": "fail",
+      "category": "order-changed",
+      "why": "order-changed: plugin layout = side-by-side is documented to keep the panel order; measured: before: Motivation > Method > Calibration closes most of the gap > Sites > Reliability > Agreement > Limits > Takeaways; after: Calibration closes most of the gap > Motivation > Method > Reliability > Agreement > Sites > Limits > Takeaways",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-011-b-A0-landscape-story",
+      "level": "L2",
+      "status": "fail",
+      "category": "order-changed",
+      "why": "order-changed: plugin layout = story is documented to keep the panel order; measured: before: Motivation > Sites > Method > Tolerant lines lose far less yield > The trait > Limits > Takeaways > Data > Thanks; after: Motivation > Sites > Tolerant lines lose far less yield > Method > The trait > Limits > Takeaways > Data > Thanks",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-011-b-A0-landscape-hero",
+      "level": "L2",
+      "status": "fail",
+      "category": "order-changed",
+      "why": "order-changed: plugin layout = hero is documented to keep the panel order; measured: before: Motivation > Sites > Method > Tolerant lines lose far less yield > The trait > Limits > Takeaways > Data > Thanks; after: Motivation > Tolerant lines lose far less yield > Sites > Method > The trait > Limits > Takeaways > Data > Thanks",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-011-b-A0-landscape-results-first",
+      "level": "L2",
+      "status": "fail",
+      "category": "order-changed",
+      "why": "order-changed: plugin layout = results-first is documented to keep the panel order; measured: before: Motivation > Sites > Method > Tolerant lines lose far less yield > The trait > Limits > Takeaways > Data > Thanks; after: Tolerant lines lose far less yield > Motivation > Sites > Method > The trait > Limits > Takeaways > Data > Thanks",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-011-b-A0-landscape-side-by-side",
+      "level": "L2",
+      "status": "fail",
+      "category": "order-changed",
+      "why": "order-changed: plugin layout = side-by-side is documented to keep the panel order; measured: before: Motivation > Sites > Method > Tolerant lines lose far less yield > The trait > Limits > Takeaways > Data > Thanks; after: Tolerant lines lose far less yield > Motivation > Sites > The trait > Method > Limits > Takeaways > Data > Thanks",
+      "artifacts": []
+    }
+  ]
+}

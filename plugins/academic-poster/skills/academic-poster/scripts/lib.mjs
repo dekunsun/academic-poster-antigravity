@@ -2,16 +2,22 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { platform } from "node:os";
+import { homedir, platform } from "node:os";
 
 export const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const SKILL_DIR = resolve(SCRIPT_DIR, "..");
 export const TEMPLATE = join(SKILL_DIR, "assets", "poster.html");
 
 /* ---------- Arguments ---------- */
+// End the run only after everything printed has been written. process.exit() right after a large report can
+// cut it short when the reader is a pipe.
+export function finish(code) {
+  return new Promise(() => { process.exitCode = code; process.stdout.write("", () => process.stderr.write("", () => process.exit(code))); });
+}
+
 export function parseArgs(argv, valued = []) {
   const flags = new Set(), values = {}, positional = [];
   for (let i = 0; i < argv.length; i++) {
@@ -65,12 +71,64 @@ export function pdfPages(path) {
   const count = (buf.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
   return { count: count || boxes.length, sizePt: boxes[0] || null };
 }
+// Text that is on the page and not in the PDF. `blocks` are the page's blocks of text (paragraphs, list items,
+// captions, headings, cells), each in pieces cut at ‖ where a raised or lowered character, a formula or a ruby
+// gloss stood (the PDF's text has those between the pieces, or elsewhere). A piece is cut into overlapping runs of
+// 12 letters and digits (a shorter piece is one run); a block is lost when fewer than half its runs are in the
+// PDF's text. Whole blocks go missing when the print layout differs from the screen's (a caption pushed out of
+// its panel); a ligature or a reordered character costs a run or two, not half.
+// Right-to-left text (Hebrew, Arabic) is compared word by word, each word forwards or backwards: a PDF holds it in
+// the order it was drawn. Case is folded the long way (ß printed as SS under uppercase is the same word).
+// Returns { ran: false, why } when nothing could be compared: Poppler is not installed, or pdftotext failed.
+const letters = (t) => String(t).normalize("NFKC").toUpperCase().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+export function pdfTextLoss(pdf, blocks) {
+  let text;
+  try { text = execFileSync("pdftotext", ["-raw", pdf, "-"], { encoding: "utf8", maxBuffer: 1 << 27, stdio: ["ignore", "pipe", "ignore"] }); }
+  catch (e) { return { ran: false, lost: [], why: e.code === "ENOENT" ? "pdftotext, from Poppler, is not installed" : `pdftotext could not read the PDF (${String(e.message).split("\n")[0].slice(0, 80)})` }; }
+  if (!(blocks || []).length) return { ran: false, lost: [], why: "the page's text could not be read (no browser)" };
+  const hay = letters(text), lost = [];
+  for (const b of blocks) {
+    let all = 0, hit = 0;
+    for (const piece of String(b).split("\u2016")) {
+      if (RTL.test(piece)) {
+        for (const w of piece.split(/\s+/).map(letters).filter((x) => x.length >= 2)) { all++; if (hay.includes(w) || hay.includes([...w].reverse().join(""))) hit++; }
+        continue;
+      }
+      const t = letters(piece); if (t.length < 6) continue;
+      const n = Math.min(12, t.length), step = Math.max(1, Math.floor(n / 3));
+      for (let i = 0; i + n <= t.length; i += step) { all++; if (hay.includes(t.slice(i, i + n))) hit++; }
+    }
+    if (all >= 1 && hit / all < 0.5) lost.push(String(b).replace(/\s*\u2016\s*/g, " ").replace(/\s+/g, " ").trim().slice(0, 70));
+  }
+  return { ran: true, lost };
+}
+// What to say when the PDF lacks text that the page shows.
+export const PDF_TEXT_HELP = "the printed page differs from the screen, do not print it. Try: run render.mjs again; if it repeats, run it without --layout keep; look for print-only CSS in the poster's own <style> (anything under @media print); if none, keep poster.html and the PDF and report it";
 export const mmToPt = (mm) => (mm / 25.4) * 72;
 export const ptToMm = (pt) => (pt / 72) * 25.4;
 
 /* ---------- Browsers ---------- */
+// Where Node modules (Playwright, and jsqr and pngjs for QR codes) are looked for: the plugin's own folder, the
+// folders on NODE_PATH, and the person's own ~/.academic-poster. Never the folder the script is run from and never
+// the poster's folder: scripts are usually run from the poster's folder, a poster folder received from someone
+// else could carry a node_modules of its own, and loading it would run that code outside the browser's sandbox.
+export const MODULE_HOME = join(homedir(), ".academic-poster");
+// An entry on NODE_PATH that is not an absolute path ("." or "node_modules") is resolved by Node against the folder
+// the script is run from, which is usually the poster's folder: that would bring the hole back. Such entries are
+// dropped before anything is loaded, for this process and the ones it starts, and a note says so.
+{
+  const sep = platform() === "win32" ? ";" : ":", all = (process.env.NODE_PATH || "").split(sep).filter(Boolean), rel = all.filter((e) => !isAbsolute(e));
+  if (rel.length) {
+    process.env.NODE_PATH = all.filter((e) => isAbsolute(e)).join(sep);
+    try { createRequire(import.meta.url)("node:module").Module._initPaths(); } catch { /* the list below still leaves them out */ }
+    console.error(`note: ignored on NODE_PATH: ${rel.join(", ")} (not an absolute path; modules are not loaded from the working folder)`);
+  }
+}
+export const moduleBases = () => [SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(platform() === "win32" ? ";" : ":").filter((e) => e && isAbsolute(e)), MODULE_HOME];
+export const INSTALL_HINT = "npm install --prefix ~/.academic-poster playwright-core";
 export function loadPlaywright(extraDirs = []) {
-  const bases = [process.cwd(), ...extraDirs, SCRIPT_DIR, ...(process.env.NODE_PATH || "").split(":").filter(Boolean)];
+  const bases = [...moduleBases(), ...extraDirs];
   for (const base of bases) {
     for (const mod of ["playwright", "playwright-core", "@playwright/test"]) {
       try {
@@ -93,6 +151,24 @@ export function mathFontAvailable() {
 /* ---------- Reports ---------- */
 export const STATES = ["PASS", "ADVICE", "FAIL", "NOT_VERIFIED"];
 export const MARK = { PASS: "✓", ADVICE: "!", FAIL: "✗", NOT_VERIFIED: "?" };
+// Lettering inside figures cropped from a PDF, at the size it will print. figures.mjs records how large the
+// small lettering of each crop is in the paper (lettering_pt); where it could not read any, about 7 pt is
+// assumed. The crop prints dpi / ppi times as large as in the paper.
+export function smallLettering(posterPath, images, manifestPath) {
+  const mPath = manifestPath || join(dirname(resolve(posterPath)), "fig", "figures.json");
+  let manifest = null; try { manifest = JSON.parse(readFileSync(mPath, "utf8")); } catch { return []; }
+  const base = dirname(mPath), byFile = new Map((manifest.figures || []).map((f) => [resolve(base, f.file || ""), f]));
+  const out = [];
+  for (const x of images || []) {
+    const f = byFile.get(resolve(dirname(resolve(posterPath)), x.src || ""));
+    const dpi = f?.origin?.page != null ? f.origin.dpi ?? manifest.dpi : null; // only crops from a PDF page have a paper size
+    if (!dpi || !x.ppi) continue;
+    const pt = (f.origin.lettering_pt || 7) * dpi / x.ppi;
+    if (pt < 12) out.push(`${x.src} ≈${pt.toFixed(0)} pt${f.origin.lettering_pt ? "" : " (assuming 7 pt in the paper)"}`);
+  }
+  return out;
+}
+
 export function printChecks(checks) {
   for (const c of checks) console.log(`${MARK[c.state] ?? "-"} ${c.id}: ${c.detail}`);
 }
@@ -233,3 +309,54 @@ export function activeContent(html) {
   return found;
 }
 export const sha256File = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
+
+/* ---------- PDF text with positions ---------- */
+// Every page of a PDF as pdftotext -bbox-layout gives it: `lines` (a line is cut where a gutter runs through it)
+// and `words` (each with its box, and `line`, a key shared by the words pdftotext put on one line). Positions
+// are PDF points from the top-left. Throws when Poppler is missing or the file cannot be read.
+export function readPdfPages(pdf) {
+  const xml = execFileSync("pdftotext", ["-bbox-layout", pdf, "-"], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
+  const unescape = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return [...xml.matchAll(/<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)<\/page>/g)].map((pm, pi) => {
+    // First every line as pdftotext gives it, with the wide gaps between its words.
+    const blocks = [], pageWords = [];
+    for (const bm of pm[3].matchAll(/<block xMin="[\d.]+" yMin="[\d.]+" xMax="[\d.]+" yMax="[\d.]+">([\s\S]*?)<\/block>/g)) {
+      const raw = [];
+      for (const lm of bm[1].matchAll(/<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([\s\S]*?)<\/line>/g)) {
+        const words = [...lm[5].matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g)]
+          .map((w) => ({ x0: +w[1], y0: +w[2], x1: +w[3], y1: +w[4], t: unescape(w[5]) }));
+        if (!words.length) continue;
+        for (const w of words) pageWords.push({ ...w, line: `${pi}:${blocks.length}:${raw.length}` });
+        const lh = words.reduce((t, w) => t + (w.y1 - w.y0), 0) / words.length;
+        const gaps = [];
+        for (let i = 1; i < words.length; i++) {
+          // The space after a section number ("4.4   Trade-offs") is wide, and is not a gap between columns.
+          const sectionNumber = i === 1 && /^\d+(\.\d+)*\.?$/.test(words[0].t);
+          if (!sectionNumber && words[i].x0 - words[i - 1].x1 > Math.max(7, lh * 0.85)) gaps.push({ i, a: words[i - 1].x1, b: words[i].x0 });
+        }
+        raw.push({ words, gaps, x0: words[0].x0, x1: words.at(-1).x1, y: (+lm[2] + +lm[4]) / 2 });
+      }
+      blocks.push(raw);
+    }
+    // pdftotext joins a caption set beside running text into one line with it. The gap between the two is a
+    // gutter: it stands in the same place on the neighbouring lines, or a neighbouring line ends or starts at
+    // its edge. A wide word space in a narrow justified column has no such company and is left alone.
+    const all = blocks.flat();
+    const gutter = (l, g) => all.some((o) => o !== l && Math.abs(o.y - l.y) < 45
+      && (o.gaps.some((q) => Math.min(q.b, g.b) - Math.max(q.a, g.a) > 2) || Math.abs(o.x1 - g.a) < 4 || Math.abs(o.x0 - g.b) < 4));
+    const lines = [];
+    for (const raw of blocks) {
+      const block = [];
+      for (const l of raw) {
+        const cuts = new Set(l.gaps.filter((g) => gutter(l, g)).map((g) => g.i));
+        const parts = [[]];
+        l.words.forEach((w, i) => { if (cuts.has(i)) parts.push([]); parts.at(-1).push(w); });
+        for (const ws of parts) block.push({ x0: Math.min(...ws.map((w) => w.x0)), y0: Math.min(...ws.map((w) => w.y0)), x1: Math.max(...ws.map((w) => w.x1)), y1: Math.max(...ws.map((w) => w.y1)),
+          text: ws.map((w) => w.t).join(" "), words: ws.length, h: ws.reduce((t, w) => t + (w.y1 - w.y0), 0) / ws.length });
+      }
+      block.forEach((l, i) => { l.block = block; l.index = i; });
+      lines.push(...block);
+    }
+    return { n: pi + 1, w: +pm[1], h: +pm[2], lines, words: pageWords };
+  });
+}

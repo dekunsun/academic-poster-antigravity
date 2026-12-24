@@ -10,12 +10,20 @@ a research workspace. The skill:
 - renders the one you pick to an exact-size PDF;
 - traces the numbers on it to their sources and reports what could not be checked.
 
+It also takes figures from the work itself with their provenance recorded, reads a PDF's tables into rows and
+cells so a number can be pinned to its column (most table files come out marked unchecked, and are refused as a source until compared with the page),
+keeps the panels in the order you wrote them, refuses a poster that still holds template text or an empty
+panel, and on request (`--anonymous`) searches the poster's text and PDF for names and other identifying text.
+The poster stays editable in any browser. Passing the checks does not make a poster good: look at the preview.
+
 Instructions are in `skills/academic-poster/SKILL.md` and the scripts are in
 `skills/academic-poster/scripts/`.
 
 - **Requirements:** Node 18 or later; Playwright (with its own Chromium, or driving a Chrome, Chromium or Edge already installed) for rendering,
   PDF export and layout checks;
-  Poppler only for PDF inputs. No extra accounts or API keys.
+  Poppler for PDF inputs (text, tables, figure crops) and for searching the exported PDF's text. Install the
+  driver for yourself, not beside a poster: `npm install --prefix ~/.academic-poster playwright-core`. No
+  extra accounts or API keys.
 - **Privacy:** no developer-operated service and no telemetry. Rendering blocks web requests. Whatever you
   share in a session is still processed by Antigravity and its model provider.
 

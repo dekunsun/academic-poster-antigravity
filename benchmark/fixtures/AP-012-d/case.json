@@ -1,0 +1,60 @@
+{
+  "id": "AP-012-d",
+  "category_id": "AP-012",
+  "category": "PDF export and editing",
+  "title": "A poster that carries active content",
+  "hard": "The file holds an inline event handler and a second script. The plugin must refuse to render it.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Limits"
+  ],
+  "bands": [
+    2,
+    1,
+    1
+  ],
+  "tags": [
+    "must-fail"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "active-content"
+    ]
+  },
+  "defect": "An onclick attribute and a second script element.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "c226404da222d5fac3893d5d781610331e912dc4cdc156c3564e7ffd0f96de05"
+}

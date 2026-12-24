@@ -1,0 +1,8 @@
+{
+  "site": "exposed",
+  "season": "pilot",
+  "mean_retreat_m": 0.31,
+  "wake_events": 1836,
+  "max_wake_height_m": 0.42,
+  "comparison_site_surveyed": false
+}

@@ -3,6 +3,7 @@
   "note": "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
   "engine": "playwright",
   "browserSandbox": true,
+  "browser": "playwright",
   "board": {
     "name": "A1-portrait",
     "mm": [
@@ -16,7 +17,7 @@
   "layout": {
     "mode": "keep"
   },
-  "wroteLayout": true,
+  "wroteLayout": false,
   "dryRun": false,
   "savedAsDraft": false,
   "skeleton": "2-1-2-1|motivation>method>results>beyond english>proposed framework>conclusion",
@@ -59,23 +60,25 @@
   ],
   "source": {
     "path": "poster.html",
-    "sha256": "755aa9ca97b33a847350f0858647e3fb17d21e56c42bce70b94cd60ef1badef0"
+    "sha256": "2ccc875f16d6e206044a2adb4ce573cfcd41c1efb5532b8fa9314857b109e5d5"
   },
   "outputs": {
     "pdf": {
       "path": "poster.pdf",
-      "sha256": "d4dbd3899b143f55c5996ec47e968367373cdeb6a044fc0f75b7c28c8c903d54"
+      "sha256": "3e6ed1eca95190727bf6ef01c55c184bc4a763d2a3e99f12dd58a03f31685cc4"
     },
     "preview": {
       "path": "poster-preview.png",
-      "sha256": "0015b17f3f7ece6e3df2ebaad06072508edfa5754b9fc5aea9349593d73717db"
+      "sha256": "60653251fc68cd0599c4e38e98b2e227ad312a098167d9fbc7787d9a156ea5e4"
     },
     "portable": {
       "path": "poster-portable.html",
-      "sha256": "e3ff208da2e16661a80c5a39388e170bae04c30c217ad542e4748e4695b21c30"
+      "sha256": "ae2021a5cf93cc07d3298d141b0d39fdf3fdc608eaf4794371c5a7ee1a284831"
     }
   },
-  "backups": [],
+  "backups": [
+    "poster-portable.html.bak"
+  ],
   "files": {
     "html": "poster.html",
     "pdf": "poster.pdf",
@@ -105,7 +108,7 @@
     {
       "id": "whitespace",
       "state": "PASS",
-      "detail": "0.71% of the page carries nothing (aim for 12% or less)"
+      "detail": "2.31% of the page carries nothing (aim for 12% or less)"
     },
     {
       "id": "alignment",
@@ -203,7 +206,31 @@
     },
     "overflow": [],
     "gridOverflowPx": 0,
-    "wastePct": 0.71,
+    "holes": [
+      {
+        "title": "Conclusion",
+        "holePct": 1.39,
+        "ofPanelPct": 27,
+        "at": [
+          0.6,
+          0.33,
+          0.4,
+          0.68
+        ]
+      },
+      {
+        "title": "Method",
+        "holePct": 1.15,
+        "ofPanelPct": 15,
+        "at": [
+          0.57,
+          0.25,
+          0.42,
+          0.35
+        ]
+      }
+    ],
+    "wastePct": 2.31,
     "figurePct": 24.58,
     "panels": [
       {
@@ -244,7 +271,7 @@
       {
         "title": "Conclusion",
         "overflowPx": 0,
-        "unusedPct": 0,
+        "unusedPct": 1.6,
         "letterboxPct": 0,
         "figures": 0
       }

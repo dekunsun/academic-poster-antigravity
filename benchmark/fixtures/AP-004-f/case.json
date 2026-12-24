@@ -1,0 +1,76 @@
+{
+  "id": "AP-004-f",
+  "category_id": "AP-004",
+  "category": "Figure-heavy",
+  "title": "A figure with very small lettering",
+  "hard": "A dense chart of thirty-six species whose labels would print far below reading size. No script can read lettering inside a picture file; the benchmark knows the lettering size and reports what it would print at.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A0-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Every species",
+    "Where it fails",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "small-lettering"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    },
+    "fig/tiny.svg": {
+      "viewBox": [
+        1600,
+        1200
+      ],
+      "letteringUnits": 13
+    },
+    "fig/wet.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "ea369cc26a62033e4e618d9e9d26d57dcf70a3ec40424ef51184f93e5a69d36e"
+}

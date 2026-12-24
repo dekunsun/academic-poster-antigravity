@@ -1,0 +1,74 @@
+{
+  "id": "AP-011-f",
+  "category_id": "AP-011",
+  "category": "Layout revision",
+  "title": "A panel left empty",
+  "hard": "One panel has a title and nothing under it, as when an agent forgets a box of the template. At the first full run every hard gate passed and only the benchmark's own blank-block check caught it; the plugin now refuses it under its placeholders check.",
+  "topic": "tide",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Calibration closes most of the gap",
+    "Reliability",
+    "Discussion",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "must-fail",
+    "blank-block"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "placeholders"
+    ],
+    "harness_fails": [
+      "blank-block"
+    ]
+  },
+  "defect": "The Discussion panel has no content.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/calib.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    },
+    "fig/rmse.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/uptime.svg": {
+      "viewBox": [
+        900,
+        500
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "77ef16da391db3be67f5baaff2c4418af12c3cf32d0b86982fd6d56ed36b26b8"
+}

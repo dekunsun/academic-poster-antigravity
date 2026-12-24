@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "NODES",
+      "value": "7",
+      "unit": "nodes",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "All runs used a cluster of 7 nodes."
+      },
+      "conditions": "every experiment",
+      "qualifiers": []
+    },
+    {
+      "id": "REG",
+      "value": "5",
+      "unit": "regions",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The nodes were spread over 5 regions."
+      },
+      "conditions": "every experiment",
+      "qualifiers": []
+    },
+    {
+      "id": "LAT",
+      "value": "41",
+      "unit": "ms, median commit latency",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "With batching, median commit latency was 41 ms."
+      },
+      "conditions": "steady load, batching on",
+      "qualifiers": []
+    },
+    {
+      "id": "LAT0",
+      "value": "118",
+      "unit": "ms, median commit latency",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The baseline protocol had a median commit latency of 118 ms."
+      },
+      "conditions": "steady load, baseline",
+      "qualifiers": []
+    },
+    {
+      "id": "P99",
+      "value": "96",
+      "unit": "ms, tail commit latency",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The tail latency with batching was 96 ms."
+      },
+      "conditions": "steady load, batching on",
+      "qualifiers": []
+    },
+    {
+      "id": "THR",
+      "value": "12,400",
+      "unit": "transactions per second",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Peak throughput reached 12,400 transactions per second."
+      },
+      "conditions": "batching on",
+      "qualifiers": []
+    },
+    {
+      "id": "REC",
+      "value": "1.3",
+      "unit": "s, recovery after a leader failure",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "After a leader failure the cluster recovered in 1.3 s."
+      },
+      "conditions": "median of repeated failures",
+      "qualifiers": [
+        "median"
+      ]
+    },
+    {
+      "id": "FAULT",
+      "value": "2",
+      "unit": "tolerated node failures",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The cluster tolerates 2 node failures, as the baseline does."
+      },
+      "conditions": "seven nodes",
+      "qualifiers": []
+    },
+    {
+      "id": "SPEED",
+      "value": "2.9",
+      "unit": "times lower median latency",
+      "status": "Derived",
+      "derived": {
+        "from": [
+          "LAT0",
+          "LAT"
+        ],
+        "formula": "LAT0 / LAT",
+        "decimals": 1
+      },
+      "conditions": "baseline over batching",
+      "qualifiers": []
+    }
+  ]
+}

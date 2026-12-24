@@ -9,7 +9,8 @@
 // Exit: 0 pass · 1 a check failed · 2 usage error · 3 nothing failed but something could not be verified.
 import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { parseArgs } from "./lib.mjs";
+import { execFileSync } from "node:child_process";
+import { parseArgs, finish } from "./lib.mjs";
 
 const USAGE = "usage: node claims.mjs <poster.html> [--claims claims.json] [--sources <folder>] [--accept-edits] [--json]";
 const args = parseArgs(process.argv.slice(2), ["claims", "sources"]);
@@ -50,7 +51,13 @@ const closest = (n, pred) => { for (let p = n; p; p = p.parent) if (p.tag && pre
 
 /* ---------- Normalising text and numbers ---------- */
 // Same text for matching: no Markdown emphasis, no table pipes or bullets, one kind of dash and minus, single spaces.
-const plain = (s) => String(s)
+// Composed first: a PDF's text can give "Å" as A plus a combining ring, which must equal the one-character form.
+// Full-width digits and signs (９５％) are the same digits; "∼" and "≃" say "about", as "≈" does.
+const plain = (s) => String(s).normalize("NFC")
+  .replace(/[\uFF10-\uFF19]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\uFF05/g, "%").replace(/\uFF0E/g, ".").replace(/\uFF0C/g, ",")
+  .replace(/[\u223C\u2243\u2245\u2248]/g, "≈")
+  // TeX writes a literal percent, ampersand, underscore, hash and dollar with a backslash before it.
+  .replace(/\\([%&_#$])/g, "$1")
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, (m) => "^" + [...m].map((ch) => "0123456789+-"["⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻".indexOf(ch)]).join(""))
   .replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/[\u00a0\u2009\u202f\u2007]/g, " ").replace(/≤/g, "<=").replace(/≥/g, ">=")
   .replace(/[*_`]/g, "").replace(/\|/g, " ").replace(/^\s*[-+>#]+\s+/gm, " ")
@@ -61,30 +68,48 @@ const plain = (s) => String(s)
 // Number words (one … twenty, thirty … ninety, hundred) count as numbers, so "nine" never matches "eight".
 const WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, twice: 2, thrice: 3, half: 0.5, single: 1, double: 2, triple: 3 };
 const WORD_RE = new RegExp(`\\b(${Object.keys(WORDS).join("|")})\\b`, "g");
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 function numberTokens(raw) {
   const s = plain(String(raw).replace(/(\d)[\u2009\u202f](?=\d{3}\b)/g, "$1")).replace(/(?<![\d.])(\d{1,3})((?:,\d{3})+)(?![\d])/g, (_, a, b) => a + b.replace(/,/g, ""));
   const out = [];
   // A number, with an exponent if it has one: 1e-3, 2 × 10^-3, 10^-3 (superscripts were turned into ^).
   for (const m of s.matchAll(/(-?)(\d+(?:\.\d+)?)(?:e(?=[+-]?\d)([+-]?\d+)|\s?[x×]\s?10\^([+-]?\d+)|\^([+-]?\d+))?/g)) {
     const before = s[m.index - 1] || " ", after = s[m.index + m[0].length] || " ";
-    if (/[\d.^]/.test(before)) continue; // the tail of something else: a version 1.2.3, an exponent
+    // A dash straight after a digit joins a range (7-27, 99-100%): the second number is a number in its own
+    // right, not the tail of the first. Without the dash, a digit, dot or caret before it means it is the tail
+    // of something else: a version 1.2.3, an exponent.
+    const range = m[1] && /\d/.test(before);
+    if (!range && /[\d.^]/.test(before)) continue;
     const minus = m[1] && !/[\p{L}\d)\]]/u.test(before);
     let num = m[2].replace(/^0+(?=\d)/, "");
     const exp = m[3] ?? m[4];
     if (exp !== undefined) num += "e" + String(+exp); else if (m[5] !== undefined) num += "^" + String(+m[5]);
-    const named = /[\p{L}@#_]/u.test(before); // ResNet-50, L2, x86, rank-256, hit@50
+    // ResNet-50, L2, x86, rank-256, hit@50, ViT-B/16 are names. A Chinese, Japanese or Korean character before a
+    // number is ordinary text, not part of a name: 准确率达到95% holds a number like any other.
+    const named = (/[\p{L}@#_]/u.test(before) && !CJK.test(before)) || (before === "/" && /\p{L}/u.test(s[m.index - 2] || "") && !CJK.test(s[m.index - 2] || ""));
     // What qualifies the number: a comparison sign before it, a percent sign or a unit word after it.
     const lead = s.slice(Math.max(0, m.index - 3), m.index + (m[1] && !minus ? 0 : 0));
     const cmp = (lead.match(/(<=|>=|<|>|≈|~)\s?$/) || [])[1] || "";
     const tail = s.slice(m.index + m[0].length, m.index + m[0].length + 14);
     const pct = /^\s?%/.test(tail);
-    const unit = pct ? "%" : (tail.match(/^\s?([\p{L}µ°][\p{L}µ°/]{0,11})/u) || [])[1] || "";
+    // The word after a number is its unit, unless it only joins it to what follows ("48, 64 and 96 frames").
+    const word = (tail.match(/^\s?([\p{L}µ°][\p{L}µ°/]{0,11})/u) || [])[1] || "";
+    const unit = pct ? "%" : /^(and|or|to|of|in|on|at|by|for|with|vs|versus|the|a|an|is|are|was|were|as|from|than|but)$/.test(word) ? "" : word;
     out.push({ value: (minus ? "-" : "") + num, index: m.index, length: m[0].length, named: !!named, unitAfter: after, cmp, pct, unit });
   }
   for (const m of s.matchAll(WORD_RE)) out.push({ value: String(WORDS[m[1]]), index: m.index, length: m[0].length, named: false, word: true, cmp: "", pct: false, unit: "" });
   return { text: s, tokens: out };
 }
 const numbers = (s) => numberTokens(s).tokens.map((t) => t.value);
+// The cells of the one Markdown table row that holds the quote, or null: not a .md file, no such row, or rows
+// that differ (then the quote alone decides, as for any other source).
+function pipeRow(file, quote, raw) {
+  if (!raw || !/\.(md|markdown)$/i.test(file) || /\.\.\.|…/.test(quote)) return null;
+  const want = plain(quote);
+  const rows = raw.split(/\r?\n/).filter((l) => /^\s*\|.*\|\s*$/.test(l) && !/^[\s|:-]+$/.test(l) && want && plain(l).includes(want));
+  if (!rows.length || new Set(rows.map((l) => l.trim())).size > 1) return null;
+  return rows[0].trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((x) => x.trim().replace(/\\\|/g, "|"));
+}
 
 /* ---------- Load ---------- */
 const html = readFileSync(posterPath, "utf8");
@@ -117,7 +142,7 @@ if (ledger) {
   // has to be chosen by the person running the check, with --sources.
   const declaredOutside = !args.get("sources") && sourceRoot && (() => { const rel = relative(dirname(claimsPath), sourceRoot); return rel.startsWith("..") || isAbsolute(rel); })();
   const rootOk = !declaredOutside && sourceRoot && existsSync(sourceRoot) && statSync(sourceRoot).isDirectory();
-  const fileCache = new Map();
+  const fileCache = new Map(), rawText = new Map();
   const readSource = (rel) => {
     if (!rootOk) return null;
     // The file must be inside the sources folder after resolving symbolic links: "../source2/x" and a link
@@ -127,10 +152,17 @@ if (ledger) {
     const inside = relative(realpathSync(sourceRoot), p);
     if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return null;
     if (!fileCache.has(p)) {
-      const raw = statSync(p).isFile() ? readFileSync(p, "utf8") : null;
+      // A PDF is read through pdftotext, so a claim can cite the paper itself and not a text copy that nobody
+      // checked against it. Without Poppler the source counts as unreadable.
+      let raw = null;
+      if (statSync(p).isFile()) {
+        if (/\.pdf$/i.test(p)) { try { raw = execFileSync("pdftotext", ["-layout", p, "-"], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); } catch { raw = null; } }
+        else raw = readFileSync(p, "utf8");
+      }
       // A word broken across lines ("evalu-\nation") matches either way.
       fileCache.set(p, raw === null ? null : [plain(raw), plain(raw.replace(/(\p{L})-[ \t]*\r?\n\s*(?=\p{L})/gu, "$1"))]);
     }
+    rawText.set(rel, fileCache.get(p) && !/\.pdf$/i.test(p) ? readFileSync(p, "utf8") : null);
     return fileCache.get(p);
   };
 
@@ -152,6 +184,12 @@ if (ledger) {
         const text = readSource(src.file);
         if (text === null) {
           add("NOT_VERIFIED", "SOURCE_UNAVAILABLE", `${label}: cannot open ${src.file}${rootOk ? "" : declaredOutside ? " (claims.json points outside its own folder: pass --sources <folder> to allow it)" : sourceRoot ? ` (no folder ${sourceRoot})` : " (no sources root: set sources.root in claims.json or pass --sources)"}`, { id: c.id });
+          counts.notVerified++; break;
+        }
+        // A table file that tables.mjs was unsure of starts with a marker; it is a guess until someone has compared
+        // it with the page and taken the marker out.
+        if (/^\s*<!--\s*UNCHECKED\b/.test(rawText.get(src.file) || "")) {
+          add("NOT_VERIFIED", "SOURCE_UNCHECKED", `${label}: ${src.file} is marked UNCHECKED: compare every row with the page it names, correct it, then delete its first line`, { id: c.id });
           counts.notVerified++; break;
         }
         const parts = String(src.quote).split(/\.\.\.|…/).map(plain).filter((p) => p.length > 0);
@@ -191,8 +229,10 @@ if (ledger) {
           }
         };
         // For a table row, source.cell (1-based, counting non-empty cells split by | or 2+ spaces) pins the column.
+        // In a Markdown pipe table (a README table, a file written by tables.mjs) the cells are those of the
+        // source's own row, split at its pipes only: cell n is column n, whatever part of the row was quoted.
         if (Number.isInteger(src.cell)) {
-          const cells = String(src.quote).split(/\s*\|\s*|\s{2,}/).map((x) => x.trim()).filter(Boolean);
+          const cells = pipeRow(src.file, src.quote, rawText.get(src.file)) || String(src.quote).split(/\s*\|\s*|\s{2,}/).map((x) => x.trim()).filter(Boolean);
           const cell = cells[src.cell - 1];
           matchIn(have);
           if (!problems.length) {
@@ -276,26 +316,29 @@ if (ledger) {
   }
 }
 
-// Every other number in the poster's visible text must be the value of some claim. Exempt: panel numbers,
+// Every other number in the poster's visible text is untraced, also when it happens to equal the value of some
+// claim: "16 seeds" is not covered by a claim about 16 pages. A number repeated from a claim carries that claim's
+// id again. Exempt: panel numbers,
 // figure and table labels ("Fig. 3", "Table 2"), names with digits (ResNet-50, L2, 3D), maths, and anything inside
 // an element marked data-noclaim (use it only for numbers that are not findings: dates, section numbers).
 if (ledger) {
-  const claimValues = new Set((ledger.claims || []).flatMap((c) => numbers(c.value || "")));
   const SKIP_TAGS = new Set(["script", "style", "math", "svg", "img", "title", "head", "template", "noscript"]);
-  const skip = (n) => (n.tag && SKIP_TAGS.has(n.tag)) || n.tag === "sub" || (n.tag === "sup" && textOf(n).trim().length <= 3 && closest(n, (p) => hasClass(p, "masthead") || hasClass(p, "authors"))) || (n.attrs && ("data-claim" in n.attrs || "data-noclaim" in n.attrs || hasClass(n, "num") || hasClass(n, "toolbar") || hasClass(n, "qr") || (n.attrs["aria-hidden"] === "true")));
-  const LABEL = /(?:§|\b(?:arxiv|doi|isbn)\s*:?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|§|app(?:endix)?|alg(?:orithm)?|thm|theorem|lemma|corollary|prop(?:osition)?|def(?:inition)?|step|stage|level|track|panel|phase|part|round|ref|chapter|line|row|col(?:umn)?|version)\.?)\s*$/;
+  const skip = (n) => (n.tag && SKIP_TAGS.has(n.tag)) || n.tag === "sub" || (n.tag === "sup" && /^\^?[\d,\s*†‡§¶#]{1,9}$/.test(textOf(n).trim()) && closest(n, (p) => hasClass(p, "masthead") || hasClass(p, "authors"))) || (n.attrs && ("data-claim" in n.attrs || "data-noclaim" in n.attrs || hasClass(n, "num") || hasClass(n, "toolbar") || hasClass(n, "qr") || (n.attrs["aria-hidden"] === "true")));
+  const LABEL = /(?:§|\b(?:arxiv|doi|isbn)\s*:?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|§|app(?:endix)?|alg(?:orithm)?|thm|theorem|lemma|corollary|prop(?:osition)?|def(?:inition)?|step|stage|level|track|panel|phase|part|round|ref|chapter|line|row|col(?:umn)?|version|assumption|remark|example|exp(?:eriment)?|case|setting|task|layer|block|seed|fold|run|trial)s?\.?)\s*$/;
   const untraced = [];
   const visit = (n) => {
     if (n.text !== undefined) {
       const { text, tokens } = numberTokens(decode(n.text));
       for (const t of tokens) {
         if (t.named || t.word) continue;
-        if (/^\p{L}/u.test(t.unitAfter) && !/^[x×]\b/i.test(t.unitAfter + text.slice(t.index + t.length + 1, t.index + t.length + 2))) continue; // 3D, 27B, 4o are names; 2x counts
+        if (/^\p{L}/u.test(t.unitAfter) && !CJK.test(t.unitAfter) && !/^[x×]\b/i.test(t.unitAfter + text.slice(t.index + t.length + 1, t.index + t.length + 2))) continue; // 3D, 27B, 4o are names; 2x counts
         const lead = text.slice(Math.max(0, t.index - 14), t.index);
         if (LABEL.test(lead)) continue;
-        if (/^(1[89]|20)\d\d$/.test(t.value) && !/[%x×]/.test(t.unitAfter)) continue; // a year
-        const v = t.value.replace(/^-/, "");
-        if (claimValues.has(t.value) || claimValues.has(v)) continue;
+        // The later numbers of a label that names several: "Tables 2-5", "Figs. 3 and 4", "Sections 1, 2 and 4".
+        const run = text.slice(Math.max(0, t.index - 48), t.index).match(/^(.*?)((?:\d+(?:\.\d+)*[a-z]?\s*(?:,\s*and|,|-|and|&|to)?\s*)+)$/s);
+        if (run && /(?:§§?|\b(?:fig(?:ure)?s?|tab(?:le)?s?|eq(?:uation)?s?|sec(?:tion)?s?|app(?:endix|endices)?|alg(?:orithm)?s?|theorems|lemmas|propositions|corollaries|definitions|assumptions|steps|stages|levels|panels|rows|lines|refs)\.?)\s*$/.test(run[1])) continue;
+        // A year, unless it was written as a count: "1,836 events" has a thousands separator, and no year does.
+        if (/^(1[89]|20)\d\d$/.test(t.value) && !/[%x×]/.test(t.unitAfter) && !new RegExp(`(?<!\\d)${t.value[0]}[,\u2009\u202f]${t.value.slice(1)}(?!\\d)`).test(decode(n.text))) continue;
         untraced.push({ value: t.value, context: text.slice(Math.max(0, t.index - 30), t.index + t.length + 20).trim() });
       }
       return;
@@ -304,7 +347,7 @@ if (ledger) {
     for (const c of n.children || []) visit(c);
   };
   visit(bodyNode);
-  for (const u of untraced) add("FAIL", "UNTRACED_NUMBER", `"${u.value}" has no claim: …${u.context}… (add it to claims.json and wrap it in data-claim, or mark a non-finding data-noclaim)`);
+  for (const u of untraced) add("FAIL", "UNTRACED_NUMBER", `"${u.value}" has no claim: …${u.context}… (wrap it in data-claim with its claim's id, adding the claim to claims.json if it is new; or mark a non-finding data-noclaim)`);
   if (untraced.length) counts.untraced = untraced.length;
 }
 
@@ -346,4 +389,4 @@ else {
   for (const i of items.filter((i) => i.state !== "PASS")) console.log(`   ${i.state === "FAIL" ? "✗" : "?"} [${i.code}] ${i.message}`);
   console.log(`claims: ${counts.verified} verified · ${counts.derived} derived · ${counts.unverified} unverified · ${counts.conflicting} conflicting · ${counts.userModified} user-modified · ${counts.notVerified} source not checked${counts.untraced ? ` · ${counts.untraced} untraced number(s)` : ""}`);
 }
-process.exit(fails.length ? 1 : unsettled.length ? 3 : 0);
+await finish(fails.length ? 1 : unsettled.length ? 3 : 0);

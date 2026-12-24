@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "SIMS",
+      "value": "1,200",
+      "unit": "simulated firings",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "results",
+        "quote": "The training set holds 1,200 simulated firings."
+      },
+      "conditions": "all compositions",
+      "qualifiers": []
+    },
+    {
+      "id": "COMP",
+      "value": "6",
+      "unit": "compositions",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "results",
+        "quote": "They cover 6 compositions."
+      },
+      "conditions": "training and test",
+      "qualifiers": []
+    },
+    {
+      "id": "R2",
+      "value": "0.97",
+      "unit": "coefficient of determination",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "macro \\rsq",
+        "quote": "\\newcommand{\\rsq}{0.97} % coefficient of determination on held-out firings"
+      },
+      "conditions": "held-out firings",
+      "qualifiers": []
+    },
+    {
+      "id": "RT",
+      "value": "0.8",
+      "unit": "s per prediction",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "results",
+        "quote": "One prediction takes 0.8 s on a laptop."
+      },
+      "conditions": "surrogate, laptop",
+      "qualifiers": []
+    },
+    {
+      "id": "RT0",
+      "value": "248",
+      "unit": "s per simulation",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "results",
+        "quote": "One finite-element simulation takes 248 s on the same laptop."
+      },
+      "conditions": "finite-element model, laptop",
+      "qualifiers": []
+    },
+    {
+      "id": "TR",
+      "value": "900–1250",
+      "unit": "°C, range of peak temperature",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "results",
+        "quote": "Peak temperatures range between 900 and 1250 degrees Celsius."
+      },
+      "conditions": "training set",
+      "qualifiers": []
+    },
+    {
+      "id": "FAST",
+      "value": "310",
+      "unit": "times faster",
+      "status": "Derived",
+      "derived": {
+        "from": [
+          "RT0",
+          "RT"
+        ],
+        "formula": "RT0 / RT",
+        "decimals": 0
+      },
+      "conditions": "simulation time over prediction time",
+      "qualifiers": []
+    }
+  ]
+}

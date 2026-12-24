@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "IMG",
+      "value": "8,640",
+      "unit": "photographs",
+      "status": "Verified",
+      "source": {
+        "file": "abstract.txt",
+        "locator": "results",
+        "quote": "The collection holds 8,640 photographs."
+      },
+      "conditions": "all species",
+      "qualifiers": []
+    },
+    {
+      "id": "SP",
+      "value": "36",
+      "unit": "species",
+      "status": "Verified",
+      "source": {
+        "file": "abstract.txt",
+        "locator": "results",
+        "quote": "It covers 36 species of common mosses."
+      },
+      "conditions": "whole collection",
+      "qualifiers": []
+    },
+    {
+      "id": "ACC",
+      "value": "87.4%",
+      "unit": "top-1 accuracy",
+      "status": "Verified",
+      "source": {
+        "file": "abstract.txt",
+        "locator": "results",
+        "quote": "On held-out photographs the model reached a top-1 accuracy of 87.4%."
+      },
+      "conditions": "held-out photographs, our model",
+      "qualifiers": []
+    },
+    {
+      "id": "BASE",
+      "value": "71.9%",
+      "unit": "top-1 accuracy",
+      "status": "Verified",
+      "source": {
+        "file": "abstract.txt",
+        "locator": "results",
+        "quote": "The baseline model reached 71.9% on the same photographs."
+      },
+      "conditions": "held-out photographs, baseline",
+      "qualifiers": []
+    }
+  ]
+}

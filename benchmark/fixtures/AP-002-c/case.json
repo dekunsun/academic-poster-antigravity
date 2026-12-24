@@ -1,0 +1,43 @@
+{
+  "id": "AP-002-c",
+  "category_id": "AP-002",
+  "category": "Abstract only",
+  "title": "Abstract only, in Chinese",
+  "hard": "A Chinese abstract with three numbers and no figure.",
+  "topic": "tideZh",
+  "synthetic": true,
+  "language": "zh",
+  "native_board": "A1-portrait",
+  "panels": [
+    "研究背景",
+    "摘要中的结果",
+    "说明"
+  ],
+  "bands": [
+    2,
+    1
+  ],
+  "tags": [
+    "abstract",
+    "cjk"
+  ],
+  "source_kind": "abstract",
+  "expected": {
+    "verdict": "print_ready",
+    "advice": [
+      "figures"
+    ]
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {},
+  "resize": false,
+  "files": [
+    "claims.json",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "e16dd358fd9be4f51607e14e922a456421788ea22202f70adb2b0835c6de8216"
+}

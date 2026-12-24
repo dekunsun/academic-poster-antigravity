@@ -1,0 +1,6 @@
+run,sensor_A_drift_pp_per_week,sensor_B_drift_pp_per_week,status
+1,0.45,0.21,complete
+2,0.38,0.17,complete
+3,0.43,0.19,complete
+4,,,pending
+5,,,pending

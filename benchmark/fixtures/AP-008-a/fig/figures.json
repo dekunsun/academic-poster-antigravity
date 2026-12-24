@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/retreat.svg",
+      "sha256": "4cc8f7e2e1c09f84135f3c50ec59d207f815223ddcd698ccfd284db149010ef6"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "retreat.svg",
+      "sha256": "4cc8f7e2e1c09f84135f3c50ec59d207f815223ddcd698ccfd284db149010ef6",
+      "kind": "file",
+      "pixels": [
+        800,
+        600
+      ],
+      "origin": {
+        "file": "retreat.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

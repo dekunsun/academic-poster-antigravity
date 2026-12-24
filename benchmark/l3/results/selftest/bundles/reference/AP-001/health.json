@@ -1,0 +1,146 @@
+{
+  "verdict": "PRINT_READY",
+  "why": "every hard gate passed, every check ran and every claim is settled",
+  "stages": {
+    "HTML_VALIDATED": true,
+    "PDF_EXPORTED": true,
+    "PDF_VERIFIED": true
+  },
+  "deliverable": {
+    "pdf": "poster.pdf",
+    "sha256": "d03b4e38ac1f8c49ae6295ceafc666c91b63963b1d30fb0a11ec56f6461ba997"
+  },
+  "qualityScore": 95,
+  "coverage": 1,
+  "warning": null,
+  "board": {
+    "name": "A1-portrait",
+    "mm": [
+      594,
+      841
+    ],
+    "bleedMm": 0,
+    "sheetIn": null
+  },
+  "claims": {
+    "verified": 7,
+    "derived": 0,
+    "unverified": 0,
+    "conflicting": 0,
+    "userModified": 0,
+    "notVerified": 0
+  },
+  "checks": [
+    {
+      "id": "evidence",
+      "state": "PASS",
+      "detail": "7 verified against their sources, 0 derived; 8 numbers on the poster match"
+    },
+    {
+      "id": "qualifiers",
+      "state": "PASS",
+      "detail": "no qualifiers recorded"
+    },
+    {
+      "id": "overflow",
+      "state": "PASS",
+      "detail": "no text is clipped, overflows or overlaps"
+    },
+    {
+      "id": "images",
+      "state": "PASS",
+      "detail": "all 3 images load"
+    },
+    {
+      "id": "figure-size",
+      "state": "PASS",
+      "detail": "every figure is 11.0% of the page height or more"
+    },
+    {
+      "id": "figure-provenance",
+      "state": "PASS",
+      "detail": "all 3 figures match figures.json"
+    },
+    {
+      "id": "print-size",
+      "state": "PASS",
+      "detail": "poster.pdf: 1 page, 594.1 × 841.0 mm; board 594 × 841 mm"
+    },
+    {
+      "id": "fonts",
+      "state": "PASS",
+      "detail": "every character has a font (1 non-ASCII characters checked)"
+    },
+    {
+      "id": "active-content",
+      "state": "PASS",
+      "detail": "no scripts, handlers, frames or forms besides the plugin's own script"
+    },
+    {
+      "id": "whitespace",
+      "state": "ADVICE",
+      "detail": "32.34% of the page carries nothing (aim for 12% or less); blank around the figure in \"Results\" (30.57% of the page): the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure; bare patch inside \"Results\" (25% of the panel, 12.36% of the page): give that panel less room, more content, or a larger figure"
+    },
+    {
+      "id": "alignment",
+      "state": "ADVICE",
+      "detail": "column bottoms within a row differ by 1.22% of the page height"
+    },
+    {
+      "id": "density",
+      "state": "PASS",
+      "detail": "124 words on 0.5 m² = 248 per m² (aim for 400 to 600)"
+    },
+    {
+      "id": "type",
+      "state": "PASS",
+      "detail": "body 26.9 pt (aim for 17 pt or more on this board); smallest 21.3 pt (note size 21.3 pt)"
+    },
+    {
+      "id": "contrast",
+      "state": "PASS",
+      "detail": "all 42 text elements meet WCAG AA, also under simulated colour blindness"
+    },
+    {
+      "id": "key-finding",
+      "state": "PASS",
+      "detail": "key finding: 18 words (aim for 35 or fewer)"
+    },
+    {
+      "id": "figures",
+      "state": "PASS",
+      "detail": "3 figures from the work (two or more reads as a research poster)"
+    },
+    {
+      "id": "colours",
+      "state": "PASS",
+      "detail": "1 main hue family besides neutrals (aim for two or fewer)"
+    },
+    {
+      "id": "resolution",
+      "state": "ADVICE",
+      "detail": "under 150 ppi at print size: fig/fig1-p99-latency.svg 110 ppi, fig/fig2-hit-rate.svg 110 ppi, fig/fig3-warmup-curve.svg 124 ppi (a crop from a PDF can be made again sharper: figures.mjs <paper.pdf> --redo <file> --dpi 1200 --out <fig folder>)"
+    }
+  ],
+  "optional": {
+    "qr": {
+      "id": "qr",
+      "state": "NOT_VERIFIED",
+      "detail": "no QR code found on the poster, or the page was not rendered"
+    }
+  },
+  "qr": null,
+  "run": {
+    "browser": "playwright",
+    "browserSandbox": false,
+    "exportedWithSandbox": false
+  },
+  "summary": {
+    "requiredChecks": "18/18",
+    "numericEvidence": "7/7",
+    "figureProvenance": "PASS",
+    "pdfDimensions": "verified",
+    "qrDecoding": "no QR code checked",
+    "browserSandbox": "off (allowed by ACADEMIC_POSTER_ALLOW_UNSANDBOXED)"
+  }
+}

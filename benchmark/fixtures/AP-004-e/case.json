@@ -1,0 +1,74 @@
+{
+  "id": "AP-004-e",
+  "category_id": "AP-004",
+  "category": "Figure-heavy",
+  "title": "Low-resolution raster figures",
+  "hard": "The author's pictures are small (a few hundred pixels): they load and fit, but print blurred. The resolution advice must name them.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Where it fails",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "raster",
+    "low-res"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready",
+    "advice": [
+      "resolution"
+    ]
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.png": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26,
+      "pixels": 300
+    },
+    "fig/curve.png": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26,
+      "pixels": 320
+    },
+    "fig/wet.png": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26,
+      "pixels": 280
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "054708abc9d94244d1428623d7e0bf81fd13408bf3adbc9bff049b4e78904dc4"
+}

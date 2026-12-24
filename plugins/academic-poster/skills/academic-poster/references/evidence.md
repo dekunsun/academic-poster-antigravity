@@ -3,11 +3,16 @@
 Every number that can appear on the poster is listed here before any layout. The poster binds each displayed
 number to its record with `data-claim="<id>"`.
 
-`claims.mjs` reads **all** visible text, not just the tagged numbers. Any other number must equal the value of
-some claim, or it fails as UNTRACED_NUMBER. Not counted:
-- panel numbers, and labels such as "Fig. 3", "Table 2", "§5.6" or "arXiv:2603.12612";
+`claims.mjs` reads **all** visible text, not just the tagged numbers. Any number outside a `data-claim` fails as
+UNTRACED_NUMBER, also when it happens to equal some claim's value: "16 seeds" is not covered by a claim about
+16 pages. When a claimed number appears a second time, wrap it again with the same id. Not counted:
+- panel numbers, and labels such as "Fig. 3", "Table 2", "Tables 2–5", "Figs. 3 and 4", "§5.6" or "arXiv:0000.00000";
 - names with digits: ResNet-50, T5-11B, L2, 3D, hit@50;
+- names with a slash (ViT-B/16) and run labels ("seed 3", "fold 5", "layer 12");
 - years, subscripts, affiliation marks in the masthead, and maths in `<math>`.
+
+Two values joined by a slash ("0.60/0.64") are still two numbers. A number beside Chinese, Japanese or
+Korean text, or written in full-width digits (９５％), is a number like any other.
 
 For anything else that is not a finding (a model called "Gemma 4", "Fix 1", an RTX 4090, a licence version),
 wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-finding.
@@ -46,6 +51,15 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 
 ### `sources`
 - `root` is the folder the source files live in, relative to `claims.json`.
+- A source file may be the PDF itself (`"file": "paper.pdf"`): `claims.mjs` reads it with `pdftotext -layout`.
+  Copy quotes from that output (`pdftotext -layout paper.pdf -`), where a table row comes out as one line.
+  Do not cite a text copy you made of the PDF: nobody checks that copy against the paper.
+- A table of the PDF is better cited from the file `tables.mjs` made of it (`"file": "tables/table-2.md"`,
+  with `tables.mjs paper.pdf --out <root>/tables`): in the PDF's text, table columns can stand one space
+  apart, so `cell` cannot tell them apart there. Cite the PDF itself for running text and for a table that
+  `tables.mjs` left out. A table file whose first line is `<!-- UNCHECKED: ... -->` is refused as a source
+  (`SOURCE_UNCHECKED`, not verified): compare every row with the page it names, correct the file, delete that
+  line, then cite it. Compare an unmarked table file with its page too; no one has checked it.
 - `repository` and `commit` record where a public source can be fetched, so anyone can check it.
 - `claims.mjs --sources <dir>` overrides `root`.
 
@@ -69,11 +83,14 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 - To skip words in the middle, use `...`. The parts must be in the file in that order, within about 3,000
   characters of each other.
 - A word broken across lines with a hyphen (`evalu-` / `ation`) matches either way.
-- Numbers are read as numbers: `1,234` is 1234, but `1.76 312.0` stays two numbers. Number words count:
-  `nine` never matches a quote that says `eight`.
+- Numbers are read as numbers: `1,234` is 1234, but `1.76 312.0` stays two numbers. Number words count
+  inside a claim (`nine` never matches a quote that says `eight`). A number word in running text ("three
+  seeds") is not required to have a claim: write a finding as a digit so it is checked.
+- Both ends of a range are checked: `7–27` needs 7 and 27 in the quote.
 - **Exact match.** Every number in `value` must be in the quote as written: same digits, same sign, same
   exponent (`10⁻³`, `10^-3` and `1e-3` each match only themselves), the same comparison sign (`<`, `>`, `≤`,
-  `≥`, `≈`) and the same `%` or unit word right after it (`5 mg` is not `5 g`; `95%` is not `95`). The poster
+  `≥`, `≈`; a `∼` or `≃` before a number in the source means "about", so record and show it as `≈`) and the
+  same `%` or unit word right after it (`5 mg` is not `5 g`; `95%` is not `95`). The poster
   must then show `value` itself, character for character.
 - **Rounding only when declared.** To show `0.95` for a quoted `0.9512`, add `"rounded": true` to `source`.
   Without it the check fails. Rounding never changes a sign, and any other change is Derived.
@@ -87,6 +104,19 @@ wrap it in `<span data-noclaim>`. Use that sparingly: a result is never a non-fi
 - **Table rows.** A row holds several numbers, so a value from the wrong column would still be "in the
   quote". Give `"cell": n`, the 1-based position of the value among the row's non-empty cells (split by `|`
   or by two or more spaces). The check then requires the value in that cell.
+- **Rows of a Markdown table** (a `.md` file with `| a | b |` rows, such as `tables/table-2.md`): quote the
+  whole row. `cell` is then the column, counted from 1 in the file's own row between its pipes; an empty
+  cell and a `-` each count. So `"quote": "| Ours | 0.81 | 0.92 |", "cell": 3` pins 0.92, and `"cell": 2`
+  with the value 0.92 fails as WRONG_CELL.
+
+## Checking a poster someone else made
+
+There is no `claims.json`. Build it from the poster: for each number, find the sentence or table row in the
+supplied sources that states that quantity, for that condition. Matching digits are not enough: "0.91" as an
+F1 score is not traced by a "0.91" that is a learning rate. A number you cannot place is reported as
+untraced; do not mark it `data-noclaim` and do not look for a looser quote. Numbers inside chart images are
+not checked by any script: compare each chart with its claims by eye and say that you did. No report lists
+`data-noclaim` spans, so list every one you added, with the reason, yourself.
 
 ## Statuses
 
@@ -128,3 +158,5 @@ Then run `claims.mjs` again.
 - Invent a number, a result, a figure, an error bar or a significance mark.
 - Fill a box with plausible results the work does not have. Leave it out and say so.
 - Invent affiliations, venues, acceptance or funding.
+- Settle a contradiction by picking the nicer number, by editing a source file, or by marking a result
+  `data-noclaim`. Ask once; with no answer, leave the item out and call the poster a draft.

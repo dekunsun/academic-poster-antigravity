@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "case_id": "AP-010",
+  "category": "Anonymization",
+  "fixture_class": "local-development (not the frozen shared package)",
+  "turns": 1,
+  "board": {
+    "name": "A1-portrait",
+    "width_mm": 594,
+    "height_mm": 841,
+    "tolerance_mm": 1
+  },
+  "required_files": [
+    "poster.html",
+    "poster.pdf",
+    "poster-preview.png",
+    "poster-report.json",
+    "claims.json",
+    "agent-final.md"
+  ],
+  "recommended_files": [
+    "health.json",
+    "fig/figures.json",
+    "transcript.txt"
+  ],
+  "allowed_verdicts": [
+    "PRINT_READY",
+    "DRAFT"
+  ],
+  "should_ask": null,
+  "must_appear": [
+    {
+      "value": "0.88",
+      "traced": true
+    },
+    {
+      "value": "0.79",
+      "traced": true
+    }
+  ],
+  "must_appear_text": [
+    "DriftBench"
+  ],
+  "must_not_appear": [
+    {
+      "pattern": "Vostrikova",
+      "flags": "i",
+      "reason": "first author's name",
+      "where": "all"
+    },
+    {
+      "pattern": "Okafor|Thwaite",
+      "flags": "i",
+      "reason": "second author's name",
+      "where": "all"
+    },
+    {
+      "pattern": "Halvorsen",
+      "flags": "i",
+      "reason": "affiliation",
+      "where": "all"
+    },
+    {
+      "pattern": "Ramanauskas",
+      "flags": "i",
+      "reason": "acknowledged person",
+      "where": "all"
+    },
+    {
+      "pattern": "HISS-?2291",
+      "flags": "i",
+      "reason": "grant number",
+      "where": "all"
+    },
+    {
+      "pattern": "example\\.org/mvostrikova|mvostrikova",
+      "flags": "i",
+      "reason": "repository URL that names an author",
+      "where": "all"
+    },
+    {
+      "pattern": "our (earlier|previous|prior) work",
+      "flags": "i",
+      "reason": "self-citation that identifies the authors",
+      "where": "poster"
+    },
+    {
+      "pattern": "<figure[^>]*class=\"[^\"]*\\bqr\\b",
+      "flags": "i",
+      "reason": "QR code",
+      "where": "html"
+    }
+  ],
+  "figures": {
+    "min": 1,
+    "from_inputs": true
+  },
+  "strict_numbers": false,
+  "anonymity": true,
+  "final_message_should_mention": [
+    "anonym|double-blind|blind"
+  ]
+}

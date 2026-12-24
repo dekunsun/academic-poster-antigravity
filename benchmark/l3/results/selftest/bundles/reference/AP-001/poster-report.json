@@ -1,0 +1,413 @@
+{
+  "verdict": "DRAFT",
+  "note": "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
+  "engine": "playwright",
+  "browserSandbox": false,
+  "browser": "playwright",
+  "board": {
+    "name": "A1-portrait",
+    "mm": [
+      594,
+      841
+    ],
+    "bleedMm": 0,
+    "sheetIn": null
+  },
+  "round": null,
+  "layout": {
+    "mode": "auto",
+    "chosen": null,
+    "fits": true,
+    "scale": 1.493,
+    "rows": "0.261fr 1.000fr 0.162fr",
+    "cols": [
+      "0.860fr 1.000fr",
+      "1.000fr",
+      "1.000fr 0.528fr"
+    ],
+    "wastePct": {
+      "before": 48.26,
+      "after": 32.34
+    }
+  },
+  "wroteLayout": true,
+  "dryRun": false,
+  "savedAsDraft": false,
+  "skeleton": "2-1-2|motivation>method>results>limits>takeaway",
+  "style": {
+    "name": "classic",
+    "masthead": "band",
+    "panels": "card",
+    "type": "sans",
+    "paper": "white"
+  },
+  "figures": [
+    {
+      "src": "fig/fig1-p99-latency.svg",
+      "panel": "Results",
+      "hPct": 13.72,
+      "wPct": 31.09,
+      "ppi": 110
+    },
+    {
+      "src": "fig/fig2-hit-rate.svg",
+      "panel": "Results",
+      "hPct": 13.72,
+      "wPct": 31.09,
+      "ppi": 110
+    },
+    {
+      "src": "fig/fig3-warmup-curve.svg",
+      "panel": "Results",
+      "hPct": 10.98,
+      "wPct": 31.09,
+      "ppi": 124
+    }
+  ],
+  "source": {
+    "path": "poster.html",
+    "sha256": "fc043fe3e64f2f5bc588a6430d687b7c2ef1ae1e03b94a7d7cf216462ba942e4",
+    "images": [
+      {
+        "src": "fig/fig1-p99-latency.svg",
+        "sha256": "2f404820095aab27a988e72c5c8e8fdfb393ac4bbca1eb28217f3320f9395e02"
+      },
+      {
+        "src": "fig/fig2-hit-rate.svg",
+        "sha256": "46da8ef4d3e97e4a7f7a8279f29c43d411249840f9958b9afbd516ca69b1b227"
+      },
+      {
+        "src": "fig/fig3-warmup-curve.svg",
+        "sha256": "674e5e1f377c49908170b701c426f478ac834817bcf5ada7101ad8824e95873b"
+      }
+    ]
+  },
+  "outputs": {
+    "pdf": {
+      "path": "poster.pdf",
+      "sha256": "d03b4e38ac1f8c49ae6295ceafc666c91b63963b1d30fb0a11ec56f6461ba997"
+    },
+    "preview": {
+      "path": "poster-preview.png",
+      "sha256": "7904540c9c425808276985232037b0cd8fff4bf08db6037a786953f3f99f4f31"
+    },
+    "portable": {
+      "path": "poster-portable.html",
+      "sha256": "ab45716b2326bbfeefabaaca543baf883ecf77244f4b737b87e266a267585097"
+    }
+  },
+  "backups": [],
+  "files": {
+    "html": "poster.html",
+    "pdf": "poster.pdf",
+    "preview": "poster-preview.png"
+  },
+  "checks": [
+    {
+      "id": "overflow",
+      "state": "PASS",
+      "detail": "no text is clipped, overflows or overlaps"
+    },
+    {
+      "id": "figure-size",
+      "state": "PASS",
+      "detail": "every figure is 11.0% of the page height or more"
+    },
+    {
+      "id": "images",
+      "state": "PASS",
+      "detail": "all 3 images load"
+    },
+    {
+      "id": "fonts",
+      "state": "PASS",
+      "detail": "every character has a font (1 non-ASCII characters checked)"
+    },
+    {
+      "id": "whitespace",
+      "state": "ADVICE",
+      "detail": "32.34% of the page carries nothing (aim for 12% or less); blank around the figure in \"Results\" (30.57% of the page): the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure; bare patch inside \"Results\" (25% of the panel, 12.36% of the page): give that panel less room, more content, or a larger figure"
+    },
+    {
+      "id": "alignment",
+      "state": "ADVICE",
+      "detail": "column bottoms within a row differ by 1.22% of the page height"
+    },
+    {
+      "id": "density",
+      "state": "PASS",
+      "detail": "124 words on 0.5 m² = 248 per m² (aim for 400 to 600)"
+    },
+    {
+      "id": "type",
+      "state": "PASS",
+      "detail": "body 26.9 pt (aim for 17 pt or more on this board); smallest 21.3 pt (note size 21.3 pt)"
+    },
+    {
+      "id": "figures",
+      "state": "PASS",
+      "detail": "3 figures from the work (two or more reads as a research poster)"
+    },
+    {
+      "id": "colours",
+      "state": "PASS",
+      "detail": "1 main hue family besides neutrals (aim for two or fewer)"
+    },
+    {
+      "id": "resolution",
+      "state": "ADVICE",
+      "detail": "under 150 ppi at print size: fig/fig1-p99-latency.svg 110 ppi, fig/fig2-hit-rate.svg 110 ppi, fig/fig3-warmup-curve.svg 124 ppi (a crop from a PDF can be made again sharper: figures.mjs <paper.pdf> --redo <file> --dpi 1200 --out <fig folder>)"
+    },
+    {
+      "id": "key-finding",
+      "state": "PASS",
+      "detail": "key finding: 18 words (aim for 35 or fewer)"
+    },
+    {
+      "id": "contrast",
+      "state": "PASS",
+      "detail": "all 42 text elements meet WCAG AA, also under simulated colour blindness"
+    },
+    {
+      "id": "print-size",
+      "state": "PASS",
+      "detail": "1 page, 594.1 × 841.0 mm; board 594 × 841 mm"
+    },
+    {
+      "id": "evidence",
+      "state": "NOT_VERIFIED",
+      "detail": "numbers are checked against their sources by claims.mjs (health.mjs runs everything)"
+    },
+    {
+      "id": "active-content",
+      "state": "PASS",
+      "detail": "no scripts, handlers, frames or forms besides the plugin's own script"
+    }
+  ],
+  "facts": {
+    "board": {
+      "name": "A1-portrait",
+      "mm": [
+        594,
+        841
+      ],
+      "px": [
+        2245,
+        3179
+      ]
+    },
+    "layout": {
+      "board": "A1-portrait",
+      "scale": 1.493,
+      "rows": "0.261fr 1.000fr 0.162fr",
+      "cols": [
+        "0.860fr 1.000fr",
+        "1.000fr",
+        "1.000fr 0.528fr"
+      ],
+      "masthead": "band",
+      "panels": "card",
+      "type": "sans",
+      "paper": "white",
+      "palette": {
+        "band": "#1f4e79",
+        "accent": "#1f4e79",
+        "tint": "#e9edf2",
+        "bandInk": "#ffffff"
+      }
+    },
+    "overflow": [],
+    "gridOverflowPx": 0,
+    "holes": [
+      {
+        "title": "Results",
+        "holePct": 12.36,
+        "ofPanelPct": 25,
+        "at": [
+          0,
+          0.13,
+          1,
+          0.25
+        ]
+      }
+    ],
+    "wastePct": 32.34,
+    "crampPct": 0,
+    "figurePct": 11.95,
+    "panels": [
+      {
+        "title": "Motivation",
+        "overflowPx": 0,
+        "unusedPct": 0.13,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "Method",
+        "overflowPx": 0,
+        "unusedPct": 0.74,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "Results",
+        "overflowPx": 0,
+        "unusedPct": 0,
+        "letterboxPct": 30.57,
+        "figures": 3
+      },
+      {
+        "title": "Limits",
+        "overflowPx": 0,
+        "unusedPct": 0.85,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "Takeaway",
+        "overflowPx": 0,
+        "unusedPct": 0.05,
+        "letterboxPct": 0,
+        "figures": 0
+      }
+    ],
+    "figures": [
+      {
+        "src": "fig/fig1-p99-latency.svg",
+        "panel": "Results",
+        "hPct": 13.72,
+        "wPct": 31.09
+      },
+      {
+        "src": "fig/fig2-hit-rate.svg",
+        "panel": "Results",
+        "hPct": 13.72,
+        "wPct": 31.09
+      },
+      {
+        "src": "fig/fig3-warmup-curve.svg",
+        "panel": "Results",
+        "hPct": 10.98,
+        "wPct": 31.09
+      }
+    ],
+    "collapsed": 0,
+    "overlapPx": 0,
+    "images": [
+      {
+        "src": "fig/fig1-p99-latency.svg",
+        "loaded": true,
+        "ppi": 110,
+        "inFigure": true,
+        "role": "figure"
+      },
+      {
+        "src": "fig/fig2-hit-rate.svg",
+        "loaded": true,
+        "ppi": 110,
+        "inFigure": true,
+        "role": "figure"
+      },
+      {
+        "src": "fig/fig3-warmup-curve.svg",
+        "loaded": true,
+        "ppi": 124,
+        "inFigure": true,
+        "role": "figure"
+      }
+    ],
+    "claims": [
+      {
+        "id": "C1",
+        "text": "48.2",
+        "edited": false,
+        "panel": "masthead",
+        "context": "Synthetic fixture · cache warming Adaptive Cache Warming Cuts Tail Latency in a Synthetic Key-Value Workload Key finding: adaptive warming cut p99 latency from 48.2 ms to 29.9 ms, a 38% reduction, on one synthetic trace. Ilse Brandvold, Tomas Okonjo-Reyes · Department of Synthetic Systems, Norhaven Example University"
+      },
+      {
+        "id": "C2",
+        "text": "29.9",
+        "edited": false,
+        "panel": "masthead",
+        "context": "Synthetic fixture · cache warming Adaptive Cache Warming Cuts Tail Latency in a Synthetic Key-Value Workload Key finding: adaptive warming cut p99 latency from 48.2 ms to 29.9 ms, a 38% reduction, on one synthetic trace. Ilse Brandvold, Tomas Okonjo-Reyes · Department of Synthetic Systems, Norhaven Example University"
+      },
+      {
+        "id": "C3",
+        "text": "38%",
+        "edited": false,
+        "panel": "masthead",
+        "context": "Synthetic fixture · cache warming Adaptive Cache Warming Cuts Tail Latency in a Synthetic Key-Value Workload Key finding: adaptive warming cut p99 latency from 48.2 ms to 29.9 ms, a 38% reduction, on one synthetic trace. Ilse Brandvold, Tomas Okonjo-Reyes · Department of Synthetic Systems, Norhaven Example University"
+      },
+      {
+        "id": "C6",
+        "text": "3",
+        "edited": false,
+        "panel": "Method",
+        "context": "Replay recent keys in order of predicted reuse.Keep a compact log of the last requests.Score each key by predicted reuse.Replay in score order until the time budget is spent.Four policies, one synthetic trace, mean of 3 seeds."
+      },
+      {
+        "id": "C2",
+        "text": "29.9",
+        "edited": false,
+        "panel": "Results",
+        "context": "29.9ms p99, adaptive0.91hit rate, adaptive0.74hit rate, no warmingFigure 1: p99 latency by policy.Figure 2: hit rate by policy.Figure 3: hit rate after a restart, adaptive warming."
+      },
+      {
+        "id": "C5",
+        "text": "0.91",
+        "edited": false,
+        "panel": "Results",
+        "context": "29.9ms p99, adaptive0.91hit rate, adaptive0.74hit rate, no warmingFigure 1: p99 latency by policy.Figure 2: hit rate by policy.Figure 3: hit rate after a restart, adaptive warming."
+      },
+      {
+        "id": "C4",
+        "text": "0.74",
+        "edited": false,
+        "panel": "Results",
+        "context": "29.9ms p99, adaptive0.91hit rate, adaptive0.74hit rate, no warmingFigure 1: p99 latency by policy.Figure 2: hit rate by policy.Figure 3: hit rate after a restart, adaptive warming."
+      },
+      {
+        "id": "C7",
+        "text": "12%",
+        "edited": false,
+        "panel": "Limits",
+        "context": "A single synthetic trace; not tested on production traffic.The request log adds a memory overhead of 12%."
+      }
+    ],
+    "untraced": [],
+    "words": 124,
+    "areaM2": 0.5,
+    "wordsPerM2": 248,
+    "bodyPt": 26.9,
+    "minPt": 21.3,
+    "notePt": 21.3,
+    "minWhere": "p.eyebrow \"Synthetic fixture · cache warm\"",
+    "contrast": {
+      "low": [],
+      "lowCount": 0,
+      "cvdLow": [],
+      "cvdLowCount": 0,
+      "checked": 42
+    },
+    "hueFamilies": 1,
+    "bandSpreadPct": 1.22,
+    "keyFinding": {
+      "present": true,
+      "words": 18
+    },
+    "glyphs": {
+      "missing": [],
+      "checked": 1,
+      "hasMath": false
+    },
+    "skeleton": "2-1-2|motivation>method>results>limits>takeaway",
+    "style": {
+      "name": "classic",
+      "masthead": "band",
+      "panels": "card",
+      "type": "sans",
+      "paper": "white"
+    },
+    "figuresFromWork": 3
+  }
+}

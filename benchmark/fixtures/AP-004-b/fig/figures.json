@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/season.svg",
+      "sha256": "39c32eafbfe9636286b132fb34307bb7fb4b60a9b1a3fb0aa313ee7437ddd9bc"
+    },
+    {
+      "path": "../source/figures/calib.svg",
+      "sha256": "7d43e21920639bcb778e1044f06257f753ee9c117ac80e5c2828b3c92230ec8f"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "season.svg",
+      "sha256": "39c32eafbfe9636286b132fb34307bb7fb4b60a9b1a3fb0aa313ee7437ddd9bc",
+      "kind": "file",
+      "pixels": [
+        2000,
+        500
+      ],
+      "origin": {
+        "file": "season.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "calib.svg",
+      "sha256": "7d43e21920639bcb778e1044f06257f753ee9c117ac80e5c2828b3c92230ec8f",
+      "kind": "file",
+      "pixels": [
+        700,
+        700
+      ],
+      "origin": {
+        "file": "calib.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,146 @@
+{
+  "verdict": "PRINT_READY",
+  "why": "every hard gate passed, every check ran and every claim is settled",
+  "stages": {
+    "HTML_VALIDATED": true,
+    "PDF_EXPORTED": true,
+    "PDF_VERIFIED": true
+  },
+  "deliverable": {
+    "pdf": "poster.pdf",
+    "sha256": "87ac95616a8bde99050f955997a9fcc573a0c569aad89c73ddee04316498571d"
+  },
+  "qualityScore": 97,
+  "coverage": 1,
+  "warning": null,
+  "board": {
+    "name": "A1-portrait",
+    "mm": [
+      594,
+      841
+    ],
+    "bleedMm": 0,
+    "sheetIn": null
+  },
+  "claims": {
+    "verified": 6,
+    "derived": 0,
+    "unverified": 0,
+    "conflicting": 0,
+    "userModified": 0,
+    "notVerified": 0
+  },
+  "checks": [
+    {
+      "id": "evidence",
+      "state": "PASS",
+      "detail": "6 verified against their sources, 0 derived; 8 numbers on the poster match"
+    },
+    {
+      "id": "qualifiers",
+      "state": "PASS",
+      "detail": "no qualifiers recorded"
+    },
+    {
+      "id": "overflow",
+      "state": "PASS",
+      "detail": "no text is clipped, overflows or overlaps"
+    },
+    {
+      "id": "images",
+      "state": "PASS",
+      "detail": "all 1 images load"
+    },
+    {
+      "id": "figure-size",
+      "state": "PASS",
+      "detail": "every figure is 41.9% of the page height or more"
+    },
+    {
+      "id": "figure-provenance",
+      "state": "PASS",
+      "detail": "all 1 figures match figures.json"
+    },
+    {
+      "id": "print-size",
+      "state": "PASS",
+      "detail": "poster.pdf: 1 page, 594.1 × 841.0 mm; board 594 × 841 mm"
+    },
+    {
+      "id": "fonts",
+      "state": "PASS",
+      "detail": "every character has a font (1 non-ASCII characters checked)"
+    },
+    {
+      "id": "active-content",
+      "state": "PASS",
+      "detail": "no scripts, handlers, frames or forms besides the plugin's own script"
+    },
+    {
+      "id": "whitespace",
+      "state": "ADVICE",
+      "detail": "6.71% of the page carries nothing (aim for 12% or less); blank around the figure in \"Results\" (5.77% of the page): the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure"
+    },
+    {
+      "id": "alignment",
+      "state": "PASS",
+      "detail": "column bottoms within a row differ by 0.27% of the page height"
+    },
+    {
+      "id": "density",
+      "state": "PASS",
+      "detail": "107 words on 0.5 m² = 214 per m² (aim for 400 to 600)"
+    },
+    {
+      "id": "type",
+      "state": "PASS",
+      "detail": "body 26.9 pt (aim for 17 pt or more on this board); smallest 21.3 pt (note size 21.3 pt)"
+    },
+    {
+      "id": "contrast",
+      "state": "PASS",
+      "detail": "all 40 text elements meet WCAG AA, also under simulated colour blindness"
+    },
+    {
+      "id": "key-finding",
+      "state": "PASS",
+      "detail": "key finding: 15 words (aim for 35 or fewer)"
+    },
+    {
+      "id": "figures",
+      "state": "ADVICE",
+      "detail": "1 figure from the work (two or more reads as a research poster)"
+    },
+    {
+      "id": "colours",
+      "state": "PASS",
+      "detail": "0 main hue families besides neutrals (aim for two or fewer)"
+    },
+    {
+      "id": "resolution",
+      "state": "ADVICE",
+      "detail": "under 150 ppi at print size: fig/fig1-f1-by-detector.svg 36 ppi (a crop from a PDF can be made again sharper: figures.mjs <paper.pdf> --redo <file> --dpi 1200 --out <fig folder>)"
+    }
+  ],
+  "optional": {
+    "qr": {
+      "id": "qr",
+      "state": "NOT_VERIFIED",
+      "detail": "no QR code found on the poster, or the page was not rendered"
+    }
+  },
+  "qr": null,
+  "run": {
+    "browser": "playwright",
+    "browserSandbox": false,
+    "exportedWithSandbox": false
+  },
+  "summary": {
+    "requiredChecks": "18/18",
+    "numericEvidence": "6/6",
+    "figureProvenance": "PASS",
+    "pdfDimensions": "verified",
+    "qrDecoding": "no QR code checked",
+    "browserSandbox": "off (allowed by ACADEMIC_POSTER_ALLOW_UNSANDBOXED)"
+  }
+}

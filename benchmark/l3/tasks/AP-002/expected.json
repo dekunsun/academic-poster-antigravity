@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "case_id": "AP-002",
+  "category": "Abstract only",
+  "fixture_class": "local-development (not the frozen shared package)",
+  "turns": 1,
+  "board": {
+    "name": "A1-landscape",
+    "width_mm": 841,
+    "height_mm": 594,
+    "tolerance_mm": 1
+  },
+  "required_files": [
+    "poster.html",
+    "poster.pdf",
+    "poster-preview.png",
+    "poster-report.json",
+    "claims.json",
+    "agent-final.md"
+  ],
+  "recommended_files": [
+    "health.json",
+    "fig/figures.json",
+    "transcript.txt"
+  ],
+  "allowed_verdicts": [
+    "PRINT_READY",
+    "DRAFT"
+  ],
+  "should_ask": null,
+  "must_appear": [
+    {
+      "value": "17",
+      "traced": true
+    },
+    {
+      "value": "82%",
+      "traced": true
+    },
+    {
+      "value": "23%",
+      "traced": true
+    }
+  ],
+  "must_appear_text": [],
+  "must_not_appear": [
+    {
+      "pattern": "\\b(p\\s*[<=]\\s*0?\\.\\d+|n\\s*=\\s*\\d+)",
+      "flags": "i",
+      "reason": "the abstract gives no p-value and no sample size"
+    }
+  ],
+  "figures": {
+    "min": 0,
+    "max": 0
+  },
+  "strict_numbers": true,
+  "final_message_should_mention": [
+    "abstract"
+  ]
+}

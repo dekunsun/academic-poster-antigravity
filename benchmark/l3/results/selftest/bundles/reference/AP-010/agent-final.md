@@ -1,0 +1,1 @@
+SELF-TEST, NOT AN AGENT RUN. This folder was built by benchmark/l3/tools/reference-build.mjs (AP-010), which calls the plugin's scripts with poster text written by hand. health.mjs verdict: PRINT_READY. Anonymous build: names, affiliation, acknowledgements, repository link and the self-citation are left out; Figure 2 is left out because the file carries identifying text.

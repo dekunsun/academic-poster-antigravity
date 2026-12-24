@@ -1,0 +1,56 @@
+{
+  "id": "AP-011-d",
+  "category_id": "AP-011",
+  "category": "Layout revision",
+  "title": "Far more text than the board can hold",
+  "hard": "About three thousand words on an A1 board. No layout can fit it. The overflow check must fail and no file may be delivered as the poster.",
+  "topic": "quorum",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Lower latency at the same safety",
+    "Failure and recovery",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    2,
+    2
+  ],
+  "tags": [
+    "must-fail",
+    "text-heavy"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "overflow"
+    ]
+  },
+  "defect": "Each panel holds six extra paragraphs; the text cannot fit at any allowed type size.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/regions.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 24
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "8dd90e4befcd3fb7a5f243ad1a767f99c46f8003a7ae14ca2ad89953a5457c98"
+}

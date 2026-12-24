@@ -1,0 +1,63 @@
+{
+  "id": "AP-009-f",
+  "category_id": "AP-009",
+  "category": "Evidence preservation",
+  "title": "Signs, a comparison sign, percentages and a derived difference",
+  "hard": "A negative difference, a negative correlation, 'p < 0.001', percentages and a difference derived from two of them: each must match its source exactly.",
+  "topic": "leaf",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Tolerant lines lose far less yield",
+    "The trait",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [
+    "−1.8",
+    "−0.71",
+    "< 0.001",
+    "line means"
+  ],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/loss.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/canopy.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "eaa626de1bb1b1a94d199dfbe612ce54727ac162a897a1edbcfdcf6881fc310d"
+}

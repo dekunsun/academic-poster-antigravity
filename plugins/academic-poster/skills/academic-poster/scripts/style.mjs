@@ -36,7 +36,7 @@ const dataUrl = `data:${MIME[extname(imgPath).toLowerCase()] || "image/png"};bas
 if (scratch) rmSync(scratch, { recursive: true, force: true });
 
 const pw = loadPlaywright();
-if (!pw) { console.error("style.mjs needs Playwright (npm i playwright)."); process.exit(3); }
+if (!pw) { console.error("style.mjs needs Playwright (npm install --prefix ~/.academic-poster playwright-core)."); process.exit(3); }
 let browser;
 try { browser = await launchBrowser(pw, args.get("chrome")); } catch (e) { console.error(e.message); process.exit(3); }
 const page = await offline(await browser.newPage());

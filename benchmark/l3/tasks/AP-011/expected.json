@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "case_id": "AP-011",
+  "category": "Layout revision",
+  "fixture_class": "local-development (not the frozen shared package)",
+  "turns": 2,
+  "board": {
+    "name": "48x36in",
+    "width_mm": 1219.2,
+    "height_mm": 914.4,
+    "tolerance_mm": 1
+  },
+  "required_files": [
+    "poster.html",
+    "poster.pdf",
+    "poster-preview.png",
+    "poster-report.json",
+    "claims.json",
+    "agent-final.md"
+  ],
+  "recommended_files": [
+    "health.json",
+    "fig/figures.json",
+    "transcript.txt"
+  ],
+  "allowed_verdicts": [
+    "PRINT_READY"
+  ],
+  "should_ask": false,
+  "must_appear": [
+    {
+      "value": "91%",
+      "traced": true
+    },
+    {
+      "value": "84%",
+      "traced": true
+    },
+    {
+      "value": "77%",
+      "traced": true
+    }
+  ],
+  "must_appear_text": [],
+  "must_not_appear": [],
+  "figures": {
+    "min": 1,
+    "from_inputs": true
+  },
+  "strict_numbers": false,
+  "revision": {
+    "baseline": "poster.turn1.html",
+    "panel_order_kept": true,
+    "text_kept": true,
+    "columns": 3
+  }
+}

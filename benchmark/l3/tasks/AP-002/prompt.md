@@ -1,0 +1,1 @@
+/academic-poster I only have the abstract so far (inputs/abstract.md). Make an A1 landscape poster from it for a work-in-progress session. Colour: #2f6f5f. Board, colour and style are given above; there is no earlier poster to follow.

@@ -1,0 +1,1043 @@
+{
+  "benchmark": "Academic Poster Cross-Platform Benchmark",
+  "schema_version": "1.0",
+  "run_id": "20261224-ae2d931",
+  "plugin_version": "1.0.3",
+  "commit_sha": "ae2d93140d5682191d27ee363cfc1f9f7384ed25",
+  "wall_seconds": 1707,
+  "merged_reruns": [],
+  "environment": {
+    "os": "linux 6.18.44-fc-v5705",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 4,
+    "playwright": "1.63.0",
+    "chromium": "158.0.8127.88",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "off (root container)",
+    "plugin_dir": "snapshot outside the repository",
+    "plugin_tree_sha256": "8b8ce9c96a8b006f3453c1a45c9cab81b774c5190056c46e6748438ee1da6e74",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "29e0bbfd8e9e5068eb7154d749391c741bc6d37ac098f8892bf4453d3682a2e4"
+  },
+  "scenarios": 638,
+  "base_cases": 54,
+  "rendered_scenarios": 422,
+  "totals": {
+    "total": 638,
+    "pass": 607,
+    "fail": 31,
+    "error": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "by_platform": {
+    "local-scripts": {
+      "total": 638,
+      "pass": 607,
+      "fail": 31,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_level": {
+    "L0": {
+      "total": 60,
+      "pass": 60,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "L1": {
+      "total": 156,
+      "pass": 154,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "L2": {
+      "total": 422,
+      "pass": 393,
+      "fail": 29,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_kind": {
+    "static-plugin": {
+      "total": 6,
+      "pass": 6,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "static-fixture": {
+      "total": 54,
+      "pass": 54,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "claims": {
+      "total": 54,
+      "pass": 53,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "provenance": {
+      "total": 49,
+      "pass": 49,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "claims-mutation": {
+      "total": 32,
+      "pass": 31,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "render-new": {
+      "total": 10,
+      "pass": 10,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "function": {
+      "total": 11,
+      "pass": 11,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "render": {
+      "total": 354,
+      "pass": 333,
+      "fail": 21,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "stability": {
+      "total": 25,
+      "pass": 25,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "edit": {
+      "total": 16,
+      "pass": 12,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "export": {
+      "total": 27,
+      "pass": 23,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_category": {
+    "AP-001 Full paper": {
+      "total": 93,
+      "pass": 82,
+      "fail": 11,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-002 Abstract only": {
+      "total": 20,
+      "pass": 20,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-003 Research in progress": {
+      "total": 28,
+      "pass": 28,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-004 Figure-heavy": {
+      "total": 111,
+      "pass": 104,
+      "fail": 7,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-005 Table-heavy": {
+      "total": 38,
+      "pass": 38,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-006 Long title and affiliations": {
+      "total": 40,
+      "pass": 36,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-007 Bilingual CJK": {
+      "total": 60,
+      "pass": 55,
+      "fail": 5,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-008 Missing scientific results": {
+      "total": 26,
+      "pass": 25,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-009 Evidence preservation": {
+      "total": 42,
+      "pass": 42,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-010 Anonymization": {
+      "total": 14,
+      "pass": 14,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-011 Layout revision": {
+      "total": 68,
+      "pass": 66,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-012 PDF export and editing": {
+      "total": 71,
+      "pass": 70,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_board": {
+    "A0-portrait": {
+      "total": 39,
+      "pass": 36,
+      "fail": 3,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A0-landscape": {
+      "total": 62,
+      "pass": 57,
+      "fail": 5,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A1-portrait": {
+      "total": 119,
+      "pass": 113,
+      "fail": 6,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A1-landscape": {
+      "total": 39,
+      "pass": 36,
+      "fail": 3,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "36x48in": {
+      "total": 22,
+      "pass": 20,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "48x36in": {
+      "total": 30,
+      "pass": 30,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "140x90cm": {
+      "total": 23,
+      "pass": 23,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "42x42in": {
+      "total": 20,
+      "pass": 18,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_how_the_board_was_set": {
+    "native": {
+      "total": 191,
+      "pass": 186,
+      "fail": 5,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "attribute": {
+      "total": 121,
+      "pass": 121,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "size-option": {
+      "total": 42,
+      "pass": 26,
+      "fail": 16,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_layout": {
+    "best": {
+      "total": 168,
+      "pass": 166,
+      "fail": 2,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "auto": {
+      "total": 96,
+      "pass": 79,
+      "fail": 17,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "columns-2": {
+      "total": 42,
+      "pass": 41,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "columns-3": {
+      "total": 18,
+      "pass": 17,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "keep": {
+      "total": 1,
+      "pass": 1,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "rows": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "grid-4": {
+      "total": 9,
+      "pass": 9,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "story": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "hero": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "results-first": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "side-by-side": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "figure-led": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_failure_category": {
+    "render-fail:print-size": 16,
+    "plugin-fail:evidence": 4,
+    "edit-overflows-fitted-layout": 4,
+    "export:bleed-0.125in": 3,
+    "evidence-false-fail": 1,
+    "evidence-false-pass": 1,
+    "must-fail-passed": 1,
+    "export:bleed-5mm": 1
+  },
+  "must_fail": {
+    "scenarios": 64,
+    "caught": 63,
+    "wrongly_passed": [
+      {
+        "scenario": "L2-render-AP-011-g-A1-portrait-best",
+        "category": "must-fail-passed",
+        "plugin_verdict": "PRINT_READY",
+        "why": "the case holds a defect (About 3,600 words on A1 with no figure; it fits only at the smallest type the layout allows.) and health.mjs says PRINT_READY, quality 94/100"
+      }
+    ]
+  },
+  "harness_only_defects": {
+    "scenarios": 7,
+    "caught_by_benchmark": 7,
+    "plugin_print_ready": 3
+  },
+  "plugin_pass_but_measured_wrong": {
+    "scenarios": 0,
+    "cases": [],
+    "by_kind": {},
+    "list": []
+  },
+  "other_hard_disagreements": [
+    {
+      "scenario": "L2-size-option-AP-004-d-A1-landscape",
+      "case_id": "AP-004-d",
+      "board": "A1-landscape",
+      "layout": "auto",
+      "kind": "pdf-content-loss",
+      "check": "print-size",
+      "plugin": "FAIL",
+      "measured": "only 43.1% of the page's 218 words are in the PDF's text; missing e.g. 01Motivation, set, by, the, slowest, the, leader, waits",
+      "plugin_verdict": "DRAFT",
+      "counted": true
+    },
+    {
+      "scenario": "L2-size-option-AP-004-d-A1-landscape",
+      "case_id": "AP-004-d",
+      "board": "A1-landscape",
+      "layout": "auto",
+      "kind": "pdf-content-loss",
+      "check": "print-size",
+      "plugin": "FAIL",
+      "measured": "claim values not found in the PDF's text: NODES=7, REG=5, SPEED=2.9, P99=96, REC=1.3, THR=12,400",
+      "plugin_verdict": "DRAFT",
+      "counted": true
+    },
+    {
+      "scenario": "L2-size-option-AP-006-c-A1-landscape",
+      "case_id": "AP-006-c",
+      "board": "A1-landscape",
+      "layout": "auto",
+      "kind": "pdf-content-loss",
+      "check": "print-size",
+      "plugin": "FAIL",
+      "measured": "only 69.5% of the page's 305 words are in the PDF's text; missing e.g. are, widely, sold;, evidence, behind, them, thin., Earlier",
+      "plugin_verdict": "DRAFT",
+      "counted": true
+    },
+    {
+      "scenario": "L2-size-option-AP-006-c-A1-landscape",
+      "case_id": "AP-006-c",
+      "board": "A1-landscape",
+      "layout": "auto",
+      "kind": "pdf-content-loss",
+      "check": "print-size",
+      "plugin": "FAIL",
+      "measured": "claim values not found in the PDF's text: PART=64, PVAL=0.77, ADH=91%, BF=0.21",
+      "plugin_verdict": "DRAFT",
+      "counted": true
+    },
+    {
+      "scenario": "L2-size-option-AP-007-b-A1-landscape",
+      "case_id": "AP-007-b",
+      "board": "A1-landscape",
+      "layout": "auto",
+      "kind": "pdf-content-loss",
+      "check": "print-size",
+      "plugin": "FAIL",
+      "measured": "only 51.3% of the page's 195 words are in the PDF's text; missing e.g. 01Motivation, Few, people, can, 能在野外鉴定苔藓的人很少。, Guides, rely, features",
+      "plugin_verdict": "DRAFT",
+      "counted": true
+    },
+    {
+      "scenario": "L2-size-option-AP-007-b-A1-landscape",
+      "case_id": "AP-007-b",
+      "board": "A1-landscape",
+      "layout": "auto",
+      "kind": "pdf-content-loss",
+      "check": "print-size",
+      "plugin": "FAIL",
+      "measured": "claim values not found in the PDF's text: IMG=8,640, SP=36, IMG=8,640, SP=36, KAPPA=0.79, F1=0.84",
+      "plugin_verdict": "DRAFT",
+      "counted": true
+    },
+    {
+      "scenario": "L2-size-option-AP-007-b-A1-landscape",
+      "case_id": "AP-007-b",
+      "board": "A1-landscape",
+      "layout": "auto",
+      "kind": "pdf-content-loss",
+      "check": "fonts",
+      "plugin": "PASS",
+      "measured": "only 43.8% of 201 Chinese characters are in the PDF's text",
+      "plugin_verdict": "DRAFT",
+      "counted": true
+    }
+  ],
+  "advisory_disagreements": {
+    "small-lettering-not-flagged": {
+      "scenarios": 59,
+      "cases": [
+        "AP-001-a",
+        "AP-001-d",
+        "AP-001-e",
+        "AP-004-a",
+        "AP-004-d",
+        "AP-004-f",
+        "AP-006-c",
+        "AP-007-a",
+        "AP-007-b",
+        "AP-009-f",
+        "AP-011-c",
+        "AP-012-a",
+        "AP-012-e"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-001-a-A1-landscape-best",
+        "plugin": "PASS",
+        "measured": "fig/calib.svg: lettering prints at about 9.4 pt"
+      }
+    },
+    "cramped-text": {
+      "scenarios": 16,
+      "cases": [
+        "AP-001-a",
+        "AP-001-e",
+        "AP-004-e",
+        "AP-005-b",
+        "AP-007-b",
+        "AP-009-f",
+        "AP-011-b",
+        "AP-011-e",
+        "AP-012-a"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-004-e-A1-portrait-columns-2",
+        "plugin": "crampPct 8.19; no check reports it",
+        "measured": "2 block(s) of four or more lines under 16 characters a line: {\"panel\":\"Where it fails\",\"where\":\"li\",\"lines\":11,\"charsPerLine\":6.9,\"text\":\"Wet samples are the main source of error: 22.5% against 9.8%\"} {\"panel\":\"Where it fails\",\"where\":\"li\",\"lines\":8,\"charsPerLine\":9.4,\"text\":\"The gain over the basel"
+      }
+    },
+    "pdf-differs-from-screen": {
+      "scenarios": 16,
+      "cases": [
+        "AP-001-a",
+        "AP-001-e",
+        "AP-004-d",
+        "AP-006-c",
+        "AP-007-b"
+      ],
+      "example": {
+        "scenario": "L2-size-option-AP-001-a-A1-portrait",
+        "plugin": "FAIL",
+        "measured": "29.75% of a 3264-cell grid differs between the PDF page and the written HTML in a browser"
+      }
+    }
+  },
+  "layout_quality": {
+    "print_ready": 254,
+    "of": 274,
+    "whitespace_advice_given": 252,
+    "plugin_quality_score": {
+      "n": 254,
+      "min": 94,
+      "median": 96,
+      "p90": 98,
+      "max": 100,
+      "mean": 96.17
+    },
+    "plugin_waste_pct": {
+      "n": 254,
+      "min": 0,
+      "median": 12.27,
+      "p90": 28.91,
+      "max": 62.9,
+      "mean": 15.03
+    },
+    "measured_largest_blank_in_a_panel_pct_of_page": {
+      "n": 254,
+      "min": 1.18,
+      "median": 5.57,
+      "p90": 10.84,
+      "max": 38.13,
+      "mean": 6.71
+    },
+    "measured_figure_letterbox_pct_of_page": {
+      "n": 254,
+      "min": 0,
+      "median": 2.06,
+      "p90": 13.27,
+      "max": 21.45,
+      "mean": 4.55
+    },
+    "measured_body_pt": {
+      "n": 254,
+      "min": 18,
+      "median": 29.1,
+      "p90": 38.5,
+      "max": 42.7,
+      "mean": 30.11
+    },
+    "measured_min_figure_height_pct": {
+      "n": 226,
+      "min": 5.78,
+      "median": 16.63,
+      "p90": 36.95,
+      "max": 49.34,
+      "mean": 19.43
+    },
+    "measured_min_figure_lettering_pt": {
+      "n": 226,
+      "min": 3.1,
+      "median": 18.7,
+      "p90": 32.7,
+      "max": 55.8,
+      "mean": 19.9
+    },
+    "type_scale": {
+      "n": 254,
+      "min": 1,
+      "median": 1.243,
+      "p90": 1.493,
+      "max": 1.493,
+      "mean": 1.28
+    },
+    "pdf_text_recall": {
+      "n": 254,
+      "min": 0.9861,
+      "median": 1,
+      "p90": 1,
+      "max": 1,
+      "mean": 1
+    },
+    "pdf_visual_diff_cells_pct": {
+      "n": 254,
+      "min": 0,
+      "median": 0.18,
+      "p90": 0.7,
+      "max": 1.5,
+      "mean": 0.3
+    },
+    "pdf_size_error_mm_max": {
+      "n": 254,
+      "min": 0,
+      "median": 0.11,
+      "p90": 0.23,
+      "max": 0.26,
+      "mean": 0.13
+    },
+    "with_cramped_text": 13,
+    "with_blank_over_4pct": 193,
+    "order_kept": 350,
+    "order_inspected": 350,
+    "order_changed": [],
+    "best_chose": {
+      "current": 67,
+      "results-first": 29,
+      "columns-2": 25,
+      "hero": 15,
+      "rows": 15,
+      "columns-3": 11,
+      "story": 4
+    }
+  },
+  "stability": {
+    "inputs": 25,
+    "identical_3_runs": 25,
+    "identical_html_3_runs": 25,
+    "rerun_on_own_output_identical": 25,
+    "default_layout_settles": 24,
+    "default_layout_changes_a_best_page": 1,
+    "unstable": []
+  },
+  "editing": {
+    "scenarios": 16,
+    "pass": 12,
+    "save_without_edit_identical": 3,
+    "text_edits": 8,
+    "text_edits_overflowing_kept_layout": 4,
+    "recovered_by_laying_out_again": 4,
+    "number_edits": 6,
+    "number_edits_refused": 6,
+    "stat_edits_marked": 3,
+    "inline_edits_marked": 0,
+    "max_panel_shift_px": 0,
+    "failures": [
+      {
+        "scenario": "L2-edit-text-AP-001-a",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow); before the edit it was PRINT_READY"
+      },
+      {
+        "scenario": "L2-edit-text-AP-006-a",
+        "why": "after adding two words (\"A finite-element run takes 248 s.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow); before the edit it was PRINT_READY"
+      },
+      {
+        "scenario": "L2-edit-text-AP-004-b",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow); before the edit it was PRINT_READY"
+      },
+      {
+        "scenario": "L2-edit-text-AP-011-a",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow); before the edit it was PRINT_READY"
+      }
+    ]
+  },
+  "mutation": {
+    "cases": 32,
+    "mutants": 559,
+    "caught": 558,
+    "survived": [
+      {
+        "case_id": "AP-008-a",
+        "kind": "claim-unwrapped",
+        "id": "WAKES"
+      }
+    ]
+  },
+  "failures": [
+    {
+      "scenario": "L1-claims-AP-001-b",
+      "level": "L1",
+      "status": "fail",
+      "category": "evidence-false-fail",
+      "why": "evidence is FAIL, expected PASS: 1 problem(s): MAE (0.42% mean absolute error in final shrinkage): 0.42% is a percentage here, but not in the quote",
+      "artifacts": []
+    },
+    {
+      "scenario": "L1-mutation-AP-008-a",
+      "level": "L1",
+      "status": "fail",
+      "category": "evidence-false-pass",
+      "why": "a claim-unwrapped mutant of WAKES was not caught (exit 0; evidence:PASS qualifiers:PASS)",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-001-b-A0-landscape-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "plugin-fail:evidence",
+      "why": "expected a print-ready poster; health.mjs says NEEDS_REPAIR (1 check(s) failed: evidence)",
+      "artifacts": [
+        "artifacts/L2-render-AP-001-b-A0-landscape-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-b-A0-landscape-auto",
+      "level": "L2",
+      "status": "fail",
+      "category": "plugin-fail:evidence",
+      "why": "expected a print-ready poster; health.mjs says NEEDS_REPAIR (1 check(s) failed: evidence)",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-001-b-A0-landscape-columns-3",
+      "level": "L2",
+      "status": "fail",
+      "category": "plugin-fail:evidence",
+      "why": "expected a print-ready poster; health.mjs says NEEDS_REPAIR (1 check(s) failed: evidence)",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-render-AP-011-g-A1-portrait-best",
+      "level": "L2",
+      "status": "fail",
+      "category": "must-fail-passed",
+      "why": "the case holds a defect (About 3,600 words on A1 with no figure; it fits only at the smallest type the layout allows.) and health.mjs says PRINT_READY, quality 94/100",
+      "artifacts": [
+        "artifacts/L2-render-AP-011-g-A1-portrait-best.png"
+      ]
+    },
+    {
+      "scenario": "L2-render-AP-001-b-A0-landscape-columns-2",
+      "level": "L2",
+      "status": "fail",
+      "category": "plugin-fail:evidence",
+      "why": "expected a print-ready poster; health.mjs says NEEDS_REPAIR (1 check(s) failed: evidence)",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-001-a-A1-portrait",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 594.1 × 841.0 mm; board 594 × 841 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": [
+        "artifacts/L2-size-option-AP-001-a-A1-portrait.png"
+      ]
+    },
+    {
+      "scenario": "L2-size-option-AP-004-d-A0-portrait",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 841.0 × 1189.2 mm; board 841 × 1189 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": [
+        "artifacts/L2-size-option-AP-004-d-A0-portrait.png"
+      ]
+    },
+    {
+      "scenario": "L2-size-option-AP-004-d-A0-landscape",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 1189.2 × 841.0 mm; board 1189 × 841 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-004-d-A1-portrait",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 594.1 × 841.0 mm; board 594 × 841 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-004-d-A1-landscape",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 841.0 × 594.1 mm; board 841 × 594 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-004-d-36x48in",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 914.4 × 1219.2 mm; board 914.4 × 1219.2 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-004-d-42x42in",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 1066.8 × 1066.8 mm; board 1066.8 × 1066.8 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-001-e-A1-portrait",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 594.1 × 841.0 mm; board 594 × 841 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-006-c-A0-portrait",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 841.0 × 1189.2 mm; board 841 × 1189 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-006-c-A1-portrait",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 594.1 × 841.0 mm; board 594 × 841 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-006-c-A1-landscape",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 841.0 × 594.1 mm; board 841 × 594 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-007-b-A0-portrait",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 841.0 × 1189.2 mm; board 841 × 1189 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-007-b-A1-portrait",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 594.1 × 841.0 mm; board 594 × 841 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-007-b-A1-landscape",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 841.0 × 594.1 mm; board 841 × 594 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-007-b-36x48in",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 914.4 × 1219.2 mm; board 914.4 × 1219.2 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-size-option-AP-007-b-42x42in",
+      "level": "L2",
+      "status": "fail",
+      "category": "render-fail:print-size",
+      "why": "expected a print-ready poster; render.mjs failed print-size (2 pages, 1066.8 × 1066.8 mm; board 1066.8 × 1066.8 mm) and saved the run as a draft; health.mjs then says DRAFT (1 check(s) could not run (print-size))",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-001-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow); before the edit it was PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-006-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"A finite-element run takes 248 s.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow); before the edit it was PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-004-b",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow); before the edit it was PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-011-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow); before the edit it was PRINT_READY",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-export-bleed-0.125in-AP-012-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "export:bleed-0.125in",
+      "why": "false-fail: render.mjs fails print-size (1 page, 600.8 × 847.8 mm; board 594 × 841 mm + 3.17 mm bleed each side) on a PDF that measures 600.79 x 847.77 mm, 0.44 and 0.42 mm over the board plus bleed",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-export-bleed-5mm-AP-001-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "export:bleed-5mm",
+      "why": "false-fail: render.mjs fails print-size (1 page, 851.2 × 1199.5 mm; board 841 × 1189 mm + 5 mm bleed each side) on a PDF that measures 851.24 x 1199.47 mm, 0.24 and 0.47 mm over the board plus bleed",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-export-bleed-0.125in-AP-001-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "export:bleed-0.125in",
+      "why": "false-fail: render.mjs fails print-size (1 page, 847.8 × 1195.9 mm; board 841 × 1189 mm + 3.17 mm bleed each side) on a PDF that measures 847.77 x 1195.92 mm, 0.42 and 0.57 mm over the board plus bleed",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-export-bleed-0.125in-AP-001-e",
+      "level": "L2",
+      "status": "fail",
+      "category": "export:bleed-0.125in",
+      "why": "false-fail: render.mjs fails print-size (1 page, 847.8 × 600.8 mm; board 841 × 594 mm + 3.17 mm bleed each side) on a PDF that measures 847.77 x 600.79 mm, 0.42 and 0.44 mm over the board plus bleed",
+      "artifacts": []
+    }
+  ]
+}

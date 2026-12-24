@@ -1,0 +1,59 @@
+{
+  "id": "AP-001-b",
+  "category_id": "AP-001",
+  "category": "Full paper",
+  "title": "Full paper from LaTeX with display mathematics",
+  "hard": "Source is a .tex file with results stored in \\newcommand macros; one of them is a percentage, which LaTeX writes with an escaped per cent sign (0.42\\%). Three display equations in MathML.",
+  "topic": "kiln",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A0-landscape",
+  "panels": [
+    "Motivation",
+    "Model",
+    "Training",
+    "Accurate and fast",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    3,
+    3
+  ],
+  "tags": [
+    "latex",
+    "math"
+  ],
+  "source_kind": "latex",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/parity.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    },
+    "fig/ramp.svg": {
+      "viewBox": [
+        900,
+        540
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "3b17628f722be730239375bef24b2625095a3746d108e6ee137b3f1d254d9693"
+}
