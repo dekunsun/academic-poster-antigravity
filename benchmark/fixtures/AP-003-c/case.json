@@ -1,0 +1,49 @@
+{
+  "id": "AP-003-c",
+  "category_id": "AP-003",
+  "category": "Research in progress",
+  "title": "Early results, two numbers and a derived ratio",
+  "hard": "Only the headline comparison exists so far: two measured numbers and one ratio derived from them.",
+  "topic": "quorum",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-landscape",
+  "panels": [
+    "Motivation",
+    "Method",
+    "First measurement",
+    "Still to do"
+  ],
+  "bands": [
+    2,
+    2
+  ],
+  "tags": [
+    "in-progress"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/latency.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "8250d850796cc6e30d7ca0cc8a5d0323c52374a0a7124eba95db87ecfffe748f"
+}

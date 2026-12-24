@@ -1,0 +1,67 @@
+{
+  "id": "AP-011-a",
+  "category_id": "AP-011",
+  "category": "Layout revision",
+  "title": "A grid set by hand that should be kept",
+  "hard": "The author has set the row heights and column widths. With --layout keep nothing may move; with best, a page that fits should be kept.",
+  "topic": "tide",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Calibration closes most of the gap",
+    "Reliability",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "hand-grid"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/calib.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    },
+    "fig/rmse.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/uptime.svg": {
+      "viewBox": [
+        900,
+        500
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "db5b2d0c933943764e72d7de2cc04eeaed03b89f841073ae3cd65ab4554de914"
+}

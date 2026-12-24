@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "R2",
+      "value": "0.97",
+      "unit": "coefficient of determination",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "macro \\rsq",
+        "quote": "\\newcommand{\\rsq}{0.97} % coefficient of determination on held-out firings"
+      },
+      "conditions": "held-out firings",
+      "qualifiers": []
+    },
+    {
+      "id": "RT",
+      "value": "0.8",
+      "unit": "s per prediction",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "results",
+        "quote": "One prediction takes 0.8 s on a laptop."
+      },
+      "conditions": "surrogate, laptop",
+      "qualifiers": []
+    },
+    {
+      "id": "RT0",
+      "value": "248",
+      "unit": "s per simulation",
+      "status": "Verified",
+      "source": {
+        "file": "paper.tex",
+        "locator": "results",
+        "quote": "One finite-element simulation takes 248 s on the same laptop."
+      },
+      "conditions": "finite-element model, laptop",
+      "qualifiers": []
+    },
+    {
+      "id": "FAST",
+      "value": "310",
+      "unit": "times faster",
+      "status": "Derived",
+      "derived": {
+        "from": [
+          "RT0",
+          "RT"
+        ],
+        "formula": "RT0 / RT",
+        "decimals": 0
+      },
+      "conditions": "simulation time over prediction time",
+      "qualifiers": []
+    }
+  ]
+}

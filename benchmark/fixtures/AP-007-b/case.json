@@ -1,0 +1,66 @@
+{
+  "id": "AP-007-b",
+  "category_id": "AP-007",
+  "category": "Bilingual CJK",
+  "title": "A bilingual poster, English and Chinese",
+  "hard": "Every line appears in English and in Chinese, so the text is twice as long and mixes two scripts in one line.",
+  "topic": "mossBi",
+  "synthetic": true,
+  "language": "bi",
+  "native_board": "A0-landscape",
+  "panels": [
+    "Motivation · 研究动机",
+    "Data · 数据",
+    "Results · 主要结果",
+    "Errors · 错误分析",
+    "Limits · 局限",
+    "Takeaways · 结论"
+  ],
+  "bands": [
+    3,
+    3
+  ],
+  "tags": [
+    "cjk",
+    "bilingual"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    },
+    "fig/wet.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "12e67d68a6015ff4739ff5c26039d6b1b2a0dca74e036e568c33bd745126d0b9"
+}

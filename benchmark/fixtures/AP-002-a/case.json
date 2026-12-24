@@ -1,0 +1,42 @@
+{
+  "id": "AP-002-a",
+  "category_id": "AP-002",
+  "category": "Abstract only",
+  "title": "Abstract only, no figures",
+  "hard": "Only an abstract exists: three numbers, no figure. The poster must stay sparse; nothing may be padded or invented.",
+  "topic": "leaf",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Background",
+    "What the abstract reports",
+    "Scope"
+  ],
+  "bands": [
+    2,
+    1
+  ],
+  "tags": [
+    "abstract"
+  ],
+  "source_kind": "abstract",
+  "expected": {
+    "verdict": "print_ready",
+    "advice": [
+      "figures"
+    ]
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {},
+  "resize": false,
+  "files": [
+    "claims.json",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "77b0a8d2d8b07dc96569cf39bc4cbe1c4882322602053f2acd729852d9ed0330"
+}

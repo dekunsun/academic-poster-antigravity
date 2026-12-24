@@ -1,0 +1,51 @@
+{
+  "id": "AP-005-b",
+  "category_id": "AP-005",
+  "category": "Table-heavy",
+  "title": "A wide table whose cells wrap",
+  "hard": "Seven columns with sentences in the cells: in a narrow panel every cell breaks over several lines. The page must not clip them, and the plugin's report must agree with the page.",
+  "topic": "quorum",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Protocols compared",
+    "Failure and recovery",
+    "Takeaways"
+  ],
+  "bands": [
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "table",
+    "wrapped-cells"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "consistent"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/regions.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 24
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "2f0dab4e65f3cc7afc34ef1621d1b7844532a93c4f1000b011f677364a44e732"
+}

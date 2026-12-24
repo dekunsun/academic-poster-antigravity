@@ -1,0 +1,4 @@
+Cooler canopies mark the barley lines that keep their yield in drought
+Mira Testcase, Jon Fixture and Lin Sample (Example Institute of Field Science; Placeholder University)
+
+Abstract. Drought tolerance in barley is slow to select for because yield must be measured over several seasons. We ask whether canopy temperature, read in minutes from a handheld sensor, marks the lines that hold their yield. The trial compared 24 barley lines. Under drought the check lines lost 31% of their irrigated yield. The best line lost only 12% of its irrigated yield.

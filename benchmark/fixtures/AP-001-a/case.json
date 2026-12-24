@@ -1,0 +1,74 @@
+{
+  "id": "AP-001-a",
+  "category_id": "AP-001",
+  "category": "Full paper",
+  "title": "Full paper from Markdown, eight panels",
+  "hard": "Eight panels with two figure rows, a table, a split and a flow diagram; every number bound to a claim.",
+  "topic": "tide",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A0-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Calibration closes most of the gap",
+    "Sites",
+    "Reliability",
+    "Agreement",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    3,
+    2
+  ],
+  "tags": [],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/calib.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    },
+    "fig/rmse.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/uptime.svg": {
+      "viewBox": [
+        900,
+        500
+      ],
+      "letteringUnits": 26
+    },
+    "fig/paired.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "9d8906fb9d8136d1e89b4fb4b0ccb02cbf90e451600dc3b6415dac1b89d3cd1b"
+}

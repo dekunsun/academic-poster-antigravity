@@ -1,0 +1,64 @@
+{
+  "id": "AP-004-d",
+  "category_id": "AP-004",
+  "category": "Figure-heavy",
+  "title": "A row of three figures and a split",
+  "hard": "Three figures side by side in one panel and a figure beside text in another, on a North American landscape board.",
+  "topic": "quorum",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "48x36in",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Lower latency at the same safety",
+    "Failure and recovery",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    3
+  ],
+  "tags": [],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/latency.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/load.svg": {
+      "viewBox": [
+        900,
+        560
+      ],
+      "letteringUnits": 26
+    },
+    "fig/regions.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 24
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "a171455d8f885dbb7032e080f3f8be575ccf48c885ae58465a136bd981f8eaf8"
+}

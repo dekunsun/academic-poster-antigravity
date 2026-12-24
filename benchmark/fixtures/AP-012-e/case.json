@@ -1,0 +1,67 @@
+{
+  "id": "AP-012-e",
+  "category_id": "AP-012",
+  "category": "PDF export and editing",
+  "title": "Eight panels for a four-column grid",
+  "hard": "Eight panels meant for a wide board in four columns; also used to check that a grid the author chose is kept while only row heights are fitted.",
+  "topic": "quorum",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A0-landscape",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Workload",
+    "Lower latency at the same safety",
+    "Failure and recovery",
+    "Limits",
+    "Takeaways",
+    "Availability"
+  ],
+  "bands": [
+    4,
+    4
+  ],
+  "tags": [
+    "four-columns"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/load.svg": {
+      "viewBox": [
+        900,
+        560
+      ],
+      "letteringUnits": 26
+    },
+    "fig/latency.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/regions.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 24
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "c6f82283a180cca53a554d5949059d8270200589b3f75c3ccc130e1a51e57418"
+}

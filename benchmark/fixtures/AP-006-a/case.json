@@ -1,0 +1,58 @@
+{
+  "id": "AP-006-a",
+  "category_id": "AP-006",
+  "category": "Long title and affiliations",
+  "title": "A forty-word title",
+  "hard": "The title runs to forty words. It must stay inside the masthead, the masthead must not swallow the page, and nothing below may be pushed off the board.",
+  "topic": "kiln",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Model",
+    "Accurate and fast",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1
+  ],
+  "tags": [
+    "long-title",
+    "math"
+  ],
+  "source_kind": "latex",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/parity.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    },
+    "fig/ramp.svg": {
+      "viewBox": [
+        900,
+        540
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "f0fe45138bb1d941f5a106d9c261275b9b3f655959b53beac304978324e307ab"
+}

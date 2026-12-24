@@ -1,0 +1,60 @@
+{
+  "id": "AP-001-f",
+  "category_id": "AP-001",
+  "category": "Full paper",
+  "title": "Mathematics-heavy poster with one very long equation",
+  "hard": "Five display equations; one is a sum of fourteen terms that cannot break and may be wider than its column. Whatever the plugin reports about overflow must agree with the page.",
+  "topic": "kiln",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Model",
+    "Training",
+    "General form",
+    "Accurate and fast",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    2,
+    2
+  ],
+  "tags": [
+    "latex",
+    "math"
+  ],
+  "source_kind": "latex",
+  "expected": {
+    "verdict": "consistent"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/parity.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    },
+    "fig/ramp.svg": {
+      "viewBox": [
+        900,
+        540
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "68b783362cb08832e8c3ac8a182e83d2a6af56a830be16ebf8dcb836625deb08"
+}

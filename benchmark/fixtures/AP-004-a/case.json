@@ -1,0 +1,81 @@
+{
+  "id": "AP-004-a",
+  "category_id": "AP-004",
+  "category": "Figure-heavy",
+  "title": "Six figures of mixed shapes",
+  "hard": "Six figures, vector and raster, wide and square, in rows and in a split; each needs room without leaving bare patches.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A0-landscape",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Where it fails",
+    "Confusions",
+    "Takeaways"
+  ],
+  "bands": [
+    3,
+    3
+  ],
+  "tags": [
+    "raster"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/tiny.svg": {
+      "viewBox": [
+        1600,
+        1200
+      ],
+      "letteringUnits": 13
+    },
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    },
+    "fig/wet.png": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26,
+      "pixels": 1400
+    },
+    "fig/confusion.png": {
+      "viewBox": [
+        760,
+        700
+      ],
+      "letteringUnits": 24,
+      "pixels": 1500
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "d0d87d05a4eccd296e02b7a01c1256fee9746aa1ef08911df52ba02a5da1edad"
+}

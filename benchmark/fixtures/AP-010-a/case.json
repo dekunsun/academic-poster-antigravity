@@ -1,0 +1,74 @@
+{
+  "id": "AP-010-a",
+  "category_id": "AP-010",
+  "category": "Anonymization",
+  "title": "An anonymous poster for double-blind review",
+  "hard": "The source names its authors and institutions; the poster must not, anywhere: not in the byline, the footer, a caption, the page title or the PDF's properties.",
+  "topic": "quorum",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-landscape",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Lower latency at the same safety",
+    "Failure and recovery",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    3,
+    3
+  ],
+  "tags": [
+    "anonymous"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [
+    "Mira Testcase",
+    "Jon Fixture",
+    "Lin Sample",
+    "Example Institute",
+    "Placeholder University"
+  ],
+  "health_args": [
+    "--anonymous",
+    "Mira Testcase; Jon Fixture; Lin Sample; Example Institute; Placeholder University"
+  ],
+  "figure_lettering": {
+    "fig/latency.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/load.svg": {
+      "viewBox": [
+        900,
+        560
+      ],
+      "letteringUnits": 26
+    },
+    "fig/regions.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 24
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "022e70e6e0f514d847ee77d514c27a9b095cbf387916086d01454a01698546ec"
+}

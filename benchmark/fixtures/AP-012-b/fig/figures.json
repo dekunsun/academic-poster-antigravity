@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/acc.svg",
+      "sha256": "76474a675d66579f5f285a4ff2ff89a00a1597a06a6872651940a781ed80499c"
+    },
+    {
+      "path": "../source/figures/curve.svg",
+      "sha256": "b701ec71ce368f2962da0aecd69b0909dd2e79deab5330f6b6801e12dbf350f4"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "acc.svg",
+      "sha256": "76474a675d66579f5f285a4ff2ff89a00a1597a06a6872651940a781ed80499c",
+      "kind": "file",
+      "pixels": [
+        800,
+        600
+      ],
+      "origin": {
+        "file": "acc.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "curve.svg",
+      "sha256": "b701ec71ce368f2962da0aecd69b0909dd2e79deab5330f6b6801e12dbf350f4",
+      "kind": "file",
+      "pixels": [
+        900,
+        520
+      ],
+      "origin": {
+        "file": "curve.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,71 @@
+{
+  "id": "AP-004-g",
+  "category_id": "AP-004",
+  "category": "Figure-heavy",
+  "title": "A figure stretched out of shape",
+  "hard": "One chart has been given a box three times as wide as it is tall and told to fill it: the bars are stretched sideways. A figure drawn out of shape misreports the data and must be refused.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Where it fails",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "must-fail",
+    "distortion"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "images"
+    ]
+  },
+  "defect": "fig/wet.svg carries object-fit: fill in a 3:1 box; its own shape is 7:6.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    },
+    "fig/wet.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "e8fd07bb34354dd8bde045cacdf18f6ca846874d29b48a2f6c00ebaf82d6b4c3"
+}

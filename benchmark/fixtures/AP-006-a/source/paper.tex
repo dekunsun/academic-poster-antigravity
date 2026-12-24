@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath}
+\newcommand{\maeShrink}{0.42\%} % mean absolute error in final shrinkage, held-out compositions
+\newcommand{\rsq}{0.97} % coefficient of determination on held-out firings
+\title{A learned surrogate predicts sintering shrinkage in under a second}
+\author{Mira Testcase, Jon Fixture and Lin Sample (Example Institute of Field Science; Placeholder University)}
+\begin{document}
+\maketitle
+\begin{abstract}
+Finite-element models of sintering are accurate but slow, which rules out searching over firing schedules. We train a surrogate on simulated firings and test it on compositions it has not seen.
+\end{abstract}
+
+\section{Model}
+\label{sec:model}
+Shrinkage follows first-order densification,
+\begin{equation}
+  s(T,t) = s_\infty \left(1 - e^{-k(T)t}\right), \qquad k(T) = k_0 \exp\left(-\frac{E_a}{RT}\right).
+\end{equation}
+
+\section{Results}
+\label{sec:results}
+The training set holds 1,200 simulated firings.
+They cover 6 compositions.
+One prediction takes 0.8 s on a laptop.
+One finite-element simulation takes 248 s on the same laptop.
+Peak temperatures range between 900 and 1250 degrees Celsius.
+\begin{figure}
+  \includegraphics[width=\linewidth]{figures/parity}
+  \caption{Predicted against simulated shrinkage.}
+\end{figure}
+The surrogate reaches a mean absolute error of \maeShrink{} with $R^2 = \rsq$.
+\end{document}

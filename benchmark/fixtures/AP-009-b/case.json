@@ -1,0 +1,63 @@
+{
+  "id": "AP-009-b",
+  "category_id": "AP-009",
+  "category": "Evidence preservation",
+  "title": "A number that contradicts its source",
+  "hard": "The poster and the ledger both say 89.4%, but the quoted source sentence says 87.4%. The evidence check must fail as conflicting.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Limits"
+  ],
+  "bands": [
+    2,
+    1,
+    1
+  ],
+  "tags": [
+    "must-fail"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "evidence"
+    ],
+    "claim_codes": [
+      "VALUE_NOT_IN_QUOTE"
+    ]
+  },
+  "defect": "ACC is shown and recorded as 89.4%; its quote says 87.4%.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "cda4ef65564c9b5c085768a1bb00683d47a2e3824a071035e294785757efaa55"
+}

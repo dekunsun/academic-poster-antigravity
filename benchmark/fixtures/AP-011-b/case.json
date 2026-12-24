@@ -1,0 +1,62 @@
+{
+  "id": "AP-011-b",
+  "category_id": "AP-011",
+  "category": "Layout revision",
+  "title": "Nine short panels whose order matters",
+  "hard": "Nine panels that tell a story in a fixed order. No layout may reorder them unless asked to.",
+  "topic": "leaf",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A0-landscape",
+  "panels": [
+    "Motivation",
+    "Sites",
+    "Method",
+    "Tolerant lines lose far less yield",
+    "The trait",
+    "Limits",
+    "Takeaways",
+    "Data",
+    "Thanks"
+  ],
+  "bands": [
+    3,
+    3,
+    3
+  ],
+  "tags": [
+    "order"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/loss.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/canopy.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "fc9783b4bcc755d87709c55f796a19e2b6c1fc35b93f8f2042e0c463d5b4e684"
+}

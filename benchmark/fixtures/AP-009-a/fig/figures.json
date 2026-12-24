@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/calib.svg",
+      "sha256": "7d43e21920639bcb778e1044f06257f753ee9c117ac80e5c2828b3c92230ec8f"
+    },
+    {
+      "path": "../source/figures/uptime.svg",
+      "sha256": "5187a35ce8a4cf601a13f1abd8e446793ec414094a8d685a26b8259998568452"
+    },
+    {
+      "path": "../source/figures/paired.svg",
+      "sha256": "05436d925dfae9e9e4a3640e782e8f5b5fa2f38a646146984c22b5a7eabc8ef6"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "calib.svg",
+      "sha256": "7d43e21920639bcb778e1044f06257f753ee9c117ac80e5c2828b3c92230ec8f",
+      "kind": "file",
+      "pixels": [
+        700,
+        700
+      ],
+      "origin": {
+        "file": "calib.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "uptime.svg",
+      "sha256": "5187a35ce8a4cf601a13f1abd8e446793ec414094a8d685a26b8259998568452",
+      "kind": "file",
+      "pixels": [
+        900,
+        500
+      ],
+      "origin": {
+        "file": "uptime.svg"
+      }
+    },
+    {
+      "id": "F3",
+      "file": "paired.svg",
+      "sha256": "05436d925dfae9e9e4a3640e782e8f5b5fa2f38a646146984c22b5a7eabc8ef6",
+      "kind": "file",
+      "pixels": [
+        700,
+        700
+      ],
+      "origin": {
+        "file": "paired.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,60 @@
+{
+  "id": "AP-009-e",
+  "category_id": "AP-009",
+  "category": "Evidence preservation",
+  "title": "A number edited by hand and not re-checked",
+  "hard": "A stat card carries the mark the editing toolbar leaves on a changed number. Until it is re-checked the poster is a draft, not print-ready.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Limits"
+  ],
+  "bands": [
+    2,
+    1,
+    1
+  ],
+  "tags": [
+    "user-modified"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "draft",
+    "claim_codes": [
+      "EDITED_ON_POSTER"
+    ]
+  },
+  "defect": "The F1 stat card is marked data-edited=\"true\".",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "f5ccbda06a0af116aa6d5dda86cc211aafc6a7c2754d1bae02436da26c9fd76c"
+}

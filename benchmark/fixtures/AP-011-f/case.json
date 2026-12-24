@@ -1,0 +1,71 @@
+{
+  "id": "AP-011-f",
+  "category_id": "AP-011",
+  "category": "Layout revision",
+  "title": "A panel left empty",
+  "hard": "One panel has a title and nothing under it, as when an agent forgets a box of the template. Every hard gate can pass; the benchmark's blank-block check must catch it, and the plugin's whitespace advice is recorded.",
+  "topic": "tide",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Calibration closes most of the gap",
+    "Reliability",
+    "Discussion",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "harness-must-fail",
+    "blank-block"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready",
+    "harness_fails": [
+      "blank-block"
+    ]
+  },
+  "defect": "The Discussion panel has no content.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/calib.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    },
+    "fig/rmse.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/uptime.svg": {
+      "viewBox": [
+        900,
+        500
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "66bb8e5b6d291adff90398b817759a1800efd6601b0c0a1e5b2b567bc04fb454"
+}

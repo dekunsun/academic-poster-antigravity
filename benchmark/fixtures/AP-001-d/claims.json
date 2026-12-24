@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "PART",
+      "value": "64",
+      "unit": "participants",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "We enrolled 64 participants working rotating night shifts."
+      },
+      "conditions": "randomised",
+      "qualifiers": []
+    },
+    {
+      "id": "WKS",
+      "value": "2",
+      "unit": "weeks per period",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Each period lasted 2 weeks, separated by a washout week."
+      },
+      "conditions": "both periods",
+      "qualifiers": []
+    },
+    {
+      "id": "DIFF",
+      "value": "−0.4",
+      "unit": "minutes, difference in sleep onset",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The difference in sleep onset was −0.4 minutes (glasses minus placebo)."
+      },
+      "conditions": "glasses minus placebo, wrist sensor",
+      "qualifiers": []
+    },
+    {
+      "id": "CI",
+      "value": "−3.1 to 2.3",
+      "unit": "minutes, interval for the difference",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The confidence interval for the difference ran from −3.1 to 2.3 minutes."
+      },
+      "conditions": "glasses minus placebo",
+      "qualifiers": []
+    },
+    {
+      "id": "PVAL",
+      "value": "0.77",
+      "unit": "p-value",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The preregistered test gave p = 0.77."
+      },
+      "conditions": "preregistered primary test",
+      "qualifiers": []
+    },
+    {
+      "id": "ADH",
+      "value": "91%",
+      "unit": "adherence",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Adherence, from the diary, was 91% of nights."
+      },
+      "conditions": "both periods",
+      "qualifiers": []
+    },
+    {
+      "id": "BF",
+      "value": "0.21",
+      "unit": "Bayes factor for an effect",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "An exploratory Bayes factor for an effect was 0.21."
+      },
+      "conditions": "exploratory analysis",
+      "qualifiers": [
+        "exploratory"
+      ]
+    },
+    {
+      "id": "DROPO",
+      "value": "5",
+      "unit": "participants who withdrew",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "5 participants withdrew before the second period."
+      },
+      "conditions": "before the second period",
+      "qualifiers": []
+    }
+  ]
+}

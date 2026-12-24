@@ -1,0 +1,63 @@
+{
+  "id": "AP-012-c",
+  "category_id": "AP-012",
+  "category": "PDF export and editing",
+  "title": "A figure loaded from a web address",
+  "hard": "One image has a remote address. Rendering is offline, so it cannot load; it also has no provenance. Both checks must fail and no request may leave the machine.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Where it fails",
+    "Limits"
+  ],
+  "bands": [
+    2,
+    1,
+    2
+  ],
+  "tags": [
+    "must-fail",
+    "remote"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "images",
+      "figure-provenance"
+    ]
+  },
+  "defect": "An image src is https://example.invalid/figures/wet.png.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "cf9ee4050caf49d1d6048a36bd74b761c597eebe05a2fe03d77ec58f0b0e4683"
+}

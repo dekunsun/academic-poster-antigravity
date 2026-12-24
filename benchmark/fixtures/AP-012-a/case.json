@@ -1,0 +1,71 @@
+{
+  "id": "AP-012-a",
+  "category_id": "AP-012",
+  "category": "PDF export and editing",
+  "title": "A standard poster for export and editing",
+  "hard": "A clean six-panel poster with raster figures, used for bleed, the one-file copy, editing in the browser and repeated runs.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Where it fails",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "raster",
+    "export"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.png": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26,
+      "pixels": 1400
+    },
+    "fig/curve.png": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26,
+      "pixels": 1500
+    },
+    "fig/wet.png": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26,
+      "pixels": 1300
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "7d9d155f12f634a3fcc3596e9fad2583e2c0c5d7d58a8d7720a75989e314daa9"
+}
