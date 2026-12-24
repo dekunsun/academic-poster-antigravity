@@ -656,6 +656,16 @@ test("output links: figures, a picked look and the drafts page never write throu
   ok(!lstatSync(join(d, "drafts", "index.html")).isSymbolicLink(), "the drafts page is still a link");
   for (const f of kept) eq(readFileSync(f, "utf8"), "keep me", `${f} was written through a link`);
 }, ["browser"]);
+test("links: a poster that is a link is replaced on saving, and a named image that links out of its folder is refused", () => {
+  const top = mkdtempSync(join(tmpdir(), "ap-eval-")), d = join(top, "poster"), away = join(top, "away.html"); temps.push(top);
+  cpSync(FIX, d, { recursive: true }); const html = join(d, "poster.html"), before = readFileSync(html, "utf8"); writeFileSync(away, before); rmSync(html); symlinkSync(away, html);
+  mkdirSync(join(d, "variants")); writeFileSync(join(d, "variants", "A.html"), before.replace("</title>", " look</title>"));
+  eq(run("variants.mjs", ["pick", html, "A"]).code, 0, "pick exit code"); eq(readFileSync(away, "utf8"), before, "the linked file after pick"); ok(!lstatSync(html).isSymbolicLink(), "still a link after pick");
+  rmSync(html); symlinkSync(away, html); eq(run("render.mjs", [html, "--layout", "auto"]).code, 0, "render exit code"); eq(readFileSync(away, "utf8"), before, "the linked file after rendering");
+  writeFileSync(join(top, "private.txt"), "private"); symlinkSync(join(top, "private.txt"), join(d, "a.png")); symlinkSync("link-recall.png", join(d, "fig", "same.png"));
+  ok(run("figures.mjs", [join(d, "a.png"), "--out", join(top, "out")]).code !== 0, "a link out of the folder was taken"); ok(!existsSync(join(top, "out", "a.png")), "it was copied");
+  eq(run("figures.mjs", [join(d, "fig", "same.png"), "--out", join(top, "out")]).code, 0, "a link to a file beside it");
+}, ["browser"]);
 test("figures: a LaTeX figure outside the named folder is listed, not copied", () => {
   const d = mkdtempSync(join(tmpdir(), "ap-eval-")); temps.push(d);
   mkdirSync(join(d, "paper", "fig"), { recursive: true });
