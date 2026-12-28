@@ -342,7 +342,10 @@ if (noBrowser) {
   // A figure that cannot fill its box leaves a blank strip on each side (or above and below): neither strip is
   // large alone, so the panel is named when the two together reach 2% of the page.
   const loose = (f.panels || []).filter((p) => p.letterboxPct >= 2);
-  add("whitespace", f.wastePct > 12 || bare.length || loose.length ? "ADVICE" : "PASS", `${f.wastePct}% of the page carries nothing (aim for 12% or less)`
+  // The headline never reads smaller than the bare patches named after it: they are measured another way (the
+  // largest bare rectangle in a panel) and can hold more than the count of unused height does.
+  const listed = +bare.reduce((t, h) => t + h.holePct, 0).toFixed(2);
+  add("whitespace", f.wastePct > 12 || bare.length || loose.length ? "ADVICE" : "PASS", (listed > f.wastePct ? `at least ${listed}% of the page carries nothing, in the bare patch${bare.length === 1 ? "" : "es"} named here (aim for 12% or less)` : `${f.wastePct}% of the page carries nothing (aim for 12% or less)`)
     + (loose.length ? `; blank around the figure in ${loose.map((p) => `"${p.title}" (${p.letterboxPct}% of the page)`).join(", ")}: the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure` : "")
     + (bare.length ? `; bare patch inside ${bare.map((h) => `"${h.title}" (${h.ofPanelPct}% of the panel, ${h.holePct}% of the page)`).join(", ")}: give that panel less room, more content, or a larger figure` : ""));
   add("alignment", f.bandSpreadPct > 1 ? "ADVICE" : "PASS", `column bottoms within a row differ by ${f.bandSpreadPct}% of the page height`);

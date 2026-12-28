@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-knEGiPxB1DhxBXJgKkRJZ0rNSpty0YJIWh3N/tDX1aw='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cnw6gEkPQ+dy0vGSNJRGokr8UwcdWkA/ncwslM85Qck='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -418,6 +418,19 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     return bottom;
   }
 
+  // The bottom of what a stretched block holds. Its parts (the halves of a .split) are stretched with it, so the
+  // bottom is that of the lowest text or box inside a part.
+  function inkBottom(el) {
+    let bottom = el.getBoundingClientRect().top;
+    for (const part of el.children) {
+      if (getComputedStyle(part).display === "none") continue;
+      const r = doc.createRange(); r.selectNodeContents(part);
+      const box = r.getBoundingClientRect();
+      if (box.height) bottom = Math.max(bottom, box.bottom);
+    }
+    return bottom;
+  }
+
   // Waste: area that carries nothing. Overflow costs far more than space, so the layout never trades one for the other.
   // Snug figures: after layout, each image box shrinks to the picture it holds and the picture and its caption
   // sit together, centred in the space. Measuring always undoes this first, so empty space is still counted.
@@ -514,7 +527,12 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       } else {
         const pad = parseFloat(getComputedStyle(pb).paddingBottom) || 0;
         const used = (contentBottom(pb) - pb.getBoundingClientRect().top) / zoom;
-        unused = Math.max(0, pb.clientHeight - used - pad) * pb.clientWidth;
+        // A block that stretches to take the free height of its panel (.split, .fig-row) always ends at the
+        // bottom and pushes what follows it down, so the free height is inside it, under its tallest part.
+        // Without this a panel that is mostly bare measures as full, and its row is never made shorter.
+        let inner = 0;
+        for (const k of pb.children) if (k.matches(".split, .fig-row") && getComputedStyle(k).display !== "none") inner += Math.max(0, k.getBoundingClientRect().bottom - inkBottom(k)) / zoom;
+        unused = (Math.max(0, pb.clientHeight - used - pad) + inner) * pb.clientWidth;
       }
       waste += unused + letterbox;
       cramp += cramped(pb) * pb.clientWidth * pb.clientHeight;
@@ -701,7 +719,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       while (m.over > 0 && s > minScale) { s = Math.max(minScale, +(s * 0.95).toFixed(3)); body.style.setProperty("--scale", String(s)); m = searchGrid(6); }
       // A collapsed figure is worse than smaller type: shrink further until every figure is back.
       while (m.over === 0 && m.collapsed > 0 && s > minScale) { s = Math.max(minScale, +(s * 0.95).toFixed(3)); body.style.setProperty("--scale", String(s)); m = searchGrid(6); }
-      // Type grows only while figures keep their room: none collapses, total figure area stays within 8%.
+      // Type grows only while figures keep their room: none collapses, total figure area stays within 8%, and
+      // no single figure loses more than 8% of its height.
       const base = m;
       let lo = s, hi = Math.min(maxScale, s * 1.5);
       if (m.over === 0) {
@@ -713,7 +732,11 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
           // of the page height, as on wide boards), where larger type serves the page better.
           const main = t.figures.filter((f) => f.hPct > 9.5);
           const tallEnough = main.length > 0 && main.every((f) => f.hPct >= 26);
-          if (t.over === 0 && t.wastePct <= before.wastePct + 25 && t.collapsed <= base.collapsed && (t.figurePct >= 0.92 * base.figurePct || tallEnough)) lo = mid; else hi = mid;
+          // And each figure by itself: the total can hold while one figure is squeezed to a strip and another
+          // gains what it lost. A figure keeps 92% of the height it had at the starting size unless it is still
+          // tall, and does not drop under the height the checks call small (8% of the page height).
+          const eachKeeps = t.figures.length === base.figures.length && t.figures.every((f, k) => { const b = base.figures[k].hPct; return f.hPct >= 26 || (f.hPct >= 0.92 * b && !(b >= 8 && f.hPct < 8)); });
+          if (t.over === 0 && t.wastePct <= before.wastePct + 25 && t.collapsed <= base.collapsed && eachKeeps && (t.figurePct >= 0.92 * base.figurePct || tallEnough)) lo = mid; else hi = mid;
         }
         body.style.setProperty("--scale", String(lo));
         m = searchGrid();
