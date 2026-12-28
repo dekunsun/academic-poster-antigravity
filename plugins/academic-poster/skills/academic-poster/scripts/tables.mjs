@@ -17,9 +17,9 @@
 // Every cell is text from the PDF; nothing is guessed. Needs Poppler (pdftotext, pdftoppm).
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
-import { parseArgs, finish, readPdfPages, sha256File, unlinked } from "./lib.mjs";
+import { parseArgs, finish, readPdfPages, sha256File, unlinked, isLink } from "./lib.mjs";
 
 const USAGE = `usage:
   node tables.mjs <paper.pdf> --out <dir> [--json]
@@ -611,9 +611,28 @@ for (const f of everyTable) {
 const escapeCell = (c) => (c === "" ? "-" : c.replace(/\|/g, "\\|"));
 const chosen = everyTable.filter((f) => only === null || f.number === only);
 const tables = [], notExtracted = [];
+// A table file that is there and is not the one this script last wrote (someone corrected it, as an unchecked
+// table asks for, or it came from elsewhere) is not lost: before it is replaced or removed, it is kept beside the
+// new one as table-N.md.bak (.bak-2, ...). What this script wrote is known by the hash in tables.json.
+const manifestPath = join(outDir, "tables.json");
+const wroteBefore = new Map();
+try { for (const t of JSON.parse(readFileSync(manifestPath, "utf8")).tables || []) if (t.file && t.sha256) wroteBefore.set(t.file, t.sha256); } catch {}
+const kept = [];
+const keepIfTheirs = (path, file, next) => {
+  if (!existsSync(path) || isLink(path)) return;
+  const now = readFileSync(path);
+  if (createHash("sha256").update(now).digest("hex") === wroteBefore.get(file) || (next !== null && now.toString("utf8") === next)) return;
+  let bak = `${path}.bak`;
+  for (let k = 2; existsSync(bak) || isLink(bak); k++) {
+    if (!isLink(bak) && readFileSync(bak).equals(now)) { kept.push({ file, as: basename(bak) }); return; } // already kept
+    bak = `${path}.bak-${k}`;
+  }
+  copyFileSync(path, bak); kept.push({ file, as: basename(bak) });
+};
 for (const f of chosen) {
   const file = `table-${f.number}.md`, path = join(outDir, file), r = f.result;
   if (!r.cells) {
+    keepIfTheirs(path, file, null);
     if (existsSync(path)) unlinkSync(path); // an older file for a table that can no longer be trusted
     notExtracted.push({ number: f.number, page: f.page, caption: f.caption, ...(r.box ? { bbox_pt: r.box.map((v) => +v.toFixed(1)) } : {}), reason: r.reason });
     continue;
@@ -624,6 +643,7 @@ for (const f of chosen) {
   // the list carries "checked": false with the doubt, so it cannot pass for a table that was compared with the page.
   const doubt = r.warnings.length ? r.warnings.join("; ") : null;
   const md = [...(doubt ? [`<!-- UNCHECKED: compare every row with page ${f.page} before citing -->`] : []), f.caption, "", line(rows[0]), `|${rows[0].map(() => " --- ").join("|")}|`, ...rows.slice(1).map(line), ""].join("\n");
+  keepIfTheirs(path, file, md);
   writeFileSync(unlinked(path), md);
   tables.push({ number: f.number, file, sha256: createHash("sha256").update(md).digest("hex"), caption: f.caption, page: f.page, bbox_pt: r.box.map((v) => +v.toFixed(1)),
     ruled: r.ruled, columns: rows[0].length, header_rows: r.header, ...(doubt ? { checked: false, doubt } : {}), rows, warnings: r.warnings });
@@ -642,7 +662,6 @@ const seen = found.filter((f) => only === null || f.number === only);
 const captions = [...new Set(seen.map((f) => f.page))].sort((a, b) => a - b).map((page) => ({ page, seen: seen.filter((f) => f.page === page).length,
   written: tables.filter((t) => t.page === page).length, not_extracted: notExtracted.filter((t) => t.page === page).length }));
 const adrift = captions.filter((c) => c.seen !== c.written + c.not_extracted);
-const manifestPath = join(outDir, "tables.json");
 const source = { file: basename(pdf), sha256: sha256File(pdf) };
 let manifest = { version: 1, generator: "academic-poster tables.mjs", source, captions, tables, not_extracted: notExtracted };
 // --table adds to the list already there, when it is from the same PDF.
@@ -658,6 +677,7 @@ if (only !== null && existsSync(manifestPath)) {
     }
   } catch {}
 }
+if (kept.length) manifest.kept = kept;
 writeFileSync(unlinked(manifestPath), JSON.stringify(manifest, null, 2) + "\n");
 
 const where = relative(process.cwd(), outDir) || ".";
@@ -677,6 +697,7 @@ else {
   const refused = notExtracted.filter((t) => !t.repeat), repeats = notExtracted.filter((t) => t.repeat);
   for (const t of refused) console.log(`✗ Table ${t.number} (page ${t.page}) not extracted: ${t.reason}. Read it on the page; cite the PDF itself for its numbers.`);
   for (const t of repeats) console.log(`· page ${t.page}, "${t.caption.slice(0, 50)}": ${t.reason}.`);
+  for (const k of kept) console.log(`! ${k.file} had been changed since this script wrote it, or was not written by it: that file is kept as ${k.as}. Compare it with the new ${k.file} and carry your corrections over.`);
   if (!chosen.length) console.log(`no table captions ("Table N:") found in ${basename(pdf)}`);
   else console.log(`${seen.length} caption line${seen.length === 1 ? "" : "s"} seen, ${tables.length} table${tables.length === 1 ? "" : "s"} written in ${where}/ (list: tables.json)${tables.some((t) => t.warnings.length) ? `, ${tables.filter((t) => t.warnings.length).length} of them unchecked (?: "checked": false, first line of the file says UNCHECKED)` : ""}${refused.length ? `, ${refused.length} not extracted` : ""}${repeats.length ? `, ${repeats.length} second line${repeats.length === 1 ? "" : "s"} for a number already counted` : ""}. Compare each with its page before citing it: the columns are read from positions, not from the PDF's structure.`);
 }

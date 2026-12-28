@@ -23,6 +23,7 @@ options:
                         its row takes that height from the nearest row that can spare it (a boundary moves by at
                         most 2% of the page height; a figure there loses at most 8% of its height). Type, columns,
                         order and the height of every other row stay. The file as it was is kept as <name>.before-repair.html
+                        (a later repair keeps its own copy, -2, -3, ...; an earlier copy is never replaced)
   --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best
                         (tries them and the page as it stands; keeps your panel order)
   --allow-reorder       let a preset move panels out of their order (results-first, story, hero and
@@ -456,7 +457,15 @@ if (!dryRun && facts) {
     if (newHtml !== null) {
       // A repair changes a layout the person had settled: the file as it was stays beside it, so the repair can
       // be taken back by copying it over the poster.
-      if (repair?.applied) { const before = join(dirname(htmlPath), `${stem}.before-repair.html`); writeFileSync(unlinked(before), source); repair.before = basename(before); }
+      // An earlier copy is never replaced or removed: a later repair keeps its own beside it ("-2", "-3", ...),
+      // unless a copy with exactly this content is already there.
+      if (repair?.applied) {
+        const name = (k) => join(dirname(htmlPath), k === 1 ? `${stem}.before-repair.html` : `${stem}.before-repair-${k}.html`);
+        const same = (f) => { try { return !isLink(f) && readFileSync(f, "utf8") === source; } catch { return false; } };
+        let k = 1; while ((existsSync(name(k)) || isLink(name(k))) && !same(name(k))) k++;
+        if (!existsSync(name(k))) writeFileSync(name(k), source);
+        repair.before = basename(name(k));
+      }
       writeFileSync(unlinked(htmlPath), newHtml); wrote = true;
     }
     // The run passed: drafts left by earlier failed runs are stale. Remove the ones this plugin wrote.

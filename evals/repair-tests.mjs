@@ -79,6 +79,32 @@ export function register(test, { run, workdir, ok, eq, join, lib, HERE }) {
     eq(run("render.mjs", [file, "--layout", "keep", "--json"]).code, 1, "with the earlier file put back, --layout keep refuses again");
   }, ["browser", "poppler"]);
 
+  test("repair: a later repair keeps its own copy of the file, and the earlier copy stays as it was", async () => {
+    const d = workdir(), file = join(d, "poster.html"), first = join(d, "poster.before-repair.html"), second = join(d, "poster.before-repair-2.html");
+    run("render.mjs", [file, "--preset", "best", "--no-pdf", "--no-png", "--json"]);
+    await overfill(file);
+    const edited1 = sha(file);
+    const r1 = run("render.mjs", [file, "--layout", "keep", "--repair", "--no-pdf", "--no-png", "--json"]);
+    ok(r1.json.repair?.applied, `the first repair was applied (${JSON.stringify(r1.json.repair).slice(0, 200)})`);
+    eq(r1.json.repair.before, "poster.before-repair.html", "the first copy's name in the report");
+    eq(sha(first), edited1, "the first copy is the file as it was before the first repair");
+    // More words, a second repair.
+    await overfill(file);
+    const edited2 = sha(file);
+    const r2 = run("render.mjs", [file, "--layout", "keep", "--repair", "--no-pdf", "--no-png", "--json"]);
+    ok(r2.json.repair?.applied, `the second repair was applied (${JSON.stringify(r2.json.repair).slice(0, 300)})`);
+    eq(r2.json.repair.before, "poster.before-repair-2.html", "the second copy has its own name");
+    eq(sha(second), edited2, "the second copy is the file as it was before the second repair");
+    eq(sha(first), edited1, "the first copy was not replaced");
+    // The same starting file again: the copy that already holds it is named, and no third file appears.
+    copyFileSync(second, file);
+    const r3 = run("render.mjs", [file, "--layout", "keep", "--repair", "--no-pdf", "--no-png", "--json"]);
+    ok(r3.json.repair?.applied, "the repair from the restored file was applied");
+    eq(r3.json.repair.before, "poster.before-repair-2.html", "the copy with the same content is reused");
+    ok(!existsSync(join(d, "poster.before-repair-3.html")), "no third copy for the same content");
+    eq(sha(first), edited1, "and the first copy is still as it was");
+  }, ["browser"]);
+
   test("repair: more than two lines over is refused with the reason, and nothing is written", async () => {
     const d = workdir(), file = join(d, "poster.html");
     run("render.mjs", [file, "--preset", "best", "--json"]);
