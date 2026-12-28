@@ -9,7 +9,8 @@ permissions:
   contents: read
 jobs:
   poster-replay:
-    if: github.event_name == 'pull_request' && github.event.number == 1
+    # Pull request 1 (the 1.1 branch) and the branch stacked on it that changes the layout search.
+    if: github.event_name == 'pull_request' && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety')
     strategy:
       fail-fast: false
       matrix:
@@ -69,7 +70,8 @@ jobs:
   # `--layout keep --repair` does more than it says (a limit passed, a page that does not verify, a second run that
   # changes the file). How often the kept layout holds, and how often it holds after repair, are in its summary.
   repair-eval:
-    if: github.event_name == 'pull_request' && github.event.number == 1
+    # Pull request 1 (the 1.1 branch) and the branch stacked on it that changes the layout search.
+    if: github.event_name == 'pull_request' && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety')
     strategy:
       fail-fast: false
       matrix:
@@ -124,7 +126,7 @@ jobs:
           retention-days: 5
   pair-check:
     needs: poster-replay
-    if: always() && github.event.number == 1
+    if: always() && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety')
     permissions:
       contents: read
     runs-on: ubuntu-24.04
