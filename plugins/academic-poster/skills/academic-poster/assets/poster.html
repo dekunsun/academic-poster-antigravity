@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xk/2W52cuJAVW1tfy+FM+9lfmo9JgePDiLn3QEJYgho='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5jTLfNA+w7MGQWOPsecIlTyR4oqJyNk2nKnn+1DoP18='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -720,10 +720,13 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       // A collapsed figure is worse than smaller type: shrink further until every figure is back.
       while (m.over === 0 && m.collapsed > 0 && s > minScale) { s = Math.max(minScale, +(s * 0.95).toFixed(3)); body.style.setProperty("--scale", String(s)); m = searchGrid(6); }
       // Type grows only while figures keep their room: none collapses, total figure area stays within 8%, and
-      // no single figure is squeezed. Squeezed: under the height the checks call small (8% of the page height)
-      // and smaller than it was at the starting size, or at less than half the height it had there.
+      // no single figure is squeezed. Squeezed: a figure that ends under the height the checks call small (8%
+      // of the page height) having given, in proportion, more of its height than the type has gained (a wide
+      // strip gets narrower with its column: it may give a fifth where the type grows by a third and fills a
+      // page that was bare, and not where the type grows by two percent); or any figure at less than half
+      // the height it had at the starting size.
       const base = m;
-      const squeezed = (t, b) => t.figures.length !== b.figures.length || t.figures.some((f, k) => { const h0 = b.figures[k].hPct; return (f.hPct < 8 && f.hPct < 0.97 * h0) || f.hPct < 0.5 * h0; });
+      const squeezed = (t, b, gain) => t.figures.length !== b.figures.length || t.figures.some((f, k) => { const h0 = b.figures[k].hPct; return f.hPct < 0.5 * h0 || (f.hPct < 8 && 1 - f.hPct / h0 > Math.max(0.03, gain)); });
       let lo = s, hi = Math.min(maxScale, s * 1.5);
       if (m.over === 0) {
         for (let i = 0; i < 6; i++) {
@@ -737,7 +740,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
           // And no figure is squeezed for it: the total can hold while one figure becomes a strip and another
           // gains what it lost. (Each figure is not held to its own earlier height: a search at another type
           // size often swaps the sizes of two figures, which is no loss.)
-          if (t.over === 0 && t.wastePct <= before.wastePct + 25 && t.collapsed <= base.collapsed && !squeezed(t, base) && (t.figurePct >= 0.92 * base.figurePct || tallEnough)) lo = mid; else hi = mid;
+          if (t.over === 0 && t.wastePct <= before.wastePct + 25 && t.collapsed <= base.collapsed && !squeezed(t, base, mid / s - 1) && (t.figurePct >= 0.92 * base.figurePct || tallEnough)) lo = mid; else hi = mid;
         }
         body.style.setProperty("--scale", String(lo));
         m = searchGrid();
@@ -745,7 +748,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
         // until the page it returns does fit.
         for (let i = 0; i < 6 && m.over > 0 && lo > minScale; i++) { lo = Math.max(minScale, +(lo * 0.98).toFixed(3)); body.style.setProperty("--scale", String(lo)); m = searchGrid(6); }
         // The same for a figure the fuller search squeezed after all: back towards the starting size.
-        for (let i = 0; i < 6 && m.over === 0 && squeezed(m, base) && lo > s; i++) { lo = Math.max(s, +(lo * 0.97).toFixed(3)); body.style.setProperty("--scale", String(lo)); m = searchGrid(6); }
+        for (let i = 0; i < 6 && m.over === 0 && squeezed(m, base, lo / s - 1) && lo > s; i++) { lo = Math.max(s, +(lo * 0.97).toFixed(3)); body.style.setProperty("--scale", String(lo)); m = searchGrid(6); }
       }
     }
     if (had && !(before.cost - m.cost > 0.01 * poster.offsetWidth * poster.offsetHeight)) {
