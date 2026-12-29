@@ -106,6 +106,23 @@ Each folder under `results/` has `results.jsonl` (one line per edit, schema 1.0 
 `summary.md`, `summary.json` and `run.json`. The hosted folders are the four uploaded parts of one run put
 together with `summarize.mjs`; their rows carry the pull request's merge commit, not the branch head.
 
+## Results at `db0eff1`
+
+The same evaluation on the branch stacked on the 1.1 work (`feature/v1.1-layout-safety`), after two fixes to the
+first automatic layout. The repair itself was not changed; this is a check that it behaves as before.
+
+| Run | Spilling edits put through the plugin | Print-ready with the layout kept | Print-ready after `--repair` | Repaired | Refused | Repair broke its word |
+|---|---:|---:|---:|---:|---:|---:|
+| Hosted runner, its own fonts, Chromium 153, sandbox on | 116 | 2 (2%) | 93 (80%) | 91 | 23 | 0 |
+| Hosted runner, reference fonts, Chromium 153, sandbox on | 120 | 1 (1%) | 84 (70%) | 83 | 36 | 0 |
+| Development container, default fonts, Chromium 158, sandbox off | 118 | 1 (1%) | 82 (69%) | 81 | 36 | 0 |
+
+On the reference fonts and in the development container every edit is the same edit with the same outcome as at
+`61a6cad`. On the runner's fonts one fitted poster (`AP-007-b`, A0 landscape) is now laid out differently, so
+other paragraphs of it spill and the sample has 116 edits where it had 119; each of the 172 rows that are in both
+runs has the same outcome. Largest boundary move 1.96 to 2.00% of the page height, largest loss of a figure's height 6.54 to 7.45%.
+Folders: `results/hosted-db0eff1-*`, `results/local-db0eff1-default-fonts`.
+
 ## Limits
 
 - The inputs are the benchmark's synthetic fixtures, from one generator. Real posters have other panels and

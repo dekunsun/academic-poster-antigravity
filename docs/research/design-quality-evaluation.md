@@ -554,6 +554,85 @@ Reading (I):
 - Two automated raters of one kind agreeing at 0.6 on the total is a floor for what to ask of people, not a
   substitute for them. Section 8's thresholds stand.
 
+### 6.10 After the first two layout fixes (A1 and A2)
+
+Added later. The author asked for the two faults of section 6.4 to be fixed. They are, on the branch
+`feature/v1.1-layout-safety` (`benchmark/findings/auto-layout-*.md` has the code-level account). This section is
+about how the fix was chosen and what it did to the 36 posters. Everything here is (M): no page was rated.
+
+The 36 posters were laid out again with each variant of the plugin, in two ways: *automatic* (the as-built file
+with its saved rows, columns and type scale removed, as in section 4) and *finished* (the as-built file as it
+is). One development container, the container's fonts (Inter). The pages as built stand in for "what a builder
+who looked at the page accepted": a variant is better when its automatic pages are closer to them. That is a
+proxy and not a rating.
+
+**The measure of empty space (A2).** Only one panel on the 36 posters has a stretched block and no picture, the
+one the fault was found on. With that change alone, 35 of 36 automatic pages are the same as before, tracks and
+type scale; the 36th loses its bare band.
+
+**The rule for growing the type (A1).** Eight variants were measured. In the first four the new condition was
+tested at every trial size inside the search for the type size. In (5) and (6) it is looked at once on the final
+page of every layout that is compared. In (7) the layouts are compared as they always were, and the page of the
+one chosen is looked at once; the type then goes back until no figure is squeezed.
+
+| Automatic layout of 36 posters | As built | Before | (1) Each figure keeps 92% of its height | (2) No figure may cross under 8% | (3) Under 8%: may give a fifth | (4) Under 8%: may give what the type gains; none halved | (5) As 4, on each layout's final page | (6) As 5, and none gives a third | (7) Under 8%: may give what the type gains, on the chosen layout (kept) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pages laid out exactly as before | | 36 | 9 | 29 | 31 | 30 | 31 | 28 | 32 |
+| Type smaller by more than 3% / larger | | | 19 / 1 | 4 / 2 | 3 / 2 | 3 / 2 | 2 / 1 | 5 / 1 | 2 / 1 |
+| Another named layout chosen | | | 7 | 2 | 2 | 3 | 3 | 3 | 1 |
+| Body type, median | 26.9 pt | 27.2 pt | 26.05 pt | 27.0 pt | 27.0 pt | 27.0 pt | 27.2 pt | 27.0 pt | 27.2 pt |
+| Pages with a figure under 8% of the page height | 2 | 4 | 1 | 1 | 3 | 1 | 1 | 1 | 1 |
+| Largest bare rectangle on any page | 3.39% | 28.3% | 4.72% | 6.38% | 3.66% | 3.37% | 3.37% | 3.37% | 3.37% |
+| Pages with a bare rectangle of 4% or more | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| Figures a fifth shorter than as built | | 6 | 4 | 3 | 5 | 3 | 3 | 3 | 3 |
+| Mean distance from as built: body type | | 0.93 pt | 1.06 pt | 0.68 pt | 0.59 pt | 0.55 pt | 0.66 pt | 0.59 pt | 0.65 pt |
+| Mean distance from as built: smallest figure (points of page height) | | 1.33 | 0.86 | 0.71 | 0.79 | 0.73 | 0.97 | 0.84 | 0.99 |
+| Finished pages that came out as before (of 36) | | 36 | 33 | 35 | 36 | 36 | 36 | 35 | 36 |
+| A check failed | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+(All columns but "Before" and "As built" include the change to the measure of empty space.)
+
+What the columns taught (I):
+
+- **Holding each figure to its own earlier height (1) takes type from half the pages** (19 of 36) and moves
+  them away from the pages as built. The cause is not that figures were being squeezed: a search at another type
+  size often lands on tracks where two figures have swapped sizes, and a rule that compares each figure with
+  itself reads that as a loss. This is the rule finding A1 of section 7 proposed. It was wrong.
+- **A hard line at 8% of the page height (2)** fixed the squeezed figures and broke one page: a wide strip that
+  stood at 8.3% stopped the type from growing, and the page was left 26% empty at 19.9 pt.
+- **A fixed allowance (3)** let that page through and also let a figure lose 17% of its height for a type gain
+  of 2%.
+- **Weighing the two (4)**: a figure that ends under 8% of the page height may have given, in proportion, no
+  more than the type gained. On these 36 posters it was the best column, and it was pushed. **The main benchmark
+  then showed what the 36 posters had not**: on 8 of 354 rendered scenarios per font set, all landscape boards,
+  the layout changed, mostly for the worse. One trial that failed the condition had stopped the type short of a
+  larger size at which no figure was squeezed.
+- **The same condition on each layout's final page (5)** left the search alone, and the benchmark again showed
+  two things the 36 posters had not: a named layout whose type had been stepped back kept more figure area and
+  won the comparison with smaller type; and the clause on a figure at half its height took two figures that had
+  swapped sizes for a squeeze (`docs/audit/layout-safety/`).
+- **A stricter final check (6)** changed more pages and one finished page. Rejected.
+- **What was kept (7)** leaves the search and the comparison of layouts exactly as they were and looks, once, at
+  the page of the layout that was chosen. It changes 4 of 36 automatic pages, each for a reason that can be
+  named: the bare band, and three pages with a figure squeezed under the line (4.6% to 11.9% of the page
+  height, 4.4% to 8.2%, 7.3% to 8.9%). It is not the column closest to the pages as built: the method figure of
+  the second faulty page comes out at 11.9%, where its builder had 23.3% and (4) gave 23.6%. It is the one that
+  did no harm elsewhere.
+
+**The main benchmark with the rule that was kept.** All 638 scenarios keep their verdicts on both hosted font
+sets; 353 of 354 rendered scenarios are laid out as before on one font set and 349 of 354 on the other, and each
+of the six that changed had a figure under 8% of the page height before.
+
+**Finished pages.** Handed to `--preset best` as they are, with the rule that was kept, 36 of 36 come out with
+the same tracks and type scale as before; 32 are kept as they stood, as before. One page's reported empty share rises (14.0% to 14.4%): it is
+the page with the stretched block, whose bare height is now counted.
+
+Limits. One machine and one font set for the 36 (the two replicas and the main benchmark were also run with the
+hosted runner's fonts). "Closer to as built" assumes the builders' pages are good, which section 6 does not
+establish. The rule was fitted with these 36 pages in view and has not been tried on other papers; that the
+benchmark twice overturned a column that looked good here says how little 36 pages of one kind settle. Nobody
+has looked at the new pages except the agent that made the change, which viewed four of them beside the old ones.
+
 ## 7. Findings, ranked: what would most improve how these posters look
 
 Each item says what was seen, how many of the 36 it concerns, the expected effect, the risk, and how to test it.
@@ -561,7 +640,7 @@ Nothing here was implemented. The order within each group is the automated rater
 
 ### (a) Changes to the layout algorithm
 
-**A1. A figure is not to be traded for type.**
+**A1. A figure is not to be traded for type.** *(Done since, with another rule than the one proposed here: section 6.10.)*
 Seen: in the automatic layout the smallest figure fell by 1.5 points of the page height or more on 8 of 36
 posters, figure area fell on 8, body type rose on 10 (M); 4 pages have a figure under 8% of the page height,
 against 2 as built; in the worst the main figure went from 23.3% to 4.6% while type grew to 32.8 pt and no
@@ -574,7 +653,7 @@ reported as not fitting; text-heavy pages get smaller type. Test: the 36 automat
 smallest figure is more than 1.5 points under the as-built one should fall from 8 to 2 or fewer with no new
 failed check, and the 638 benchmark scenarios should not change verdict.
 
-**A2. The emptiest row may not be the tallest, and the report must not understate a hole.**
+**A2. The emptiest row may not be the tallest, and the report must not understate a hole.** *(Done since: section 6.10.)*
 Seen: one automatic page with a bare rectangle of 30.5% of the page (M), the same pattern as two cases of the
 white-space study; the plugin's headline said 6.04% empty while its own list held a patch of 28.3% (M). Rule:
 reject or re-fit any candidate in which one panel has a bare rectangle above a few percent of the page while
@@ -804,6 +883,7 @@ private folder; raters get one local file and return one file of ratings.
 5. **Make the cheap changes and test them on rebuilt posters**: B1 and B2 (instructions), C1 and C2 (template).
    Rebuild eight posters with a blind builder and compare old and new as pairs.
 6. **Make the automatic layout safe**: A1 and A2, tested on the 36 automatic renders and the full benchmark.
+   Done (section 6.10).
 7. **Then A3 and A4**, judged with human pairs, since the numbers alone called 10 pages worse where the eye saw
    3.
 8. **Put the measured leads into the report as advice, not as gates**, once people's labels exist: the sum of

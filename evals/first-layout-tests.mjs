@@ -54,5 +54,11 @@ export function register(test, { run, ok, eq, join, lib, ROOT, HERE }) {
     ok(smallest >= 8, `the smallest figure is ${smallest}% of the page height (before: 3.47%, with type at 1.305); scale now ${f.layout.scale}`);
     eq(advice(r, "figure-size").state, "PASS", `no figure-size advice (${advice(r, "figure-size").detail})`);
     eq(r.json.checks.filter((c) => c.state === "FAIL").length, 0, "no check fails");
+    // The comparison of named layouts is not touched by this: each layout is judged as it came out of its
+    // search, and the figure gets its room back on the one that was chosen, afterwards.
+    const judged = r.json.layout.tried[0];
+    eq(judged.preset, r.json.layout.chosen, "the first layout in the list is the one chosen");
+    if (judged.smallestFigurePct < 8) ok(f.layout.scale < judged.scale, `judged with the squeezed figure (${judged.smallestFigurePct}% at scale ${judged.scale}), eased afterwards (scale ${f.layout.scale})`);
+    else eq(f.layout.scale, judged.scale, "nothing was squeezed on the chosen layout, so its type is as judged");
   }, ["browser"]);
 }

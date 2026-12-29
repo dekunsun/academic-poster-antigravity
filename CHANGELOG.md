@@ -66,6 +66,16 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
   new overflow, overlap or collapsed figure is accepted. Outside these limits it does nothing and says why. A second
   run changes no byte; the file from before is kept as `<name>.before-repair.html`. `--layout keep` without
   `--repair` refuses the page exactly as before (`48d561d`, `20649a0`).
+- A first layout no longer leaves a panel mostly bare while measuring it as full: the bare height inside a block
+  that stretches with its panel (`.split`) is counted, so the row search gives that row's height to rows that need
+  it and the type can grow (`3009e07`). Found on a poster built from a real paper: a quarter of the page was a
+  bare band, with every check passing.
+- The type no longer ends larger at the cost of a squeezed figure. The search for the type size looks at the total
+  figure area, as before, so one figure could become a strip while another gained what it lost. The search and the
+  comparison of named layouts are unchanged; the page of the layout that was chosen is now looked at once, and
+  when a figure on it is under 8% of the page height having given, in proportion, more of its height than the type
+  gained, the type goes back until none is (`db0eff1`; chosen among eight variants on 36 real-paper posters and
+  the benchmark, see `benchmark/findings/auto-layout-figure-traded-for-type.md`).
 - Figures are not capped in height unless their panel is marked `data-figures="small"` (`3876788`).
 - A headline number too wide for its card is set smaller (`07524e0`).
 - A short list can sit side by side in a wide panel (`53a09c2`).
@@ -125,6 +135,8 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
 - `--anonymous`: a term needs at least two letters or digits; a term of punctuation only is a usage error (exit 2)
   and never a pass. Apostrophes and hyphens are compared whatever way they were typed (’ and ', ‑ and -)
   (`48d561d`).
+- The whitespace advice's first number is never smaller than the bare patches it names; it then reads "at least
+  N% of the page carries nothing" (`3009e07`).
 - `images` fails for a figure drawn out of its own shape (`0214e94`).
 - Vector figures get no resolution advice (`0214e94`).
 - A picture replaced after export makes the PDF stale in `health.mjs` (`b61ea46`).
@@ -143,6 +155,9 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
   running; fixed in `e7b418f`. Install with `npm install --prefix ~/.academic-poster playwright-core` (and
   `jsqr pngjs` for QR decoding).
 - A long `--json` report is written in full before the script exits (`fb50ad6`).
+- Nothing a person made is replaced without a copy (`cf58725`): a later `--repair` keeps its own copy of the file
+  (`<name>.before-repair-2.html`, ...) and never replaces an earlier one; `tables.mjs` keeps a table file that was
+  corrected by hand, or that it did not write, as `table-N.md.bak` before it writes its own reading, and says so.
 
 ### Docs and tests
 
@@ -159,9 +174,13 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
   `benchmark/repair/README.md`, `benchmark/repair/results/`.
 - A first design-quality evaluation on real papers, by automated raters only, is in
   `docs/research/design-quality-evaluation.md` (aggregate numbers; the posters themselves are not in the repository).
-- Known and not fixed: a first automatic layout can leave a quarter of the page bare, or squeeze a figure to a
-  strip while the type grows, with every check passing. Both were found on real-paper posters, traced to their
-  cause and reproduced on replicas with invented content (`benchmark/findings/auto-layout-*.md`).
+- A first automatic layout could leave a quarter of the page bare, or squeeze a figure to a strip while the type
+  grew, with every check passing. Both were found on real-paper posters, traced to their cause and reproduced on
+  replicas with invented content (`benchmark/findings/auto-layout-*.md`); both are fixed on the branch
+  `feature/v1.1-layout-safety` (see Layout above), with tests from the replicas (`evals/first-layout-tests.mjs`).
+  Measured on the 36 real-paper posters: 32 of 36 first layouts are unchanged, pages with a figure under 8% of the
+  page height go from 4 to 1, the largest bare rectangle on any page from 28.3% to 3.4%, and every finished page
+  comes out as before.
 - 154 tests at `2deeb01` (hosted `offline-tests`); 148 at `be0dee4` and 143 at `a6cb636` in the development
   container as an unprivileged user with the sandbox on. New: `evals/xenv-tests.mjs` (layout from any start, the
   printed caption, the PDF text comparison, the editor warning, the precise refusal).
