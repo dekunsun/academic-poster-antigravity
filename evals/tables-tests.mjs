@@ -62,6 +62,37 @@ export function register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, re
     ok(!JSON.stringify(saved).includes(d), "no local folder name in tables.json");
   }, needs);
 
+  test("tables: a table file corrected by hand, or one the script did not write, is kept before it is replaced; its own file is replaced without a copy", async () => {
+    const d = workdir(), out = join(d, "tables"), file = join(out, "table-1.md");
+    const pdf = await makePdf(d, `<section>${para(3)}<p class="cap">Table 1: Reading error by sensor type on the invented test set.</p>
+      ${table("ruled", [["Sensor", "Error (%)", "Runs"]], [["Thermal", "4.2", "12"], ["Optical", "3.7", "12"], ["Acoustic", "11.9", "8"]])}${para(3)}</section>`);
+    // A file of that name from somewhere else is there before the first run.
+    mkdirSync(out, { recursive: true }); writeFileSync(file, "my own notes on table 1\n");
+    const r0 = extract(pdf, out);
+    eq(r0.code, 0, "exit code");
+    eq(JSON.stringify(r0.json.kept), JSON.stringify([{ file: "table-1.md", as: "table-1.md.bak" }]), "the report names the file that was kept");
+    eq(readFileSync(file + ".bak", "utf8"), "my own notes on table 1\n", "the file that was there is kept as it was");
+    const written = readFileSync(file, "utf8");
+    ok(written.includes("| Optical | 3.7 | 12 |"), "and the table is written");
+    // Again, nothing changed by hand: the script's own file is replaced, and no copy is made.
+    const r1 = extract(pdf, out);
+    ok(!r1.json.kept && !existsSync(file + ".bak-2"), `no copy of a file the script wrote itself (${JSON.stringify(r1.json.kept)})`);
+    // A person corrects a cell, as an unchecked table asks for, and the script runs again.
+    const corrected = written.replace("| Optical | 3.7 | 12 |", "| Optical | 3.9 | 12 |");
+    writeFileSync(file, corrected);
+    const r2 = spawnSync(process.execPath, [join(ROOT, "plugins/academic-poster/skills/academic-poster/scripts/tables.mjs"), pdf, "--out", out], { encoding: "utf8" });
+    eq(r2.status, 0, "exit code of the run after the correction");
+    eq(readFileSync(file + ".bak-2", "utf8"), corrected, "the corrected file is kept beside the new one");
+    ok(readFileSync(file, "utf8").includes("| Optical | 3.7 | 12 |"), "the table file is the script's reading again");
+    ok(/table-1\.md had been changed .* kept as table-1\.md\.bak-2/.test(r2.stdout), `and the run says so: ${r2.stdout.slice(0, 300)}`);
+    eq(readFileSync(file + ".bak", "utf8"), "my own notes on table 1\n", "the earlier copy is untouched");
+    // The same correction put back and the script run once more: the copy that already holds it is enough.
+    writeFileSync(file, corrected);
+    const r3 = extract(pdf, out);
+    eq(JSON.stringify(r3.json.kept), JSON.stringify([{ file: "table-1.md", as: "table-1.md.bak-2" }]), "the same content is not copied a second time");
+    ok(!existsSync(file + ".bak-3"), "no third copy");
+  }, needs);
+
   test("tables: a label that wraps in the first column is joined into its row, and the table says so", async () => {
     const d = workdir(), out = join(d, "tables");
     // Top-aligned values (as LaTeX sets them) in Table 1, middle-aligned (as HTML sets them) in Table 2.

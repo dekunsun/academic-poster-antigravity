@@ -60,6 +60,8 @@ Open:
 - **A first automatic layout can fail badly with every check passing** (two of 36 real-paper pages when the saved
   layout is removed: a bare band of 30% of the page; a main figure shrunk to 4.6% of the page height). Diagnosed
   in `docs/research/design-quality-evaluation.md`, not changed.
+  *Since:* both faults are fixed on the branch `feature/v1.1-layout-safety` (pull request 5), with tests from
+  replicas; other ways for a first layout to be poor are not excluded by that.
 - **A crop cut by a single thin line** is still not marked.
 - **No macOS or Windows run.**
 

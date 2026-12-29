@@ -223,6 +223,8 @@ id shapes) with no extra dependency.
 | `results/hosted-61a6cad-runner-fonts`, `results/hosted-61a6cad-reference-fonts` | The hosted run after the repair round, on its two font sets: 634 pass, 4 fail each (sandbox on). The four are the edit scenarios, unchanged. |
 | `results/local-61a6cad-default-fonts-sandboxed`, `results/local-61a6cad-runner-fonts-unsandboxed` | The development container at the same commit, as for `2deeb01`. |
 | `repair/results/*-61a6cad-*` | The repair evaluation at that commit, four runs (see `repair/README.md`). Not part of the 638. |
+| `results/hosted-db0eff1-runner-fonts`, `results/hosted-db0eff1-reference-fonts` | The hosted run of the branch stacked on the 1.1 work (`feature/v1.1-layout-safety`, pull request 5) after the two layout fixes: 634 pass, 4 fail each. Against `hosted-61a6cad-*`: no verdict changed; 1 and 5 of 354 rendered scenarios are laid out differently, each a page that had a squeezed figure. |
+| `results/local-db0eff1-default-fonts-sandboxed`, `results/local-db0eff1-runner-fonts-unsandboxed` | The development container at the same commit: 634 pass, 4 fail each. Against `local-61a6cad-*`: no verdict changed; 4 and 1 of 354 rendered scenarios are laid out differently, each a page that had a figure under 8% of the page height (named in each folder's `NOTE.md`). |
 | `results/baseline-88aa110-selected` | Thirteen scenarios on the commit the work started from, to show what changed since (see `findings/README.md`). |
 
 ## The repair evaluation

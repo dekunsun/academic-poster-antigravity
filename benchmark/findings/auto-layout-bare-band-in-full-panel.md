@@ -4,7 +4,8 @@
 check passing and the report's headline saying 6% of the page is empty. Nothing wrong is printed; the page is poor.
 **Found** on a poster built from a real paper in the design-quality study
 (`docs/research/design-quality-evaluation.md`, section 6.4), at `7b2e58a`. **Still present at** `61a6cad`.
-**Not fixed.** A change to the layout's measure of empty space moves every poster and waits for the author.
+**Fixed in** `3009e07` (on the branch stacked on the 1.1 work), after the author asked for it. What follows is the
+finding as it was written; what was done is at the end.
 
 ## Reproduce
 
@@ -46,7 +47,26 @@ A second measure in the same function, the search for bare rectangles (`panelHol
 used for advice and for comparing named layouts (`blankInPanelsPct`: 24.6 for the chosen one), not in the row
 search, and not in the headline number.
 
-## What a fix would have to do
+## What was done
+
+`measure()` now counts, for a panel without a picture, the height a stretched block (`.split`, `.fig-row`) leaves
+bare under its tallest part. With the old rows kept, the first panel of the replica now reads 26.3% of the page
+unused (0.01% before), and the page's empty share carries it (29.7%, where it read 6.2%). A first layout of the replica:
+
+| Font set | Rows before | Rows after | Type scale | Largest bare rectangle |
+|---|---|---|---|---|
+| Development container (Inter) and reference fonts | `1.000 0.460 0.500 0.120` | `0.636 1.000 0.982 0.276` | 1 → 1.406 | 24.73% → 1.81% of the page |
+| Hosted runner's fonts (Liberation Sans) | `0.607 1.000 0.864 0.270` | `0.618 1.000 0.883 0.268` | 1.493 → 1.477 | 1.61% → 1.61% |
+
+The whitespace advice's first number is now never smaller than the bare patches it names (it then reads "at
+least N%"). Tests: `evals/first-layout-tests.mjs`, two of them, which fail on the code before.
+
+How far the change reaches was counted before it was made. In the benchmark's 54 fixtures no panel has a
+stretched block without a picture, so none of the 638 scenarios can change through it. Of the 36 real-paper
+posters one panel has: the page this finding came from. With this change alone, 35 of 36 first layouts are the
+same as before, tracks and type scale.
+
+## What a fix would have to do (as written before the fix)
 
 - Measure used height inside stretched children (the bottom of what the halves hold), or count the bare
   rectangles in the row search's cost.

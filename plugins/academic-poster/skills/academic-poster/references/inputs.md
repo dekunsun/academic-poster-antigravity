@@ -29,7 +29,8 @@ contains. Record every file you take a number from in `claims.json`.
   citing -->`. Expect this for most tables. `claims.mjs` will not take such a file as a source
   (`SOURCE_UNCHECKED`). To use it: open page N, compare every row, header and the caption with the file, correct
   what differs, then delete the first line; only then cite it. Deleting the line without comparing defeats the
-  check. If the file is too wrong to correct, cite the PDF itself. A file without the mark had no warning, but
+  check. Running `tables.mjs` again writes its own reading of every table: a file you corrected is first kept
+  beside it as `table-N.md.bak` (`.bak-2`, ...), and the run says so; compare and carry your corrections over. If the file is too wrong to correct, cite the PDF itself. A file without the mark had no warning, but
   nobody has checked it either: open it next to its page too. The warnings say what to look for: a wrapped cell that was
   joined, a header across columns, a row label that stands for several rows. Every cell is text from the
   PDF; nothing is filled in. The files hold the paper's own text: keep them as private as the paper.

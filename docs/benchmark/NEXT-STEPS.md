@@ -47,3 +47,19 @@ After the repair round (2026-12-24, `61a6cad`):
     fonts needed 2.5% or less), with the evaluation run again before and after.
 22. The editor's Repair on real edits: several edits in a row, pasted paragraphs, edits to tables and headings are
     not covered by the repair evaluation.
+
+After the layout-safety branch (2026-12-29, `db0eff1`, pull request 5 on top of pull request 2):
+
+23. Item 19 is done for the two faults found (a bare band in a panel measured as full; a figure squeezed while
+    the type grows). The rule for the second differs from the one proposed, and why is in
+    `docs/research/design-quality-evaluation.md`, 6.10.
+24. Still to do from the design-quality study, none started: a short text beside a figure (A3), a figure that
+    floats in its box (A4), a floor for the width of text (A5), the instructions on figures and on the result
+    (B1, B2), tables at body size (C1). Each waits for the author's rating of the 36 pages or for a decision.
+25. The merge order of pull requests 1, 2 and 5 is the author's. Pull request 5 holds everything of 2, and 2
+    everything of 1.
+26. Scenarios for the main benchmark from the two replicas (`benchmark/findings/replicas/`): they are covered by
+    the plugin's own tests today, not by the 638.
+27. The comparison of named layouts gives no weight to type size above 0.9 of normal. That is why a layout with
+    smaller type could win it during this work; the comparison was left alone and the question stays open. It
+    needs ratings by people.

@@ -51,7 +51,7 @@ line) adds one more check. It is not one of the required checks and does not cou
 | `figures` | Fewer than two figures from the work |
 | `colours` | More than two main hue families besides neutrals |
 | `alignment` | Column bottoms in a band differ by more than 1% of the page height (text and figure panels alike) |
-| `whitespace` | More than 12% of the page is unused, or one panel has a bare patch: a blank rectangle of 2.5% of the page, or of over a third of its panel and 1.5% of the page (beside a small figure, inside a `.split`, under a short list). Also when the blank strips around a figure that does not fill its box reach 2% of the page. The advice names the panel |
+| `whitespace` | More than 12% of the page is unused, or one panel has a bare patch: a blank rectangle of 2.5% of the page, or of over a third of its panel and 1.5% of the page (beside a small figure, inside a `.split`, under a short list). Also when the blank strips around a figure that does not fill its box reach 2% of the page. The advice names the panel; its first number is never smaller than the bare patches it names (then it reads "at least N%") |
 | `density` | More than 600 words per square metre (aim for 400–600). Only the panels are counted. This check becomes a **hard failure** in one case, the wall of text: over 1,500 words per square metre **and** body type under the board's floor (24 pt on A0, scaled by the board's area). Over 1,500 with type at or above the floor, as on a small board, stays advice, and so does a page that is a line over with its layout kept. `health.mjs` looks at the poster with its layout kept, where a wall of text shows only as `overflow`; when the count is over 1,500 and the page overflows it fits the page again in a dry run and fails `density` only if that fit needs type under the floor |
 | `type` | Body text under 24 pt × √(board area ÷ A0 area) printed: 24 pt on A0, 17 pt on A1. Or any text under the note size, except maths, subscripts and superscripts |
 | `resolution` | A pixel image under 150 ppi at print size. Vector figures are exempt |
@@ -101,7 +101,7 @@ tall after a hand edit takes the height it lacks from the nearest row that can s
 |---|---|
 | Move a row boundary by at most 2% of the page height, for a panel at most two lines of its text too tall | Change the type size, the columns, the order of the panels or the height of any other row |
 | Make a figure in the row that gives the height at most 8% shorter | Crop or distort a picture, let a figure fall under the height the checks call small, or let any block overflow or lie over another |
-| Keep the poster as it was as `<name>.before-repair.html` (the editor: Undo) | Run in `health.mjs`, or without being asked |
+| Keep the poster as it was as `<name>.before-repair.html` (the editor: Undo); a later repair keeps its own copy beside it (`-2`, `-3`, ...) and never replaces an earlier one | Run in `health.mjs`, or without being asked |
 | Do nothing and say why when a limit would be passed, and do nothing when the page already fits (a second run changes no byte) | Count as a pass by itself: the repaired page goes through every check and the PDF comparison like any other |
 
 The report has it under `repair`: `applied`, `moves` (`row`, `from`, `px`, `pctOfPage`, `shifted`), `figureLossPct`,

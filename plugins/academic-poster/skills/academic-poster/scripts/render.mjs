@@ -23,6 +23,7 @@ options:
                         its row takes that height from the nearest row that can spare it (a boundary moves by at
                         most 2% of the page height; a figure there loses at most 8% of its height). Type, columns,
                         order and the height of every other row stay. The file as it was is kept as <name>.before-repair.html
+                        (a later repair keeps its own copy, -2, -3, ...; an earlier copy is never replaced)
   --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best
                         (tries them and the page as it stands; keeps your panel order)
   --allow-reorder       let a preset move panels out of their order (results-first, story, hero and
@@ -341,7 +342,10 @@ if (noBrowser) {
   // A figure that cannot fill its box leaves a blank strip on each side (or above and below): neither strip is
   // large alone, so the panel is named when the two together reach 2% of the page.
   const loose = (f.panels || []).filter((p) => p.letterboxPct >= 2);
-  add("whitespace", f.wastePct > 12 || bare.length || loose.length ? "ADVICE" : "PASS", `${f.wastePct}% of the page carries nothing (aim for 12% or less)`
+  // The headline never reads smaller than the bare patches named after it: they are measured another way (the
+  // largest bare rectangle in a panel) and can hold more than the count of unused height does.
+  const listed = +bare.reduce((t, h) => t + h.holePct, 0).toFixed(2);
+  add("whitespace", f.wastePct > 12 || bare.length || loose.length ? "ADVICE" : "PASS", (listed > f.wastePct ? `at least ${listed}% of the page carries nothing, in the bare patch${bare.length === 1 ? "" : "es"} named here (aim for 12% or less)` : `${f.wastePct}% of the page carries nothing (aim for 12% or less)`)
     + (loose.length ? `; blank around the figure in ${loose.map((p) => `"${p.title}" (${p.letterboxPct}% of the page)`).join(", ")}: the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure` : "")
     + (bare.length ? `; bare patch inside ${bare.map((h) => `"${h.title}" (${h.ofPanelPct}% of the panel, ${h.holePct}% of the page)`).join(", ")}: give that panel less room, more content, or a larger figure` : ""));
   add("alignment", f.bandSpreadPct > 1 ? "ADVICE" : "PASS", `column bottoms within a row differ by ${f.bandSpreadPct}% of the page height`);
@@ -456,7 +460,15 @@ if (!dryRun && facts) {
     if (newHtml !== null) {
       // A repair changes a layout the person had settled: the file as it was stays beside it, so the repair can
       // be taken back by copying it over the poster.
-      if (repair?.applied) { const before = join(dirname(htmlPath), `${stem}.before-repair.html`); writeFileSync(unlinked(before), source); repair.before = basename(before); }
+      // An earlier copy is never replaced or removed: a later repair keeps its own beside it ("-2", "-3", ...),
+      // unless a copy with exactly this content is already there.
+      if (repair?.applied) {
+        const name = (k) => join(dirname(htmlPath), k === 1 ? `${stem}.before-repair.html` : `${stem}.before-repair-${k}.html`);
+        const same = (f) => { try { return !isLink(f) && readFileSync(f, "utf8") === source; } catch { return false; } };
+        let k = 1; while ((existsSync(name(k)) || isLink(name(k))) && !same(name(k))) k++;
+        if (!existsSync(name(k))) writeFileSync(name(k), source);
+        repair.before = basename(name(k));
+      }
       writeFileSync(unlinked(htmlPath), newHtml); wrote = true;
     }
     // The run passed: drafts left by earlier failed runs are stale. Remove the ones this plugin wrote.

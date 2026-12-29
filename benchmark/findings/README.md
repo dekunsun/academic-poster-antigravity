@@ -17,8 +17,8 @@ design-quality study on real papers; their replicas hold invented content only.
 | [cramped-column-print-ready.md](cramped-column-print-ready.md) | text at one or two words a line is PRINT_READY, with no advice | wrong page passed | 16 renders of 9 cases (advisory) |
 | [edit-overflows-kept-layout.md](edit-overflows-kept-layout.md) | two words added in the browser overflow a panel when the layout is kept | fragile after delivery | 4 of 8 `L2-edit-text-*` |
 | [quality-score-is-flat.md](quality-score-is-flat.md) | every print-ready poster scores 94 to 100, good or bad | uninformative number | all 262 print-ready renders |
-| [auto-layout-bare-band-in-full-panel.md](auto-layout-bare-band-in-full-panel.md) | a panel that is two thirds bare measures as full, gets the tallest row, and the page is print-ready with a quarter of it bare | poor page passed; found on a real-paper poster, not by the benchmark | `replicas/bare-band-in-full-panel/` (no scenario yet) |
-| [auto-layout-figure-traded-for-type.md](auto-layout-figure-traded-for-type.md) | type grows 30% while a figure is squeezed to 3.5% of the page height | poor page passed; found on a real-paper poster, not by the benchmark | `replicas/figure-traded-for-type/` (no scenario yet) |
+| [auto-layout-bare-band-in-full-panel.md](auto-layout-bare-band-in-full-panel.md) | a panel that is two thirds bare measures as full, gets the tallest row, and the page is print-ready with a quarter of it bare | poor page passed; found on a real-paper poster, not by the benchmark. **Fixed** in `3009e07` | `replicas/bare-band-in-full-panel/`; tests in `evals/first-layout-tests.mjs` |
+| [auto-layout-figure-traded-for-type.md](auto-layout-figure-traded-for-type.md) | type grows 30% while a figure is squeezed to 3.5% of the page height | poor page passed; found on a real-paper poster, not by the benchmark. **Fixed** in `db0eff1` | `replicas/figure-traded-for-type/`; test in `evals/first-layout-tests.mjs` |
 
 ## What held
 

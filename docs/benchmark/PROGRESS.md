@@ -94,3 +94,19 @@ Branch `feature/v1.1-evidence-layout`, from `main` at `168afaa` (plugin version 
   spilling edits and for 69 to 80% after `--repair`, on four runs; no repair outside a limit on 350 repaired pages.
 - 2026-12-24: first design-quality evaluation on 36 posters built from real papers, by two automated raters
   (`docs/research/design-quality-evaluation.md`). The papers and posters stay private.
+- 2026-12-28, the author's decision: further plugin changes go on a branch stacked on pull request 2. Branch
+  `feature/v1.1-layout-safety`, pull request 5 (draft).
+- 2026-12-28/29, `cf58725`: a later `--repair` keeps its own copy of the file; `tables.mjs` keeps a table file
+  corrected by hand before it writes its own reading. Both had been reported by another review.
+- 2026-12-28/29, `3009e07` to `db0eff1`: the two faults of a first automatic layout found on real-paper posters
+  are fixed (a panel that is mostly bare no longer measures as full; a figure squeezed for larger type gets its
+  room back). Eight variants of the second were measured on the 36 real-paper posters; two builds that had been
+  pushed were replaced after the hosted benchmark showed layouts changed for the worse
+  (`docs/audit/layout-safety/`). With the build kept, 32 of 36 first layouts and all 36 finished pages are as
+  before.
+- 2026-12-29, verification at `db0eff1`: 190 tests on the hosted runner and in the development container (as an
+  unprivileged user, sandbox on); the 638 scenarios on four runs (hosted on two font sets, the container on
+  two), 634 pass on each, no verdict changed against `61a6cad`; 1 to 5 of 354 rendered scenarios laid out
+  differently per run, six distinct pages, each with a figure that had been under 8% of the page height. The
+  repair evaluation on three runs: every edit in both commits' samples has the same outcome, none outside a
+  limit.

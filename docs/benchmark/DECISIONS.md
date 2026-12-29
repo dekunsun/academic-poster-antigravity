@@ -90,3 +90,25 @@ Each entry: what was decided, why, and what would change it.
     posters and on little else that matters for a headline number (12 against 3 "ready as they are"). Nothing in the
     plugin is tuned on such scores before people have rated the pages, and no white-space or design number becomes a
     failing check.
+26. **The author's decision of 2026-12-28:** further plugin changes go on a branch stacked on pull request 2
+    (`feature/v1.1-layout-safety`), so that the code another review had passed does not go stale; first the two
+    faults of a first automatic layout, and the two places where a file a person made could be replaced.
+27. **A layout rule is chosen on real pages, not by argument.** The rule proposed for type growth ("each figure
+    keeps its own height") read well and took type from 19 of 36 real-paper pages. Five rules were laid out on the
+    36 posters and compared with the pages as built before one was kept
+    (`docs/research/design-quality-evaluation.md`, 6.10). The comparison is a proxy and no page was rated.
+28. **A fix reaches as few pages as the fault needs.** How many panels the changed measure of empty space can
+    touch was counted first (none in the 54 fixtures, one in the 36 real-paper posters); the kept growth rule
+    changes 6 of 36 first layouts and no finished page. A change of the general balance between figures and type
+    waits for ratings by people.
+29. **Nothing a person made is replaced without a copy.** A later repair keeps its own copy beside the earlier
+    one; a table file corrected by hand is kept before the script writes its own reading.
+30. **A condition on a search goes on its result, not inside it, and a fix to the chosen page goes after the
+    choice.** The squeeze guard was first tested at every trial of the search for the type size. The search's
+    findings do not rise or fall evenly with the type size, so a failed trial stopped the type short of a larger
+    size at which nothing was squeezed. Moved to the final page of every layout compared, it changed which layout
+    won: a layout held back that way keeps more figure area. It now runs once, on the layout that was chosen; the
+    search and the comparison are as they were. Both faults were found by the hosted benchmark after the 36 real
+    pages had shown nothing: both sets are needed, and neither is enough alone.
+31. **A process rule from the same day:** a verification run is stopped by its own task id before the copy of the
+    repository it runs from is replaced. One run died of a removed folder; nothing from it was used.
