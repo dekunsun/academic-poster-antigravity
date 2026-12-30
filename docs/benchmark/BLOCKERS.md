@@ -62,6 +62,10 @@ Open:
   in `docs/research/design-quality-evaluation.md`, not changed.
   *Since:* both faults are fixed on the branch `feature/v1.1-layout-safety` (pull request 5), with tests from
   replicas; other ways for a first layout to be poor are not excluded by that.
+- **Bare area between panels.** A short text panel beside a taller figure panel, and a wide figure in a tall box:
+  on the 36 real-paper posters 43.5 and 24.7 points of the page, summed over the 36, after the inside of panels
+  was fitted (pull request 6). Every panel of a row has that row's height. It needs columns that hold two
+  panels or a grouping of panels by the height they need: a decision about the template, not a fix.
 - **A crop cut by a single thin line** is still not marked.
 - **No macOS or Windows run.**
 

@@ -225,6 +225,9 @@ id shapes) with no extra dependency.
 | `repair/results/*-61a6cad-*` | The repair evaluation at that commit, four runs (see `repair/README.md`). Not part of the 638. |
 | `results/hosted-db0eff1-runner-fonts`, `results/hosted-db0eff1-reference-fonts` | The hosted run of the branch stacked on the 1.1 work (`feature/v1.1-layout-safety`, pull request 5) after the two layout fixes: 634 pass, 4 fail each. Against `hosted-61a6cad-*`: no verdict changed; 1 and 5 of 354 rendered scenarios are laid out differently, each a page that had a squeezed figure. |
 | `results/local-db0eff1-default-fonts-sandboxed`, `results/local-db0eff1-runner-fonts-unsandboxed` | The development container at the same commit: 634 pass, 4 fail each. Against `local-61a6cad-*`: no verdict changed; 4 and 1 of 354 rendered scenarios are laid out differently, each a page that had a figure under 8% of the page height (named in each folder's `NOTE.md`). |
+| `results/hosted-3ebb5e2-runner-fonts`, `results/hosted-3ebb5e2-reference-fonts` | The hosted run of the branch on which the widths inside panels are fitted (`feature/v1.1-layout-fill`, pull request 6): 634 pass, 4 fail each. Against `hosted-db0eff1-*`: no status and no verdict changed; the type size is the same on all 354 rendered scenarios; rows or columns moved on 52 and 59; figure share higher on 142 and lower on 3 and 7. |
+| `results/local-3ebb5e2-default-fonts-sandboxed`, `results/local-3ebb5e2-runner-fonts-unsandboxed` | The development container at the same commit; each folder's `NOTE.md` has the comparison with `local-db0eff1-*`. |
+| `repair/results/*-3ebb5e2-*` | The repair evaluation at that commit, three runs (see `repair/README.md`). |
 | `results/baseline-88aa110-selected` | Thirteen scenarios on the commit the work started from, to show what changed since (see `findings/README.md`). |
 
 ## The repair evaluation

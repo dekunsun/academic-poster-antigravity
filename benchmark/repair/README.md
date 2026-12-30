@@ -123,6 +123,24 @@ other paragraphs of it spill and the sample has 116 edits where it had 119; each
 runs has the same outcome. Largest boundary move 1.96 to 2.00% of the page height, largest loss of a figure's height 6.54 to 7.45%.
 Folders: `results/hosted-db0eff1-*`, `results/local-db0eff1-default-fonts`.
 
+## Results at `3ebb5e2`
+
+The same evaluation after the widths inside panels were fitted (`feature/v1.1-layout-fill`). The repair itself
+was not changed. The fitted posters it starts from are laid out a little differently (rows or columns moved on
+about one page in six), so the sample of spilling edits is not the same edit for edit.
+
+| Run | Spilling edits put through the plugin | Print-ready with the layout kept | Print-ready after `--repair` | Repaired | Refused | Repair broke its word |
+|---|---:|---:|---:|---:|---:|---:|
+| Hosted runner, its own fonts, Chromium 153, sandbox on | 114 | 0 (0%) | 92 (81%) | 92 | 22 | 0 |
+| Hosted runner, reference fonts, Chromium 153, sandbox on | 120 | 1 (1%) | 85 (71%) | 84 | 35 | 0 |
+| Development container, default fonts, Chromium 158, sandbox off | 118 | 1 (1%) | 83 (70%) | 82 | 35 | 0 |
+
+Of the edits that are in the sample before and after, one of 169 on the runner's fonts, three of 175 on the
+reference fonts and three of 173 in the development container end differently, each on a page that is laid out
+differently. Largest boundary move 1.83 to 1.96% of the page height, largest loss of a figure's height 6.54 to
+7.47%. Folders: `results/hosted-3ebb5e2-*`,
+`results/local-3ebb5e2-default-fonts`.
+
 ## Limits
 
 - The inputs are the benchmark's synthetic fixtures, from one generator. Real posters have other panels and

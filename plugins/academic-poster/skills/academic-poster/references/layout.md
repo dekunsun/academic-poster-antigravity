@@ -46,6 +46,29 @@
 | `<span data-claim="C4">` | Any number inside running text |
 | `<math>` | MathML equations (see print.md) |
 
+**Widths inside a panel.** Text beside a figure (`.split`) starts at 1 : 1.4, or at the `--split` you write
+on it (`style="--split: 1fr 1fr"`); figures side by side (`.fig-row`) start at equal shares. A layout fits both
+last, on the rows, columns and type it found: a short text gives the width it does not need to the picture
+beside it, and figures in a row may trade width.
+
+- A step is kept only when the page fits and is better by its own measure. No half falls under a third of the
+  other, no figure in a row under 60% of an equal share, and no figure under 12% of the page height loses height.
+- The type is never touched. Rows and columns move only when the page is then better and still fits.
+- Nothing is kept that makes the page worse by the score `best` chose its layout with, so a second run keeps
+  the page.
+- `--layout keep` and `--layout rows` leave these widths alone. A page that `best` keeps as it stands is changed
+  inside its panels only, and only for a gain of 1% of the page; the report then says `fitted: true`.
+- What you wrote stays on the element as `data-inner0`. Every layout starts its search from it and fits the
+  inside again at the end, so a second run judges what the first run judged.
+
+**A caption beside its picture.** A figure that stands on its own in a panel and is held down by the height of
+its row sits in a box wider than it is, with its caption underneath. Where the caption can be read in the room
+beside the picture, the layout sets it there (`data-cap="side"` on the `<figure>`), and the picture takes the
+height the caption had. It does so only when the picture gets at least 4% taller, the caption keeps a column of
+14 em and a fifth of the box, the caption is no taller than the picture, and the page is no worse for it (a
+short caption beside a tall picture leaves a bare patch of its own). Write `data-cap="below"` on a figure
+to keep its caption underneath, or `data-cap="side"` to set it beside yourself; the layout changes neither.
+
 ## Type
 
 There are five sizes and no others:

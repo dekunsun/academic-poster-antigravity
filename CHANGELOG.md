@@ -76,6 +76,18 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
   when a figure on it is under 8% of the page height having given, in proportion, more of its height than the type
   gained, the type goes back until none is (`db0eff1`; chosen among eight variants on 36 real-paper posters and
   the benchmark, see `benchmark/findings/auto-layout-figure-traded-for-type.md`).
+- The widths inside panels are fitted as the last step of a layout, on the rows, columns and type it found
+  (`8f03c61`, `6b8ef7e`, `3ebb5e2`; branch `feature/v1.1-layout-fill`). The two halves of a `.split` and the shares of
+  figures set side by side are searched: a picture takes the width that what stands beside it does not need. A
+  move is kept only when the page fits and is better by its own measure; no figure under 12% of the page height
+  loses height; the type is never touched. `--layout keep` and `--layout rows` leave these widths alone; a page
+  that `best` keeps is changed inside its panels only for a gain of 1% of the page (`fitted: true` in the
+  report). What the author wrote stays on the element (`data-inner0`) and every search starts from it. Nothing
+  is kept that makes the page worse by the score its layout was chosen with, so a second run keeps the page.
+- A figure on its own in a panel that its row holds down gets its caption set beside it (`data-cap="side"`), and
+  the height the caption had, when that makes the picture at least 4% taller and leaves the caption a column it
+  can be read in, and the page is no worse for it. `data-cap="below"` keeps a caption underneath (`6b8ef7e`,
+  `3ebb5e2`).
 - Figures are not capped in height unless their panel is marked `data-figures="small"` (`3876788`).
 - A headline number too wide for its card is set smaller (`07524e0`).
 - A short list can sit side by side in a wide panel (`53a09c2`).
@@ -181,6 +193,12 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
   Measured on the 36 real-paper posters: 32 of 36 first layouts are unchanged, pages with a figure under 8% of the
   page height go from 4 to 1, the largest bare rectangle on any page from 28.3% to 3.4%, and every finished page
   comes out as before.
+- Two items of that evaluation (a short half beside a picture, a figure that floats in its box) are taken up as
+  far as they lie inside one panel (`benchmark/findings/auto-layout-short-half-beside-picture.md`,
+  `auto-layout-figure-floats-in-wide-box.md`; tests in `evals/inner-width-tests.mjs`). On the 36 real-paper
+  posters 14 of 36 first layouts change, none in type size: empty share lower on all 14, figure share higher or
+  the same on all 14, the smallest figure taller on 8 and shorter on none. The bare area between panels (a short
+  text panel beside a taller figure panel) is not changed by this.
 - 154 tests at `2deeb01` (hosted `offline-tests`); 148 at `be0dee4` and 143 at `a6cb636` in the development
   container as an unprivileged user with the sandbox on. New: `evals/xenv-tests.mjs` (layout from any start, the
   printed caption, the PDF text comparison, the editor warning, the precise refusal).

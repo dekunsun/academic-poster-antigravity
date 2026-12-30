@@ -633,6 +633,103 @@ establish. The rule was fitted with these 36 pages in view and has not been trie
 benchmark twice overturned a column that looked good here says how little 36 pages of one kind settle. Nobody
 has looked at the new pages except the agent that made the change, which viewed four of them beside the old ones.
 
+### 6.11 After A3 and A4, as far as they lie inside a panel
+
+Added later. The author asked for A3 and A4 (section 7) to be taken up next, without waiting for ratings. This
+section says where the bare area of a first automatic layout comes from, what was changed, what it did to the 36
+posters, and what was left. Everything here is (M): no page was rated. Code-level accounts:
+`benchmark/findings/auto-layout-short-half-beside-picture.md` and `auto-layout-figure-floats-in-wide-box.md`.
+Branch `feature/v1.1-layout-fill`, stacked on the layout-safety branch.
+
+**Where the bare area is.** Each automatic page of section 6.10 was read panel by panel (a probe of this study,
+not the plugin's measure): for a panel without a picture, the height left under its last block; for every
+picture, the margins between its box and the picture drawn in it.
+
+| First automatic layout, 36 posters, points of the page summed over the 36 | Before | After |
+|---|---:|---:|
+| Under the last block of a panel without a picture ("short text beside a figure", between panels) | 43.5 | 43.5 |
+| Margins around a picture that stands on its own in a panel, held down by its row's height | 43.8 | 23.0 |
+| The same, held down by its column's width (a wide figure in a tall box) | 24.9 | 24.7 |
+| Margins around a picture in a `.split` | 13.2 | 8.7 |
+| Margins around pictures set side by side | 12.8 | 12.8 |
+
+So the larger part is between panels: every panel of a row has that row's height, and of two neighbours with
+different needs one is left with room it cannot use. The search already trades column widths and row heights
+against it; what is left at the end is what no width or height removes at that type size. Inside a panel two
+things were fixed by the template and never searched: the two halves of a `.split` (1 to 1.4) and where a
+caption stands (underneath).
+
+**What was tried, and what was dropped before it was built.** (1) Setting a panel's text beside its figure when
+the figure is held down by height (the first half of A4's rule) was estimated from the measured geometry of
+every such panel: on the 36 it would enlarge a figure by 8% or more in 3 panels. Not built. (2) Stacking two
+short panels in one column beside a tall one (A3's rule) needs a column that holds two panels, which the
+template's rows of panels do not have; it changes the page's structure and its reading order rule, and is the
+author's decision (section 9). Not built. (3) Searching the inner widths together with rows, columns and type
+from the start was built and measured: figures gained much on some pages (figure share 17.8% to 28.7% on one),
+but the type could then no longer grow into text panels on others (empty share 6.1% to 14.6% on one page, body
+type 22.5 to 19 pt on another), because the rule that lets type grow protects the figure area of the starting
+page, which had become larger. Dropped for the form below, in which the type is never touched.
+
+**What was changed.** As the last step of a layout, on the rows, columns and type it found: (a) the two halves
+of each `.split` and the shares of figures set side by side are searched, a move being kept only when the page
+fits and is better by its own measure, with no figure under 12% of the page height losing height; the rows and
+columns are then searched once more and kept as they were unless the page is better; (b) a figure on its own in
+a panel with at least a fifth of its box bare beside it gets its caption set beside it, when that makes the
+picture at least 4% taller and leaves the caption a column it can be read in. The comparison of named layouts
+judges every layout as before and takes this step once, on the layout it chose. A finished page that is kept
+keeps its rows, columns and type and is changed inside its panels only for a gain of 1% of the page.
+
+| First automatic layout, 36 posters | Before (`db0eff1`) | After (`3ebb5e2`) |
+|---|---:|---:|
+| Pages that changed at all | | 14 |
+| Pages whose type size changed | | 0 |
+| Of the 14: empty share lower / figure share higher or the same | | 14 / 14 |
+| Of the 14: smallest figure taller / shorter | | 8 / 0 |
+| Sum over the 14: empty share, points of the page | | -11.4 |
+| Sum over the 14: figure share, points of the page | | +17.1 |
+| Pages with a caption set beside its picture | 0 | 6 |
+| Empty share, median over the 36 | 2.99% | 2.71% |
+| Sum of the listed bare rectangles, median | 1.50% | 1.21% |
+| Smallest figure, median, % of the page height | 12.46 | 12.95 |
+| Figure share, median | 28.0% | 28.3% |
+| Body type, median | 27.2 pt | 27.2 pt |
+| Pages with a figure under 8% of the page height | 1 | 1 |
+| A check failed | 0 | 0 |
+
+On one of the 14 the largest bare rectangle rises by 0.3 points of the page while the empty share falls by 0.8;
+on two a figure above 12% of the page height gives height to others (27.7% to 27.1%, 14.2% to 12.2%, the latter
+on a page whose smallest figure goes from 8.9% to 10.6%).
+
+**Finished pages.** Handed to `--preset best` as they are: 32 of 36 are kept, as before. Five of the 32 are
+changed inside their panels, with rows, columns and type the same (empty share lower on all five, figure share
+up by 0.7 to 3.5 points on four); one of them gets a caption beside its picture. One of the four pages that
+were laid out again before is laid out again, with less empty space. Thirty pages come out as before in every
+number.
+
+**The main benchmark.** On four runs (the hosted runner on two font sets, the development container on two)
+all 638 scenarios keep their status and the plugin's verdicts against the commit before: 634 pass, the four that
+fail are the edit scenarios that fail by design, and all 25 stability scenarios pass. Over the 354 rendered
+scenarios the type size is the same on every one; rows or columns moved on 47 to 62, depending on the run. The
+figure share is higher on 140 to 142 and lower on 3 to 7. By the benchmark's own measure the largest bare
+rectangle in a panel is smaller on 88 to 96 and larger on 19 to 20 (mean about 7.2% to 6.9% of the page), and
+print-ready pages with a bare rectangle of 4% of the page or more go from 211 to 218 before to 204 to 213 after,
+of 278: the large bare areas of the synthetic fixtures are for the most part too little content for the board
+(section 6.3), which nothing inside a panel changes. Two earlier builds of this change each failed one stability
+scenario of 25 and were replaced (`docs/audit/layout-fill/`).
+
+**What is left of A3 and A4.** The area under short text panels is untouched (43.5 points over the 36, 13
+posters with 1% of the page or more), and so is a wide figure in a tall box. Both are between panels. Two ways
+to take them up, neither started: columns that hold two panels (a change to the template's structure), or a way
+of grouping panels into rows by how much height they need (a new named layout for `best` to try). A third
+observation belongs to the search and not to these items: on one replica a second run of `--preset best` on its
+own first result finds a clearly better page, so the first result is not always the best the search reaches
+from where it ends.
+
+Limits. As in 6.10: one machine and one font set for the 36 (the replicas, the tests and the main benchmark
+were also run with other fonts); no rating by a person. The agent that made the change looked at three of the
+changed pages beside the old ones and at one page with a caption beside its picture; a caption beside a picture
+is a new look, and whether readers prefer it is not settled by these numbers.
+
 ## 7. Findings, ranked: what would most improve how these posters look
 
 Each item says what was seen, how many of the 36 it concerns, the expected effect, the risk, and how to test it.
@@ -662,7 +759,7 @@ less" cannot be printed above a third of a page of nothing. Concerns 1 of 36 her
 would get with every check passing. Effect: a safety net. Risk: low. Test: that poster, the two synthetic
 cases, and no change elsewhere.
 
-**A3. A short text beside a figure.**
+**A3. A short text beside a figure.** *(Taken up since for the case inside one panel only: section 6.11. The case between panels is open.)*
 Seen: a bare area under or beside a short text on 13 posters (J); the cause of most of the 18 "layout waste"
 calls (J); 10 posters have 6% of the page or more in the sum of bare rectangles (M). Rule: when a text panel
 shares a row with a figure and ends well short of the row, stack it with the next short panel in one column, or
@@ -671,7 +768,7 @@ needs a column that holds two panels, which the template's rows of panels do not
 stay as written. Test: the 13 posters before and after, as blind pairs for people, together with the sum of
 rectangles.
 
-**A4. A figure that floats in its box.**
+**A4. A figure that floats in its box.** *(Taken up since, in part: section 6.11.)*
 Seen: 6 posters (J); bare margin around figures of 2% of the page or more on 8 (M); of the 19 posters where
 more than half of the figures are wider than 2:1, 4 were called "new layout", against 1 of the other 17 (J).
 Rule: a figure limited by height in a wide box gets its panel's text set beside it; a wide figure in a tall box
@@ -885,7 +982,9 @@ private folder; raters get one local file and return one file of ratings.
 6. **Make the automatic layout safe**: A1 and A2, tested on the 36 automatic renders and the full benchmark.
    Done (section 6.10).
 7. **Then A3 and A4**, judged with human pairs, since the numbers alone called 10 pages worse where the eye saw
-   3.
+   3. Done in part, at the author's request and without ratings (section 6.11): the widths inside panels and
+   captions beside pictures. Open: the bare area between panels, which needs either columns that hold two panels
+   or a grouping of panels by the height they need, and the human pairs.
 8. **Put the measured leads into the report as advice, not as gates**, once people's labels exist: the sum of
    bare rectangles over panels, figure area in the results panel, tables in note size, captions that only cite
    a number.

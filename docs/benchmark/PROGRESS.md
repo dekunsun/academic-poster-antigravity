@@ -110,3 +110,16 @@ Branch `feature/v1.1-evidence-layout`, from `main` at `168afaa` (plugin version 
   differently per run, six distinct pages, each with a figure that had been under 8% of the page height. The
   repair evaluation on three runs: every edit in both commits' samples has the same outcome, none outside a
   limit.
+- 2026-12-29, the author's decision: take up A3 and A4 of the design-quality study next, without waiting for
+  ratings. Branch `feature/v1.1-layout-fill`, pull request 6 (draft), stacked on pull request 5.
+- 2026-12-29/30, `8f03c61`, `6b8ef7e`, `3ebb5e2`: the widths inside panels (the halves of a `.split`, the
+  shares of figures side by side) are fitted as the last step of a layout, and a caption goes beside a picture
+  that its row holds down. The type is never touched. Measured first on the 36 real-paper posters, where the
+  bare area of a first layout is and what each candidate would gain; one candidate was not built and one was
+  built and dropped (`docs/research/design-quality-evaluation.md`, 6.11). Two builds were pushed and replaced
+  after the benchmark's stability scenarios failed on them (`docs/audit/layout-fill/`).
+- 2026-12-30, verification at `3ebb5e2`: 199 tests on the hosted runner and in the development container (as an
+  unprivileged user, sandbox on); the 638 scenarios on four runs, 634 pass on each, no status and no verdict
+  changed against `db0eff1`, the type size the same on all 354 rendered scenarios, all 25 stability scenarios
+  pass. On the 36 real-paper posters 14 of 36 first layouts change, none in type size. The bare area between
+  panels is not changed by this and is open.
