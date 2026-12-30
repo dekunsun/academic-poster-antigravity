@@ -118,6 +118,14 @@ Then type `/academic-poster` in any session.
 | Playwright, driving its own Chromium or a Chrome, Chromium or Edge already on the machine | Layout checks, the PDF and the preview, with the browser's sandbox on. With a browser already installed, the small `playwright-core` package is enough. Install it for yourself, not beside a poster: `npm install --prefix ~/.academic-poster playwright-core`. The scripts load it only from the plugin's folder, `NODE_PATH` and `~/.academic-poster`, never from the working folder or the poster's folder. Without a browser, or when the sandbox cannot start, the poster HTML is kept, the layout checks do not run, and the result is reported as `NOT_VERIFIED`. |
 | Poppler (`pdftotext`, `pdftoppm`, `pdftocairo`) | Reading PDF inputs: text, tables, page images and figure crops. Not needed when the input is LaTeX, text or image files. |
 
+If the machine has no Chrome, Chromium or Edge, install Playwright with its own Chromium instead. Both commands
+are needed: the first does not download a browser.
+
+```bash
+npm install --prefix ~/.academic-poster playwright
+npm exec --prefix ~/.academic-poster -- playwright install chromium
+```
+
 No additional API keys, accounts or developer-operated services.
 
 ## Repository
