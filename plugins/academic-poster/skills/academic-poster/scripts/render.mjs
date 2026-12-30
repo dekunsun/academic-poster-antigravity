@@ -24,8 +24,9 @@ options:
                         most 2% of the page height; a figure there loses at most 8% of its height). Type, columns,
                         order and the height of every other row stay. The file as it was is kept as <name>.before-repair.html
                         (a later repair keeps its own copy, -2, -3, ...; an earlier copy is never replaced)
-  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best
-                        (tries them and the page as it stands; keeps your panel order)
+  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, balanced
+                        (rows cut by the height each panel needs), or best (tries them and the page as it
+                        stands; keeps your panel order)
   --allow-reorder       let a preset move panels out of their order (results-first, story, hero and
                         side-by-side then put the results panel first or pair figures with text)
   --style <name>        classic, editorial, bold, minimal, scholarly, split (masthead, panels, type, page tone)

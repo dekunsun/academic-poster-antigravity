@@ -131,3 +131,20 @@ Each entry: what was decided, why, and what would change it.
 35. **Not decided here:** columns that hold two panels, or a grouping of panels by the height they need. Either
     is what the bare area between panels would take; either changes how a page is structured or which layouts
     `best` tries, and is the author's decision.
+36. **Rows by need: a model ranks, the real search decides.** The gain was measured first by laying out every
+    grouping of every one of the 36 real pages (better than what `best` had by more than 2 points on 7 pages,
+    against the named layouts alone on 15). Trying them all takes minutes, so a model of what each panel needs
+    ranks them and the first three are laid out for real: the model's errors cost chances, never pages. Its
+    first three hold the truly best grouping on 26 of 36.
+37. **Three rules came from looking at pages, each after a build without it.** No panel of running text alone
+    in a row (the model liked full-width text rows with lines of 90 to 160 characters). A handicap of 3 points
+    (without it 8 pages were regrouped, several for under 2 points and with smaller type). And the choice on the
+    finished page (decision 38).
+38. **A grouping by need is chosen on the finished page; the other layouts are judged as before.** The
+    comparison judges layouts as they come out of the search and finishes only the one chosen. On two of six
+    real pages where a grouping led, the finished page was worse than the one it replaced. A grouping that leads
+    is now finished, with the layout it leads, before one is used. This is done for groupings only: when none
+    leads, `best` runs exactly as it did, so every earlier result stands. Judging every layout finished is the
+    same idea applied to all, changes results that were verified, and is left as a next step.
+39. **Not decided here:** columns that hold two panels. The area under short text panels is what rows of whole
+    panels cannot take; it is the author's decision.

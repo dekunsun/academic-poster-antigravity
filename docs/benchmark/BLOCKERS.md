@@ -66,6 +66,10 @@ Open:
   on the 36 real-paper posters 43.5 and 24.7 points of the page, summed over the 36, after the inside of panels
   was fitted (pull request 6). Every panel of a row has that row's height. It needs columns that hold two
   panels or a grouping of panels by the height they need: a decision about the template, not a fix.
+  *Since:* the author chose the grouping (branch `feature/v1.1-layout-groups`). It gives pictures boxes that suit
+  them and takes most of the bare area of a draft whose panels were never grouped; the area under short text
+  panels hardly moves (43.5 to 40.3 points over the 36). What is left of it needs columns that hold two panels,
+  or other content, and is still a decision about the template.
 - **A crop cut by a single thin line** is still not marked.
 - **No macOS or Windows run.**
 

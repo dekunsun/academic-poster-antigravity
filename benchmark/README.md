@@ -228,6 +228,9 @@ id shapes) with no extra dependency.
 | `results/hosted-3ebb5e2-runner-fonts`, `results/hosted-3ebb5e2-reference-fonts` | The hosted run of the branch on which the widths inside panels are fitted (`feature/v1.1-layout-fill`, pull request 6): 634 pass, 4 fail each. Against `hosted-db0eff1-*`: no status and no verdict changed; the type size is the same on all 354 rendered scenarios; rows or columns moved on 52 and 59; figure share higher on 142 and lower on 3 and 7. |
 | `results/local-3ebb5e2-default-fonts-sandboxed`, `results/local-3ebb5e2-runner-fonts-unsandboxed` | The development container at the same commit; each folder's `NOTE.md` has the comparison with `local-db0eff1-*`. |
 | `repair/results/*-3ebb5e2-*` | The repair evaluation at that commit, three runs (see `repair/README.md`). |
+| `results/hosted-a585e6c-runner-fonts`, `results/hosted-a585e6c-reference-fonts` | The hosted run of the branch with rows cut by the height each panel needs (`feature/v1.1-layout-groups`, pull request 7): 634 pass, 4 fail each. Against `hosted-3ebb5e2-*`: no status and no verdict changed; 28 of the 354 rendered scenarios take a grouping by need on each font set, and the rows and columns moved on those and on no other; on the 28 the figure share is higher on 23 and 24 and lower on 5 and 4, the type size changed on 26 and 24. |
+| `results/local-a585e6c-default-fonts-sandboxed`, `results/local-a585e6c-runner-fonts-unsandboxed` | The development container at the same commit; each folder's `NOTE.md` has the comparison with `local-3ebb5e2-*`. |
+| `repair/results/*-a585e6c-*` | The repair evaluation at that commit, three runs (see `repair/README.md`). |
 | `results/baseline-88aa110-selected` | Thirteen scenarios on the commit the work started from, to show what changed since (see `findings/README.md`). |
 
 ## The repair evaluation
