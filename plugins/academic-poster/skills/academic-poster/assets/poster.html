@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hxoPl/NoXE2CXDx50WCwXUa6KHCSPUo6Sg3Rj/4zU7o='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0kk+y6+FNlqG5UnzguxkYYdVTkyw30qPzMH83J57Etg='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -811,34 +811,44 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   // its caption underneath. Where the caption can be read in the room beside the picture it is set there, and
   // the picture takes the height the caption had. Kept only when the picture gets at least 4% taller, the
   // caption's column is at least 14 em wide and a fifth of the box, the caption is no taller than the picture,
-  // and the page still fits. A caption the author set (data-cap of any value) is left alone.
-  function sideCaptions() {
-    let changed = false;
+  // the page still fits, and the page is no worse by `judge` (lower is better): a short caption beside a tall
+  // picture leaves a bare patch of its own. A caption the author set (data-cap of any value) is left alone.
+  function sideCaptions(judge) {
+    let changed = false, j = null;
     for (const fig of capFigs()) {
       if (fig.hasAttribute("data-cap")) continue;
       const img = fig.querySelector("img, svg"), cap = fig.querySelector(":scope > figcaption");
       unsnug();
       const d = drawnSize(img);
       if (!d.w || d.w > 0.8 * d.fw) continue;
+      if (j === null) j = judge();
       fig.setAttribute("data-cap", "side");
       const m = measure(), d2 = drawnSize(img), em = parseFloat(getComputedStyle(cap).fontSize) || 16;
-      if (m.over === 0 && d2.h >= 1.04 * d.h && cap.clientWidth >= Math.max(14 * em, 0.2 * fig.clientWidth) && cap.offsetHeight <= d2.h + 1) changed = true;
-      else fig.removeAttribute("data-cap");
+      const fine = m.over === 0 && d2.h >= 1.04 * d.h && cap.clientWidth >= Math.max(14 * em, 0.2 * fig.clientWidth) && cap.offsetHeight <= d2.h + 1;
+      const j2 = fine ? judge() : Infinity;
+      if (j2 <= j + 1e-6) { changed = true; j = j2; } else fig.removeAttribute("data-cap");
     }
     return changed ? measure() : null;
   }
+  // What the comparison of layouts charges for bare patches inside panels: each panel's largest bare rectangle,
+  // beyond the first 1% of the page. The judge of the last step when no comparison is being made.
+  const bareRects = () => { snug(); return panelHoles().reduce((t, h) => t + Math.max(0, h.holePct - 1), 0); };
   // The last step of a layout, on the page it ends with: the widths inside the panels, then the rows and columns
   // once more around them, then the inner widths again. The type is never touched. The rows and columns are
   // kept as they were unless the page then fits, is better by its own measure, and no figure under 12% of the
   // page height has lost height. With `least` (a share of the page area) the whole step is undone unless it
   // gains that much, and with `regrid: false` the rows and columns stay: a page that is kept as it stands is
-  // changed only inside its panels, and only for a clear gain. Returns the new measure, or null.
-  function fitInside({ regrid = true, least = 0 } = {}) {
+  // changed only inside its panels, and only for a clear gain. Nothing is kept that makes the page worse by
+  // `judge` (lower is better): the comparison of layouts passes the score it chose the layout with, so that the
+  // page it chose is never worse by that score afterwards, and a second run keeps it. Returns the new measure,
+  // or null.
+  function fitInside({ regrid = true, least = 0, judge = bareRects } = {}) {
     const tracks = () => ({ rows: grid.style.getPropertyValue("--rows"), cols: bands().map((b) => b.style.getPropertyValue("--cols")), inner: innerState() });
     const put = (t) => { grid.style.setProperty("--rows", t.rows); bands().forEach((b, i) => b.style.setProperty("--cols", t.cols[i])); setInner(t.inner); };
     const m0 = measure();
     if (m0.over > 0) return null;
     const start = tracks(), c0 = m0.cost + bareInHalves(), held = m0.figures.map((f) => f.hPct);
+    const j0 = judge();
     let m = searchInner();
     if (m && regrid) {
       const mid = tracks(), cMid = m.cost + bareInHalves();
@@ -846,7 +856,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       const good = g.over === 0 && g.collapsed <= m.collapsed && g.figures.length === held.length && !g.figures.some((f, k) => f.hPct < 12 && f.hPct < held[k] - 0.05) && g.cost + bareInHalves() < cMid - 1;
       if (good) m = searchInner(4) || g; else { put(mid); m = measure(); }
     }
-    const side = sideCaptions();
+    if (m && judge() > j0 + 1e-6) { put(start); m = null; }
+    const side = sideCaptions(judge);
     if (side) m = side;
     if (!m) return null;
     if (least && c0 - (m.cost + bareInHalves()) < least * poster.offsetWidth * poster.offsetHeight) { put(start); return null; }
@@ -1177,7 +1188,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     if (eased) { renumber(); placeGrips(); snug(); Object.assign(tried[0].r, getLayout(), { fits: eased.over === 0, collapsed: eased.collapsed, after: { wastePct: eased.wastePct, figurePct: eased.figurePct }, panels: eased.panels, eased: true }); }
     // Then the widths inside its panels. A page kept as it stands keeps its rows and columns, and is changed
     // inside its panels only for a gain of 1% of the page: the rule for replacing a kept page.
-    const inside = fitInside(tried[0].name === "kept" ? { regrid: false, least: 0.01 } : {});
+    const judge = () => { const mm = measure(), r = { fits: mm.over === 0, collapsed: mm.collapsed, after: { wastePct: mm.wastePct, figurePct: mm.figurePct }, scale: scaleNow(), moved: tried[0].r.moved }; r.bal = balance(); return score(r, tried[0].name); };
+    const inside = fitInside(tried[0].name === "kept" ? { regrid: false, least: 0.01, judge } : { judge });
     if (inside) { renumber(); placeGrips(); Object.assign(tried[0].r, getLayout(), { fits: inside.over === 0, collapsed: inside.collapsed, after: { wastePct: inside.wastePct, figurePct: inside.figurePct }, panels: inside.panels, fitted: true }); }
     snug();
     return { preset: tried[0].name || "current", ...tried[0].r, tried: judged };

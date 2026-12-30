@@ -47,7 +47,13 @@ only when:
 - the picture gets at least 4% taller;
 - the caption keeps a column of 14 em and a fifth of the box;
 - the caption is no taller than the picture;
-- the page still fits.
+- the page still fits;
+- the page is no worse by the score its layout was chosen with: a short caption beside a tall picture leaves a
+  bare patch of its own, above and below its lines.
+
+The build before the last (`6b8ef7e`) did not ask for the last of these. With the hosted runner's fonts one
+page of the benchmark got a caption beside a tall picture, scored worse than its layout had been chosen with,
+and on a second run another layout won (`L2-stability-AP-001-d`; `docs/audit/layout-fill/`).
 
 The type, the rows and the columns are not touched. A caption the author placed (`data-cap="below"` or
 `data-cap="side"`) is left alone; `--layout keep` and `--layout rows` move none; a page kept as it stands gets

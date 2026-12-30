@@ -51,6 +51,8 @@ layout (`searchInner`, `fitInside`), on the rows, columns and type size the layo
   12% of the page height loses height.
 - The rows and columns are then searched once more around the new widths and kept as they were unless the
   page is better and still fits. The type is never touched.
+- Nothing is kept that makes the page worse by the score its layout was chosen with, so the page that was
+  chosen is still the best of those compared, and a second run keeps it.
 - The comparison of named layouts judges every layout as before and takes this step once, on the layout it
   chose, after the step that eases a squeezed figure.
 - A page kept as it stands keeps its rows and columns and is changed inside its panels only for a gain of 1%

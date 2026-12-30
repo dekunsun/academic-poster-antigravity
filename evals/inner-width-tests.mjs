@@ -151,4 +151,19 @@ export function register(test, { run, ok, eq, join, ROOT }) {
     ok(k.json, `render printed no JSON (exit ${k.code})`);
     eq(k.json.checks.find((c) => c.id === "overflow").state, "FAIL", "twelve times the caption no longer fits beside the picture, and the gate says so");
   }, ["browser"]);
+
+  // Found by the benchmark's stability scenarios on the hosted runner, with its fonts: a caption set beside a
+  // tall picture left a bare patch of its own, the page scored worse than the layout had been chosen with, and
+  // on the second run another layout won. The last step is now judged by that same score.
+  test("layout: what is fitted inside the panels never makes the chosen layout worse by the score it was chosen with, so a second run keeps the page", () => {
+    const d = mkdtempSync(join(tmpdir(), "ap-inner-")); temps.push(d);
+    cpSync(join(ROOT, "benchmark", "fixtures", "AP-001-d"), d, { recursive: true });
+    const file = join(d, "poster.html");
+    const r1 = best(file), once = readFileSync(file, "utf8");
+    const r2 = best(file);
+    eq(r2.json.layout.chosen, "kept", `the second run keeps the page the first run made (first: ${r1.json.layout.chosen}, fitted ${r1.json.layout.fitted})`);
+    ok(readFileSync(file, "utf8") === once, "to the byte");
+    const kept = r2.json.layout.tried.find((t) => t.preset === "kept"), others = r2.json.layout.tried.filter((t) => t.preset !== "kept" && !t.skipped);
+    ok(others.every((t) => kept.score <= t.score), `the kept page has the best score of the second run: ${kept.score} against ${others.map((t) => `${t.preset} ${t.score}`).join(", ")}`);
+  }, ["browser"]);
 }
