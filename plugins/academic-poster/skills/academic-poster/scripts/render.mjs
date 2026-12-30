@@ -493,7 +493,7 @@ const report = {
   browser: browserSource,
   board: { name: boardName, mm: board.mm.map((v) => +v.toFixed(2)), bleedMm: bleedMm || 0, sheetIn: bleedMm ? sheetIn : null },
   round,
-  layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, reordered: !!layoutResult.reordered || !!(layoutResult.tried?.[0]?.reordered), keptAsItWas: !!layoutResult.keptAsItWas, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
+  layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, reordered: !!layoutResult.reordered || !!(layoutResult.tried?.[0]?.reordered), keptAsItWas: !!layoutResult.keptAsItWas, fitted: !!layoutResult.fitted, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
   dryRun,
   // True when a hard gate failed: the files that were there were left alone and this version has "-draft" names.
