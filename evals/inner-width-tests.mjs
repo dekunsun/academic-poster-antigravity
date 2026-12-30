@@ -102,14 +102,17 @@ export function register(test, { run, ok, eq, join, ROOT }) {
     eq(r2.json.checks.filter((c) => c.state === "FAIL").length, 0, "no check fails");
   }, ["browser"]);
 
-  // The first figure of this replica is a wide drawing in a panel as wide as the page. With the two font sets
-  // that use Inter its row holds it down: it stands in the middle of its box, half the page wide, with its
-  // caption underneath. With the runner's fonts the page is laid out so that it fills its box.
+  // The first figure of this replica is a wide drawing in a panel as wide as the page. On the page's own rows,
+  // with the two font sets that use Inter, its row holds it down: it stands in the middle of its box, half the
+  // page wide, with its caption underneath. With the runner's fonts the page is laid out so that it fills its
+  // box. These tests lay the page out on its own rows (--layout auto): `best` now finds rows on which the
+  // drawing has its full width (evals/grouping-tests.mjs).
   const figuresOf = (file) => [...readFileSync(file, "utf8").matchAll(/<figure class="fig"([^>]*)>/g)].map((m) => m[1]);
+  const own = (file) => { const r = run("render.mjs", [file, "--layout", "auto", "--draft", "--no-pdf", "--no-png", "--json"]); ok(r.json, `render printed no JSON (exit ${r.code}): ${(r.err || r.out).slice(0, 300)}`); return r; };
 
   test("layout: a picture held down by its row gets its caption beside it and the height the caption had", () => {
     const d = replica("figure-traded-for-type"), file = join(d, "poster.html");
-    const r = best(file), f = r.json.facts, wide = f.figures[0], attrs = figuresOf(file)[0];
+    const r = own(file), f = r.json.facts, wide = f.figures[0], attrs = figuresOf(file)[0];
     eq(r.json.checks.filter((c) => c.state === "FAIL").length, 0, "no check fails");
     if (wide.wPct < 75) {
       ok(/data-cap="side"/.test(attrs), `the picture is ${wide.wPct}% of the page wide in a panel as wide as the page, so its caption stands beside it: ${attrs}`);
@@ -121,10 +124,10 @@ export function register(test, { run, ok, eq, join, ROOT }) {
     }
     // On this replica a second run finds a better page than the first (it did before this change too), so the
     // page that must not change again is the one after it.
-    best(file);
+    own(file);
     const settled = readFileSync(file, "utf8");
-    const again = best(file);
-    eq(again.json.layout.chosen, "kept", "once the page has settled, a further run keeps it"); ok(readFileSync(file, "utf8") === settled, "to the byte");
+    const again = own(file);
+    eq(again.json.layout.keptAsItWas, true, "once the page has settled, a further run keeps it"); ok(readFileSync(file, "utf8") === settled, "to the byte");
   }, ["browser"]);
 
   test("layout: a caption the author placed stays where it is, and --layout keep moves none", () => {
@@ -134,14 +137,14 @@ export function register(test, { run, ok, eq, join, ROOT }) {
     ok(k.json, `render printed no JSON (exit ${k.code})`);
     ok(!/data-cap/.test(figuresOf(file).join("")), "--layout keep sets no caption beside a picture");
     writeFileSync(file, fresh.replace('<figure class="fig">', '<figure class="fig" data-cap="below">'));
-    const r = best(file), attrs = figuresOf(file)[0];
+    const r = own(file), attrs = figuresOf(file)[0];
     ok(/data-cap="below"/.test(attrs) && !/data-inner0/.test(attrs), `the author's choice is kept as written: ${attrs}`);
     ok(r.json.facts.figures[0].hPct < 13.8 || r.json.facts.figures[0].wPct >= 75, `and the picture is as it was with its caption underneath (${r.json.facts.figures[0].hPct}% of the page height)`);
   }, ["browser"]);
 
   test("checks: a caption beside a picture that outgrows the picture fails the overflow gate", () => {
     const d = replica("figure-traded-for-type"), file = join(d, "poster.html");
-    const r = best(file);
+    const r = own(file);
     if (!/data-cap="side"/.test(figuresOf(file)[0])) return; // with these fonts the caption stayed underneath: nothing to outgrow
     eq(r.json.checks.find((c) => c.id === "overflow").state, "PASS", "the fitted page passes");
     const html = readFileSync(file, "utf8"), m = /<figure class="fig" [^>]*data-cap="side"[^>]*>[\s\S]*?<figcaption>([\s\S]*?)<\/figcaption>/.exec(html);

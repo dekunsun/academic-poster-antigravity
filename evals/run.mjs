@@ -1384,6 +1384,7 @@ test("C14: contradictory layout and preset stop before rendering",()=>{
 (await import("./repair-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 (await import("./first-layout-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 (await import("./inner-width-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
+(await import("./grouping-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 test("claims: a table file still marked UNCHECKED cannot verify a number until the marker is taken out", () => {
   const d = workdir("unchecked-table");
   mkdirSync(join(d, "source"), { recursive: true });

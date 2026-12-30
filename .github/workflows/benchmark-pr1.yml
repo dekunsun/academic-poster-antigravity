@@ -10,7 +10,7 @@ permissions:
 jobs:
   poster-replay:
     # Pull request 1 (the 1.1 branch) and the branch stacked on it that changes the layout search.
-    if: github.event_name == 'pull_request' && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety' || github.head_ref == 'feature/v1.1-layout-fill')
+    if: github.event_name == 'pull_request' && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety' || github.head_ref == 'feature/v1.1-layout-fill' || github.head_ref == 'feature/v1.1-layout-groups')
     strategy:
       fail-fast: false
       matrix:
@@ -71,7 +71,7 @@ jobs:
   # changes the file). How often the kept layout holds, and how often it holds after repair, are in its summary.
   repair-eval:
     # Pull request 1 (the 1.1 branch) and the branch stacked on it that changes the layout search.
-    if: github.event_name == 'pull_request' && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety' || github.head_ref == 'feature/v1.1-layout-fill')
+    if: github.event_name == 'pull_request' && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety' || github.head_ref == 'feature/v1.1-layout-fill' || github.head_ref == 'feature/v1.1-layout-groups')
     strategy:
       fail-fast: false
       matrix:
@@ -126,7 +126,7 @@ jobs:
           retention-days: 5
   pair-check:
     needs: poster-replay
-    if: always() && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety' || github.head_ref == 'feature/v1.1-layout-fill')
+    if: always() && (github.event.number == 1 || github.head_ref == 'feature/v1.1-layout-safety' || github.head_ref == 'feature/v1.1-layout-fill' || github.head_ref == 'feature/v1.1-layout-groups')
     permissions:
       contents: read
     runs-on: ubuntu-24.04
