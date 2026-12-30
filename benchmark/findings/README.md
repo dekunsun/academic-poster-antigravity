@@ -19,6 +19,8 @@ design-quality study on real papers; their replicas hold invented content only.
 | [quality-score-is-flat.md](quality-score-is-flat.md) | every print-ready poster scores 94 to 100, good or bad | uninformative number | all 262 print-ready renders |
 | [auto-layout-bare-band-in-full-panel.md](auto-layout-bare-band-in-full-panel.md) | a panel that is two thirds bare measures as full, gets the tallest row, and the page is print-ready with a quarter of it bare | poor page passed; found on a real-paper poster, not by the benchmark. **Fixed** in `3009e07` | `replicas/bare-band-in-full-panel/`; tests in `evals/first-layout-tests.mjs` |
 | [auto-layout-figure-traded-for-type.md](auto-layout-figure-traded-for-type.md) | type grows 30% while a figure is squeezed to 3.5% of the page height | poor page passed; found on a real-paper poster, not by the benchmark. **Fixed** in `db0eff1` | `replicas/figure-traded-for-type/`; test in `evals/first-layout-tests.mjs` |
+| [auto-layout-short-half-beside-picture.md](auto-layout-short-half-beside-picture.md) | what stands beside a picture in a `.split` ends short of its half, and the picture stands in a half too narrow for it | poor use of a panel; found on real-paper posters. **Changed** in `8f03c61`, `6b8ef7e` and `3ebb5e2` | `replicas/short-half-beside-picture/`; tests in `evals/inner-width-tests.mjs` |
+| [auto-layout-figure-floats-in-wide-box.md](auto-layout-figure-floats-in-wide-box.md) | a picture held down by its row stands in the middle of a box wider than it is, its caption underneath | poor use of a panel; found on real-paper posters. **Changed** in `6b8ef7e` and `3ebb5e2` | `replicas/figure-traded-for-type/`; tests in `evals/inner-width-tests.mjs` |
 
 ## What held
 

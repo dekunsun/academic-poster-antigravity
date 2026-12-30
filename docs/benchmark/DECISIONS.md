@@ -112,3 +112,22 @@ Each entry: what was decided, why, and what would change it.
     pages had shown nothing: both sets are needed, and neither is enough alone.
 31. **A process rule from the same day:** a verification run is stopped by its own task id before the copy of the
     repository it runs from is replaced. One run died of a removed folder; nothing from it was used.
+32. **What is fitted inside a panel is fitted last, and never moves the type.** Searching the inner widths
+    together with rows, columns and type gave larger figures on some real pages and emptier text panels and
+    smaller type on others: the rule that lets type grow protects the figure area of the starting page. The
+    form kept leaves the search and the comparison of named layouts as they were and fits the inside once, on
+    the layout chosen. It gains less and harms nothing that was measured.
+33. **Every search starts from what the author wrote.** The first build let a second run start from the fitted
+    widths; the benchmark's stability scenarios showed one page of 25 changing on its second run. The value from
+    before is kept on the element and every search goes back to it, so a second run judges what the first
+    judged. The fault was found by the benchmark, not by the 36 real pages or the tests written for the change.
+    The second build still let the last step leave the chosen page worse by the score it had been chosen with
+    (a caption beside a tall picture, on the hosted runner's fonts only), and another layout won the second
+    run. The last step is now judged by that score. Two builds were pushed and replaced; both faults were
+    stability faults, and both were found by the benchmark's 25 stability scenarios.
+34. **Measured before built.** Setting a panel's text beside its figure was estimated from the geometry of the
+    36 pages before any code: it would have enlarged a figure by 8% or more in 3 panels, and was not built. A
+    caption beside its picture was estimated the same way (11 figures), built, and came out at 6.
+35. **Not decided here:** columns that hold two panels, or a grouping of panels by the height they need. Either
+    is what the bare area between panels would take; either changes how a page is structured or which layouts
+    `best` tries, and is the author's decision.

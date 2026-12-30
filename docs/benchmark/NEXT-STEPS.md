@@ -63,3 +63,20 @@ After the layout-safety branch (2026-12-29, `db0eff1`, pull request 5 on top of 
 27. The comparison of named layouts gives no weight to type size above 0.9 of normal. That is why a layout with
     smaller type could win it during this work; the comparison was left alone and the question stays open. It
     needs ratings by people.
+
+After the layout-fill branch (2026-12-30, `3ebb5e2`, pull request 6 on top of pull request 5):
+
+28. A3 and A4 of the design-quality study are done as far as they lie inside one panel
+    (`docs/research/design-quality-evaluation.md`, 6.11). Open: the bare area between panels, 43.5 points of
+    the page over the 36 real-paper posters under short text panels and 24.7 around wide figures in tall boxes.
+    Two ways, neither started and both the author's decision: columns that hold two panels; a named layout that
+    groups panels by the height they need.
+29. A first layout is not always the best the search reaches from where it ends: on the replica
+    `figure-traded-for-type`, a second run of `--preset best` on its own result gives the wide drawing 22.3% of
+    the page height where the first gave 12.5% (14.6% with its caption beside it). This was so before this
+    branch. Measure on the 36 real-paper posters how often a second run changes the page and whether it is
+    better, before deciding whether a layout should start again from its own result.
+30. A caption beside its picture is a new look. Whether readers prefer it belongs in the human pairs of the
+    design-quality study.
+31. Scenarios for the main benchmark with a `.split` whose halves need fitting and with a figure held down by
+    its row: covered by the plugin's own tests today.
