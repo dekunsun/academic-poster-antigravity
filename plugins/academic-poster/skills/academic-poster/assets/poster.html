@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iU3qG5LKxa8C5Jkb/5bciSD3ibcpc7uNP26jVwTeUG0='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hxoPl/NoXE2CXDx50WCwXUa6KHCSPUo6Sg3Rj/4zU7o='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.0.0">
 <title>Poster title</title>
@@ -157,6 +157,10 @@ body[data-masthead="plain"] .masthead { background: transparent; }
 .fig { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.35em; margin: 0; }
 .fig img, .fig svg.inline { flex: 1 1 0; min-height: 0; width: 100%; max-height: var(--fig-max, none); object-fit: contain; object-position: center; display: block; }
 .fig figcaption { font-size: var(--t-note); color: var(--muted); line-height: 1.3; flex: none; }
+/* A caption beside its picture: for a picture that its row holds down, in a box wider than it is. */
+.fig[data-cap="side"] { flex-direction: row; justify-content: flex-start; align-items: center; gap: 1em; }
+.fig[data-cap="side"] img, .fig[data-cap="side"] svg.inline { flex: 0 0 auto; align-self: stretch; width: auto; max-width: 80%; }
+.fig[data-cap="side"] figcaption { flex: 1 1 0; min-width: 0; }
 .fig-row { flex: 1 1 0; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: var(--figs, none); gap: calc(var(--gap) * 0.8); }
 .fig-row > .fig { min-width: 0; }
 .split { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: var(--split, 1fr 1.4fr); gap: var(--gap); align-items: stretch; }
@@ -374,24 +378,30 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   // that an element put back reads exactly as it was written.
   const figRows = () => [...grid.querySelectorAll(".fig-row")];
   const splits = () => [...grid.querySelectorAll(".split")].filter((x) => x.children.length === 2);
-  const innerEls = () => [...figRows().map((el) => [el, "--figs"]), ...splits().map((el) => [el, "--split"])];
-  const innerState = () => innerEls().map(([el]) => el.getAttribute("style"));
-  const setInner = (st) => innerEls().forEach(([el], i) => {
-    if (el.getAttribute("style") === (st[i] ?? null)) return;
-    if (st[i] === null || st[i] === undefined) el.removeAttribute("style"); else el.setAttribute("style", st[i]);
+  // A figure that stands on its own in a panel, with one picture and a caption: its caption may go beside it
+  // (data-cap="side"), which is part of the same state.
+  const capFigs = () => [...grid.querySelectorAll(".panel-body > .fig")].filter((f) => f.querySelector(":scope > figcaption") && f.querySelectorAll("img, svg").length === 1);
+  const innerEls = () => [...figRows().map((el) => [el, "--figs"]), ...splits().map((el) => [el, "--split"]), ...capFigs().map((el) => [el, "cap"])];
+  const innerState = () => innerEls().map(([el, k]) => el.getAttribute(k === "cap" ? "data-cap" : "style"));
+  const setInner = (st) => innerEls().forEach(([el, k], i) => {
+    const a = k === "cap" ? "data-cap" : "style", v = st[i] ?? null;
+    if (el.getAttribute(a) === v) return;
+    if (v === null) el.removeAttribute(a); else el.setAttribute(a, v);
   });
   const varIn = (style, k) => ((style || "").match(new RegExp(`${k}\\s*:\\s*([^;]+)`)) || [])[1]?.trim() || "";
-  // What the author wrote is where every named layout starts from, so that the same panels in the same bands
-  // come out the same wherever the page started. The first time a layout changes an inner width, the value from
-  // before is kept on the element (data-inner0, empty when there was none); a rebuilt grid goes back to it.
+  // What the author wrote is where every layout starts from, so that the same panels in the same bands come
+  // out the same wherever the page started. The first time a layout changes an inner width, the value from
+  // before is kept on the element (data-inner0, empty when there was none); the next layout goes back to it.
   const markInner = (was) => innerEls().forEach(([el, k], i) => {
-    if (!el.hasAttribute("data-inner0") && el.style.getPropertyValue(k).trim() !== varIn(was[i], k)) el.setAttribute("data-inner0", varIn(was[i], k));
+    if (el.hasAttribute("data-inner0")) return;
+    const now = k === "cap" ? el.getAttribute("data-cap") || "" : el.style.getPropertyValue(k).trim(), before = k === "cap" ? was[i] || "" : varIn(was[i], k);
+    if (now !== before) el.setAttribute("data-inner0", before);
   });
   const resetInner = () => innerEls().forEach(([el, k]) => {
     if (!el.hasAttribute("data-inner0")) return;
     const v = el.getAttribute("data-inner0");
-    if (v) el.style.setProperty(k, v); else el.style.removeProperty(k);
-    if (!el.getAttribute("style")) el.removeAttribute("style");
+    if (k === "cap") { if (v) el.setAttribute("data-cap", v); else el.removeAttribute("data-cap"); }
+    else { if (v) el.style.setProperty(k, v); else el.style.removeProperty(k); if (!el.getAttribute("style")) el.removeAttribute("style"); }
     el.removeAttribute("data-inner0");
   });
 
@@ -499,7 +509,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     // (notes on top of each other under a .split, a note across the last rows of a bar chart).
     + [...pb.querySelectorAll(":scope > p, :scope > ul, :scope > ol, :scope > .note, :scope > .callout, :scope > .bars, :scope > table, .split > * > p, .split > * > ul, .split > * > ol, .split > * > .note, .split > * > .callout, .split > * > .bars, .split > * > table")]
       // Raised and lowered characters and maths reach a little past their line; a spill counts from most of a line up.
-      .reduce((t, el) => { const h = el.scrollHeight - el.clientHeight; if (h <= 3) return t; const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; return t + (h >= 0.9 * lh ? h : 0); }, 0);
+      .reduce((t, el) => { const h = el.scrollHeight - el.clientHeight; if (h <= 3) return t; const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; return t + (h >= 0.9 * lh ? h : 0); }, 0)
+    // A caption set beside its picture and taller than the figure runs out under it.
+    + [...pb.querySelectorAll('.fig[data-cap="side"]')].reduce((t, f) => { const c = f.querySelector(":scope > figcaption"), h = c ? c.offsetHeight - f.clientHeight : 0; return t + (h > 3 ? h : 0); }, 0);
   // Text set too narrow to read: table cells broken over lines, paragraphs of two or three words a line. The
   // share of a panel's cells and text blocks in that state, 0 to 1.
   function cramped(pb) {
@@ -546,7 +558,11 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
           letterbox += d.fw * d.fh - d.w * d.h;
           // Space a capped image leaves inside its figure box is empty too.
           const fig = img.closest(".fig");
-          if (fig) { const cap = fig.querySelector("figcaption"); const slack = fig.clientHeight - d.fh - (cap ? cap.offsetHeight : 0) - (cap ? parseFloat(getComputedStyle(fig).rowGap) || 0 : 0); if (slack > 2) letterbox += slack * fig.clientWidth; }
+          const cap = fig ? fig.querySelector(":scope > figcaption") : null;
+          // With the caption beside the picture, what is bare is the caption's column above and below its
+          // lines, and the picture's own column where the picture is shorter than the box.
+          if (fig && cap && fig.dataset.cap === "side") letterbox += cap.offsetWidth * Math.max(0, fig.clientHeight - cap.offsetHeight) + d.fw * Math.max(0, fig.clientHeight - d.fh);
+          else if (fig) { const below = fig.querySelector("figcaption"); const slack = fig.clientHeight - d.fh - (below ? below.offsetHeight : 0) - (below ? parseFloat(getComputedStyle(fig).rowGap) || 0 : 0); if (slack > 2) letterbox += slack * fig.clientWidth; }
           figArea += d.w * d.h; rootSum += Math.sqrt(d.w * d.h); nFig++; figs++;
           small += Math.max(0, 0.12 * pageH - d.h) * Math.max(d.fw, 0.25 * poster.offsetWidth);
         }
@@ -791,6 +807,26 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     spl = spl.map((a, i) => norm(a, spl0[i])); fr = fr.map((a, i) => norm(a, fr0[i])); apply();
     return measure();
   }
+  // A figure held down by the height of its row stands in a box wider than it is: bare to its left and right,
+  // its caption underneath. Where the caption can be read in the room beside the picture it is set there, and
+  // the picture takes the height the caption had. Kept only when the picture gets at least 4% taller, the
+  // caption's column is at least 14 em wide and a fifth of the box, the caption is no taller than the picture,
+  // and the page still fits. A caption the author set (data-cap of any value) is left alone.
+  function sideCaptions() {
+    let changed = false;
+    for (const fig of capFigs()) {
+      if (fig.hasAttribute("data-cap")) continue;
+      const img = fig.querySelector("img, svg"), cap = fig.querySelector(":scope > figcaption");
+      unsnug();
+      const d = drawnSize(img);
+      if (!d.w || d.w > 0.8 * d.fw) continue;
+      fig.setAttribute("data-cap", "side");
+      const m = measure(), d2 = drawnSize(img), em = parseFloat(getComputedStyle(cap).fontSize) || 16;
+      if (m.over === 0 && d2.h >= 1.04 * d.h && cap.clientWidth >= Math.max(14 * em, 0.2 * fig.clientWidth) && cap.offsetHeight <= d2.h + 1) changed = true;
+      else fig.removeAttribute("data-cap");
+    }
+    return changed ? measure() : null;
+  }
   // The last step of a layout, on the page it ends with: the widths inside the panels, then the rows and columns
   // once more around them, then the inner widths again. The type is never touched. The rows and columns are
   // kept as they were unless the page then fits, is better by its own measure, and no figure under 12% of the
@@ -810,6 +846,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       const good = g.over === 0 && g.collapsed <= m.collapsed && g.figures.length === held.length && !g.figures.some((f, k) => f.hPct < 12 && f.hPct < held[k] - 0.05) && g.cost + bareInHalves() < cMid - 1;
       if (good) m = searchInner(4) || g; else { put(mid); m = measure(); }
     }
+    const side = sideCaptions();
+    if (side) m = side;
     if (!m) return null;
     if (least && c0 - (m.cost + bareInHalves()) < least * poster.offsetWidth * poster.offsetHeight) { put(start); return null; }
     markInner(start.inner);
@@ -870,8 +908,11 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     // the page goes back to exactly where it was, so rendering twice gives the same poster.
     const had = !fresh && /--rows/.test(grid.getAttribute("style") || "") && before.over === 0 && before.collapsed === 0
       ? { gridStyle: grid.getAttribute("style") || "", bands: bands().map((b) => b.getAttribute("style") || ""), scale: body.style.getPropertyValue("--scale"), inner: innerState(), marks: innerEls().map(([el]) => el.getAttribute("data-inner0")) } : null;
-    // A grid that was just rebuilt starts its inner widths from what the author wrote.
-    if (fresh && searchOnly !== "rows") resetInner();
+    // Every search for rows, columns and type starts from the inner widths the author wrote, and with every
+    // caption where the author put it: what an earlier layout fitted inside the panels goes back first. The
+    // search then sees the page as it always did, a second run judges what the first run judged, and the last
+    // step fits the inside again.
+    if (searchOnly !== "rows") resetInner();
     let m = searchGrid(), growth = null;
     if (fitType) {
       // Start from normal type (never from a scale an earlier run grew to), shrink until it fits, then grow

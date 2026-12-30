@@ -56,7 +56,15 @@ beside it, and figures in a row may trade width.
 - The type is never touched. Rows and columns move only when the page is then better and still fits.
 - `--layout keep` and `--layout rows` leave these widths alone. A page that `best` keeps as it stands is changed
   inside its panels only, and only for a gain of 1% of the page; the report then says `fitted: true`.
-- What you wrote stays on the element as `data-inner0`, and every named layout starts from it.
+- What you wrote stays on the element as `data-inner0`. Every layout starts its search from it and fits the
+  inside again at the end, so a second run judges what the first run judged.
+
+**A caption beside its picture.** A figure that stands on its own in a panel and is held down by the height of
+its row sits in a box wider than it is, with its caption underneath. Where the caption can be read in the room
+beside the picture, the layout sets it there (`data-cap="side"` on the `<figure>`), and the picture takes the
+height the caption had. It does so only when the picture gets at least 4% taller, the caption keeps a column of
+14 em and a fifth of the box, and the caption is no taller than the picture. Write `data-cap="below"` on a figure
+to keep its caption underneath, or `data-cap="side"` to set it beside yourself; the layout changes neither.
 
 ## Type
 
