@@ -730,6 +730,155 @@ were also run with other fonts); no rating by a person. The agent that made the 
 changed pages beside the old ones and at one page with a caption beside its picture; a caption beside a picture
 is a new look, and whether readers prefer it is not settled by these numbers.
 
+### 6.12 Rows cut by the height each panel needs
+
+Added later. Section 6.11 ended with the bare area between panels and two ways to take it up. The author chose
+the one that leaves the template's structure alone: group the panels into rows by how much height they need.
+This section says how much there was to gain, what was built, what it did to the 36 posters, and what is left.
+Everything here is (M) unless marked: no page was rated. Code-level account:
+`benchmark/findings/auto-layout-rows-by-need.md`. Branch `feature/v1.1-layout-groups`, stacked on the branch of
+6.11.
+
+**How much there was to gain, measured before anything was built.** An experimental copy of the template laid
+out every grouping of a poster's panels that keeps their order (13 to 115 per poster) with the real search and
+judged each with the real score.
+
+| The best grouping against … , 36 posters | Better by more than 2 points | more than 5 | more than 10 |
+|---|---:|---:|---:|
+| the page's own rows and the named layouts together (what `best` compared until now) | 7 | 4 | 2 |
+| the named layouts alone (a page whose own rows are not worth keeping) | 15 | 10 | 5 |
+
+So on pages whose builder grouped the panels with some thought, a better grouping exists on about one in five;
+where the rows were not chosen at all, on two in five.
+
+**A model that ranks, and how well it ranks.** Trying every grouping takes minutes. Each panel is measured on
+its own at ten widths (the height its text needs, and the height its pictures would add); from that a model
+works out, for every grouping, the widths, heights and type size the layout would settle on and the score it
+would get. Against the exhaustive runs: the model's first choice is the truly best grouping on 17 of 36, the
+best is among its first three on 26 and among its first five on 31; the rank correlation between model and
+truth has a median of 0.72. The three it puts first are then laid out for real, so the model's errors cost
+chances, not pages.
+
+**What was built.** A named layout, `balanced`, on the model's first grouping; and in `best`, the first three
+groupings of the ranking that the page's own rows and the named layouts do not already have, laid out and
+judged with the others. Three rules were added after looking at pages, each because the version without it
+produced worse ones:
+
+1. *No panel of running text alone in a row.* Without it the model liked full-width text rows: one page came
+   out with two of them, their lines 90 to 160 characters long (on the as-built pages the median line has 63
+   characters, the ninth decile 92). A row of its own is for a panel with a picture or with points set
+   across.
+2. *A handicap of 3 points.* Without it, 8 first layouts were regrouped, several for a margin under 2 points
+   and with smaller type. Moving panels between rows is the largest change a layout makes; a named layout
+   carries 1.5 points against the page's own rows, a grouping by need 3.
+3. *Chosen on the finished page.* The comparison judges layouts as they come out of the search and finishes
+   only the one it chose (a squeezed figure gets its room back from the type; the widths inside panels). With
+   rules 1 and 2 a grouping led on 6 first layouts, and on 2 of the 6 the finished page was worse than the one
+   it replaced: on one the smallest figure went from 9.2% to 6.5% of the page height and the bare patches from
+   1.2% to 6.1% of the page, on the other the empty share from 4.3% to 8.0%. Now every grouping that leads is
+   finished, and so is the layout it leads, before one is used: those two pages keep their earlier layout
+   (finished scores 1.2 against 13.9 and -4.3 against 3.8), the other four keep the grouping. When no grouping
+   leads the comparison does what it did before.
+
+**Pages whose builder had grouped the panels** (the first automatic layout of section 6.10: saved tracks
+removed, the builder's rows kept).
+
+| First automatic layout, 36 posters | Before (`3ebb5e2`) | After (`a585e6c`) |
+|---|---:|---:|
+| Pages that take a grouping by need | | 4 |
+| Pages the same in every number | | 32 |
+| Of the 4: empty share lower / higher | | 4 / 0 |
+| Of the 4: figure share higher / lower | | 3 / 1 |
+| Of the 4: smallest figure taller / shorter | | 3 / 1 |
+| Of the 4: body type larger / smaller | | 1 / 2 |
+| Sum over the 4: empty share, points of the page | | -9.9 |
+| Sum over the 4: figure share, points of the page | | +18.2 |
+| Empty share, median over the 36 | 2.71% | 2.41% |
+| Figure share, median | 28.2% | 29.2% |
+| Smallest figure, median, % of the page height | 12.9 | 12.8 |
+| Body type, median | 27.2 pt | 27.0 pt |
+| Pages with a figure under 8% of the page height | 1 | 1 |
+| A check failed | 0 | 0 |
+
+The price on the 4 is type and one figure each on two pages: body type 29.2 to 26.7 pt and 30.3 to 27.5 pt; a
+figure that stood 21.9% of the page height tall now stands 13.7%, another 24.1% to 13.9%, both on pages where
+the results figure grew. On one of the two the grouping wins by a tenth of a point after its handicap.
+**Finished pages**, handed to `best` as their builders left them: 30 are kept (32 before), 2 take a grouping by
+need (empty share 4.1% to 0.7% and 7.4% to 4.5%, figure share up by 5.4 and 6.2 points, body type 28.5 to
+26.7 pt on one), 34 are the same in every number.
+
+**Drafts nobody has grouped.** The same 36 posters with saved tracks removed and their panels put two to a row
+in reading order, which is how a page stands before anyone has thought about its rows.
+
+| Panels two to a row, 36 posters | Before (`3ebb5e2`) | After (`a585e6c`) |
+|---|---:|---:|
+| Pages that take a grouping by need | | 12 |
+| Of the 12: empty share lower / higher | | 10 / 2 |
+| Of the 12: figure share higher / lower | | 8 / 4 |
+| Of the 12: smallest figure taller / shorter | | 10 / 2 |
+| Of the 12: body type larger / smaller | | 7 / 4 |
+| Sum over the 12: empty share, points of the page | | -41.4 |
+| Sum over the 12: figure share, points of the page | | +71.2 |
+| Empty share, median over the 36 | 3.48% | 2.58% |
+| Figure share, median | 27.6% | 28.9% |
+| Smallest figure, median, % of the page height | 12.1 | 12.4 |
+| Body type, median | 26.9 pt | 26.9 pt |
+| Pages with a figure under 8% of the page height | 4 | 1 |
+| Pages with a bare rectangle of 4% of the page or more | 1 | 0 |
+| A check failed | 1 | 0 |
+
+The largest single change: empty share 22.6% to 3.3%, figure share 6.4% to 29.0%, body type 20.8 to 26.3 pt;
+its structure, with invented content, is the replica `benchmark/findings/replicas/panels-two-to-a-row/`. The
+largest loss among the 12: body type 26.4 to 20 pt and bare patches 1.1% to 6.8% of the page, on a page whose
+smallest figure went from 3.8% to 13.7% of the page height.
+
+**Where the bare area is now** (the probe of 6.11, points of the page summed over the 36).
+
+| | Builder's rows, before | after | Two to a row, before | after |
+|---|---:|---:|---:|---:|
+| Under the last block of a panel without a picture | 43.5 | 40.3 | 50.0 | 49.0 |
+| Margins around a picture on its own in a panel, held down by its row's height | 23.0 | 21.6 | 16.4 | 15.1 |
+| The same, held down by its column's width, or fitting | 24.8 | 23.2 | 34.7 | 28.4 |
+| Margins around a picture in a `.split` | 8.6 | 7.6 | 29.0 | 9.0 |
+| Margins around pictures set side by side | 12.7 | 11.7 | 13.1 | 12.1 |
+
+What the grouping gains, it gains around pictures: a picture gets a box that suits its shape. The area under
+short text panels hardly moves (43.5 to 40.3, 50.0 to 49.0). That part of A3 is still open, and no grouping of
+whole panels into rows removes it: a text panel shorter than everything else on the page is short in any row.
+
+**The main benchmark.** On four runs (the hosted runner on two font sets, the development container on two)
+all 638 scenarios keep their status and the plugin's verdicts against the commit before: 634 pass, the four that
+fail are the edit scenarios that fail by design, and all 25 stability scenarios pass. Of the 354 rendered
+scenarios, 27 or 28 take a grouping by need, depending on the run; the rows and columns moved on those and on no
+other scenario, which is what "when no grouping leads the comparison does what it did before" should give. On
+those 27 or 28: the type size changed on 24 to 26; the plugin's empty share is lower on 20 or 21 and higher on 7
+or 8; its figure share higher on 23 to 25 and lower on 3 to 5; the body type larger on 13 to 15 and smaller on
+10 or 11. By the benchmark's own measure the smallest figure is taller on 15 or 16 and shorter on 10 to 13, and
+the largest bare rectangle in a panel is smaller on 17 to 19 and larger on 9 to 11. Print-ready pages with a
+bare rectangle of 4% of the page or more go from 204 to 213 before to 203 to 205 after, of 278; rendered pages
+with a figure under 8% of the page height are as many as before (4 or 7, by font set). So on the synthetic
+fixtures, as on the real pages, a grouping is a trade more often than a clear gain on every count: less empty
+space and more figure area on most, a smaller figure or smaller type on about four in ten.
+
+**The repair evaluation** (words added to a fitted page, then `--layout keep --repair`): no repair outside a
+limit on any of three runs. Print-ready after repair: 83 of 113 sampled spilling edits on the hosted runner's
+fonts (92 of 114 before), 84 of 122 on the reference fonts (85 of 120), 82 of 120 in the development container
+(83 of 118). The drop on the runner's fonts is one fixture whose page now stands on rows by need: an added
+sentence there needs more than the 2% of the page height a repair may move, and the repair refuses. A page with
+less spare room is also a page with less room to mend an edit.
+
+**Cost.** `--preset best` measures every panel and lays out up to three more groupings: on three posters that
+were timed, the whole command took 32% to 39% longer (23.5 to 30.9 s on one of nine panels; 16.3 to 22.4 s and
+21.7 to 30.1 s on two where a grouping led and two pages were finished; both builds timed twice, on a machine
+that was also running a test suite).
+
+Limits. As in 6.10 and 6.11: one machine and one font set for the 36 (the replica, the tests and the main
+benchmark were also run with other fonts); no rating by a person. The agent that made the change looked at the
+four regrouped first layouts beside the old ones: two it judged clearly better filled, two a trade (the
+results figure larger, another figure and the type smaller) (I). The handicap of 3 points was set on these 36
+pages and has not been tried on others. The "two to a row" drafts are a construction of this study, not pages
+anyone built.
+
 ## 7. Findings, ranked: what would most improve how these posters look
 
 Each item says what was seen, how many of the 36 it concerns, the expected effect, the risk, and how to test it.
@@ -759,7 +908,7 @@ less" cannot be printed above a third of a page of nothing. Concerns 1 of 36 her
 would get with every check passing. Effect: a safety net. Risk: low. Test: that poster, the two synthetic
 cases, and no change elsewhere.
 
-**A3. A short text beside a figure.** *(Taken up since for the case inside one panel only: section 6.11. The case between panels is open.)*
+**A3. A short text beside a figure.** *(Taken up since for the case inside one panel: section 6.11. Between panels, rows cut by need were built (section 6.12); they help pictures and hardly move the area under short text panels, which is open.)*
 Seen: a bare area under or beside a short text on 13 posters (J); the cause of most of the 18 "layout waste"
 calls (J); 10 posters have 6% of the page or more in the sum of bare rectangles (M). Rule: when a text panel
 shares a row with a figure and ends well short of the row, stack it with the next short panel in one column, or
@@ -768,7 +917,7 @@ needs a column that holds two panels, which the template's rows of panels do not
 stay as written. Test: the 13 posters before and after, as blind pairs for people, together with the sum of
 rectangles.
 
-**A4. A figure that floats in its box.** *(Taken up since, in part: section 6.11.)*
+**A4. A figure that floats in its box.** *(Taken up since: inside a panel in section 6.11, and by rows cut by need in section 6.12.)*
 Seen: 6 posters (J); bare margin around figures of 2% of the page or more on 8 (M); of the 19 posters where
 more than half of the figures are wider than 2:1, 4 were called "new layout", against 1 of the other 17 (J).
 Rule: a figure limited by height in a wide box gets its panel's text set beside it; a wide figure in a tall box
@@ -983,8 +1132,10 @@ private folder; raters get one local file and return one file of ratings.
    Done (section 6.10).
 7. **Then A3 and A4**, judged with human pairs, since the numbers alone called 10 pages worse where the eye saw
    3. Done in part, at the author's request and without ratings (section 6.11): the widths inside panels and
-   captions beside pictures. Open: the bare area between panels, which needs either columns that hold two panels
-   or a grouping of panels by the height they need, and the human pairs.
+   captions beside pictures. Then, also at the author's request, a grouping of panels into rows by the height
+   they need (section 6.12): 4 of 36 first layouts and 12 of 36 ungrouped drafts take one. Open: the area under
+   short text panels, which rows of whole panels do not take and which needs columns that hold two panels; and
+   the human pairs, now also for the regrouped pages.
 8. **Put the measured leads into the report as advice, not as gates**, once people's labels exist: the sum of
    bare rectangles over panels, figure area in the results panel, tables in note size, captions that only cite
    a number.

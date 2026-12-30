@@ -80,3 +80,22 @@ After the layout-fill branch (2026-12-30, `3ebb5e2`, pull request 6 on top of pu
     design-quality study.
 31. Scenarios for the main benchmark with a `.split` whose halves need fitting and with a figure held down by
     its row: covered by the plugin's own tests today.
+
+After the layout-groups branch (2026-12-30, `a585e6c`, pull request 7 on top of pull request 6):
+
+32. The bare area between panels is taken up as far as rows of whole panels can
+    (`docs/research/design-quality-evaluation.md`, 6.12). Open: the area under short text panels (43.5 to 40.3
+    points of the page over the 36 where the builder grouped the panels; 50.0 to 49.0 on drafts two to a row).
+    It needs columns that hold two panels, or other content; the author's decision.
+33. Judge every layout on its finished page, not only groupings by need. On one real page the layout that was
+    kept went from 8.6 as judged to 1.2 finished, on another from 11 to -4.3: the order of layouts as judged is
+    not always their order as finished. Measure on the 36 and on the 638 scenarios how often the leader changes,
+    before changing a comparison whose results are verified.
+34. The handicap of 3 points was set on 36 pages. Try it on other papers, and put the regrouped pages (4 first
+    layouts, 12 drafts) into the human pairs: on two of the four the gain is a trade of type and one figure for
+    a larger results figure.
+35. `--preset balanced` by name is not compared with anything; on one replica the page it gives has a picture
+    at 7.5% of the page height where `best` gives 23.6%. Either say so where the layouts are listed, or let a
+    layout asked for by name finish and report what `best` would have chosen.
+36. A scenario for the main benchmark with a draft whose panels stand two to a row: covered by the plugin's own
+    tests today.

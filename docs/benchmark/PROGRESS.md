@@ -123,3 +123,18 @@ Branch `feature/v1.1-evidence-layout`, from `main` at `168afaa` (plugin version 
   changed against `db0eff1`, the type size the same on all 354 rendered scenarios, all 25 stability scenarios
   pass. On the 36 real-paper posters 14 of 36 first layouts change, none in type size. The bare area between
   panels is not changed by this and is open.
+- 2026-12-30, the author's decision: take up the bare area between panels by grouping panels into rows by the
+  height they need, without changing the template's structure. Branch `feature/v1.1-layout-groups`, pull request
+  7 (draft), stacked on pull request 6.
+- 2026-12-30, `a585e6c`: a model ranks the groupings, `--preset balanced` uses the first, `best` lays out the
+  first three it has not tried and uses one only when its finished page is better by 3 points. Measured first:
+  every grouping of every one of the 36 real pages. Built three times: without restrictions, with a handicap and
+  no text panel alone in a row, and with the choice on the finished page, each after looking at the pages the
+  build before it produced (`docs/research/design-quality-evaluation.md`, 6.12).
+- 2026-12-30, verification at `a585e6c`: 202 tests on the hosted runner and in the development container (as an
+  unprivileged user, sandbox on); the 638 scenarios on four runs, 634 pass on each, no status and no verdict
+  changed against `3ebb5e2`, all 25 stability scenarios pass; 27 or 28 of the 354 rendered scenarios take a
+  grouping by need, and the layout moved on those and on no other. Repair evaluation on three runs: none
+  outside a limit; fewer edits mended on the runner's fonts (83 of 113, from 92 of 114), on one fixture whose
+  page now stands on rows by need. On the 36 real-paper posters: 4 of 36 first layouts and 12 of 36 ungrouped
+  drafts take a grouping by need; the area under short text panels hardly moves and is open.

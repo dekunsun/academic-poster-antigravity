@@ -88,6 +88,17 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
   the height the caption had, when that makes the picture at least 4% taller and leaves the caption a column it
   can be read in, and the page is no worse for it. `data-cap="below"` keeps a caption underneath (`6b8ef7e`,
   `3ebb5e2`).
+- A named layout, `balanced` ("Rows by need" in the editor), cuts the panels into rows by the height each one
+  needs, so that a short panel does not share a row with a tall one (`a585e6c`; branch
+  `feature/v1.1-layout-groups`). Each panel is measured on its own at ten widths; a model ranks every way of
+  cutting the panels, in their order, into two to five rows of at most three (four on a landscape board). The
+  reading order is kept, and a panel with no picture and no points set across never gets a row to itself.
+- `--preset best` also lays out the first three groupings of that ranking that the page's own rows and the named
+  layouts do not have (`balanced`, `balanced-2`, `balanced-3`; `grouping` in the report gives the rows, such as
+  `2-1-3`). A grouping by need carries 3 points against the page's own rows (a named layout carries 1.5) and is
+  chosen on the finished page: when one leads, it and the layout it leads are both finished before one is used
+  (`finishedScore` in the report). When none leads, `best` does exactly what it did before. It takes about a
+  third longer.
 - Figures are not capped in height unless their panel is marked `data-figures="small"` (`3876788`).
 - A headline number too wide for its card is set smaller (`07524e0`).
 - A short list can sit side by side in a wide panel (`53a09c2`).
@@ -199,6 +210,13 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
   posters 14 of 36 first layouts change, none in type size: empty share lower on all 14, figure share higher or
   the same on all 14, the smallest figure taller on 8 and shorter on none. The bare area between panels (a short
   text panel beside a taller figure panel) is not changed by this.
+- The part of those two items that lies between panels is taken up by rows cut by need
+  (`benchmark/findings/auto-layout-rows-by-need.md`; tests in `evals/grouping-tests.mjs`; section 6.12 of the
+  evaluation). On the 36 real-paper posters: where the builder had grouped the panels, 4 of 36 first layouts take
+  a grouping by need (empty share lower on all 4, figure share higher on 3, body type smaller on 2) and 32 are
+  the same in every number; with the panels two to a row, as in a draft, 12 of 36 take one (empty share lower on
+  10, the smallest figure taller on 10, pages with a figure under 8% of the page height 4 to 1). What it gains,
+  it gains around pictures; the area under short text panels hardly moves, and that part is still open.
 - 154 tests at `2deeb01` (hosted `offline-tests`); 148 at `be0dee4` and 143 at `a6cb636` in the development
   container as an unprivileged user with the sandbox on. New: `evals/xenv-tests.mjs` (layout from any start, the
   printed caption, the PDF text comparison, the editor warning, the precise refusal).

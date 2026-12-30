@@ -141,6 +141,25 @@ differently. Largest boundary move 1.83 to 1.96% of the page height, largest los
 7.47%. Folders: `results/hosted-3ebb5e2-*`,
 `results/local-3ebb5e2-default-fonts`.
 
+## Results at `a585e6c`
+
+The same evaluation after rows cut by the height each panel needs (`feature/v1.1-layout-groups`). The repair
+itself was not changed. Where `--preset best` now takes a grouping by need, the fitted poster the edits are made
+on stands on other rows, so the sample of spilling edits is not the same edit for edit.
+
+| Run | Spilling edits put through the plugin | Print-ready with the layout kept | Print-ready after `--repair` | Repaired | Refused | Repair broke its word |
+|---|---:|---:|---:|---:|---:|---:|
+| Hosted runner, its own fonts, Chromium 153, sandbox on | 113 | 0 (0%) | 83 (73%) | 83 | 30 | 0 |
+| Hosted runner, reference fonts, Chromium 153, sandbox on | 122 | 1 (1%) | 84 (69%) | 83 | 38 | 0 |
+| Development container, default fonts, Chromium 158, sandbox off | 120 | 1 (1%) | 82 (68%) | 81 | 38 | 0 |
+
+On the runner's fonts fewer edits are mended than at `3ebb5e2` (92 of 114 there). Of the 160 edits that are in
+the sample before and after, five end differently, three of them on one fixture (AP-011-b): its page now stands
+on rows by need, an added sentence there needs more than the 2% of the page height a repair may move, and the
+repair refuses, as it is meant to. On the reference fonts two of 160 end differently and in the development
+container two of 159. Largest boundary move 1.88 to 1.96% of the page height, largest loss of a figure's height
+6.54 to 7.47%. Folders: `results/hosted-a585e6c-*`, `results/local-a585e6c-default-fonts`.
+
 ## Limits
 
 - The inputs are the benchmark's synthetic fixtures, from one generator. Real posters have other panels and
