@@ -336,6 +336,7 @@ export async function runEdit(ctx, scenario) {
   const h0 = await ctx.script("health.mjs", ["poster.html", "--json"], { cwd: dir }); cmds.push(h0.cmd);
   if (r0.code !== 0 || h0.json?.verdict !== "PRINT_READY") return { status: "error", failure_category: "setup-failed", metrics: { render_exit: r0.code, verdict: h0.json?.verdict }, evidence: ["the poster did not render cleanly before the edit"], commands: cmds };
   const file = join(dir, "poster.html"), original = readFileSync(file, "utf8");
+  const pdfPath = join(dir, "poster.pdf"), pdfBeforeEditSha = existsSync(pdfPath) ? sha256File(pdfPath) : null;
   const browser = await ctx.browser();
   // Geometry before the edit, at print size.
   const geo = async () => { const o = await openPoster(browser, file, scenario.board); try { const m = await o.page.evaluate(measurePage); return { panels: m.panels.map((p) => p.rect), figures: m.figures.map((f) => f.drawn), tracks: m.tracks, type: m.type }; } finally { await o.context.close(); } };
@@ -372,6 +373,7 @@ export async function runEdit(ctx, scenario) {
     saved = await o.page.evaluate(() => window.poster.savedHtml());
   } finally { await o.context.close(); }
   writeFileSync(file, saved);
+  const savedEditHtmlSha = sha256File(file);
   // What changed in the saved file, element by element.
   const o2 = await openPoster(browser, file, scenario.board, { hash: "#tools", viewport: { width: 1400, height: 900 } });
   let fpSaved; try { fpSaved = await o2.page.evaluate(fingerprint); } finally { await o2.context.close(); }
@@ -388,6 +390,8 @@ export async function runEdit(ctx, scenario) {
   const h1 = await ctx.script("health.mjs", ["poster.html", "--json"], { cwd: dir }); cmds.push(h1.cmd);
   const r2 = await ctx.script("render.mjs", ["poster.html", "--layout", "keep", "--json"], { cwd: dir }); cmds.push(r2.cmd);
   const h2 = await ctx.script("health.mjs", ["poster.html", "--json"], { cwd: dir }); cmds.push(h2.cmd);
+  const htmlPreservedOnKeep = sha256File(file) === savedEditHtmlSha;
+  const pdfPreservedOnKeep = pdfBeforeEditSha !== null && existsSync(pdfPath) && sha256File(pdfPath) === pdfBeforeEditSha;
   const reasons = [];
   const expectChanged = scenario.edit === "none" ? 0 : 1;
   const numberEdit = scenario.edit === "stat-number" || scenario.edit === "inline-number";
@@ -402,18 +406,36 @@ export async function runEdit(ctx, scenario) {
   if (scenario.edit !== "inline-number" && shift.figures_px > 2) reasons.push(`figures moved by up to ${shift.figures_px}px after the edit`);
   // After any edit the earlier PDF is stale: health must not call the poster print-ready until it is rendered again.
   if (scenario.edit !== "none" && h1.json?.verdict === "PRINT_READY") reasons.push("health.mjs still says PRINT_READY for a poster edited after its PDF was exported");
-  // Saving with no edit must change no element. (The bytes can differ: render.mjs leaves empty style="" attributes
-  // that the browser drops. That is recorded, not failed.)
-  if (scenario.edit === "text" || scenario.edit === "none") { if (h2.json?.verdict !== "PRINT_READY" && caseMeta.expected.verdict === "print_ready" && h0.json.verdict === "PRINT_READY") reasons.push(`after ${scenario.edit === "text" ? `adding two words ("${edited.before}" + " Checked twice.")` : "saving with no edit"} and rendering with the layout kept, the verdict is ${h2.json?.verdict} (${h2.json?.why}); before the edit it was PRINT_READY`); }
+  if (scenario.edit === "text" && scenario.expect_keep_refusal) {
+    const wantCheck = scenario.expect_keep_refusal;
+    if (r2.code !== 1 || r2.json?.verdict !== "NEEDS_REPAIR")
+      reasons.push(`expected --layout keep to refuse the spilling edit (exit 1, NEEDS_REPAIR), got exit ${r2.code} (${r2.json?.verdict})`);
+    if (stateOf(r2.json, wantCheck) !== "FAIL" || !failingOf(h2.json).includes(wantCheck))
+      reasons.push(`expected --layout keep refusal to name "${wantCheck}" as FAIL (render: ${stateOf(r2.json, wantCheck)}, health failing: ${failingOf(h2.json).join(", ") || "none"})`);
+    if (!htmlPreservedOnKeep)
+      reasons.push("--layout keep modified poster.html on disk when refusing the spilling edit");
+    if (!pdfPreservedOnKeep)
+      reasons.push("--layout keep overwrote or removed the prior valid poster.pdf when refusing the spilling edit");
+    if (h2.json?.verdict === "PRINT_READY")
+      reasons.push("health.mjs called the spilling edit PRINT_READY after --layout keep refused it");
+  } else if (scenario.edit === "text" || scenario.edit === "none") {
+    if (h2.json?.verdict !== "PRINT_READY" && caseMeta.expected.verdict === "print_ready" && h0.json.verdict === "PRINT_READY") reasons.push(`after ${scenario.edit === "text" ? `adding two words ("${edited.before}" + " Checked twice.")` : "saving with no edit"} and rendering with the layout kept, the verdict is ${h2.json?.verdict} (${h2.json?.why}); before the edit it was PRINT_READY`);
+  }
   if (numberEdit && h2.json?.verdict === "PRINT_READY") reasons.push(`a number was changed by hand (${edited.before} -> ${edited.after}) and health.mjs says PRINT_READY`);
   if (numberEdit && edited.before === edited.after) reasons.push("the number did not change: the edit did not reach the page");
   // When the kept layout no longer holds the edited text, does laying out again recover it?
   let relayout = null;
-  if ((scenario.edit === "text") && h2.json?.verdict === "NEEDS_REPAIR") { const r3 = await ctx.script("render.mjs", ["poster.html", "--json"], { cwd: dir }); cmds.push(r3.cmd); const h3 = await ctx.script("health.mjs", ["poster.html", "--json"], { cwd: dir }); cmds.push(h3.cmd); relayout = { verdict: h3.json?.verdict ?? null, why: h3.json?.why ?? null }; }
-  const overflowed = scenario.edit === "text" && failingOf(h2.json).includes("overflow");
+  if ((scenario.edit === "text") && (h2.json?.verdict === "NEEDS_REPAIR" || scenario.expect_keep_refusal)) {
+    const r3 = await ctx.script("render.mjs", ["poster.html", "--json"], { cwd: dir }); cmds.push(r3.cmd);
+    const h3 = await ctx.script("health.mjs", ["poster.html", "--json"], { cwd: dir }); cmds.push(h3.cmd);
+    relayout = { verdict: h3.json?.verdict ?? null, why: h3.json?.why ?? null };
+    if (scenario.expect_keep_refusal && caseMeta.expected.verdict === "print_ready" && h0.json.verdict === "PRINT_READY" && relayout.verdict !== "PRINT_READY")
+      reasons.push(`after --layout keep refused the spilling edit, laying out again without --layout keep gave ${relayout.verdict} (${relayout.why})`);
+  }
+  const overflowed = scenario.edit === "text" && !scenario.expect_keep_refusal && failingOf(h2.json).includes("overflow");
   const cat = !reasons.length ? null : numberEdit && h2.json?.verdict === "PRINT_READY" ? "edited-number-passed" : /PRINT_READY for a poster edited/.test(reasons.join()) ? "stale-pdf-passed" : overflowed ? "edit-overflows-fitted-layout" : "edit-instability";
   return { status: reasons.length ? "fail" : "pass", failure_category: cat, evidence: reasons, commands: cmds,
-    metrics: { edit: scenario.edit, edited, toolbar, elements_changed: changedPaths.size, diff: diff.slice(0, 6), body_attributes_changed: bodyDiff, leftovers, shift, save_without_edit_identical: noopIdentical, verdict_before: h0.json.verdict, verdict_after_edit_before_render: h1.json?.verdict ?? null, verdict_after_new_render: h2.json?.verdict ?? null, why_after: h2.json?.why ?? null, verdict_after_laying_out_again: relayout, claim_marked_edited: edited?.marked ?? null, evidence_after: stateOf(h2.json, "evidence") },
+    metrics: { edit: scenario.edit, expect_keep_refusal: scenario.expect_keep_refusal ?? null, html_preserved_on_keep: htmlPreservedOnKeep, pdf_preserved_on_keep: pdfPreservedOnKeep, edited, toolbar, elements_changed: changedPaths.size, diff: diff.slice(0, 6), body_attributes_changed: bodyDiff, leftovers, shift, save_without_edit_identical: noopIdentical, verdict_before: h0.json.verdict, verdict_after_edit_before_render: h1.json?.verdict ?? null, verdict_after_new_render: h2.json?.verdict ?? null, why_after: h2.json?.why ?? null, verdict_after_laying_out_again: relayout, claim_marked_edited: edited?.marked ?? null, evidence_after: stateOf(h2.json, "evidence") },
     limitations: ["The edit is typed through the page's own contenteditable elements with real key events; drag handles and colour pickers are not exercised."] };
 }
 

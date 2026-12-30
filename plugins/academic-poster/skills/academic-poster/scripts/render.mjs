@@ -3,13 +3,13 @@
 // layout and print checks. It never calls a poster print-ready on its own: evidence is checked by claims.mjs,
 // and health.mjs gives the verdict.
 import { randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  TEMPLATE, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, pdfTextLoss, PDF_TEXT_HELP, mmToPt, ptToMm,
-  loadPackage, loadPlaywright, isInside, isLink, unlinked, pictureHash, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR } from "./lib.mjs";
+  TEMPLATE, ensureDir, parseArgs, parseBoard, boardFromHtml, boardNames, parseLength, pdfPages, pdfTextLoss, PDF_TEXT_HELP, mmToPt, ptToMm,
+  loadPackage, loadPlaywright, isInside, isLink, safeDecodeUri, unlinked, pictureHash, withPolicy, activeContent, sha256File, mathFontAvailable, printChecks, offline, launchBrowser, finish, smallLettering, SCRIPT_DIR } from "./lib.mjs";
 
 const USAGE = `usage:
   node render.mjs new <poster.html> [--size <board>] [--force]
@@ -21,11 +21,12 @@ options:
                         row heights and type to fit; keep leaves everything
   --repair              with --layout keep only: when a panel is at most two lines too tall after a hand edit,
                         its row takes that height from the nearest row that can spare it (a boundary moves by at
-                        most 2% of the page height; a figure there loses at most 8% of its height). Type, columns,
-                        order and the height of every other row stay. The file as it was is kept as <name>.before-repair.html
-                        (a later repair keeps its own copy, -2, -3, ...; an earlier copy is never replaced)
-  --preset <name>       columns-2, columns-3, rows, results-first, story, hero, side-by-side, figure-led, or best
-                        (tries them and the page as it stands; keeps your panel order)
+                        most 2% of the page height or two lines of body text; a figure there loses at most 8% of its
+                        height). Type, columns, order and the height of every other row stay. The file as it was is
+                        kept as <name>.before-repair.html (a later repair keeps its own copy, -2, -3, ...; an earlier
+                        copy is never replaced)
+  --preset <name>       columns-2, columns-3, newspaper, spotlight, rows, results-first, story, hero,
+                        side-by-side, figure-led, or best (tries them and the page as it stands; keeps your panel order)
   --allow-reorder       let a preset move panels out of their order (results-first, story, hero and
                         side-by-side then put the results panel first or pair figures with text)
   --style <name>        classic, editorial, bold, minimal, scholarly, split (masthead, panels, type, page tone)
@@ -55,13 +56,13 @@ const fail = (msg) => { console.error(msg); process.exit(2); };
 if (args.positional[0] === "new") {
   const target = args.positional[1];
   if (!target) fail(USAGE);
-  if (existsSync(target) && !args.has("force")) fail(`${target} exists; pass --force to replace it`);
+  if ((existsSync(target) || isLink(target)) && !args.has("force")) fail(`${target} exists; pass --force to replace it`);
   let html = readFileSync(TEMPLATE, "utf8");
   if (args.get("size")) {
     if (!parseBoard(args.get("size"))) fail(`unknown board "${args.get("size")}": use ${boardNames().join(", ")} or width x height with a required unit (48x36in), each side 100–5000 mm`);
     html = html.replace(/(<body\b[^>]*\bdata-board=")[^"]*"/i, `$1${args.get("size")}"`);
   }
-  mkdirSync(dirname(resolve(target)), { recursive: true });
+  ensureDir(dirname(resolve(target)), fail);
   writeFileSync(unlinked(target), withPolicy(html));
   console.log(`created ${target} (${boardFromHtml(html)}) from the template`);
   process.exit(0);
@@ -104,7 +105,7 @@ const styleParts = {};
 for (const k of Object.keys(STYLE_VALUES)) if (args.get(k)) { if (!STYLE_VALUES[k].includes(args.get(k))) fail(`--${k} is ${STYLE_VALUES[k].join(", ")}`); styleParts[k] = args.get(k); }
 
 const outDir = resolve(args.get("out") || dirname(htmlPath));
-mkdirSync(outDir, { recursive: true });
+ensureDir(outDir, fail);
 const stem = basename(htmlPath, extname(htmlPath));
 const pdfPath = join(outDir, `${stem}.pdf`);
 const pngPath = join(outDir, `${stem}-preview.png`);
@@ -164,7 +165,7 @@ async function withPlaywright(pw) {
     await page.evaluate(async (b) => {
       if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); window.poster.fit(); }
       await document.fonts?.ready;
-      await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
+      await Promise.all([...document.images].map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; })).then(() => i.decode?.().catch(() => {}))));
     }, boardName);
     if (errors.length) throw new Error(`the poster's script failed: ${errors[0]}`);
 
@@ -198,20 +199,16 @@ async function withPlaywright(pw) {
     facts = await page.evaluate(() => window.poster.check());
     // Text the template ships with, still on the page: a poster with it is not finished, whatever else passes.
     // A whole element that says exactly what the template said; a sentence of the work's own that happens to
-    // contain the same words ("Author Name Disambiguation") is not one.
-    // Compared block by block, on the whole text of a paragraph, list item, cell, caption or heading: a bold label
-    // inside a longer item ("<strong>Step one.</strong> Scan every page.") is not the template's "Step one.", and a
-    // sentence set wholly in bold and closed with a full stop is not a lone ".". Three entries sit inside longer
-    // template lines and are matched there: the key-finding line (in .lead), the author (in .byline) and the
-    // figure note (by its beginning). Filler that no template wrote is caught as well.
+    // contain the same words ("Author Name Disambiguation") is not one. A single "." inside a table cell (<td>.</td>)
+    // is a standard missing-value marker in empirical tables, not filler.
     facts.placeholders = await page.evaluate((list) => {
       const norm = (t) => t.replace(/\s+/g, " ").trim();
-      const blocks = [...document.querySelectorAll(".poster h1, .poster h2, .poster p, .poster li, .poster td, .poster th, .poster figcaption, .poster .stat-label, .poster .colophon span")]
-        .filter((e) => !e.querySelector("p, li, td, th, figcaption")).map((e) => ({ t: norm(e.textContent), lead: e.matches(".lead"), byline: e.matches(".byline") })).filter((b) => b.t);
+      const blocks = [...document.querySelectorAll(".poster h1, .poster h2, .poster p, .poster li, .poster td, .poster th, .poster figcaption, .poster .stat-label, .poster .callout, .poster .node, .poster .colophon, .poster .colophon span")]
+        .filter((e) => !e.querySelector("p, li, td, th, figcaption") && !(e.matches(".colophon") && e.querySelector("span"))).map((e) => ({ t: norm(e.textContent), tag: e.tagName.toLowerCase(), lead: e.matches(".lead"), byline: e.matches(".byline") })).filter((b) => b.t);
       const hit = (x) => blocks.some((b) => (x === "Author Name" ? b.byline && b.t.startsWith(x)
         : x.startsWith("one sentence with its number") ? b.lead && b.t.includes(x)
           : b.t === x || (x.endsWith(":") && b.t.startsWith(x))));
-      const filler = ["TODO", "XX%", "[insert result here]", "."].filter((x) => blocks.some((b) => b.t === x)).concat(blocks.some((b) => /^lorem ipsum\b/i.test(b.t)) ? ["Lorem ipsum"] : []);
+      const filler = ["TODO", "XX%", "[insert result here]", "."].filter((x) => blocks.some((b) => b.t === x && !(x === "." && (b.tag === "td" || b.tag === "th")))).concat(blocks.some((b) => /^lorem ipsum\b/i.test(b.t)) ? ["Lorem ipsum"] : []);
       return [...list.filter(hit), ...filler];
     }, PLACEHOLDERS);
 
@@ -265,7 +262,11 @@ async function withPlaywright(pw) {
       const previewSrc = temp;
       const small = await offline(await browser.newPage({ viewport: { width: px[0], height: px[1] }, deviceScaleFactor: 0.5 }));
       await small.goto(pathToFileURL(previewSrc).href, { waitUntil: "load" });
-      await small.evaluate(async (b) => { if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); window.poster.fit(); } await document.fonts?.ready; }, boardName);
+      await small.evaluate(async (b) => {
+        if (document.body.dataset.board !== b) { document.body.dataset.board = b; window.poster.applyBoard(b); window.poster.fit(); }
+        await document.fonts?.ready;
+        await Promise.all([...document.images].map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; })).then(() => i.decode?.().catch(() => {}))));
+      }, boardName);
       await small.waitForTimeout(150);
       try { await small.screenshot({ path: wPng, clip: { x: 0, y: 0, width: px[0], height: px[1] } });
       } finally { rmSync(temp, { force: true }); }
@@ -300,10 +301,10 @@ if (pw) {
 /* ---------- Checks ---------- */
 const notVerified = (id, why) => add(id, "NOT_VERIFIED", why);
 const noBrowser = !facts;
-const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm install --prefix ~/.academic-poster playwright-core. Otherwise: npm install --prefix ~/.academic-poster playwright && npx --prefix ~/.academic-poster playwright install chromium. (Modules are looked for in the plugin's folder, on NODE_PATH and in ~/.academic-poster; not in the poster's or the working folder.)";
+const why = active.length ? "not rendered: the file contains active content" : browserNote || "Playwright is needed to render and measure. If Chrome, Chromium or Edge is already installed: npm install --prefix ~/.academic-poster playwright-core. Otherwise: npm install --prefix ~/.academic-poster playwright && npx --prefix ~/.academic-poster playwright install chromium. (Modules are looked for in the plugin's folder, on NODE_PATH, in ~/.academic-poster and in Node's global module folder; not in the poster's or the working folder.)";
 
 if (noBrowser) {
-  for (const id of ["overflow", "images", "figure-size", "fonts", "placeholders", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
+  for (const id of ["overflow", "images", "figure-size", "fonts", "math-font", "placeholders", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"])
     notVerified(id, why);
 } else {
   const f = facts;
@@ -311,7 +312,7 @@ if (noBrowser) {
   const about = (o) => (o.lines ? `, about ${Math.max(1, Math.round(o.lines))} line${Math.round(o.lines) > 1 ? "s" : ""} of its text` : "");
   const over = [...f.overflow.map((o) => `${o.panel} +${o.px}px${about(o)}`), ...(f.gridOverflowPx > 1 ? [`grid +${f.gridOverflowPx}px`] : [])];
   // With the layout kept nothing is moved to make room. The three ways out, from the least change to the most.
-  const waysOut = ` The layout was kept as it was, so nothing moved to make room.${repair && !repair.applied ? ` --repair did nothing: ${repair.why}.` : ""} Ways out: (1) cut that much text from the panel named and run --layout keep again: nothing else on the page changes;${repair ? "" : " (1b) --layout keep --repair: if the panel is at most two lines over, its row takes that height from the nearest row that can spare it (at most 2% of the page height) and nothing else changes;"} (2) run again without --layout: rows, columns and type are fitted again, the panels keep their order, and boundaries and type size can move a little; (3) --layout rows on a copy: your columns stay and rows and type are fitted again, which can leave the type smaller than (2).`;
+  const waysOut = ` The layout was kept as it was, so nothing moved to make room.${repair && !repair.applied ? ` --repair did nothing: ${repair.why}.` : ""} Ways out: (1) cut that much text from the panel named and run --layout keep again: nothing else on the page changes;${repair ? "" : " (1b) --layout keep --repair: if the panel is at most two lines over, its row takes that height from the nearest row that can spare it (at most 2% of the page height or two lines of body text) and nothing else changes;"} (2) run again without --layout: rows, columns and type are fitted again, the panels keep their order, and boundaries and type size can move a little; (3) --layout rows on a copy: your columns stay and rows and type are fitted again, which can leave the type smaller than (2).`;
   add("overflow", over.length ? "FAIL" : "PASS", over.length ? `content overflows or overlaps: ${over.join("; ")}.${layoutMode === "keep" && !args.get("preset") ? waysOut : ""}` : "no text is clipped, overflows or overlaps", over.length ? { panels: f.overflow } : {});
   // A figure squeezed to a sliver is as broken as a missing one.
   const figs = f.figures || [];
@@ -327,11 +328,18 @@ if (noBrowser) {
   add("images", broken.length || bent.length ? "FAIL" : "PASS", broken.length ? `images not loading: ${broken.join(", ")}`
     : bent.length ? `drawn out of shape: ${bent.map((i) => `${i.src} (${i.cropped ? "cropped by object-fit: cover" : `${i.stretched > 1 ? "stretched" : "squashed"} to ${Math.round(i.stretched * 100)}% of its width`})`).join(", ")}: remove the width, height or object-fit set on it, so the picture keeps its own proportions`
       : `all ${f.images.length} images load`);
-  const mathOk = f.glyphs.hasMath ? mathFontAvailable() : true;
-  add("fonts", f.glyphs.missing.length ? "FAIL" : mathOk === false ? "ADVICE" : "PASS",
+  add("fonts", f.glyphs.missing.length ? "FAIL" : "PASS",
     f.glyphs.missing.length ? `characters with no font: ${f.glyphs.missing.join(" ")} (Linux: apt install fonts-noto-cjk for CJK)`
-      : mathOk === false ? "MathML on a machine with no maths font: equations will print in mixed fonts (apt install fonts-stix)"
-        : `every character has a font (${f.glyphs.checked} non-ASCII characters checked)`);
+      : `every character has a font (${f.glyphs.checked} non-ASCII characters checked)`);
+  if (!f.glyphs.hasMath) {
+    add("math-font", "N/A", "no <math> elements on the poster");
+  } else {
+    const mathOk = mathFontAvailable();
+    add("math-font", mathOk === true ? "PASS" : mathOk === false ? "ADVICE" : "NOT_VERIFIED",
+      mathOk === true ? "OpenType maths font present for <math> equations"
+        : mathOk === false ? "MathML on a machine with no OpenType maths font: equations will print in mixed fonts (apt install fonts-stix)"
+          : "MathML on Linux, and fc-list (fontconfig) could not run to check for an OpenType maths font");
+  }
   const hollow = (f.panels || []).filter((p) => p.empty).map((p) => `"${p.title}"`);
   add("placeholders", (f.placeholders || []).length || hollow.length ? "FAIL" : "PASS", hollow.length && !(f.placeholders || []).length ? `a panel has a title and nothing in it: ${hollow.join(", ")}. Fill it, or remove the panel` : (f.placeholders || []).length
     ? `the template's own text is still on the poster: ${f.placeholders.slice(0, 4).map((x) => `"${x}"`).join(", ")}${f.placeholders.length > 4 ? ` and ${f.placeholders.length - 4} more` : ""}. Replace it with the work's content, or remove the element; where the content is not known yet, say so in words ("result pending"), never leave or invent a value`
@@ -349,13 +357,6 @@ if (noBrowser) {
     + (loose.length ? `; blank around the figure in ${loose.map((p) => `"${p.title}" (${p.letterboxPct}% of the page)`).join(", ")}: the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure` : "")
     + (bare.length ? `; bare patch inside ${bare.map((h) => `"${h.title}" (${h.ofPanelPct}% of the panel, ${h.holePct}% of the page)`).join(", ")}: give that panel less room, more content, or a larger figure` : ""));
   add("alignment", f.bandSpreadPct > 1 ? "ADVICE" : "PASS", `column bottoms within a row differ by ${f.bandSpreadPct}% of the page height`);
-  // Past 1,500 words a square metre, in type under the board's floor, the page is a paper pinned to a board.
-  // (Small boards hold more words a square metre at readable type, so the count alone does not fail a poster:
-  // it fails when the type also had to shrink below the board's floor to fit them.)
-  // A wall of text: far more words than a poster carries, and the type had to shrink below the board's floor to
-  // hold them. Not from the count alone (1,500 words per square metre is an ordinary poster on A2), and not
-  // from an overflow alone (a page one line over with its layout kept is not a wall). health.mjs, which looks at
-  // the poster with its layout kept, asks this script to fit the page again in a dry run before it names one.
   const small = f.bodyPt < +(24 * Math.sqrt((board.mm[0] * board.mm[1]) / (841 * 1189))).toFixed(1);
   const wall = f.wordsPerM2 > 1500 && small;
   add("density", wall ? "FAIL" : f.wordsPerM2 > 600 ? "ADVICE" : "PASS", `${f.words} words on ${f.areaM2} m² = ${f.wordsPerM2} per m² (aim for 400 to 600${wall ? `; with body type at ${f.bodyPt} pt this is a page of a paper, not a poster: cut the text to its findings` : ""})`);
@@ -382,9 +383,9 @@ if (!args.has("no-pdf") && existsSync(wPdf) && engine) {
   const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
   // The PDF must carry the text the page shows: a print layout that differs from the screen's can drop a block.
   const loss = pdfTextLoss(wPdf, pageText);
-  add("print-size", ok && !loss.lost.length ? "PASS" : "FAIL",
+  add("print-size", ok && !loss.unreadable && !loss.lost.length ? "PASS" : "FAIL",
     `${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ptToMm(v).toFixed(1)).join(" × ") : "?"} mm; board ${board.mm.map((v) => +v.toFixed(1)).join(" × ")} mm${bleedMm ? ` + ${+bleedMm.toFixed(2)} mm bleed each side` : ""}`
-    + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): ${PDF_TEXT_HELP}` : loss.ran ? "; the page's text is in the PDF" : `; the PDF's text was NOT compared with the page: ${loss.why}`),
+    + (loss.unreadable ? `; ${loss.why}` : loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): ${PDF_TEXT_HELP}` : loss.ran ? "; the page's text is in the PDF" : `; the PDF's text was NOT compared with the page: ${loss.why}`),
     { textCompared: loss.ran });
 } else {
   notVerified("print-size", args.has("no-pdf") ? "no PDF requested (--no-pdf)" : why);
@@ -402,12 +403,7 @@ notVerified("evidence", "numbers are checked against their sources by claims.mjs
 add("active-content", active.length ? "FAIL" : "PASS", active.length ? `not rendered: the file contains ${active.join(", ")}. A poster may run only the plugin's own script; remove the rest` : "no scripts, handlers, frames or forms besides the plugin's own script");
 
 /* ---------- Put the results in place ---------- */
-// Only now are files written, and which files depends on the checks. When every hard gate this script owns
-// passed, the poster, PDF and preview are replaced. When one failed, the files that were there are left as they
-// were, and this failed version is saved beside them under "-draft" names, so a good version is never replaced
-// by a failed one. --draft (used for galleries of working drafts) writes the usual names either way.
-// A file this plugin wrote before (its hash is in its last report) is replaced; any other file with the same
-// name is kept as a .bak copy first.
+const safeSha = (p) => { try { return !isLink(p) && statSync(p).isFile() ? sha256File(p) : null; } catch { return null; } };
 const draftReportPath = join(outDir, `${stem}-draft-report.json`);
 const readReport = (p) => { try { return JSON.parse(readFileSync(p, "utf8")); } catch { return null; } };
 const previous = readReport(reportPath), previousDraft = readReport(draftReportPath);
@@ -415,27 +411,28 @@ const ours = new Set([previous, previousDraft].flatMap((r) => Object.values(r?.o
 const backups = [], outputs = {};
 function place(from, to, key) {
   if (!existsSync(from)) return;
-  if (existsSync(to) && !isLink(to) && !ours.has(sha256File(to))) {
-    let bak = `${to}.bak`; for (let k = 2; existsSync(bak) || isLink(bak); k++) bak = `${to}.bak-${k}`;
-    copyFileSync(to, bak); backups.push(bak);
+  if (existsSync(to) && !isLink(to)) {
+    if (statSync(to).isDirectory()) fail(`cannot write ${to}: a folder exists at that path`);
+    if (!ours.has(safeSha(to))) {
+      let bak = `${to}.bak`; for (let k = 2; existsSync(bak) || isLink(bak); k++) bak = `${to}.bak-${k}`;
+      copyFileSync(to, bak); backups.push(bak);
+    }
   }
   copyFileSync(from, unlinked(to));
   outputs[key] = { path: to, sha256: sha256File(to) };
 }
 let wPortable = null;
 if (!dryRun && facts && args.has("portable")) {
-  // One file that opens anywhere: every local image becomes a data: URL. The checked poster stays the
-  // poster.html beside its fig/ folder; this copy is for sending and archiving.
   const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
-  // Only images that lie in the poster's folder, and only files that really are images: the copy is made to be sent.
   const isImage = (b, mime) => mime === "image/svg+xml" ? /<svg[\s>]/i.test(b.toString("utf8", 0, 65536))
     : mime === "image/png" ? b.readUInt32BE(0) === 0x89504e47 : mime === "image/jpeg" ? b.readUInt16BE(0) === 0xffd8
     : mime === "image/gif" ? b.toString("latin1", 0, 4) === "GIF8" : b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP";
   const missing = [], outside = [];
   const html = (newHtml ?? readFileSync(htmlPath, "utf8")).replace(/(<img\b[^>]*?\bsrc=")([^"]+)(")/gi, (all, a, src, z) => {
     if (/^(data:|https?:|blob:)/i.test(src)) return all;
-    const file = resolve(dirname(htmlPath), decodeURIComponent(src)), mime = MIME[extname(file).toLowerCase()];
-    if (!mime || !existsSync(file)) { missing.push(src); return all; }
+    const cleanSrc = src.split(/[?#]/)[0];
+    const file = resolve(dirname(htmlPath), safeDecodeUri(cleanSrc)), mime = MIME[extname(file).toLowerCase()];
+    if (!mime || !existsSync(file) || !statSync(file).isFile()) { missing.push(src); return all; }
     if (!isInside(dirname(htmlPath), file)) { outside.push(src); return all; }
     const bytes = readFileSync(file);
     if (bytes.length < 12 || !isImage(bytes, mime)) { missing.push(`${src} (not an image)`); return all; }
@@ -454,19 +451,29 @@ const tag = asDraft ? "-draft" : "";
 const writtenReportPath = asDraft ? draftReportPath : reportPath;
 let draftHtml = null;
 if (!dryRun && facts) {
+  // Check every target path for conflicting folders BEFORE writing any file, so poster.html is never mutated mid-failure.
+  const targets = [
+    asDraft && newHtml !== null ? join(dirname(htmlPath), `${stem}-draft.html`) : null,
+    !args.has("no-pdf") ? join(outDir, `${stem}${tag}.pdf`) : null,
+    !args.has("no-png") ? join(outDir, `${stem}${tag}-preview.png`) : null,
+    wPortable ? join(outDir, `${stem}${tag}-portable.html`) : null,
+    writtenReportPath,
+  ].filter(Boolean);
+  for (const t of targets) if (existsSync(t) && !isLink(t) && statSync(t).isDirectory()) fail(`cannot write ${t}: a folder exists at that path`);
+
+  if (!args.has("no-pdf")) place(wPdf, join(outDir, `${stem}${tag}.pdf`), "pdf");
+  if (!args.has("no-png")) place(wPng, join(outDir, `${stem}${tag}-preview.png`), "preview");
+  if (wPortable) place(wPortable, join(outDir, `${stem}${tag}-portable.html`), "portable");
+
   if (asDraft) {
     if (newHtml !== null) { const w = join(workDir, `${stem}-draft.html`); writeFileSync(w, newHtml); place(w, join(dirname(htmlPath), `${stem}-draft.html`), "html"); draftHtml = outputs.html.path; }
   } else {
     if (newHtml !== null) {
-      // A repair changes a layout the person had settled: the file as it was stays beside it, so the repair can
-      // be taken back by copying it over the poster.
-      // An earlier copy is never replaced or removed: a later repair keeps its own beside it ("-2", "-3", ...),
-      // unless a copy with exactly this content is already there.
       if (repair?.applied) {
         const name = (k) => join(dirname(htmlPath), k === 1 ? `${stem}.before-repair.html` : `${stem}.before-repair-${k}.html`);
-        const same = (f) => { try { return !isLink(f) && readFileSync(f, "utf8") === source; } catch { return false; } };
+        const same = (f) => { try { return !isLink(f) && statSync(f).isFile() && readFileSync(f, "utf8") === source; } catch { return false; } };
         let k = 1; while ((existsSync(name(k)) || isLink(name(k))) && !same(name(k))) k++;
-        if (!existsSync(name(k))) writeFileSync(name(k), source);
+        if (!existsSync(name(k))) writeFileSync(unlinked(name(k)), source);
         repair.before = basename(name(k));
       }
       writeFileSync(unlinked(htmlPath), newHtml); wrote = true;
@@ -474,36 +481,29 @@ if (!dryRun && facts) {
     // The run passed: drafts left by earlier failed runs are stale. Remove the ones this plugin wrote.
     for (const o of Object.values(previousDraft?.outputs || {})) {
       const f = o?.path && resolve(dirname(draftReportPath), o.path);
-      // The report is a file like any other: it can only point at drafts of this poster, in this poster's folders.
       const mine = f && basename(f).startsWith(`${stem}-draft`) && !isLink(f) && (isInside(outDir, f) || isInside(dirname(htmlPath), f));
-      if (mine && sha256File(f) === o.sha256) rmSync(f, { force: true });
+      if (mine && safeSha(f) === o.sha256) rmSync(f, { force: true });
     }
-    if (previousDraft) rmSync(draftReportPath, { force: true });
+    if (previousDraft && !isLink(draftReportPath) && (!existsSync(draftReportPath) || statSync(draftReportPath).isFile())) rmSync(draftReportPath, { force: true });
   }
-  if (!args.has("no-pdf")) place(wPdf, join(outDir, `${stem}${tag}.pdf`), "pdf");
-  if (!args.has("no-png")) place(wPng, join(outDir, `${stem}${tag}-preview.png`), "preview");
-  if (wPortable) place(wPortable, join(outDir, `${stem}${tag}-portable.html`), "portable");
 }
+const trackedImageUrls = [...new Set((facts?.images || []).flatMap((i) => [i.src, ...(i.srcset || [])]).filter((x) => x && !/^(data|blob|https?):/i.test(x)))];
 const report = {
   verdict,
   note: "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
   engine: engine || "none",
   browserSandbox: sandboxed,
-  // Which browser Playwright drove: its own Chromium, one installed on the machine, or the one named with --chrome.
   browser: browserSource,
   board: { name: boardName, mm: board.mm.map((v) => +v.toFixed(2)), bleedMm: bleedMm || 0, sheetIn: bleedMm ? sheetIn : null },
   round,
-  layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, reordered: !!layoutResult.reordered || !!(layoutResult.tried?.[0]?.reordered), keptAsItWas: !!layoutResult.keptAsItWas, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
+  layout: layoutResult ? { mode: args.get("preset") ? `preset:${args.get("preset")}` : layoutMode, chosen: layoutResult.preset ?? null, ...(layoutResult.flow ? { flow: layoutResult.flow } : {}), reordered: !!layoutResult.reordered || !!(layoutResult.tried?.[0]?.reordered), keptAsItWas: !!layoutResult.keptAsItWas, tried: layoutResult.tried ?? undefined, fits: layoutResult.fits, scale: layoutResult.scale, rows: layoutResult.rows, cols: layoutResult.cols, wastePct: { before: layoutResult.before?.wastePct, after: layoutResult.after?.wastePct } } : { mode: layoutMode },
   wroteLayout: wrote,
   dryRun,
-  // True when a hard gate failed: the files that were there were left alone and this version has "-draft" names.
   savedAsDraft: asDraft && !dryRun && !!facts,
   skeleton: facts?.skeleton ?? null,
   style: facts?.style ?? null,
   figures: facts ? (facts.figures || []).map((x) => ({ ...x, ppi: facts.images.find((i) => i.src === x.src)?.ppi ?? null })) : null,
-  // The poster file these outputs were made from, so a later check can tell whether the PDF is still current.
-  // The pictures the page drew, as they were at this export: a picture replaced later makes the PDF stale.
-  source: { path: htmlPath, sha256: sha256File(htmlPath), images: [...new Set((facts?.images || []).map((i) => i.src).filter((x) => x && !/^(data|blob|https?):/i.test(x)))].map((src) => ({ src, sha256: pictureHash(dirname(htmlPath), src) })) },
+  source: { path: htmlPath, sha256: sha256File(htmlPath), images: trackedImageUrls.map((src) => ({ src, sha256: pictureHash(dirname(htmlPath), src) })) },
   outputs,
   backups,
   files: { html: htmlPath, pdf: outputs.pdf?.path ?? null, preview: outputs.preview?.path ?? null },
@@ -513,8 +513,6 @@ const report = {
   facts,
 };
 if (round === 3 && failed.length) report.stop = "This was round 3. Stop patching: report the failures and suggest another preset, a larger board, or less content.";
-// The report file names its files relative to itself, so a shared folder shows no machine paths and still
-// checks out after it is moved.
 if (!dryRun && facts) {
   const rel = (p) => (p ? relative(dirname(writtenReportPath), p).split("\\").join("/") : p);
   const onDisk = { ...report, source: { ...report.source, path: rel(report.source.path) }, outputs: Object.fromEntries(Object.entries(outputs).map(([k, o]) => [k, { ...o, path: rel(o.path) }])), backups: backups.map(rel), files: Object.fromEntries(Object.entries(report.files).map(([k, v]) => [k, rel(v)])) };
@@ -526,7 +524,8 @@ let dryPreview = null;
 if (dryRun && facts && args.get("preview") && existsSync(wPng)) {
   dryPreview = resolve(args.get("preview"));
   if (!/\.png$/i.test(dryPreview)) fail("--preview takes a .png file name");
-  if (existsSync(dryPreview)) fail(`--preview would overwrite ${basename(dryPreview)}: choose another name`);
+  if (existsSync(dryPreview) || isLink(dryPreview)) fail(`--preview would overwrite ${basename(dryPreview)}: choose another name`);
+  ensureDir(dirname(dryPreview), fail);
   writeFileSync(dryPreview, readFileSync(wPng), { flag: "wx" });
   report.dryRunPreview = relative(process.cwd(), dryPreview);
 }

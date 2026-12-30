@@ -6569,7 +6569,8 @@
    "kind": "edit",
    "edit": "text",
    "case_id": "AP-001-a",
-   "board": "A0-portrait"
+   "board": "A0-portrait",
+   "expect_keep_refusal": "overflow"
   },
   {
    "id": "L2-edit-text-AP-006-a",
@@ -6577,7 +6578,8 @@
    "kind": "edit",
    "edit": "text",
    "case_id": "AP-006-a",
-   "board": "A1-portrait"
+   "board": "A1-portrait",
+   "expect_keep_refusal": "overflow"
   },
   {
    "id": "L2-edit-text-AP-004-b",
@@ -6585,7 +6587,8 @@
    "kind": "edit",
    "edit": "text",
    "case_id": "AP-004-b",
-   "board": "A0-portrait"
+   "board": "A0-portrait",
+   "expect_keep_refusal": "overflow"
   },
   {
    "id": "L2-edit-text-AP-005-a",
@@ -6617,7 +6620,8 @@
    "kind": "edit",
    "edit": "text",
    "case_id": "AP-011-a",
-   "board": "A1-portrait"
+   "board": "A1-portrait",
+   "expect_keep_refusal": "overflow"
   },
   {
    "id": "L2-edit-stat-AP-012-a",

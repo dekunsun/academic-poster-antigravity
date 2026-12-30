@@ -13,7 +13,10 @@ import { measurePage } from "../lib/page-checks.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-let pw; for (const base of [HERE, ...(process.env.NODE_PATH || "").split(":").filter(Boolean)]) { try { pw = createRequire(join(base, "x.js"))("playwright"); break; } catch { try { pw = createRequire(join(base, "x.js"))("playwright-core"); break; } catch { /* next */ } } }
+const sep = process.platform === "win32" ? ";" : ":";
+const globalMods = process.platform === "win32" ? join(dirname(process.execPath), "node_modules") : join(dirname(process.execPath), "..", "lib", "node_modules");
+const homeMods = process.env.HOME ? [join(process.env.HOME, ".academic-poster", "node_modules")] : [];
+let pw; for (const base of [HERE, join(HERE, "..", "..", "evals", "node_modules"), ...(process.env.NODE_PATH || "").split(sep).filter(Boolean), ...homeMods, globalMods]) { try { pw = createRequire(join(base, "x.js"))("playwright"); break; } catch { try { pw = createRequire(join(base, "x.js"))("playwright-core"); break; } catch { /* next */ } } }
 if (!pw) { console.error("Playwright not found (set NODE_PATH)"); process.exit(2); }
 void require;
 const file = join(HERE, "..", "fixtures", "AP-006-a", "poster.html");

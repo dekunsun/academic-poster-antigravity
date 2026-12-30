@@ -17,9 +17,9 @@
 // Every cell is text from the PDF; nothing is guessed. Needs Poppler (pdftotext, pdftoppm).
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
-import { parseArgs, finish, readPdfPages, sha256File, unlinked, isLink } from "./lib.mjs";
+import { ensureDir, parseArgs, finish, readPdfPages, sha256File, unlinked, isLink } from "./lib.mjs";
 
 const USAGE = `usage:
   node tables.mjs <paper.pdf> --out <dir> [--json]
@@ -38,7 +38,7 @@ for (const tool of ["pdftotext", "pdftoppm"]) {
   catch (e) { if (e.code === "ENOENT") bad(`${tool} not found. Reading a PDF needs Poppler: apt install poppler-utils (Linux), brew install poppler (macOS).`); }
 }
 const outDir = resolve(args.get("out"));
-mkdirSync(outDir, { recursive: true });
+ensureDir(outDir, bad);
 
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 const yc = (w) => (w.y0 + w.y1) / 2;
@@ -68,9 +68,12 @@ function pageRules(page) {
   const rules = [];
   ruleCache.set(page, rules);
   const dpi = 144, k = dpi / 72;
-  const r = spawnSync("pdftoppm", ["-gray", "-r", String(dpi), "-f", String(page), "-l", String(page), pdf], { maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
+  const r = spawnSync("pdftoppm", ["-gray", "-r", String(dpi), "-f", String(page), "-l", String(page), pdf], { maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
   const buf = r.stdout;
-  if (r.status !== 0 || !buf || buf.length < 16) return rules;
+  if (r.status !== 0 || !buf || buf.length < 16) {
+    console.error(`pdftoppm failed on page ${page} of ${basename(pdf)}: ${String(r.stderr || r.error?.message || `exit ${r.status ?? 1}`).trim().split("\n")[0]}`);
+    process.exit(r.error?.code === "ENOENT" ? 2 : 1);
+  }
   const head = buf.toString("latin1", 0, 64).match(/^P5\s+(?:#.*\s+)*(\d+)\s+(\d+)\s+(\d+)\s/);
   if (!head) return rules;
   const [w, h] = [+head[1], +head[2]], off = head[0].length, minRun = 60 * k;
@@ -347,13 +350,13 @@ const NEAR = 3, FAR = 6;
 const ROMAN = { I: 1, V: 5, X: 10, L: 50 };
 const roman = (s) => [...s].reduce((t, ch, i, a) => t + (ROMAN[ch] < (ROMAN[a[i + 1]] || 0) ? -ROMAN[ch] : ROMAN[ch]), 0);
 function captionNumber(text) {
-  const m = text.match(/^(Table|TABLE)\s*(\d+)\s*([:.|])?\s*(.*)$/);
-  // "Table 2: ...", "Table 2. ...", "TABLE 2 ...", "Table 2" alone, "Table 2 Results on ..."; not "Table 2 shows ...".
-  if (m) return m[3] || m[1] === "TABLE" || !m[4] || /^[A-Z]/.test(m[4]) ? +m[2] : null;
-  const r = text.match(/^TABLE\s+([IVXL]+)\b/);
-  return r ? roman(r[1]) : null;
+  const m = text.match(/^(Table|TABLE|Tab\.|TAB\.)\s*(\d+)\s*([:.|–—-])?\s*(.*)$/);
+  // "Table 2: ...", "Tab. 2: ...", "Table 2. ...", "TABLE 2 ...", "Table 2" alone, "Table 2 Results on ..."; not "Table 2 shows ...".
+  if (m) return m[3] || (/^TAB/i.test(m[1]) && (m[1] === m[1].toUpperCase() || m[1].endsWith("."))) || !m[4] || /^[A-Z]/.test(m[4]) ? +m[2] : null;
+  const r = text.match(/^(?:TABLE\s+([IVXL]+)\b|(?:Table|Tab\.)\s+([IVXL]+)\s*(?:[:.|–—-]|$))/);
+  return r ? roman(r[1] || r[2]) : null;
 }
-const otherCaption = (l) => /^(?:(?:Figure|Fig\.?)\s*\d+\s*[:.|]|Algorithm\s*\d+\b)/i.test(l.text);
+const otherCaption = (l) => /^(?:(?:Figure|Fig\.?|Table|Tab\.?)\s*(?:[A-Z]?\d+[a-z]?|[A-Z]\.\d+|[IVXL]+)\s*(?:[:.|–—-]|$)|(?:Algorithm|Listing|Box|Scheme)\s*\d+\b)/i.test(l.text);
 
 const found = []; // one entry per caption line that could head a table
 for (const p of pages) {

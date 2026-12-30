@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Inter, Helvetica Neue, Arial, sans-serif">
+  <rect width="960" height="520" fill="#ffffff"/>
+  <text x="28" y="36" font-size="22" font-weight="800" fill="#12305f">JARVIS-DFT Screening Funnel (v0.2 → v0.3 Soft-Mode Phonon Gate)</text>
+  <text x="28" y="60" font-size="15" fill="#555c66">Log10 horizontal scale · Hard removals use DFT or recomputed hull evidence only (proxies grade, never remove, except gap)</text>
+
+  <!-- Grid lines for log10 scale: x = 210 + (log10(n)/5)*650 (1 -> 210, 10 -> 340, 100 -> 470, 1,000 -> 600, 10,000 -> 730, 100,000 -> 860) -->
+  <g stroke="#e3e8f0" stroke-width="1.5">
+    <line x1="340" y1="80" x2="340" y2="392"/>
+    <line x1="470" y1="80" x2="470" y2="392"/>
+    <line x1="600" y1="80" x2="600" y2="392"/>
+    <line x1="730" y1="80" x2="730" y2="392"/>
+    <line x1="860" y1="80" x2="860" y2="392"/>
+  </g>
+  <g font-size="13" fill="#68707c" text-anchor="middle">
+    <text x="340" y="412">10</text>
+    <text x="470" y="412">100</text>
+    <text x="600" y="412">1,000</text>
+    <text x="730" y="412">10,000</text>
+    <text x="860" y="412">100,000</text>
+  </g>
+
+  <!-- Stage 1: All entries 93,902 -> log10 = 4.9727 -> width = 646 -->
+  <text x="198" y="106" font-size="16" font-weight="700" fill="#15181d" text-anchor="end">All JARVIS-DFT</text>
+  <rect x="210" y="86" width="646" height="28" rx="5" fill="#9fb2cc"/>
+  <text x="866" y="106" font-size="16" font-weight="700" fill="#15181d">93,902</text>
+
+  <!-- Stage 2: Composition 13,825 -> log10 = 4.1407 -> width = 538 -->
+  <text x="198" y="152" font-size="16" font-weight="700" fill="#15181d" text-anchor="end">Composition (O, safe)</text>
+  <rect x="210" y="132" width="538" height="28" rx="5" fill="#6f8eb9"/>
+  <text x="756" y="152" font-size="13.5" fill="#15181d"><tspan font-weight="700">13,825</tspan> (−68,708; −11,369)</text>
+
+  <!-- Stage 3: Stability 7,061 -> log10 = 3.8489 -> width = 500 -->
+  <text x="198" y="198" font-size="16" font-weight="700" fill="#15181d" text-anchor="end">Hull ≤ 0.05 eV/atom</text>
+  <rect x="210" y="178" width="500" height="28" rx="5" fill="#486fa4"/>
+  <text x="720" y="198" font-size="14.5" fill="#15181d"><tspan font-weight="700">7,061</tspan> (−6,764 on recomputed hull)</text>
+
+  <!-- Stage 4: Band gap 1,189 -> log10 = 3.0752 -> width = 400 -->
+  <text x="198" y="244" font-size="16" font-weight="700" fill="#15181d" text-anchor="end">Band gap ≥ 4.25 eV</text>
+  <rect x="210" y="224" width="400" height="28" rx="5" fill="#2c558e"/>
+  <text x="620" y="244" font-size="15" fill="#15181d"><tspan font-weight="700">1,189</tspan>  (−4,994 OptB88; −878 TBmBJ)</text>
+
+  <!-- Stage 5: Dielectric 1,059 -> log10 = 3.0249 -> width = 393 -->
+  <text x="198" y="290" font-size="16" font-weight="700" fill="#15181d" text-anchor="end">Dielectric DFPT ≥ 21</text>
+  <rect x="210" y="270" width="393" height="28" rx="5" fill="#1d4277"/>
+  <text x="613" y="290" font-size="15" fill="#15181d"><tspan font-weight="700">1,059</tspan>  (A: 29 · B: 325 · C: 705 proxies)</text>
+
+  <!-- Stage 6: v0.2 Grade A 29 -> log10 = 1.4624 -> width = 190 -->
+  <text x="198" y="336" font-size="16" font-weight="700" fill="#12305f" text-anchor="end">v0.2 Grade A (DFT)</text>
+  <rect x="210" y="316" width="190" height="28" rx="5" fill="#12305f"/>
+  <text x="410" y="336" font-size="15" fill="#15181d"><tspan font-weight="700">29</tspan>  (both TBmBJ gap &amp; DFPT k verified)</text>
+
+  <!-- Stage 7: v0.3 Grade A 20 -> log10 = 1.3010 -> width = 169 -->
+  <text x="198" y="382" font-size="16" font-weight="800" fill="#0d6e52" text-anchor="end">v0.3 Deliverable A</text>
+  <rect x="210" y="362" width="169" height="28" rx="5" fill="#0d6e52"/>
+  <rect x="379" y="362" width="21" height="28" rx="3" fill="#c23b2b"/>
+  <text x="410" y="382" font-size="15" fill="#15181d"><tspan font-weight="800" fill="#0d6e52">20 stable</tspan>  (<tspan font-weight="700" fill="#c23b2b">−9 demoted</tspan> for imaginary phonon modes)</text>
+
+  <!-- Bottom callout box explaining the 9 soft-mode demotions -->
+  <rect x="28" y="432" width="904" height="70" rx="8" fill="#f4f6fa" stroke="#cfd8e6" stroke-width="1.5"/>
+  <text x="46" y="458" font-size="15" font-weight="700" fill="#12305f">Why the v0.3 phonon gate was necessary (phonopy + MACE-MP-0b3, 4×4×4 mesh):</text>
+  <text x="46" y="484" font-size="13.5" fill="#15181d">All <tspan font-weight="700" fill="#c23b2b">5/5</tspan> divergent oxides (k = 141–890) and <tspan font-weight="700" fill="#c23b2b">4</tspan> moderate-k oxides (k = 28–73: Sr2HfO4, SiBi2O5, LiSiBiO4, TaGaO4) had imaginary modes.</text>
+</svg>

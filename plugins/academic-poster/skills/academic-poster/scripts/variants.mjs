@@ -10,9 +10,10 @@
 // onto poster.html (the old file is kept as poster.before-<letter>.html).
 // Exit: 0 ok · 1 no look passed · 2 usage error · 3 no browser
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, boardFromHtml, galleryHtml, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser, finish, unlinked } from "./lib.mjs";
+import { copyFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { ADVICE_CHIPS, SCRIPT_DIR, TEMPLATE, activeContent, boardFromHtml, ensureDir, galleryHtml, isInside, isLink, loadPlaywright, parseArgs, parseBoard, offline, launchBrowser, finish, unlinked, withPolicy } from "./lib.mjs";
 
 const USAGE = `usage:
   node variants.mjs <poster.html> [--count 12] [--out variants] [--keep-grid] [--colour "#hex"] [--json]
@@ -26,14 +27,41 @@ if (args.positional[0] === "pick") {
   const [, posterArg, letterArg] = args.positional;
   if (!posterArg || !letterArg || !existsSync(posterArg)) { console.error(USAGE); process.exit(2); }
   const poster = resolve(posterArg), letter = letterArg.trim().toUpperCase();
+  if (!/^[A-Z]$/.test(letter)) { console.error(`invalid look letter "${letterArg}"`); process.exit(2); }
   const outDir = resolve(args.get("out") || join(dirname(poster), "variants"));
   const src = join(outDir, `${letter}.html`);
-  if (!existsSync(src)) { console.error(`no look ${letter} in ${relative(process.cwd(), outDir) || "."}/`); process.exit(2); }
+  if (!isLink(src) && !existsSync(src)) { console.error(`no look ${letter} in ${relative(process.cwd(), outDir) || "."}/`); process.exit(2); }
+  if (isLink(outDir) || isLink(src) || !isInside(outDir, src) || !statSync(src).isFile()) {
+    console.error(`refusing look ${letter}: ${src} is a symbolic link or lies outside ${outDir}`);
+    process.exit(2);
+  }
+  const SCRIPT_RE = /<script id="poster-script">[\s\S]*?<\/script>/;
+  const STYLE_RE = /<style id="poster-style">[\s\S]*?<\/style>/;
+  const rawPicked = readFileSync(src, "utf8").replace(/\s*<base\b[^>]*\bdata-variant-base\b[^>]*>/gi, "");
+  const pickedScript = rawPicked.match(SCRIPT_RE)?.[0];
+  if (!pickedScript || !/<main\b[^>]*\bclass="[^"]*\bgrid\b/i.test(rawPicked)) {
+    console.error(`refusing look ${letter}: not an Academic Poster HTML file`);
+    process.exit(2);
+  }
+  const tpl = readFileSync(TEMPLATE, "utf8");
+  const curScript = tpl.match(SCRIPT_RE)?.[0];
+  const curStyle = tpl.match(STYLE_RE)?.[0];
+  const posterScript = readFileSync(poster, "utf8").match(SCRIPT_RE)?.[0];
+  let candidate = rawPicked;
+  if (curScript && (pickedScript === curScript || (pickedScript === posterScript && /window\.poster\s*=\s*\{/.test(pickedScript)))) {
+    candidate = candidate.replace(SCRIPT_RE, () => curScript);
+    if (curStyle && STYLE_RE.test(candidate)) candidate = candidate.replace(STYLE_RE, () => curStyle);
+    candidate = withPolicy(candidate);
+  }
+  const active = activeContent(candidate);
+  if (active.length) {
+    console.error(`refusing look ${letter}: contains active content (${active.join(", ")})`);
+    process.exit(2);
+  }
   const stem = basename(poster, extname(poster));
   const backup = join(dirname(poster), `${stem}.before-${letter}.html`);
   copyFileSync(poster, unlinked(backup));
-  // The look's file points its images one folder up; the poster sits there, so the pointer goes.
-  writeFileSync(unlinked(poster), readFileSync(src, "utf8").replace(/\s*<base\b[^>]*\bdata-variant-base\b[^>]*>/gi, ""));
+  writeFileSync(unlinked(poster), candidate);
   console.log(`Look ${letter} applied to ${basename(poster)} (the previous file is ${basename(backup)}).`);
   console.log(`Next: node render.mjs ${basename(poster)} --layout keep, then health.mjs.`);
   process.exit(0);
@@ -55,7 +83,7 @@ const landscape = board && board.mm[0] > board.mm[1];
 const STYLES = ["classic", "editorial", "bold", "minimal", "scholarly", "split"];
 const PALETTES = ["navy", "teal", "plum", "forest", "ember", "slate", "ochre", "ink"];
 const PRESETS = args.has("keep-grid") ? [null]
-  : landscape ? ["best", "columns-3", "story", "hero", "results-first", "side-by-side"]
+  : landscape ? ["best", "newspaper", "spotlight", "columns-3", "hero", "side-by-side"]
     : ["best", "columns-2", "story", "hero", "results-first", "side-by-side"];
 
 // Spread the combinations: every style before any repeats, palettes and grids rotating at other rates, so no
@@ -70,19 +98,23 @@ for (let i = 0; plan.length < want && i < want * 4; i++) {
 }
 
 // Clear only what an earlier run of this script wrote here; nothing else in the folder is touched.
-mkdirSync(outDir, { recursive: true });
+ensureDir(outDir, (m) => { console.error(m); process.exit(2); });
 // variants.json lists the files an earlier run wrote. Those are removed; a file with one of our names that is
 // not on that list belongs to someone else, and the run stops rather than overwrite it.
 const manifestFile = join(outDir, "variants.json");
 let mine = []; try { mine = JSON.parse(readFileSync(manifestFile, "utf8")).files || []; } catch {}
-for (const f of mine) if (/^[\w.-]+$/.test(f)) rmSync(join(outDir, f), { force: true });
+for (const f of mine) if (typeof f === "string" && f !== "." && f !== ".." && /^[\w.-]+$/.test(f)) {
+  const p = join(outDir, f);
+  if (isLink(p) || (existsSync(p) && statSync(p).isFile())) rmSync(p, { force: true });
+}
 const wanted = ["index.html", "index.png", ...[...LETTERS.slice(0, count)].flatMap((l) => [`${l}.html`, `${l}.png`])];
 const taken = wanted.filter((f) => existsSync(join(outDir, f)));
 if (taken.length) { console.error(`${relative(process.cwd(), outDir) || "."}/ already has ${taken.slice(0, 4).join(", ")}${taken.length > 4 ? "…" : ""}, which this script did not write. Choose another --out folder.`); process.exit(2); }
 // Each look is a copy one folder down; a <base> tag keeps the poster's relative image paths working.
 // The <base> points from the looks folder back to the poster's folder, wherever --out is.
-const back = relative(outDir, dirname(poster)).split("\\").join("/");
-const baseTag = `<base href="${back ? back + "/" : "./"}" data-variant-base>`;
+const relBack = relative(outDir, dirname(poster));
+const back = isAbsolute(relBack) ? pathToFileURL(dirname(poster) + sep).href : relBack.split(/[\\/]/).filter(Boolean).map((s) => (s === ".." || s === "." ? s : encodeURIComponent(s))).join("/");
+const baseTag = `<base href="${isAbsolute(relBack) ? back : back ? back + "/" : "./"}" data-variant-base>`;
 const withBase = source.replace(/<head>/i, (h) => `${h}\n${baseTag}`);
 
 const runRender = (file, look) => new Promise((done) => {
@@ -184,7 +216,11 @@ if (pw && kept.length) {
   try {
     const browser = await launchBrowser(pw, args.get("chrome"));
     const page = await offline(await browser.newPage({ viewport: { width: cols * 480 + 60, height: 900 }, deviceScaleFactor: 1 }));
-    await page.goto("file://" + indexHtml, { waitUntil: "load" });
+    await page.goto(pathToFileURL(indexHtml).href, { waitUntil: "load" });
+    await page.evaluate(async () => {
+      await document.fonts?.ready;
+      await Promise.all([...document.images].map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; })).then(() => i.decode?.().catch(() => {}))));
+    });
     await page.screenshot({ path: unlinked(indexPng), fullPage: true });
     await browser.close();
   } catch (e) { if (!e.launch) throw e; console.error(e.message); }

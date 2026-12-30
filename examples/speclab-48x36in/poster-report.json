@@ -1,0 +1,884 @@
+{
+  "verdict": "DRAFT",
+  "note": "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
+  "engine": "playwright",
+  "browserSandbox": true,
+  "browser": "playwright",
+  "board": {
+    "name": "48x36in",
+    "mm": [
+      1219.2,
+      914.4
+    ],
+    "bleedMm": 3,
+    "sheetIn": [
+      48.24,
+      36.24
+    ]
+  },
+  "round": null,
+  "layout": {
+    "mode": "keep"
+  },
+  "wroteLayout": true,
+  "dryRun": false,
+  "savedAsDraft": false,
+  "skeleton": "2-1-2|deliverable: 20 grade-a oxides>xrd qualification: +32.5 pp on strain>screening funnel, tier accuracy & two-phase failure audit>two-layer spec & what validations changed>pre-registered governance & open boundaries",
+  "style": {
+    "name": "classic",
+    "masthead": "band",
+    "panels": "card",
+    "type": "sans",
+    "paper": "white"
+  },
+  "figures": [
+    {
+      "src": "fig/funnel-v03-stages.svg",
+      "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+      "hPct": 21.93,
+      "wPct": 30.38,
+      "ppi": 19
+    },
+    {
+      "src": "fig/xrd-tiers-accuracy.svg",
+      "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+      "hPct": 21.93,
+      "wPct": 29.28,
+      "ppi": 19
+    },
+    {
+      "src": "fig/trace-audit-calibration.svg",
+      "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+      "hPct": 20.57,
+      "wPct": 27.46,
+      "ppi": 20
+    }
+  ],
+  "source": {
+    "path": "poster.html",
+    "sha256": "df50c69389f79195d1aaa7ea07e470cf07b0499e8f46fd805d281f7550ac359c",
+    "images": [
+      {
+        "src": "fig/funnel-v03-stages.svg",
+        "sha256": "9e7df209fca2e6e8b2f3119b4220a69fb6841cac6033513fb7d8b47379dea279"
+      },
+      {
+        "src": "fig/xrd-tiers-accuracy.svg",
+        "sha256": "bc5b052467770525a6145729bb78e7a55407cbaed78de893ad6068a206b8360f"
+      },
+      {
+        "src": "fig/trace-audit-calibration.svg",
+        "sha256": "9900b88c93f7074425747667001d07ec0cf640cdabbd15263673f9804a5010d4"
+      }
+    ]
+  },
+  "outputs": {
+    "pdf": {
+      "path": "poster.pdf",
+      "sha256": "27a08b7723872b7417a6eb83f7bd785bce10329d68ff36cfdd0cb6f3ae36fa82"
+    },
+    "preview": {
+      "path": "poster-preview.png",
+      "sha256": "18a93a1caa3f635dc17e5be8ca727c6ca28370a73aff2e460b33ffda18987927"
+    },
+    "portable": {
+      "path": "poster-portable.html",
+      "sha256": "ee10ddee7547400b2aefbd033daa045f9c0c98e9cee23b970410a396bf7c7f15"
+    }
+  },
+  "backups": [],
+  "files": {
+    "html": "poster.html",
+    "pdf": "poster.pdf",
+    "preview": "poster-preview.png"
+  },
+  "checks": [
+    {
+      "id": "overflow",
+      "state": "PASS",
+      "detail": "no text is clipped, overflows or overlaps"
+    },
+    {
+      "id": "figure-size",
+      "state": "PASS",
+      "detail": "every figure is 20.6% of the page height or more"
+    },
+    {
+      "id": "images",
+      "state": "PASS",
+      "detail": "all 3 images load"
+    },
+    {
+      "id": "fonts",
+      "state": "PASS",
+      "detail": "every character has a font (4 non-ASCII characters checked)"
+    },
+    {
+      "id": "math-font",
+      "state": "N/A",
+      "detail": "no <math> elements on the poster"
+    },
+    {
+      "id": "placeholders",
+      "state": "PASS",
+      "detail": "no template placeholder text is left"
+    },
+    {
+      "id": "whitespace",
+      "state": "PASS",
+      "detail": "2.11% of the page carries nothing (aim for 12% or less)"
+    },
+    {
+      "id": "alignment",
+      "state": "ADVICE",
+      "detail": "column bottoms within a row differ by 1.63% of the page height"
+    },
+    {
+      "id": "density",
+      "state": "PASS",
+      "detail": "268 words on 1.115 m² = 240 per m² (aim for 400 to 600)"
+    },
+    {
+      "id": "type",
+      "state": "PASS",
+      "detail": "body 34.2 pt (aim for 25.3 pt or more on this board); smallest 27.1 pt (note size 27.1 pt)"
+    },
+    {
+      "id": "figures",
+      "state": "PASS",
+      "detail": "3 figures from the work (two or more reads as a research poster)"
+    },
+    {
+      "id": "colours",
+      "state": "PASS",
+      "detail": "1 main hue family besides neutrals (aim for two or fewer)"
+    },
+    {
+      "id": "resolution",
+      "state": "PASS",
+      "detail": "every figure has 150 ppi or more at print size"
+    },
+    {
+      "id": "key-finding",
+      "state": "PASS",
+      "detail": "key finding: 30 words (aim for 35 or fewer)"
+    },
+    {
+      "id": "contrast",
+      "state": "PASS",
+      "detail": "all 148 text elements meet WCAG AA, also under simulated colour blindness"
+    },
+    {
+      "id": "print-size",
+      "state": "PASS",
+      "detail": "1 page, 1225.5 × 920.8 mm; board 1219.2 × 914.4 mm + 3 mm bleed each side; the page's text is in the PDF",
+      "textCompared": true
+    },
+    {
+      "id": "evidence",
+      "state": "NOT_VERIFIED",
+      "detail": "numbers are checked against their sources by claims.mjs (health.mjs runs everything)"
+    },
+    {
+      "id": "active-content",
+      "state": "PASS",
+      "detail": "no scripts, handlers, frames or forms besides the plugin's own script"
+    }
+  ],
+  "repair": null,
+  "pageText": [
+    "SpecLab · work in progress (v0.3) · pre-registered self-driving-lab design & QC gates",
+    "System guarantees, model explanations: qualifying oxide screening and XRD phase identification",
+    "Key finding: phonon checks cut 29 DFT survivors to 20 Grade-A oxides (no material has been made); tool-assisted Opus 5.5 reached 97.5% on strained XRD (1 run) but 0.16 two-phase confidence AUROC.",
+    "Dekun Sun · University of Pennsylvania · github.com/dekunsun/SpecLab",
+    "Where must deterministic physics own the gate before a self-driving materials loop trusts a proxy or an LLM?",
+    "‖ Deliverable: 20 Grade-A oxides",
+    "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made).",
+    "Rank & oxide",
+    "TBmBJ gap (eV)",
+    "Role / status",
+    "YBiO ‖ (sg 161)",
+    "Highest stable k",
+    "ScBiO ‖ (sg 161)",
+    "Perovskite-derived",
+    "BaHfO ‖ (sg 221)",
+    "Cubic hafnate",
+    "HfO ‖ (Pca21, sg 29)",
+    "Ferroelectric control",
+    "Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73).",
+    "‖ XRD qualification: +32.5 pp on strain",
+    "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run).",
+    "Opus 5.5 + tool vs 65% refined NNLS (1 run)",
+    "72/115 answered across three sets",
+    "replicated AUROC (surest when wrong)",
+    "Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%.",
+    "‖ Screening funnel, tier accuracy & two-phase failure audit",
+    "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made).",
+    "Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%).",
+    "Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor).",
+    "‖ Two-layer spec & what validations changed",
+    "Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins.",
+    "Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO ‖ error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag.",
+    "‖ Pre-registered governance & open boundaries",
+    "Scoreboard: 68 registered predictions resolved (35 held, 29 failed and logged with direction).",
+    "Boundaries: Grade-A list reflects 10.6% TBmBJ coverage; Si band offsets, precursors, and exhaustive minor-phase XRD rules remain next stages. MACE-MP-0 relaxations missed soft modes.",
+    "Rank & oxide TBmBJ gap (eV) DFPT k Role / status",
+    "YBiO ‖ (sg 161) 4.25 59.6 Highest stable k",
+    "ScBiO ‖ (sg 161) 4.39 47.6 Perovskite-derived",
+    "BaHfO ‖ (sg 221) 5.06 34.4 Cubic hafnate",
+    "HfO ‖ (Pca21, sg 29) 6.01 23.8 Ferroelectric control"
+  ],
+  "facts": {
+    "board": {
+      "name": "48x36in",
+      "mm": [
+        1219.1999999999998,
+        914.4
+      ],
+      "px": [
+        4608,
+        3456
+      ]
+    },
+    "layout": {
+      "board": "48x36in",
+      "flow": "rows",
+      "scale": 1.273,
+      "rows": "0.693fr 0.951fr 0.437fr",
+      "cols": [
+        "1.000fr 0.455fr",
+        "1.000fr",
+        "1.000fr 0.857fr"
+      ],
+      "masthead": "band",
+      "panels": "card",
+      "type": "sans",
+      "paper": "white",
+      "palette": {
+        "band": "#12305f",
+        "accent": "#12305f",
+        "tint": "#e7eaef",
+        "bandInk": "#ffffff"
+      }
+    },
+    "overflow": [],
+    "gridOverflowPx": 0,
+    "holes": [
+      {
+        "title": "Deliverable: 20 Grade-A oxides",
+        "holePct": 1.58,
+        "ofPanelPct": 14,
+        "at": [
+          0.82,
+          0.17,
+          0.17,
+          0.82
+        ]
+      }
+    ],
+    "wastePct": 2.11,
+    "crampPct": 0,
+    "figurePct": 18.73,
+    "panels": [
+      {
+        "title": "Deliverable: 20 Grade-A oxides",
+        "crampedShare": 0,
+        "empty": false,
+        "overflowPx": 0,
+        "unusedPct": 0,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "XRD qualification: +32.5 pp on strain",
+        "crampedShare": 0,
+        "empty": false,
+        "overflowPx": 0,
+        "unusedPct": 0,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "Screening funnel, tier accuracy & two-phase failure audit",
+        "crampedShare": 0,
+        "empty": false,
+        "overflowPx": 0,
+        "unusedPct": 0,
+        "letterboxPct": 1.7,
+        "figures": 3
+      },
+      {
+        "title": "Two-layer spec & what validations changed",
+        "crampedShare": 0,
+        "empty": false,
+        "overflowPx": 0,
+        "unusedPct": 0.41,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "Pre-registered governance & open boundaries",
+        "crampedShare": 0,
+        "empty": false,
+        "overflowPx": 0,
+        "unusedPct": 0,
+        "letterboxPct": 0,
+        "figures": 0
+      }
+    ],
+    "figures": [
+      {
+        "src": "fig/funnel-v03-stages.svg",
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "hPct": 21.93,
+        "wPct": 30.38
+      },
+      {
+        "src": "fig/xrd-tiers-accuracy.svg",
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "hPct": 21.93,
+        "wPct": 29.28
+      },
+      {
+        "src": "fig/trace-audit-calibration.svg",
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "hPct": 20.57,
+        "wPct": 27.46
+      }
+    ],
+    "collapsed": 0,
+    "overlapPx": 0,
+    "images": [
+      {
+        "src": "fig/funnel-v03-stages.svg",
+        "loaded": true,
+        "ppi": 19,
+        "vector": true,
+        "stretched": 1,
+        "cropped": false,
+        "inFigure": true,
+        "role": "figure"
+      },
+      {
+        "src": "fig/xrd-tiers-accuracy.svg",
+        "loaded": true,
+        "ppi": 19,
+        "vector": true,
+        "stretched": 1,
+        "cropped": false,
+        "inFigure": true,
+        "role": "figure"
+      },
+      {
+        "src": "fig/trace-audit-calibration.svg",
+        "loaded": true,
+        "ppi": 20,
+        "vector": true,
+        "stretched": 1,
+        "cropped": false,
+        "inFigure": true,
+        "role": "figure"
+      }
+    ],
+    "claims": [
+      {
+        "id": "N-v02A",
+        "text": "29",
+        "edited": false,
+        "panel": "masthead",
+        "context": "SpecLab · work in progress (v0.3) · pre-registered self-driving-lab design & QC gates System guarantees, model explanations: qualifying oxide screening and XRD phase identification Key finding: phonon checks cut 29 DFT survivors to 20 Grade-A oxides (no material has been made); tool-assisted Opus 5.5 reached 97.5% on strained XRD (1 run) but 0.16 two-phase confidence AUROC. Dekun Sun · University of Pennsylvania · github.com/dekunsun/SpecLab"
+      },
+      {
+        "id": "N-v03A",
+        "text": "20",
+        "edited": false,
+        "panel": "masthead",
+        "context": "SpecLab · work in progress (v0.3) · pre-registered self-driving-lab design & QC gates System guarantees, model explanations: qualifying oxide screening and XRD phase identification Key finding: phonon checks cut 29 DFT survivors to 20 Grade-A oxides (no material has been made); tool-assisted Opus 5.5 reached 97.5% on strained XRD (1 run) but 0.16 two-phase confidence AUROC. Dekun Sun · University of Pennsylvania · github.com/dekunsun/SpecLab"
+      },
+      {
+        "id": "X-opusB-T2",
+        "text": "97.5%",
+        "edited": false,
+        "panel": "masthead",
+        "context": "SpecLab · work in progress (v0.3) · pre-registered self-driving-lab design & QC gates System guarantees, model explanations: qualifying oxide screening and XRD phase identification Key finding: phonon checks cut 29 DFT survivors to 20 Grade-A oxides (no material has been made); tool-assisted Opus 5.5 reached 97.5% on strained XRD (1 run) but 0.16 two-phase confidence AUROC. Dekun Sun · University of Pennsylvania · github.com/dekunsun/SpecLab"
+      },
+      {
+        "id": "N-run1",
+        "text": "1",
+        "edited": false,
+        "panel": "masthead",
+        "context": "SpecLab · work in progress (v0.3) · pre-registered self-driving-lab design & QC gates System guarantees, model explanations: qualifying oxide screening and XRD phase identification Key finding: phonon checks cut 29 DFT survivors to 20 Grade-A oxides (no material has been made); tool-assisted Opus 5.5 reached 97.5% on strained XRD (1 run) but 0.16 two-phase confidence AUROC. Dekun Sun · University of Pennsylvania · github.com/dekunsun/SpecLab"
+      },
+      {
+        "id": "TA-auroc-rep",
+        "text": "0.16",
+        "edited": false,
+        "panel": "masthead",
+        "context": "SpecLab · work in progress (v0.3) · pre-registered self-driving-lab design & QC gates System guarantees, model explanations: qualifying oxide screening and XRD phase identification Key finding: phonon checks cut 29 DFT survivors to 20 Grade-A oxides (no material has been made); tool-assisted Opus 5.5 reached 97.5% on strained XRD (1 run) but 0.16 two-phase confidence AUROC. Dekun Sun · University of Pennsylvania · github.com/dekunsun/SpecLab"
+      },
+      {
+        "id": "N-v03A",
+        "text": "20",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "SpecLab · work in progress (v0.3) · pre-registered self-driving-lab design & QC gates System guarantees, model explanations: qualifying oxide screening and XRD phase identification Key finding: phonon checks cut 29 DFT survivors to 20 Grade-A oxides (no material has been made); tool-assisted Opus 5.5 reached 97.5% on strained XRD (1 run) but 0.16 two-phase confidence AUROC. Dekun Sun · University of Pennsylvania · github.com/dekunsun/SpecLab Where must deterministic physics own the gate before a self-driving materials loop trusts a proxy or an LLM? 01Deliverable: 20 Grade-A oxides From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73). 02XRD qualification: +32.5 pp on strain Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%. 03Screening funnel, tier accuracy & two-phase failure audit Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor). 04Two-layer spec & what validations changed Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins. Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO2 error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag. 05Pre-registered governance & open boundaries Scoreboard: 68 registered predictions resolved (35 held, 29 failed and logged with direction). Boundaries: Grade-A list reflects 10.6% TBmBJ coverage; Si band offsets, precursors, and exhaustive minor-phase XRD rules remain next stages. MACE-MP-0 relaxations missed soft modes. SpecLab (v0.3, commit 8f03196, MIT) · Charts redrawn from printed repository tables · Data: JARVIS-DFT & MP-20 (CC BY 4.0)Work in progress · pre-registered computational qualification; no material synthesized"
+      },
+      {
+        "id": "N-jarvis",
+        "text": "93,902",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "N-v03A",
+        "text": "20",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "Top1-gap",
+        "text": "4.25",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "Top1-k",
+        "text": "59.6",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "Top2-gap",
+        "text": "4.39",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "Top2-k",
+        "text": "47.6",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "Top3-gap",
+        "text": "5.06",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "Top3-k",
+        "text": "34.4",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "HfO2-gap",
+        "text": "6.01",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "HfO2-k",
+        "text": "23.8",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "N-demoted",
+        "text": "9",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "N-div5",
+        "text": "5",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "K-max-div",
+        "text": "890",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "N-ord4",
+        "text": "4",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "K-ord-range",
+        "text": "28–73",
+        "edited": false,
+        "panel": "Deliverable: 20 Grade-A oxides",
+        "context": "From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73)."
+      },
+      {
+        "id": "X-T2-gain",
+        "text": "+32.5",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "SpecLab · work in progress (v0.3) · pre-registered self-driving-lab design & QC gates System guarantees, model explanations: qualifying oxide screening and XRD phase identification Key finding: phonon checks cut 29 DFT survivors to 20 Grade-A oxides (no material has been made); tool-assisted Opus 5.5 reached 97.5% on strained XRD (1 run) but 0.16 two-phase confidence AUROC. Dekun Sun · University of Pennsylvania · github.com/dekunsun/SpecLab Where must deterministic physics own the gate before a self-driving materials loop trusts a proxy or an LLM? 01Deliverable: 20 Grade-A oxides From 93,902 JARVIS structures, 20 oxides pass recomputed hull, TBmBJ gap, DFPT dielectric, and phonon checks (no material has been made). Rank & oxideTBmBJ gap (eV)DFPT kRole / status YBiO3 (sg 161)4.2559.6Highest stable k ScBiO3 (sg 161)4.3947.6Perovskite-derived BaHfO3 (sg 221)5.0634.4Cubic hafnate HfO2 (Pca21, sg 29)6.0123.8Ferroelectric control Phonon screening (4×4×4 mesh) demoted 9 unstable v0.2 entries: 5 divergent (k up to 890) and 4 moderate-k (28–73). 02XRD qualification: +32.5 pp on strain Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%. 03Screening funnel, tier accuracy & two-phase failure audit Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor). 04Two-layer spec & what validations changed Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins. Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO2 error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag. 05Pre-registered governance & open boundaries Scoreboard: 68 registered predictions resolved (35 held, 29 failed and logged with direction). Boundaries: Grade-A list reflects 10.6% TBmBJ coverage; Si band offsets, precursors, and exhaustive minor-phase XRD rules remain next stages. MACE-MP-0 relaxations missed soft modes. SpecLab (v0.3, commit 8f03196, MIT) · Charts redrawn from printed repository tables · Data: JARVIS-DFT & MP-20 (CC BY 4.0)Work in progress · pre-registered computational qualification; no material synthesized"
+      },
+      {
+        "id": "N-xrd",
+        "text": "120",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "N-run1",
+        "text": "1",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "X-opusB-T2",
+        "text": "97.5%",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "X-ref-T2",
+        "text": "65%",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "N-run1",
+        "text": "1",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "X-pool-pct",
+        "text": "63%",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "X-pool-num",
+        "text": "72",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "X-pool-den",
+        "text": "115",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "TA-auroc-rep",
+        "text": "0.16",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "N-run1",
+        "text": "1",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "X-sonnet-T3",
+        "text": "32.3%",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "X-haiku-ans",
+        "text": "16%",
+        "edited": false,
+        "panel": "XRD qualification: +32.5 pp on strain",
+        "context": "Across 120 closed-set items, simulation tools unlock strained single-phase ID but tie rules on mixtures (1 run). Strained T297.5%Opus 5.5 + tool vs 65% refined NNLS (1 run) Two-phase pooled63%72/115 answered across three sets T3 confidence0.16replicated AUROC (surest when wrong) Smaller models did not displace Opus (1 run each): Sonnet 5.5 scored 32.3% on public T3; Haiku 5.5 answered 16%."
+      },
+      {
+        "id": "N-comp",
+        "text": "13,825",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "N-stab",
+        "text": "7,061",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "Hull-max",
+        "text": "0.05",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "N-gap",
+        "text": "1,189",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "N-diel",
+        "text": "1,059",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "N-v03A",
+        "text": "20",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "N-run1",
+        "text": "1",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "X-opusB-T1",
+        "text": "100%",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "X-ref-T1",
+        "text": "100%",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "X-opusA-T2",
+        "text": "89.2%",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "X-opusB-T3",
+        "text": "48.7%",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "X-ref-T3",
+        "text": "50%",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "X-t3ext-opus",
+        "text": "66.7%",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "X-t3ext-ref",
+        "text": "63.3%",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "TA-stop-pub",
+        "text": "11",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "TA-wrong-pub",
+        "text": "20",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "TA-auroc-pub",
+        "text": "0.24",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "TA-auroc-all",
+        "text": "0.69",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "TA-stop-rep",
+        "text": "13",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "TA-wrong-rep",
+        "text": "19",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "TA-right-all",
+        "text": "67",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "TA-right-all",
+        "text": "67",
+        "edited": false,
+        "panel": "Screening funnel, tier accuracy & two-phase failure audit",
+        "context": "Redrawn from README.md: 13,825 safe oxides → 7,061 hull cap 0.05 eV/atom → 1,189 gap → 1,059 dielectric → 20 stable Grade A (no material has been made). Redrawn from README.md (1 run per LLM arm): clean T1 100% (rules 100%), no-tool T2 89.2%, public T3 48.7% (rules 50%), t3ext 66.7% (rules 63.3%). Redrawn from docs/trace-audit.md: 11/20 wrong public answers skipped minor phase (exploratory; 0.24 vs 0.69 all-tier AUROC); replicated at 13/19 (67/67 right checked minor)."
+      },
+      {
+        "id": "EOT-max",
+        "text": "0.5",
+        "edited": false,
+        "panel": "Two-layer spec & what validations changed",
+        "context": "Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins. Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO2 error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag."
+      },
+      {
+        "id": "Gap-thresh",
+        "text": "4.25",
+        "edited": false,
+        "panel": "Two-layer spec & what validations changed",
+        "context": "Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins. Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO2 error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag."
+      },
+      {
+        "id": "K-thresh",
+        "text": "21",
+        "edited": false,
+        "panel": "Two-layer spec & what validations changed",
+        "context": "Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins. Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO2 error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag."
+      },
+      {
+        "id": "Ehull-bug",
+        "text": "1.78",
+        "edited": false,
+        "panel": "Two-layer spec & what validations changed",
+        "context": "Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins. Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO2 error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag."
+      },
+      {
+        "id": "CM-recall",
+        "text": "0.45",
+        "edited": false,
+        "panel": "Two-layer spec & what validations changed",
+        "context": "Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins. Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO2 error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag."
+      },
+      {
+        "id": "CM-n",
+        "text": "765",
+        "edited": false,
+        "panel": "Two-layer spec & what validations changed",
+        "context": "Contract: device target EOT max 0.5 nm maps to TBmBJ gap floor 4.25 eV and DFPT k floor 21 after method-error margins. Database repair: recomputing convex hulls fixed JARVIS's 1.78 eV/atom monoclinic HfO2 error; Clausius–Mossotti (0.45 recall on 765 oxides) was demoted from filter to flag."
+      },
+      {
+        "id": "P-total",
+        "text": "68",
+        "edited": false,
+        "panel": "Pre-registered governance & open boundaries",
+        "context": "Scoreboard: 68 registered predictions resolved (35 held, 29 failed and logged with direction). Boundaries: Grade-A list reflects 10.6% TBmBJ coverage; Si band offsets, precursors, and exhaustive minor-phase XRD rules remain next stages. MACE-MP-0 relaxations missed soft modes."
+      },
+      {
+        "id": "P-held",
+        "text": "35",
+        "edited": false,
+        "panel": "Pre-registered governance & open boundaries",
+        "context": "Scoreboard: 68 registered predictions resolved (35 held, 29 failed and logged with direction). Boundaries: Grade-A list reflects 10.6% TBmBJ coverage; Si band offsets, precursors, and exhaustive minor-phase XRD rules remain next stages. MACE-MP-0 relaxations missed soft modes."
+      },
+      {
+        "id": "P-failed",
+        "text": "29",
+        "edited": false,
+        "panel": "Pre-registered governance & open boundaries",
+        "context": "Scoreboard: 68 registered predictions resolved (35 held, 29 failed and logged with direction). Boundaries: Grade-A list reflects 10.6% TBmBJ coverage; Si band offsets, precursors, and exhaustive minor-phase XRD rules remain next stages. MACE-MP-0 relaxations missed soft modes."
+      },
+      {
+        "id": "TBmBJ-cov",
+        "text": "10.6%",
+        "edited": false,
+        "panel": "Pre-registered governance & open boundaries",
+        "context": "Scoreboard: 68 registered predictions resolved (35 held, 29 failed and logged with direction). Boundaries: Grade-A list reflects 10.6% TBmBJ coverage; Si band offsets, precursors, and exhaustive minor-phase XRD rules remain next stages. MACE-MP-0 relaxations missed soft modes."
+      }
+    ],
+    "untraced": [],
+    "words": 268,
+    "areaM2": 1.115,
+    "wordsPerM2": 240,
+    "bodyPt": 34.2,
+    "minPt": 27.1,
+    "notePt": 27.1,
+    "minWhere": "p.eyebrow \"SpecLab · work in progress ( )\"",
+    "contrast": {
+      "low": [],
+      "lowCount": 0,
+      "cvdLow": [],
+      "cvdLowCount": 0,
+      "checked": 148
+    },
+    "hueFamilies": 1,
+    "bandSpreadPct": 1.63,
+    "keyFinding": {
+      "present": true,
+      "words": 30
+    },
+    "glyphs": {
+      "missing": [],
+      "checked": 4,
+      "hasMath": false
+    },
+    "skeleton": "2-1-2|deliverable: 20 grade-a oxides>xrd qualification: +32.5 pp on strain>screening funnel, tier accuracy & two-phase failure audit>two-layer spec & what validations changed>pre-registered governance & open boundaries",
+    "style": {
+      "name": "classic",
+      "masthead": "band",
+      "panels": "card",
+      "type": "sans",
+      "paper": "white"
+    },
+    "figuresFromWork": 3,
+    "placeholders": []
+  }
+}

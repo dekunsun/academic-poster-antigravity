@@ -1,28 +1,29 @@
 # Checks and reports
 
-Every check ends in one of four states:
+Every check ends in one of five states:
 
 | State | Meaning |
 |---|---|
 | `PASS` | Ran and passed |
 | `ADVICE` | Ran; worth a look; never blocks |
 | `FAIL` | Ran and failed; a hard gate blocks print-ready |
-| `NOT_VERIFIED` | Could not run (no browser, no source file, no text layer). Never counted as a pass |
+| `NOT_VERIFIED` | Applicable, but could not run (no browser, no source file, no `fc-list`, no text tool). Never counted as a pass |
+| `N/A` | Not applicable to this poster (such as `math-font` when the poster has no `<math>` elements). Excluded from the required-checks denominator |
 
 ## Hard gates
 
 | Gate | Script | Fails when |
 |---|---|---|
-| `evidence` | `claims.mjs` | A Verified quote is not in its source (in order, for `...` quotes), or does not contain the value, or the value is not in its `cell`; a Derived formula does not reproduce its value; a displayed number differs from its record; any number in the poster's text has no claim; an id is unknown |
-| `qualifiers` | `claims.mjs` | A claim's qualifier is not beside its number (same sentence, item, card or row; or the sentence framing the table or cards; or the panel's lead) |
+| `evidence` | `claims.mjs` | A Verified quote is not in its source (in order, within 600 characters for `...` quotes), or does not contain the value as a single token with matching sign, comparator and unit, or the value is not in its `cell` (`...` wildcards are refused with `cell`); a Derived formula does not reference all `derived.from` ids or does not reproduce its value; a displayed number (or a sign/comparator/`%` immediately outside its span) differs from its record; any number in the poster's text, `<math>`, inline `<svg><text>` or custom CSS `content:` has no claim; an id is unknown |
+| `qualifiers` | `claims.mjs` | A claim's qualifier is missing, hidden or negated beside its number (same sentence, item, card or row; or the sentence framing the table or cards; or the panel's lead) |
 | `overflow` | `render.mjs` | Text is clipped, overflows its panel, blocks in a panel overlap, or the grid overflows the page. The detail names each panel, the pixels and about how many lines of its text are over (also as `panels` in the JSON); with `--layout keep` it lists the ways out, least change first, among them `--layout keep --repair` (below). A fitted text panel has under one line to spare, so a hand edit that adds a line is refused until text is cut or the page is laid out again: that is the intended behaviour, not a fault to work around |
 | `images` | `render.mjs` | An image fails to load, or a figure is drawn out of shape (stretched, squashed, or cropped by `object-fit`) |
 | `figure-size` | `render.mjs` | A figure is drawn under 3% of the page height (advice under 8%, or when the figure's own lettering would print under about 12 pt: `figures.mjs` records the size of the small lettering in each PDF crop, and both `render.mjs` and `health.mjs` use it) |
-| `figure-provenance` | `figures.mjs --check` | An image's SHA-256 differs from `figures.json`, or a paper-derived image is not listed |
-| `print-size` | `render.mjs`, `health.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance, or a block of text that is on the page is not in the PDF's text (the printed page then differs from the screen; the detail says what to try). The comparison needs `pdftotext` from Poppler: without it the check still passes on the page size, the detail says the text was NOT compared, and `health.mjs` prints a warning and sets `pdfTextCompared: false`. Right-to-left text is compared word by word; formulas, raised and lowered characters and ruby glosses are left out. In `health.mjs` it passes only for the PDF that `render.mjs` exported, matched by SHA-256, while the poster and every picture on it are unchanged since; otherwise `NOT_VERIFIED` |
-| `active-content` | `render.mjs` | The poster holds a script other than the plugin's own, an inline event handler, a `javascript:` link, a frame, an embedded object, a form, a page refresh or a web link in its head. Nothing is rendered |
-| `fonts` | `render.mjs` | A character on the poster has no font |
-| `placeholders` | `render.mjs` | An element whose whole text is the template's own ("Author Name", "Replace with the problem.", "Step one.") is still on the poster: replace it or remove the element; where the content is not known, say so in words. The same words inside a longer sentence of yours do not fail. Also fails when a panel has a title and nothing in it: fill it or remove the panel |
+| `figure-provenance` | `figures.mjs --check` | Any non-logo, non-QR `<img>` (`src` or `srcset`) in `<body>` is missing, remote, embedded as `data:`/`blob:`, unlisted in `figures.json`, or has a SHA-256 that differs from `figures.json` |
+| `print-size` | `render.mjs`, `health.mjs` | The PDF page differs from the board (plus bleed) beyond tolerance, `pdftotext` fails to read the PDF (corrupt or unreadable PDF), or a block of text on the page is missing from the PDF's text. When `pdftotext` (Poppler) is not installed (`ENOENT`), the page size is checked, `health.mjs` warns with `pdfTextCompared: false`, and the verdict stops at `PDF_UNVERIFIED` (`exit 3`). In `health.mjs` it passes only for the PDF that `render.mjs` exported, matched by SHA-256, while the poster and every picture (`src` and `srcset`) on it are unchanged since; otherwise `NOT_VERIFIED` |
+| `active-content` | `render.mjs` | The poster holds a script other than the plugin's own, an inline event handler, a `javascript:` link, a frame, an embedded object, a form, a page refresh or a non-local link/base in its head. Nothing is rendered |
+| `fonts` | `render.mjs` | A character on the poster has no font in the element's own font stack |
+| `placeholders` | `render.mjs` | An element whose whole text is the template's own ("Author Name", "Replace with the problem.", "Step one.", "Source and licence of figures") or filler ("TODO", "XX%", "Lorem ipsum") is still on the poster: replace it or remove the element (`<td>.</td>` in an empirical table is allowed). Also fails when a panel has a title and nothing in it: fill it or remove the panel |
 | `density` (wall of text only) | `render.mjs` | Over 1,500 words per square metre **and** body type under the board's floor. Every other density finding is advice (see below) |
 
 ### Asked for: `anonymity`
@@ -31,13 +32,13 @@ Every check ends in one of four states:
 line) adds one more check. It is not one of the required checks and does not count towards coverage, but a
 `FAIL` makes the verdict `NEEDS_REPAIR`.
 
-- **Searched:** the poster's text, every attribute value, comments and style sheets, and, when a PDF was
+- **Searched:** the poster's text (including across `<sup>` markers), every attribute value, comments and style sheets (decoding CSS hex escapes and joined string literals), and, when a PDF was
   exported, that PDF's text and document properties. Case, spacing, compatibility forms, invisible characters
   and a small set of look-alike letters are folded before comparing.
 - **No terms, no check:** with no usable term (empty, one letter, a list file that is empty or cannot be read,
   another flag taken as the value) it exits 2 and reports nothing as passed.
 - **Fails on:** any term given; an e-mail address; an address that names an account (a code host, a model
-  hub, a researcher id); a QR code; an author line that does not say the submission is anonymous.
+  hub, a researcher id); a QR code; any `.byline` element carrying text beyond anonymous submission boilerplate.
 - **Advice only:** an acknowledgement, a funding statement or grant number, a first-person self-citation.
 - **Not done:** pictures are not read. Names, logos and watermarks inside a figure have to be looked for by
   eye. It finds only the terms it is given (no name variants or initials it was not given, no obfuscated
@@ -48,6 +49,7 @@ line) adds one more check. It is not one of the required checks and does not cou
 
 | Advice | Raised when |
 |---|---|
+| `math-font` | `N/A` when the poster has no `<math>` elements; `PASS` when an OpenType maths font is installed; `ADVICE` when `<math>` is used on Linux and `fc-list` confirms no OpenType maths font is installed (`apt install fonts-stix`); `NOT_VERIFIED` when `<math>` is used on Linux and `fc-list` could not run (reduces coverage below 100% so the poster stays `DRAFT`) |
 | `figures` | Fewer than two figures from the work |
 | `colours` | More than two main hue families besides neutrals |
 | `alignment` | Column bottoms in a band differ by more than 1% of the page height (text and figure panels alike) |
@@ -62,14 +64,13 @@ line) adds one more check. It is not one of the required checks and does not cou
 
 `health.mjs` runs the checks above and reports two numbers.
 
-- **Quality score**, 0–100: a weighted share of checks that ran.
+- **Quality score**, 0–100: a weighted share of applicable checks that ran.
   - `PASS` scores 1, `ADVICE` 0.5, `FAIL` 0.
-  - `NOT_VERIFIED` checks are left out of the score.
-- **Verification coverage**: required checks that ran ÷ all required checks (the 19 in the table below).
-- **Optional checks** are reported on their own line and never count towards coverage. Today there is one:
+  - `NOT_VERIFIED` and `N/A` checks are left out of the score.
+- **Verification coverage**: applicable required checks that ran ÷ all applicable required checks (`19/19` when the poster has no `<math>`, `20/20` when `<math>` is present).
+- **Optional checks** are reported on their own line and never count towards coverage when `NOT_VERIFIED`. Today there is one:
   QR decoding, which needs `jsqr` and `pngjs`
-  (`npm install --prefix ~/.academic-poster jsqr pngjs`). "Coverage 100%" therefore does not say the
-  QR code was read; the report's `summary` and `optional` fields say whether it was.
+  (`npm install --prefix ~/.academic-poster jsqr pngjs`). If those packages are installed and a QR code on the poster is unreadable (`FAIL`), `health.mjs` fails the poster (`NEEDS_REPAIR`).
 - The report also says how the browser ran (`summary.browserSandbox`).
 
 | Check | Weight |
@@ -80,6 +81,7 @@ line) adds one more check. It is not one of the required checks and does not cou
 | images, figure size, figure provenance | 4 + 4 + 4 |
 | print size | 6 |
 | fonts | 4 |
+| math-font (when `<math>` is used; `N/A` otherwise) | 2 |
 | placeholders | 4 |
 | whitespace, alignment | 4 + 4 |
 | active content | 4 |
@@ -94,12 +96,12 @@ A high score with low coverage is not a verified poster; the report says so on i
 ## The repair of a kept layout
 
 `render.mjs --layout keep --repair` and the editor's **Repair** button do one thing: a row whose panel is too
-tall after a hand edit takes the height it lacks from the nearest row that can spare it. `--layout keep` without
+tall after a hand edit takes the height it lacks from the nearest row that can spare it (including stacked rows inside a vertical column when `data-flow="cols"` is active). `--layout keep` without
 `--repair` never does this.
 
 | It will | It will not |
 |---|---|
-| Move a row boundary by at most 2% of the page height, for a panel at most two lines of its text too tall | Change the type size, the columns, the order of the panels or the height of any other row |
+| Move a row boundary by at most 2% of the page height (or two lines of body text on large boards), for a panel at most two lines of its text too tall | Change the type size, the columns, the order of the panels or the height of any other row |
 | Make a figure in the row that gives the height at most 8% shorter | Crop or distort a picture, let a figure fall under the height the checks call small, or let any block overflow or lie over another |
 | Keep the poster as it was as `<name>.before-repair.html` (the editor: Undo); a later repair keeps its own copy beside it (`-2`, `-3`, ...) and never replaces an earlier one | Run in `health.mjs`, or without being asked |
 | Do nothing and say why when a limit would be passed, and do nothing when the page already fits (a second run changes no byte) | Count as a pass by itself: the repaired page goes through every check and the PDF comparison like any other |
@@ -111,8 +113,8 @@ The report has it under `repair`: `applied`, `moves` (`row`, `from`, `px`, `pctO
 
 | Verdict | When |
 |---|---|
-| `PRINT_READY` | No `FAIL`; coverage 100%; no claim Unverified, Conflicting or User-modified; and the exported PDF's text was compared with the page. It describes the exported PDF named in the report, and no other file |
-| `PDF_UNVERIFIED` | Everything that `PRINT_READY` needs except the last: the PDF's text could not be compared with the page, because Poppler (`pdftotext`) is not installed or failed. The files are exported and can be used, but nothing has checked that the PDF carries what the page shows; print layout has differed from the screen before. Install Poppler and run `health.mjs` again, or compare the PDF with the preview by eye and say that you did. Exit code 3, as for `DRAFT`; `pdfTextCompared` is `false` in the JSON |
+| `PRINT_READY` | No `FAIL` (including no unreadable QR code); coverage 100%; no claim Unverified, Conflicting or User-modified; and the exported PDF's text was compared with the page. It describes the exported PDF named in the report, and no other file |
+| `PDF_UNVERIFIED` | Everything that `PRINT_READY` needs except the last: the PDF's text could not be compared with the page because Poppler (`pdftotext`) is not installed. (If `pdftotext` is installed and fails to read the PDF, `print-size` fails with `NEEDS_REPAIR` instead.) Exit code 3, as for `DRAFT`; `pdfTextCompared` is `false` in the JSON |
 | `DRAFT` | No `FAIL`, but some check was `NOT_VERIFIED` or some claim is not settled |
 | `NEEDS_REPAIR` | At least one `FAIL` |
 

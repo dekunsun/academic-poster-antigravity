@@ -85,8 +85,13 @@ for (const id of ["AP-001-a", "AP-001-b", "AP-001-c", "AP-001-d", "AP-001-e", "A
 for (const [id, b] of [["AP-001-a", "48x36in"], ["AP-004-a", "A1-portrait"], ["AP-007-b", "36x48in"], ["AP-012-a", "A0-landscape"]]) add({ id: `L2-stability-${id}-${b}`, level: "L2", kind: "stability", case_id: id, board: b });
 
 // Editing in the browser with the poster's own toolbar.
-for (const id of ["AP-012-a", "AP-001-a", "AP-006-a", "AP-004-b", "AP-005-a", "AP-007-a", "AP-007-b", "AP-011-a"]) add({ id: `L2-edit-text-${id}`, level: "L2", kind: "edit", edit: "text", case_id: id, board: byId(id).native_board });
-for (const id of ["AP-012-a", "AP-001-a", "AP-007-a"]) { add({ id: `L2-edit-stat-${id}`, level: "L2", kind: "edit", edit: "stat-number", case_id: id, board: byId(id).native_board }); add({ id: `L2-edit-inline-${id}`, level: "L2", kind: "edit", edit: "inline-number", case_id: id, board: byId(id).native_board }); }
+// On four portrait cases (AP-001-a, AP-004-b, AP-006-a, AP-011-a), typing " Checked twice." wraps an extra line
+// and overflows the fitted panel: --layout keep must strictly refuse the spilling edit, name overflow, and preserve
+// the saved poster.html and prior poster.pdf byte-for-byte.
+const EDIT_KEEP_SPILLS = new Set(["AP-001-a", "AP-004-b", "AP-006-a", "AP-011-a"]);
+for (const id of ["AP-012-a", "AP-001-a", "AP-006-a", "AP-004-b", "AP-005-a", "AP-007-a", "AP-007-b", "AP-011-a"])
+  add({ id: `L2-edit-text-${id}`, level: "L2", kind: "edit", edit: "text", case_id: id, board: byId(id).native_board, ...(EDIT_KEEP_SPILLS.has(id) ? { expect_keep_refusal: "overflow" } : {}) });
+for (const id of ["AP-012-a", "AP-001-a", "AP-007-a"]) { add({ id: `L2-edit-stat-${id}`, level: "L2", edit: "stat-number", kind: "edit", case_id: id, board: byId(id).native_board }); add({ id: `L2-edit-inline-${id}`, level: "L2", kind: "edit", edit: "inline-number", case_id: id, board: byId(id).native_board }); }
 for (const id of ["AP-012-a", "AP-004-a"]) add({ id: `L2-edit-noop-${id}`, level: "L2", kind: "edit", edit: "none", case_id: id, board: byId(id).native_board });
 
 // Export options and what happens to the files.

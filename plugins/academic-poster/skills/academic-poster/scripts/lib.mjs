@@ -1,6 +1,6 @@
 // Shared helpers for the academic-poster scripts. No network access, no dependencies beyond Node.
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,14 +79,17 @@ export function pdfPages(path) {
 // its panel); a ligature or a reordered character costs a run or two, not half.
 // Right-to-left text (Hebrew, Arabic) is compared word by word, each word forwards or backwards: a PDF holds it in
 // the order it was drawn. Case is folded the long way (ß printed as SS under uppercase is the same word).
-// Returns { ran: false, why } when nothing could be compared: Poppler is not installed, or pdftotext failed.
+// Returns { ran: false, unreadable, why } when nothing could be compared: Poppler is not installed (unreadable: false),
+// or pdftotext failed on a damaged/unreadable PDF (unreadable: true).
 const letters = (t) => String(t).normalize("NFKC").toUpperCase().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 export function pdfTextLoss(pdf, blocks) {
   let text;
   try { text = execFileSync("pdftotext", ["-raw", pdf, "-"], { encoding: "utf8", maxBuffer: 1 << 27, stdio: ["ignore", "pipe", "ignore"] }); }
-  catch (e) { return { ran: false, lost: [], why: e.code === "ENOENT" ? "pdftotext, from Poppler, is not installed" : `pdftotext could not read the PDF (${String(e.message).split("\n")[0].slice(0, 80)})` }; }
-  if (!(blocks || []).length) return { ran: false, lost: [], why: "the page's text could not be read (no browser)" };
+  catch (e) {
+    return { ran: false, unreadable: e.code !== "ENOENT", lost: [], why: e.code === "ENOENT" ? "pdftotext, from Poppler, is not installed" : `pdftotext could not read the PDF (${String(e.message).split("\n")[0].slice(0, 80)})` };
+  }
+  if (!(blocks || []).length) return { ran: false, unreadable: false, lost: [], why: "the page's text could not be read (no browser)" };
   const hay = letters(text), lost = [];
   for (const b of blocks) {
     let all = 0, hit = 0;
@@ -101,7 +104,7 @@ export function pdfTextLoss(pdf, blocks) {
     }
     if (all >= 1 && hit / all < 0.5) lost.push(String(b).replace(/\s*\u2016\s*/g, " ").replace(/\s+/g, " ").trim().slice(0, 70));
   }
-  return { ran: true, lost };
+  return { ran: true, unreadable: false, lost };
 }
 // What to say when the PDF lacks text that the page shows.
 export const PDF_TEXT_HELP = "the printed page differs from the screen, do not print it. Try: run render.mjs again; if it repeats, run it without --layout keep; look for print-only CSS in the poster's own <style> (anything under @media print); if none, keep poster.html and the PDF and report it";
@@ -110,9 +113,10 @@ export const ptToMm = (pt) => (pt / 72) * 25.4;
 
 /* ---------- Node packages ---------- */
 // Playwright (and jsqr and pngjs, for QR codes) are looked for in fixed places only: the skill's own folder, the
-// absolute folders on NODE_PATH, and ~/.academic-poster. Never in the folder the script is run from, the poster's
-// folder, or a folder above the skill: a poster folder can come from someone else, and a package found there would
-// run as an ordinary program, outside the browser's sandbox. So nothing here searches upwards the way Node does.
+// absolute folders on NODE_PATH, ~/.academic-poster, and Node's own global module folder beside process.execPath.
+// Never in the folder the script is run from, the poster's folder, or a folder above the skill: a poster folder can
+// come from someone else, and a package found there would run as an ordinary program, outside the browser's sandbox.
+// So nothing here searches upwards the way Node does.
 const PATH_SEP = platform() === "win32" ? ";" : ":";
 // Node reads a relative NODE_PATH entry ("." or "node_modules") against the current folder. Such entries are dropped
 // for this process and the ones it starts.
@@ -127,10 +131,21 @@ const PATH_SEP = platform() === "win32" ? ";" : ":";
 // An account can have no home folder, or a HOME that is not a full path: then there is no such place.
 const HOME = (() => { try { const h = homedir(); return isAbsolute(h) ? h : ""; } catch { return ""; } })();
 export const MODULE_HOME = HOME ? join(HOME, ".academic-poster") : "";
+// Node's own global module folder sits beside node.exe on Windows, and in ../lib/node_modules beside bin/node on Unix
+// (such as /opt/nvm/versions/node/<ver>/lib/node_modules on Antigravity cloud VMs, where NODE_PATH is unset). Both
+// process.execPath and its resolved target are included so symlinked prefixes (/usr/local/bin/node -> Cellar) work.
+export const GLOBAL_MODULES = (() => {
+  const execs = [];
+  if (typeof process.execPath === "string" && isAbsolute(process.execPath)) {
+    execs.push(process.execPath);
+    try { const r = realpathSync(process.execPath); if (isAbsolute(r) && !execs.includes(r)) execs.push(r); } catch {}
+  }
+  return [...new Set(execs.map((e) => (platform() === "win32" ? resolve(dirname(e), "node_modules") : resolve(dirname(e), "..", "lib", "node_modules"))))];
+})();
 // Playwright's connection has two optional speed-ups that Node would look for in every folder above Playwright.
 process.env.WS_NO_BUFFER_UTIL = process.env.WS_NO_UTF_8_VALIDATE = "1";
-export const moduleFolders = () => [join(SCRIPT_DIR, "node_modules"), join(dirname(SCRIPT_DIR), "node_modules"),
-  ...(process.env.NODE_PATH || "").split(PATH_SEP).filter((e) => e && isAbsolute(e)), ...(MODULE_HOME ? [join(MODULE_HOME, "node_modules")] : [])];
+export const moduleFolders = () => [...new Set([join(SCRIPT_DIR, "node_modules"), join(dirname(SCRIPT_DIR), "node_modules"),
+  ...(process.env.NODE_PATH || "").split(PATH_SEP).filter((e) => e && isAbsolute(e)), ...(MODULE_HOME ? [join(MODULE_HOME, "node_modules")] : []), ...GLOBAL_MODULES])];
 export function loadPackage(name, usable = () => true, extraDirs = []) {
   const req = createRequire(import.meta.url);
   for (const folder of [...moduleFolders(), ...extraDirs.map((d) => join(d, "node_modules"))]) {
@@ -155,13 +170,13 @@ export function loadPlaywright(extraDirs = []) {
 // On Linux, MathML needs an OpenType maths font; macOS and Windows ship one.
 export function mathFontAvailable() {
   if (platform() !== "linux") return true;
-  try { return /STIX Two Math|STIX Math|Latin Modern Math|Cambria Math|Libertinus Math|Fira Math|Noto Sans Math/i.test(execFileSync("fc-list", [":", "family"], { encoding: "utf8" })); }
+  try { return /STIX Two Math|STIX Math|Latin Modern Math|Cambria Math|Libertinus Math|Fira Math|Noto Sans Math|DejaVu Math TeX Gyre/i.test(execFileSync("fc-list", [":", "family"], { encoding: "utf8" })); }
   catch { return null; }
 }
 
 /* ---------- Reports ---------- */
-export const STATES = ["PASS", "ADVICE", "FAIL", "NOT_VERIFIED"];
-export const MARK = { PASS: "✓", ADVICE: "!", FAIL: "✗", NOT_VERIFIED: "?" };
+export const STATES = ["PASS", "ADVICE", "FAIL", "NOT_VERIFIED", "N/A"];
+export const MARK = { PASS: "✓", ADVICE: "!", FAIL: "✗", NOT_VERIFIED: "?", "N/A": "·" };
 // Lettering inside figures cropped from a PDF, at the size it will print. figures.mjs records how large the
 // small lettering of each crop is in the paper (lettering_pt); where it could not read any, about 7 pt is
 // assumed. The crop prints dpi / ppi times as large as in the paper.
@@ -226,7 +241,7 @@ export function galleryHtml({ title, lead, cards, cols = 3 }) {
 `;
 }
 // Plain words for the advice a gallery card can show.
-export const ADVICE_CHIPS = { resolution: "low-dpi images", "figure-size": "small figures", whitespace: "empty space", alignment: "uneven columns", density: "many words", type: "small type", contrast: "low contrast", figures: "few figures", colours: "many colours", "key-finding": "no key finding" };
+export const ADVICE_CHIPS = { resolution: "low-dpi images", "figure-size": "small figures", whitespace: "empty space", alignment: "uneven columns", density: "many words", type: "small type", contrast: "low contrast", figures: "few figures", colours: "many colours", "key-finding": "long/missing key finding" };
 
 /* ---------- Offline browsing ---------- */
 // Every browser page the scripts open may load local files and inline data only. A poster that points at a
@@ -340,13 +355,14 @@ function* startTags(html) {
   const open = /<([a-zA-Z][^\t\n\f\r />]*)/g;
   // Each unclosed tag is read to the end of the file, so many of them take very long. No real poster needs this
   // much reading: one that does is refused.
-  let spent = 0; const most = 20 * html.length + 2e7;
+  let spent = 0; const most = 10 * html.length + 2e6;
   for (let m; (m = open.exec(html));) {
-    const attrs = []; let i = open.lastIndex;
+    const attrs = []; let i = open.lastIndex, startI = i;
     const until = (from, stop) => { let j = from; while (j < html.length && !SPACE.has(html[j]) && !stop.includes(html[j])) j++; return j; };
     const spaces = (from, also = "") => { let j = from; while (j < html.length && (SPACE.has(html[j]) || (also && html[j] === also))) j++; return j; };
     while ((i = spaces(i, "/")) < html.length) {
       if (html[i] === ">") break;
+      if (spent + (i - startI) > most) { yield { tag: "", attrs: [], tangled: true }; return; }
       const end = until(i + 1, "/>="), name = html.slice(i, end).toLowerCase(); let value = "";
       i = spaces(end);
       if (html[i] === "=") {
@@ -357,7 +373,7 @@ function* startTags(html) {
       }
       attrs.push([name, value]);
     }
-    if ((spent += i - open.lastIndex) > most) { yield { tag: "", attrs: [], tangled: true }; return; }
+    if ((spent += i - startI) > most) { yield { tag: "", attrs: [], tangled: true }; return; }
     // A tag with no end is reported as well: what closes it in a browser may be the plugin's own script, left out here.
     yield { tag: m[1].toLowerCase(), attrs };
   }
@@ -389,7 +405,7 @@ export function activeContent(html) {
       if (equiv === "refresh") hit("page refresh(es)");
       if ((attrs.some(([a]) => a === "charset") && get("charset") !== "utf-8") || (equiv === "content-type" && !/charset=utf-8$/.test(get("content")))) hit("character set(s) other than UTF-8");
     }
-    if ((tag === "link" || tag === "base") && /^(?:(?:https?:)?[\\/]{2}|file:(?:[\\/]{2}(?![\\/])|[\\/]{4}))/.test(get("href"))) hit("link(s) to the web in the page head");
+    if ((tag === "link" || tag === "base") && /^(?:(?:https?|wss?|ftp):|[\\/]{2}|file:(?:[\\/]{2}(?![\\/])|[\\/]{4}))/.test(get("href"))) hit("link(s) to the web in the page head");
   }
   const found = Object.entries(n).map(([what, k]) => `${k} ${what}`);
   if (!DOC_START.test(html)) found.push("a start other than <!doctype html>, <html>, <head>, which leaves the security policy no safe place");
@@ -398,12 +414,29 @@ export function activeContent(html) {
 // A name about to be written: when it is a symbolic link the link is removed, so nothing is written where it points.
 export const isLink = (p) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
 export const unlinked = (p) => { if (isLink(p)) rmSync(p, { force: true }); return p; };
+export const safeDecodeUri = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+export function ensureDir(dir, onError) {
+  const target = resolve(dir);
+  const parts = [];
+  for (let cur = target; ; ) {
+    parts.unshift(cur);
+    const up = dirname(cur);
+    if (up === cur) break;
+    cur = up;
+  }
+  for (const p of parts) {
+    if (isLink(p) && !existsSync(p)) return onError(`cannot use output folder ${dir}: ${p} is a broken symbolic link`);
+    if (existsSync(p) && !statSync(p).isDirectory()) return onError(`cannot use output folder ${dir}: ${p} is a file, not a folder`);
+  }
+  try { mkdirSync(target, { recursive: true }); }
+  catch (e) { return onError(`cannot create output folder ${dir}: ${e.message}`); }
+}
 export const sha256File = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 // The hash of a picture a poster names, or null when there is no such picture. An address that cannot be read, a
 // folder, or a file that is not a picture has none: a report never describes other files on the computer.
 export function pictureHash(dir, src) {
   try {
-    const f = resolve(dir, decodeURIComponent(String(src).split(/[?#]/)[0]));
+    const f = resolve(dir, safeDecodeUri(String(src).split(/[?#]/)[0]));
     return /\.(?:png|jpe?g|gif|webp|avif|svg|bmp|ico)$/i.test(f) && statSync(f).isFile() ? sha256File(f) : null;
   } catch { return null; }
 }

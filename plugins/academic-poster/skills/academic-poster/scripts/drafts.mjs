@@ -9,9 +9,10 @@
 // one layout are not three drafts.
 // Exit: 0 ok · 1 a draft failed a hard gate or drafts are not distinct · 2 usage error · 3 no browser
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { ADVICE_CHIPS, SCRIPT_DIR, galleryHtml, loadPlaywright, parseArgs, offline, launchBrowser, finish, unlinked } from "./lib.mjs";
+import { pathToFileURL } from "node:url";
+import { ADVICE_CHIPS, SCRIPT_DIR, ensureDir, galleryHtml, loadPlaywright, parseArgs, offline, launchBrowser, finish, unlinked } from "./lib.mjs";
 
 const USAGE = "usage: node drafts.mjs <draft.html> <draft.html> [...] [--out drafts/index.html] [--layout auto|keep] [--require-distinct] [--json]";
 const args = parseArgs(process.argv.slice(2), ["out", "layout", "chrome"]);
@@ -23,7 +24,7 @@ const layout = args.get("layout") || "auto";
 if (!["auto", "keep"].includes(layout)) { console.error("--layout must be auto or keep"); process.exit(2); }
 const outHtml = resolve(args.get("out") || join(dirname(drafts[0]), "index.html"));
 const outPng = outHtml.replace(/\.html?$/i, "") + ".png";
-mkdirSync(dirname(outHtml), { recursive: true });
+ensureDir(dirname(outHtml), (m) => { console.error(m); process.exit(2); });
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LETTERS = "ABCDEF";
@@ -58,7 +59,7 @@ const html = galleryHtml({
   cards: rows.map((r) => ({
     letter: r.letter, name: `${cap(r.style || "draft")} · grid ${gridOf(r.skeleton) || "?"}`,
     desc: r.error ? r.error : firstPanel(r.skeleton) ? `Opens with "${firstPanel(r.skeleton)}".` : "",
-    img: r.preview ? relative(dirname(outHtml), r.preview).split("\\").join("/") : null,
+    img: r.preview ? relative(dirname(outHtml), r.preview).split(/[\\/]/).map((s) => (s === ".." || s === "." ? s : encodeURIComponent(s))).join("/") : null,
     chips: [{ text: r.board || "" }, r.error || r.failed?.length ? { text: r.error ? "did not render" : `${r.failed.length} check(s) fail`, tone: "bad" } : { text: "passes checks", tone: "ok" }, ...(r.advice || []).filter((a) => ADVICE_CHIPS[a]).map((a) => ({ text: ADVICE_CHIPS[a] }))],
   })),
 });
@@ -71,8 +72,11 @@ if (pw) {
   try {
     const browser = await launchBrowser(pw, args.get("chrome"));
     const page = await offline(await browser.newPage({ viewport: { width: 500 * Math.min(3, rows.length) + 60, height: 900 }, deviceScaleFactor: 1 }));
-    await page.goto("file://" + outHtml);
-    await page.waitForLoadState("load");
+    await page.goto(pathToFileURL(outHtml).href, { waitUntil: "load" });
+    await page.evaluate(async () => {
+      await document.fonts?.ready;
+      await Promise.all([...document.images].map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; })).then(() => i.decode?.().catch(() => {}))));
+    });
     await page.screenshot({ path: unlinked(outPng), fullPage: true });
     await browser.close();
     png = outPng;

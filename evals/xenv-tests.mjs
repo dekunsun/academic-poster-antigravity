@@ -287,4 +287,33 @@ export function register(test, { run, workdir, ok, eq, join, lib, HERE, readFile
     eq(order(file), order0, "the panels keep their order when the page is laid out again");
     ok(readFileSync(file, "utf8").includes(LONG.trim().slice(0, 40)), "the added text is still there");
   }, ["browser", "poppler"]);
+
+  test("packages: Node's own global module folder beside process.execPath is searched after ~/.academic-poster, without NODE_PATH", () => {
+    ok(Array.isArray(lib.GLOBAL_MODULES) && lib.GLOBAL_MODULES.length >= 1, "GLOBAL_MODULES resolves from process.execPath");
+    const folders = lib.moduleFolders();
+    for (const g of lib.GLOBAL_MODULES) ok(folders.includes(g), `moduleFolders() includes ${g}`);
+    if (lib.MODULE_HOME) ok(folders.indexOf(join(lib.MODULE_HOME, "node_modules")) < folders.indexOf(lib.GLOBAL_MODULES[0]), "~/.academic-poster comes before Node's global module folder");
+    if (lib.GLOBAL_MODULES.some((g) => existsSync(join(g, "playwright")) || existsSync(join(g, "playwright-core")))) {
+      const d = workdir();
+      const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--no-pdf", "--no-png", "--json"], { cwd: d, env: { NODE_PATH: "" } });
+      eq(r.code, 0, "render.mjs succeeds with NODE_PATH empty when global Playwright is installed");
+      eq(r.json?.engine, "playwright", "engine with global Playwright and no NODE_PATH");
+    }
+  });
+
+  test("paths: drafts.mjs and variants.mjs handle folder names containing '#' and '?' without losing figures or crashing", () => {
+    const base = mkdtempSync(join(tmpdir(), "ap-eval-hash-"));
+    try {
+      const dir = join(base, "Paper #12 (What Next?)");
+      cpSync(join(HERE, "fixtures", "bio"), dir, { recursive: true });
+      cpSync(join(dir, "poster.html"), join(dir, "second.html"));
+      const dr = run("drafts.mjs", [join(dir, "poster.html"), join(dir, "second.html"), "--layout", "keep", "--out", join(dir, "drafts", "index.html"), "--json"]);
+      eq(dr.code, 0, `drafts.mjs in '#' folder (${dr.err.slice(0, 200)})`);
+      ok(existsSync(join(dir, "drafts", "index.png")), "drafts gallery PNG written in '#' folder");
+      const vr = run("variants.mjs", [join(dir, "poster.html"), "--count", "2", "--keep-grid", "--out", join(base, "out #looks"), "--json"]);
+      eq(vr.code, 0, `variants.mjs from '#' folder to sibling '#' folder (${vr.err.slice(0, 200)})`);
+      eq(vr.json?.looks?.length, 2, `both looks kept their figures (${JSON.stringify(vr.json?.dropped)})`);
+      ok(existsSync(join(base, "out #looks", "index.png")), "variants gallery PNG written in '#' folder");
+    } finally { execFileSync("rm", ["-rf", base]); }
+  }, ["browser"]);
 }

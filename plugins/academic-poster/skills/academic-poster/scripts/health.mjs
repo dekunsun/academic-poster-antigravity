@@ -55,7 +55,7 @@ const figs = runJson("figures.mjs", ["--check", poster, ...(args.get("manifest")
 const checks = new Map();
 const put = (id, state, detail) => checks.set(id, { id, state, detail });
 if (render.out) { for (const c of render.out.checks) if (!["evidence", "qr", "print-size"].includes(c.id)) put(c.id, c.state, c.detail); }
-else for (const id of ["overflow", "images", "figure-size", "fonts", "placeholders", "active-content", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"]) put(id, "NOT_VERIFIED", `render.mjs failed: ${render.err || "no output"}`);
+else for (const id of ["overflow", "images", "figure-size", "fonts", "math-font", "placeholders", "active-content", "whitespace", "alignment", "density", "type", "figures", "colours", "resolution", "key-finding", "contrast"]) put(id, "NOT_VERIFIED", `render.mjs failed: ${render.err || "no output"}`);
 // A wall of text. With the layout kept, a page that holds far too many words only shows as an overflow, which sends
 // the author to the layout. Whether it is a wall is settled by trying: fit the page again in a dry run (nothing is
 // written), and if it then fits only with type under the board's floor, density fails here as well. A page that is
@@ -76,9 +76,6 @@ const lastReport = (() => { try { return JSON.parse(readFileSync(reportFile, "ut
 const delivered = lastReport?.outputs?.pdf && { ...lastReport.outputs.pdf, path: resolve(dirname(reportFile), lastReport.outputs.pdf.path) };
 const shortName = (p) => relative(dirname(posterAbs), p).split("\\").join("/");
 const stages = { HTML_VALIDATED: false, PDF_EXPORTED: false, PDF_VERIFIED: false };
-// Whether the PDF's text was compared with the page: true, false (Poppler missing or failed, or no page text), or
-// null when there was no PDF to compare. A PDF that was not compared can still pass print-size; the report says so
-// in a warning, so that nobody reads "the page's text is in the PDF" into a run that never looked.
 let textCompared = null, textWhy = null;
 {
   let state = "NOT_VERIFIED", detail;
@@ -97,9 +94,9 @@ let textCompared = null, textWhy = null;
       const ok = count === 1 && sizePt && Math.abs(sizePt[0] - want[0]) <= tol && Math.abs(sizePt[1] - want[1]) <= tol;
       // The delivered PDF must carry the text the poster shows now.
       const loss = pdfTextLoss(delivered.path, render.out?.pageText || []);
-      state = ok && !loss.lost.length ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok && !loss.lost.length && loss.ran;
+      state = ok && !loss.unreadable && !loss.lost.length ? "PASS" : "FAIL"; stages.PDF_VERIFIED = ok && !loss.unreadable && !loss.lost.length && loss.ran;
       detail = `${shortName(delivered.path)}: ${count} page${count === 1 ? "" : "s"}, ${sizePt ? sizePt.map((v) => ((v / 72) * 25.4).toFixed(1)).join(" × ") : "?"} mm; board ${b.mm.join(" × ")} mm${b.bleedMm ? ` + ${b.bleedMm} mm bleed each side` : ""}`
-        + (loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): ${PDF_TEXT_HELP}` : loss.ran ? "; the page's text is in the PDF" : `; the PDF's text was NOT compared with the page: ${loss.why}`);
+        + (loss.unreadable ? `; ${loss.why}` : loss.lost.length ? `; ${loss.lost.length} block(s) of text on the page are not in the PDF (${loss.lost.slice(0, 3).map((t) => `"${t}"`).join("; ")}): ${PDF_TEXT_HELP}` : loss.ran ? "; the page's text is in the PDF" : `; the PDF's text was NOT compared with the page: ${loss.why}`);
       textCompared = loss.ran; textWhy = loss.why || null;
     }
   }
@@ -107,9 +104,9 @@ let textCompared = null, textWhy = null;
 }
 const qr = render.out?.checks.find((c) => c.id === "qr");
 if (claims.out) for (const c of claims.out.checks) put(c.id, c.state, c.detail);
-else { put("evidence", "NOT_VERIFIED", `claims.mjs failed: ${claims.err}`); put("qualifiers", "NOT_VERIFIED", "claims.mjs failed"); }
+else { const st = claims.code === 3 ? "NOT_VERIFIED" : "FAIL"; put("evidence", st, `claims.mjs failed: ${claims.err}`); put("qualifiers", st, "claims.mjs failed"); }
 if (figs.out) put("figure-provenance", figs.out.state, figs.out.detail);
-else put("figure-provenance", "NOT_VERIFIED", `figures.mjs failed: ${figs.err}`);
+else put("figure-provenance", figs.code === 3 ? "NOT_VERIFIED" : "FAIL", `figures.mjs failed: ${figs.err}`);
 
 // Lettering inside figures cropped from a PDF: about 7 pt in the paper, scaled by how large the crop prints.
 {
@@ -122,21 +119,20 @@ else put("figure-provenance", "NOT_VERIFIED", `figures.mjs failed: ${figs.err}`)
   }
 }
 
-// Weights from references/checks.md; they sum to 100.
+// Weights from references/checks.md. Checks with state "N/A" (such as math-font when the poster has no <math>)
+// stay in the report and are excluded from the applicable denominator.
 const WEIGHTS = {
-  evidence: 20, qualifiers: 8, overflow: 10, images: 4, "figure-size": 4, "figure-provenance": 4, "print-size": 6, fonts: 4,
+  evidence: 20, qualifiers: 8, overflow: 10, images: 4, "figure-size": 4, "figure-provenance": 4, "print-size": 6, fonts: 4, "math-font": 2,
   "active-content": 4, placeholders: 4, whitespace: 4, alignment: 4, density: 4, type: 6, contrast: 10, "key-finding": 4, figures: 1.5, colours: 1, resolution: 1.5,
 };
 const VALUE = { PASS: 1, ADVICE: 0.5, FAIL: 0 };
 const list = Object.keys(WEIGHTS).map((id) => checks.get(id) || { id, state: "NOT_VERIFIED", detail: "not run" });
-const ran = list.filter((c) => c.state !== "NOT_VERIFIED");
+const applicable = list.filter((c) => c.state !== "N/A");
+const ran = applicable.filter((c) => c.state !== "NOT_VERIFIED");
 const wRan = ran.reduce((t, c) => t + WEIGHTS[c.id], 0);
 const qualityScore = wRan ? Math.round((100 * ran.reduce((t, c) => t + WEIGHTS[c.id] * VALUE[c.state], 0)) / wRan) : null;
-const coverage = +(ran.length / list.length).toFixed(3);
-// Anonymous submission, checked only when asked for with --anonymous. The terms are what would identify the
-// authors (names, institutions, lab, grant numbers, repository), separated by semicolons, or @file with one a line.
-// The poster's text, link targets, picture names and alternative text are searched, and the exported PDF's text
-// and document properties when there is one. Patterns that identify by themselves are searched too.
+const coverage = applicable.length ? +(ran.length / applicable.length).toFixed(3) : 1;
+// Anonymous submission, checked only when asked for with --anonymous.
 let anonymity = null;
 if (anonTerms) {
   const terms = anonTerms;
@@ -144,12 +140,21 @@ if (anonTerms) {
   const refs = { amp: "&", nbsp: " ", lt: "<", gt: ">", quot: '"', apos: "'", shy: "\u00ad", ndash: "–", mdash: "—", zwnj: "\u200c", zwj: "\u200d" };
   const decode = (t) => t.replace(/&#x([0-9a-f]+);?|&#(\d+);?|&(\w+);/gi, (m, hex, dec, name) => { try { return hex || dec ? String.fromCodePoint(hex ? parseInt(hex, 16) : +dec) : refs[name.toLowerCase()] ?? m; } catch { return m; } });
   const comments = [...html.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1]).join(" \n ");
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join(" \n ");
+  const decodeCss = (css) => css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\\([0-9a-f]{1,6})\s?/gi, (_, hex) => { try { const cp = parseInt(hex, 16); return cp > 0 && cp < 0x110000 ? String.fromCodePoint(cp) : " "; } catch { return " "; } })
+    .replace(/(?:"([^"\\]*(?:\\.[^"\\]*)*)"|'([^'\\]*(?:\\.[^'\\]*)*)')(?:\s*(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'))+/g,
+      (run) => [...run.matchAll(/"([^"\\]*(?:\\.[^"\\]*)*)"|'([^'\\]*(?:\\.[^'\\]*)*)'/g)].map((m) => m[1] ?? m[2] ?? "").join(""))
+    .replace(/["']/g, "");
+  const styles = decodeCss([...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join(" \n "));
   const pageHtml = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, " ");
-  // Every attribute value, in either quote style or unquoted: href, src, alt, title, aria-label, content, data-*, ...
-  const attrs = [...pageHtml.matchAll(/<[a-z][^<>]*>/gi)].flatMap((tag) => [...tag[0].matchAll(/[\s"'\/]([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)].map((m) => decode(m[2] ?? m[3] ?? m[4] ?? ""))).join(" \n ");
-  // The text with the tags taken out twice: as gaps (words in separate elements) and as nothing (a word cut by a tag).
-  const visible = decode(pageHtml.replace(/<[^>]+>/g, " ")), joinedText = decode(pageHtml.replace(/<[^>]+>/g, ""));
+  // Quote-aware tag reader so ">" inside quoted attributes (e.g. data-note="p > 0.05") never truncates a tag.
+  const TAG_RE = /<\/?[a-zA-Z][\w:-]*(?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*\s*\/?>/g;
+  const stripTags = (s, rep) => decode(s.replace(TAG_RE, rep));
+  const attrs = [...pageHtml.matchAll(TAG_RE)].filter((m) => !m[0].startsWith("</")).flatMap((tag) => [...tag[0].matchAll(/[\s"'\/]([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)].map((m) => decode(m[2] ?? m[3] ?? m[4] ?? ""))).join(" \n ");
+  // The text with tags taken out three ways: as gaps, as nothing (a word cut by a tag), and with <sup> notes removed ("Dekun<sup>1</sup> Sun").
+  const visible = stripTags(pageHtml, " "), joinedText = stripTags(pageHtml, "");
+  const noSupText = stripTags(pageHtml.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, ""), " ");
   const places = [["the poster's text", visible], ["a link, picture name, label or other attribute", attrs]];
   let incompletePdf = false;
   if (delivered && existsSync(delivered.path)) {
@@ -158,22 +163,39 @@ if (anonTerms) {
     if (r1.status === 0) places.push(["the exported PDF's text", r1.stdout]);
     if (r2.status === 0) places.push(["the exported PDF's document properties", r2.stdout.split("\n").filter((l) => /^(Title|Author|Subject|Keywords|Creator):/.test(l)).join(" \n ")]);
   }
-  // Compared after folding: compatibility forms (full-width letters, ligatures) by NFKC, invisible format characters
-  // (zero-width space, soft hyphen) removed, letters of other scripts that look like Latin ones, case, and runs of
-  // white space. The same folding is applied to the terms.
   const ALIKE = { "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d", "к": "k", "м": "m", "т": "t", "в": "b", "н": "h", "ο": "o", "α": "a", "ν": "v", "ι": "i", "κ": "k", "ρ": "p", "τ": "t", "υ": "u", "ı": "i", "ɡ": "g" };
-  // Apostrophes and hyphens come in several forms (O’Brien, O'Brien; Jean‑Luc with a non-breaking hyphen, Jean-Luc):
-  // each kind is folded to its plain form on both sides.
   const squash = (t) => t.normalize("NFKC").replace(/[\u2018\u2019\u02BC\u02B9\u2032\u0060\u00B4]/g, "'").replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-").replace(/\p{Cf}/gu, "").toLowerCase().replace(/[а-яѐ-џԁοανικρτυıɡ]/g, (ch) => ALIKE[ch] ?? ch).replace(/\s+/g, " ");
-  const searched = [...places, ["the poster's text", joinedText], ["an HTML comment", comments], ["a style sheet", styles]].map(([where, text]) => [where, squash(text)]);
+  const searched = [...places, ["the poster's text", joinedText], ["the poster's text", noSupText], ["an HTML comment", comments], ["a style sheet", styles]].map(([where, text]) => [where, squash(text)]);
   const found = [], advice = [];
   for (const term of terms) for (const [where, text] of searched) if (text.includes(squash(term).trim())) { found.push(`"${term}" in ${where}`); break; }
   const all = places.map(([, t]) => t).join(" \n ");
   const email = all.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/); if (email) found.push(`an e-mail address (${email[0]})`);
   const repo = all.match(/\b(?:github\.com|gitlab\.com|bitbucket\.org|huggingface\.co|orcid\.org)\/[\w.-]+/i); if (repo) found.push(`an address that names an account (${repo[0]})`);
-  if (/class="[^"]*\bqr\b/.test(pageHtml)) found.push("a QR code (it leads to a page that can identify the authors)");
-  const byline = (pageHtml.match(/<p class="byline"[^>]*>([\s\S]*?)<\/p>/) || [])[1];
-  if (byline && !/anonym|under review|double.blind|submission\s*#?\d*/i.test(byline.replace(/<[^>]+>/g, " ")) && byline.replace(/<[^>]+>/g, "").trim()) found.push(`an author line ("${byline.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60)}")`);
+  if (/\bclass\s*=\s*(?:"[^"]*\bqr\b[^"]*"|'[^']*\bqr\b[^']*'|qr(?=[/\s>]))/i.test(pageHtml)) found.push("a QR code (it leads to a page that can identify the authors)");
+  // Check every element carrying class "byline", regardless of tag, attribute order, extra classes, or multiplicity.
+  const ANON_ANCHOR = /\b(?:anonymous|anonymi[sz]ed|double[- ]blind|blind\s+(?:peer\s+)?review|under\s+(?:peer\s+)?review|withheld|(?:paper|submission|manuscript)\s*(?:id|no\.?|number|#)\s*:?\s*\d+)\b/i;
+  const ANON_ONLY = /^(?:(?:anonymous|anonymi[sz]ed|authors?|author\(s\)|names?|affiliations?|institutions?|and|withheld|omitted|redacted|submitted|submission|under|for|in|double[- ]blind|single[- ]blind|blind|peer|review|(?:(?:paper|submission|manuscript)\s*(?:id|no\.?|number|#)?\s*:?\s*\d+))[\s·,|;:/()–—-]*)+$/i;
+  const allTags = [...pageHtml.matchAll(TAG_RE)];
+  for (let ti = 0; ti < allTags.length; ti++) {
+    const openTag = allTags[ti][0];
+    if (openTag.startsWith("</") || openTag.endsWith("/>")) continue;
+    if (!/\bclass\s*=\s*(?:"[^"]*\bbyline\b[^"]*"|'[^']*\bbyline\b[^']*'|byline(?=[\s/>]))/i.test(openTag)) continue;
+    const tag = openTag.match(/^<([a-zA-Z][\w:-]*)/)?.[1]?.toLowerCase();
+    if (!tag) continue;
+    const contentStart = allTags[ti].index + openTag.length;
+    let depth = 1, contentEnd = pageHtml.length;
+    for (let tj = ti + 1; tj < allTags.length; tj++) {
+      const tStr = allTags[tj][0], tName = tStr.match(/^<\/?([a-zA-Z][\w:-]*)/)?.[1]?.toLowerCase();
+      if (tName !== tag) continue;
+      if (tStr.startsWith("</")) { depth--; if (depth === 0) { contentEnd = allTags[tj].index; break; } }
+      else if (!tStr.endsWith("/>")) depth++;
+    }
+    const bylineClean = stripTags(pageHtml.slice(contentStart, contentEnd), " ").replace(/\s+/g, " ").trim();
+    if (bylineClean && (!ANON_ANCHOR.test(bylineClean) || !ANON_ONLY.test(bylineClean))) {
+      found.push(`an author line ("${bylineClean.slice(0, 60)}")`);
+      break;
+    }
+  }
   for (const [re, what] of [[/acknowledg/i, "an acknowledgement"], [/\b(?:funded|supported) by\b|\bgrant\s+(?:no\.?|number|#)?\s*[\w-]*\d/i, "a funding statement or grant number"], [/\b(?:our|my) (?:previous|prior|earlier|recent) (?:work|paper|study)\b|\bwe (?:previously|earlier) (?:showed|proposed|introduced)\b/i, "a self-citation in the first person"]]) { const m = visible.match(re); if (m) advice.push(`${what} ("${visible.slice(Math.max(0, m.index - 20), m.index + 50).replace(/\s+/g, " ").trim()}")`); }
   if (incompletePdf) found.push("PDF anonymity check incomplete: verify pdftotext and pdfinfo, then rerun");
   anonymity = { id: "anonymity", state: found.length ? "FAIL" : advice.length ? "ADVICE" : "PASS", terms: terms.length,
@@ -183,17 +205,16 @@ if (anonTerms) {
 }
 const counts = claims.out?.counts || null;
 const unsettled = counts ? counts.unverified + counts.conflicting + counts.userModified + counts.notVerified : null;
-const failed = [...list, ...(anonymity ? [anonymity] : [])].filter((c) => c.state === "FAIL");
+const failed = [...applicable, ...(anonymity ? [anonymity] : []), ...(qr?.state === "FAIL" ? [qr] : [])].filter((c) => c.state === "FAIL");
 // Everything passed and ran, but the exported PDF's text could not be compared with the page: not print-ready.
-// Print layout has differed from the screen before (a caption dropped, captions moved), and this comparison is
-// what would say so.
 const verdict = failed.length ? "NEEDS_REPAIR" : coverage === 1 && unsettled === 0 ? (textCompared === false ? "PDF_UNVERIFIED" : "PRINT_READY") : "DRAFT";
+const unverifiedCount = applicable.length - ran.length;
 const why = verdict === "PRINT_READY" ? "every hard gate passed, every check ran, every claim is settled and the PDF's text was compared with the page"
   : verdict === "PDF_UNVERIFIED" ? `every check passed and the PDF is exported, but its text was not compared with the page (${textWhy}). Install Poppler (pdftotext) and run health.mjs again; until then open the PDF beside the preview and compare every panel and caption yourself`
   : failed.length ? `${failed.length} check(s) failed: ${failed.map((c) => c.id).join(", ")}` + (failed.some((c) => c.id === "overflow") ? ` — Do not print: ${(render.out?.facts?.overflow || []).map((o) => `"${o.panel}" is ${o.px}px too tall${o.lines ? ` (about ${Math.max(1, Math.round(o.lines))} line${Math.round(o.lines) > 1 ? "s" : ""} of its text)` : ""}`).join("; ") || "content overflows or overlaps"}. Ways out: (1) cut that much text there, then render.mjs --layout keep (nothing else on the page changes); (2) render.mjs with no --layout (the page is fitted again: boundaries and type size can move a little, panels keep their order); (3) render.mjs --layout rows on a copy (your columns stay; the type can come out smaller). Then run health.mjs again.` : "")
-    : `${list.length - ran.length ? `${list.length - ran.length} check(s) could not run (${list.filter((c) => c.state === "NOT_VERIFIED").map((c) => c.id).join(", ")})` : ""}${unsettled ? `${list.length - ran.length ? "; " : ""}${unsettled} claim(s) not settled` : ""}`;
+    : `${unverifiedCount ? `${unverifiedCount} check(s) could not run (${applicable.filter((c) => c.state === "NOT_VERIFIED").map((c) => c.id).join(", ")})` : ""}${unsettled ? `${unverifiedCount ? "; " : ""}${unsettled} claim(s) not settled` : ""}`;
 
-stages.HTML_VALIDATED = !!render.out && list.filter((c) => c.id !== "print-size").every((c) => c.state === "PASS" || c.state === "ADVICE");
+stages.HTML_VALIDATED = !!render.out && applicable.filter((c) => c.id !== "print-size").every((c) => c.state === "PASS" || c.state === "ADVICE") && qr?.state !== "FAIL";
 const report = {
   verdict, why,
   stages,
@@ -212,7 +233,7 @@ const report = {
   // How the checks were run, apart from what they found.
   run: { browser: render.out?.browser ?? null, browserSandbox: render.out?.browserSandbox ?? null, exportedWithSandbox: lastReport?.browserSandbox ?? null },
   summary: {
-    requiredChecks: `${ran.length}/${list.length}`,
+    requiredChecks: `${ran.length}/${applicable.length}`,
     numericEvidence: counts ? `${counts.verified + counts.derived}/${counts.verified + counts.derived + unsettled}` : "not checked",
     figureProvenance: checks.get("figure-provenance")?.state ?? "NOT_VERIFIED",
     pdfDimensions: stages.PDF_VERIFIED ? "verified" : "not verified",
@@ -223,7 +244,7 @@ const report = {
 if (args.has("json")) console.log(JSON.stringify(report, null, 2));
 else {
   if (report.warning) console.log(`! ${report.warning}`);
-  console.log(`${verdict} · quality ${qualityScore ?? "n/a"}/100 · required checks ${ran.length}/${list.length} ran (coverage ${Math.round(coverage * 100)}%)`);
+  console.log(`${verdict} · quality ${qualityScore ?? "n/a"}/100 · required checks ${ran.length}/${applicable.length} ran (coverage ${Math.round(coverage * 100)}%)`);
   printChecks(list);
   if (anonymity) console.log(`${anonymity.state === "PASS" ? "✓" : anonymity.state === "FAIL" ? "✗" : "!"} anonymity (asked for): ${anonymity.detail}`);
   console.log(`optional, not part of coverage: QR decoding ${report.summary.qrDecoding}${qr ? ` (${qr.detail})` : ""}`);

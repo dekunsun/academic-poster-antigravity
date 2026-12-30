@@ -60,16 +60,45 @@ export function posterBody(html) {
   const m = html.match(/<article[^>]*class="[^"]*\bposter\b[^"]*"[\s\S]*?<\/article>/i);
   return (m ? m[0] : html.replace(/^[\s\S]*?<body/i, "<body")).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
 }
+export { cleanInputFileText, normalizeSuperscripts, stripCsvDelimiters, verifyDerivedClaims } from "./derived.mjs";
+
+const CJK_SEQ_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]{2,}/gu;
+const CJK_ANY_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu;
+
 export function visibleText(html) {
   return decode(posterBody(html).replace(/<span[^>]*class="[^"]*\bnum\b[^"]*"[^>]*>[^<]*<\/span>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 }
+// Visible poster text for input-number grounding: strips pure affiliation superscripts inside .byline/.authors only,
+// never in body panels, lead findings, tables or captions.
+export function posterTextForNumbers(html) {
+  const body = posterBody(html).replace(
+    /<(p|div)\b([^>]*\bclass="[^"]*\b(?:byline|authors|affiliations)\b[^"]*"[^>]*)>([\s\S]*?)<\/\1>/gi,
+    (_, tag, attrs, inner) => `<${tag}${attrs}>${inner.replace(/<sup\b[^>]*>[\s\d,*†‡§¶#–-]{1,15}<\/sup>/gi, " ")}</${tag}>`
+  );
+  return decode(body.replace(/<span[^>]*class="[^"]*\bnum\b[^"]*"[^>]*>[^<]*<\/span>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+}
 export const squash = (s) => String(s).normalize("NFC").replace(/[\u2212\u2013\u2012]/g, "-").replace(/\s+/g, " ");
 export const tight = (s) => squash(s).replace(/\s+/g, "");
-// Numbers in running text: digits, grouping commas, a decimal part. Sign and % are dropped for set comparison.
+// Numbers in running text: digits, valid 3-digit grouping commas, a decimal part. Sign and % are dropped for set comparison.
 export function numbersIn(text) {
   const out = [];
-  for (const m of squash(text).matchAll(/(?<![A-Za-z\d.,#])\d[\d,]*(?:\.\d+)?/g)) out.push(m[0].replace(/,(?=\d{3}\b)/g, "").replace(/,$/, ""));
+  for (const m of squash(text).matchAll(/(?<![A-Za-z\d.#])(?:[1-9]\d{0,2}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?/g)) out.push(m[0].replace(/,/g, ""));
   return out;
+}
+// Distinct lexical units for PDF content-recall checks: >=4-char non-CJK words plus 3-char CJK n-grams (or 2-char runs).
+export function posterLexicalUnits(text) {
+  const s = squash(text);
+  const units = new Set();
+  for (const raw of s.replace(CJK_ANY_RE, " ").split(/\s+/)) {
+    const w = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    if (w.length >= 4) units.add(w);
+  }
+  for (const m of s.matchAll(CJK_SEQ_RE)) {
+    const chars = [...m[0]];
+    if (chars.length <= 3) units.add(chars.join(""));
+    else for (let i = 0; i <= chars.length - 3; i++) units.add(chars.slice(i, i + 3).join(""));
+  }
+  return [...units];
 }
 export function panelTitles(html) {
   return [...posterBody(html).matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => decode(m[1].replace(/<span[^>]*class="[^"]*\bnum\b[^"]*"[^>]*>[^<]*<\/span>/gi, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim());
@@ -93,10 +122,18 @@ export function pdfFacts(pdf) {
   if (info.missing) return { available: false };
   if (!info.ok) return { available: true, readable: false, error: info.stderr.trim().slice(0, 200) };
   const size = info.stdout.match(/Page size:\s+([\d.]+) x ([\d.]+) pts/), pages = info.stdout.match(/Pages:\s+(\d+)/);
-  const text = run("pdftotext", ["-layout", pdf, "-"]);
+  const layout = run("pdftotext", ["-layout", pdf, "-"]);
+  const stream = run("pdftotext", [pdf, "-"]);
+  const raw = run("pdftotext", ["-raw", pdf, "-"]);
+  if (!layout.ok && !stream.ok && !raw.ok) {
+    return { available: true, readable: false, error: (layout.stderr || stream.stderr || raw.stderr).trim().slice(0, 200) || "pdftotext failed" };
+  }
   return {
     available: true, readable: true, pages: pages ? Number(pages[1]) : null,
     mm: size ? [Number(size[1]), Number(size[2])].map((pt) => Math.round((pt / 72) * 25.4 * 10) / 10) : null,
-    metadata: info.stdout, text: text.ok ? text.stdout : null,
+    metadata: info.stdout,
+    text: layout.ok ? layout.stdout : (stream.ok ? stream.stdout : raw.stdout),
+    streamText: stream.ok ? stream.stdout : null,
+    rawText: raw.ok ? raw.stdout : null,
   };
 }

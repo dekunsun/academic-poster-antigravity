@@ -43,9 +43,10 @@ Copy `poster.html` first if the old size is still wanted (`cp poster.html poster
   on the machine; a `chromium` on the PATH. The report says which (`browser`).
 - So a machine that already has Chrome, Chromium or Edge (many cloud workspaces do) needs only the small driver:
   `npm install --prefix ~/.academic-poster playwright-core`. No browser is downloaded.
-- **Where packages are looked for:** `~/.academic-poster`, the absolute folders on `NODE_PATH`, and the skill's
-  own folder. A copy in the poster's folder, the current folder or the project is not used, because a poster
-  folder can come from someone else. Never set `NODE_PATH` to a folder that came with a poster.
+- **Where packages are looked for:** `~/.academic-poster`, the absolute folders on `NODE_PATH`, the skill's
+  own folder, and Node's own global module folder beside `process.execPath`. A copy in the poster's folder, the
+  current folder or the project is not used, because a poster folder can come from someone else. Never set
+  `NODE_PATH` to a folder that came with a poster.
 - **If the sandbox cannot start** (the process is root, or the system refuses it), nothing is rendered: same
   result as having no browser. The person can run as a normal user, or point `--chrome` at a browser installed
   from their system's packages. Only the person may decide to render without the sandbox, by setting
@@ -65,11 +66,11 @@ Copy `poster.html` first if the old size is still wanted (`cp poster.html poster
 
 - **Body:** a system sans-serif stack. No font is downloaded.
 - **Chinese, Japanese or Korean text** needs a CJK font on the machine that renders it. The render checks
-  every character and fails if one has no font.
+  every character in its own font stack and fails if one has no font.
 - **Maths:** write MathML (`<math>`), converted from the source's LaTeX, for example
   `pandoc -f latex -t html --mathml`. Never use images of equations.
-  - The template asks for a maths font: STIX Two Math, Cambria Math or Latin Modern Math.
-  - On Linux without one, the render warns: `apt install fonts-stix`.
+  - The template asks for an OpenType maths font: STIX Two Math, Cambria Math, Latin Modern Math or DejaVu Math TeX Gyre.
+  - On Linux without one, `math-font` raises advice: `apt install fonts-stix`. When `fc-list` cannot run to check, `math-font` is `NOT_VERIFIED` (`DRAFT`).
 
 ## Images
 
@@ -93,10 +94,9 @@ Copy `poster.html` first if the old size is still wanted (`cp poster.html poster
 - With `--out <folder>`, tell `health.mjs` where the report is: `--report <folder>/<name>-report.json`.
 - A PDF, preview, portable file or `-draft.html` with one of those names that it did not write itself is
   kept as `<name>.pdf.bak` (and so on) first. The report file and `poster.html` itself are rewritten without
-  a backup: copy the poster before a change you may want to undo.
+  a backup (except `--layout keep --repair`, which keeps `<name>.before-repair.html`, `-2`, `-3`, ...): copy the poster before a change you may want to undo.
 - `--dry-run` checks only: no file is changed or written. With `--preview <file.png>` it writes that one
-  picture; it refuses to overwrite an existing file unless the name contains `dry`, `preview`, `trial`,
-  `scratch` or `tmp`.
+  picture, and refuses to overwrite any existing file or symbolic link at that path regardless of the file name.
 - `--portable` also writes `<name>-portable.html`, one file with its images embedded, for sending or
   archiving. The checked poster is still `poster.html` beside its `fig/` folder.
 - A poster may contain one script only: the template's own. A file with other scripts, event handlers,
