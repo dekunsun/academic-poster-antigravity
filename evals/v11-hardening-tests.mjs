@@ -2,6 +2,7 @@
 // cross-environment path handling, and silent-failure prevention.
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { delimiter } from "node:path";
 
 export function register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync }) {
   const check = (r, id) => (r.json?.checks || []).find((c) => c.id === id);
@@ -12,7 +13,8 @@ export function register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, re
 
     const root = mkdtempSync(join(tmpdir(), "ap-xenv-"));
     try {
-      const special = join(root, "Lab #1?v2");
+      // Windows does not allow "?" in a file name, so there the folder has the "#" and the "%" only.
+      const special = join(root, process.platform === "win32" ? "Lab #1 100%v2" : "Lab #1?v2");
       cpSync(join(HERE, "fixtures", "bio"), special, { recursive: true });
       const dA = join(special, "drafts", "a #1.html"), dB = join(special, "drafts", "b?2.html");
       mkdirSync(join(special, "drafts"), { recursive: true });
@@ -46,7 +48,11 @@ export function register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, re
     const fakeBin = mkdtempSync(join(tmpdir(), "ap-fclist-"));
     try {
       const fcPath = join(fakeBin, "fc-list");
-      const envWithFake = { PATH: `${fakeBin}:${process.env.PATH || ""}` };
+      const envWithFake = { PATH: `${fakeBin}${delimiter}${process.env.PATH || ""}` };
+      // fc-list is asked on Linux only: macOS and Windows ship an OpenType maths font, and the plugin says PASS
+      // there without asking (lib.mjs, mathFontAvailable). The two states below that need a machine without a
+      // maths font exist on Linux; elsewhere the test checks that the answer stays PASS.
+      const linux = process.platform === "linux";
 
       // 2. <math> + OpenType maths font confirmed present -> PASS (20/20, coverage 1, PRINT_READY).
       writeFileSync(fcPath, "#!/bin/sh\necho 'STIX Two Math'\n");
@@ -61,18 +67,23 @@ export function register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, re
       writeFileSync(fcPath, "#!/bin/sh\necho 'DejaVu Sans'\n");
       run("render.mjs", [p, "--layout", "keep", "--no-png", "--json"], { env: envWithFake });
       const hAdv = run("health.mjs", [p, "--json"], { env: envWithFake });
-      eq(check(hAdv, "math-font")?.state, "ADVICE", "<math> + no math font -> ADVICE");
-      eq(hAdv.json.summary.requiredChecks, "20/20", "<math> + ADVICE -> 20/20");
-      eq(hAdv.json.verdict, "PRINT_READY", "<math> + ADVICE -> PRINT_READY");
+      eq(check(hAdv, "math-font")?.state, linux ? "ADVICE" : "PASS", linux ? "<math> + no math font -> ADVICE" : "<math> on a system that ships a maths font -> PASS, whatever fc-list says");
+      eq(hAdv.json.summary.requiredChecks, "20/20", "<math> + ADVICE or PASS -> 20/20");
+      eq(hAdv.json.verdict, "PRINT_READY", "<math> + ADVICE or PASS -> PRINT_READY");
 
       // 4. <math> + fc-list unavailable/failing -> NOT_VERIFIED (19/20, coverage < 1, DRAFT).
       writeFileSync(fcPath, "#!/bin/sh\nexit 1\n");
       run("render.mjs", [p, "--layout", "keep", "--no-png", "--json"], { env: envWithFake });
       const hNv = run("health.mjs", [p, "--json"], { env: envWithFake });
-      eq(check(hNv, "math-font")?.state, "NOT_VERIFIED", "<math> + fc-list failure -> NOT_VERIFIED");
-      eq(hNv.json.summary.requiredChecks, "19/20", "<math> + NOT_VERIFIED -> 19/20");
-      ok(hNv.json.coverage < 1, `coverage below 1 (${hNv.json.coverage})`);
-      eq(hNv.json.verdict, "DRAFT", "NOT_VERIFIED math-font blocks PRINT_READY -> DRAFT");
+      if (linux) {
+        eq(check(hNv, "math-font")?.state, "NOT_VERIFIED", "<math> + fc-list failure -> NOT_VERIFIED");
+        eq(hNv.json.summary.requiredChecks, "19/20", "<math> + NOT_VERIFIED -> 19/20");
+        ok(hNv.json.coverage < 1, `coverage below 1 (${hNv.json.coverage})`);
+        eq(hNv.json.verdict, "DRAFT", "NOT_VERIFIED math-font blocks PRINT_READY -> DRAFT");
+      } else {
+        eq(check(hNv, "math-font")?.state, "PASS", "<math> on a system that ships a maths font -> PASS without fc-list");
+        eq(hNv.json.verdict, "PRINT_READY", "and PRINT_READY");
+      }
     } finally { rmSync(fakeBin, { recursive: true, force: true }); }
   }, ["browser", "poppler"]);
 

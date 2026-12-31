@@ -304,7 +304,8 @@ export function register(test, { run, workdir, ok, eq, join, lib, HERE, readFile
   test("paths: drafts.mjs and variants.mjs handle folder names containing '#' and '?' without losing figures or crashing", () => {
     const base = mkdtempSync(join(tmpdir(), "ap-eval-hash-"));
     try {
-      const dir = join(base, "Paper #12 (What Next?)");
+      // Windows does not allow "?" in a file name, so there the folder has the "#" and a "%" only.
+      const dir = join(base, process.platform === "win32" ? "Paper #12 (What Next 100%)" : "Paper #12 (What Next?)");
       cpSync(join(HERE, "fixtures", "bio"), dir, { recursive: true });
       cpSync(join(dir, "poster.html"), join(dir, "second.html"));
       const dr = run("drafts.mjs", [join(dir, "poster.html"), join(dir, "second.html"), "--layout", "keep", "--out", join(dir, "drafts", "index.html"), "--json"]);

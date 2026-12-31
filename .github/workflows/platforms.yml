@@ -31,12 +31,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Poppler (macOS)
+      # Poppler, and the font the figure tests print their small papers in (the Linux workflow installs
+      # fonts-dejavu for the same reason).
+      - name: Poppler and the fixtures' font (macOS)
         if: runner.os == 'macOS'
-        run: brew install poppler
-      - name: Poppler (Windows)
+        run: |
+          brew install poppler
+          brew install --cask font-dejavu
+      - name: Poppler and the fixtures' font (Windows)
         if: runner.os == 'Windows'
-        run: choco install poppler --no-progress -y
+        run: |
+          choco install poppler --no-progress -y
+          choco install dejavufonts --no-progress -y
       - name: Playwright and Chromium (test-only)
         working-directory: evals
         run: |
@@ -52,11 +58,3 @@ jobs:
         run: node evals/diag/platform-layout.mjs
       - name: Tests
         run: node evals/run.mjs --require-browser --verbose
-      # Two figure tests print a small paper in "DejaVu Serif" and read it back with Poppler. Where they fail, this
-      # step says whether the page's font is the reason: it installs that font and runs the two again.
-      - name: The two figure tests again, with the fixture's own font (macOS)
-        if: always() && runner.os == 'macOS'
-        run: |
-          brew install --cask font-dejavu
-          node evals/run.mjs --require-browser --verbose --only "figures: a wrapped figure" || true
-          node evals/run.mjs --require-browser --verbose --only "figures: a crop that takes in sentences" || true

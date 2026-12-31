@@ -55,6 +55,17 @@ function run(script, args, { cwd = ROOT, env = {} } = {}) {
   let json = null; try { json = JSON.parse(r.stdout); } catch {}
   return { code: r.status, out: r.stdout, err: r.stderr, json };
 }
+// The small papers the figure tests print are set in DejaVu Serif. Where a figure is found depends on where the
+// lines of the paper fall (a caption in a float is found by the line of text it shares), so with another font
+// the fixture is another paper. The test says so instead of failing on a figure. Linux runners install the font
+// with fonts-dejavu; the platforms workflow installs it on macOS and Windows.
+const printedInFixtureFont = (pdf) => {
+  const r = spawnSync("pdffonts", [pdf], { encoding: "utf8" });
+  ok(/DejaVu ?Serif/i.test(r.stdout || ""), `this fixture is printed in DejaVu Serif and the browser set it in another font (${(r.stdout || r.stderr || "").split("\n").slice(2).map((l) => l.split(/\s+/)[0]).filter(Boolean).join(", ") || "none listed"}): install the DejaVu fonts`);
+};
+// A made-up home folder for a script: Node asks the system where home is, which reads HOME on Linux and macOS
+// and USERPROFILE on Windows.
+const homeEnv = (dir) => ({ HOME: dir, USERPROFILE: dir });
 const edit = (file, from, to) => { const s = readFileSync(file, "utf8"); ok(s.includes(from), `fixture text not found: ${from.slice(0, 50)}`); writeFileSync(file, s.replace(from, to)); };
 const editClaims = (dir, fn) => { const p = join(dir, "claims.json"); const d = JSON.parse(readFileSync(p, "utf8")); fn(d); writeFileSync(p, JSON.stringify(d, null, 2)); };
 const claim = (d, id) => d.claims.find((c) => c.id === id);
@@ -439,7 +450,8 @@ test("figures: a wrapped figure keeps to its own width; a caption without a colo
   <section>${para(2)}<h2>4.4&emsp;Efficiency Trade-Offs</h2><div class="full"><img src="fig/link-recall.png"></div><p class="cap">Figure 2 Link recall with a plain lookup, set without a colon after the number.</p>${para(3)}</section>
   </body></html>`);
   const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" }); const pg = await b.newPage();
-  await pg.goto("file://" + join(d, "paper.html")); await pg.pdf({ path: join(d, "paper.pdf"), format: "A4" }); await b.close();
+  await pg.goto(pathToFileURL(join(d, "paper.html")).href); await pg.pdf({ path: join(d, "paper.pdf"), format: "A4" }); await b.close();
+  printedInFixtureFont(join(d, "paper.pdf"));
   const r = run("figures.mjs", [join(d, "paper.pdf"), "--out", join(d, "out"), "--json"]);
   eq(r.code, 0, "exit code");
   const fig = (n) => r.json.figures.find((f) => f.origin.number === n);
@@ -475,7 +487,8 @@ test("figures: a crop that takes in sentences of text is marked for a look, not 
   <section>${para(2)}<img src="fig/link-recall.png"><p>Figure 2: Link recall with a plain lookup.</p>${para(3)}</section>
   </body></html>`);
   const b = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" }); const pg = await b.newPage();
-  await pg.goto("file://" + join(d, "paper.html")); await pg.pdf({ path: join(d, "paper.pdf"), format: "A4" }); await b.close();
+  await pg.goto(pathToFileURL(join(d, "paper.html")).href); await pg.pdf({ path: join(d, "paper.pdf"), format: "A4" }); await b.close();
+  printedInFixtureFont(join(d, "paper.pdf"));
   const r = run("figures.mjs", [join(d, "paper.pdf"), "--out", join(d, "out"), "--json"]);
   const fig = (n) => r.json.figures.find((f) => f.origin.number === n);
   ok(fig(1) && /sentence text/.test(fig(1).origin.doubt || ""), `Figure 1 carries a doubt: ${JSON.stringify(fig(1)?.origin).slice(0, 200)}`);
@@ -707,8 +720,8 @@ test("packages: a HOME that is not a full path, or no HOME, never points into th
   const d = workdir(), note = join(d, "LOADED");
   for (const n of PACKAGES) { standIn(d, n, note); standIn(join(d, ".academic-poster"), n, note); }
   for (const HOME of [".", "", "./"]) {
-    run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run"], { cwd: d, env: { NODE_PATH: "", HOME } }); ok(!existsSync(note), `loaded with HOME "${HOME}"`);
-    eq(run("claims.mjs", [join(d, "poster.html"), "--json"], { cwd: d, env: { HOME } }).code, 0, `claims.mjs with HOME "${HOME}"`);
+    run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run"], { cwd: d, env: { NODE_PATH: "", ...homeEnv(HOME) } }); ok(!existsSync(note), `loaded with HOME "${HOME}"`);
+    eq(run("claims.mjs", [join(d, "poster.html"), "--json"], { cwd: d, env: homeEnv(HOME) }).code, 0, `claims.mjs with HOME "${HOME}"`);
   }
 });
 test("packages: Playwright's optional packages are not taken from a folder above it", () => {
@@ -789,7 +802,7 @@ test("sandbox: when Chromium's sandbox cannot start, nothing is rendered unless 
   eq(r.json.verdict, "DRAFT", "health verdict with no sandbox"); eq(r.json.summary.browserSandbox, "not started", "health summary");
   r = run("render.mjs", [join(d, "poster.html"), "--chrome", fake, "--layout", "keep", "--no-png", "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "1" } });
   eq(r.json.engine, "playwright", "engine when allowed"); eq(r.json.browserSandbox, false, "browserSandbox when allowed");
-}, ["browser"]);
+}, ["browser", "script-as-program"]);
 // A stand-in npm package that only leaves a note when it is loaded.
 const standIn = (folder, name, note) => { const p = join(folder, "node_modules", name); mkdirSync(p, { recursive: true }); writeFileSync(join(p, "package.json"), JSON.stringify({ name, version: "0.0.0", main: "index.js" })); writeFileSync(join(p, "index.js"), `require("node:fs").appendFileSync(${JSON.stringify(note)}, ${JSON.stringify(name + "\n")}); throw new Error("stand-in");`); };
 // A real copy of the test's own Playwright in a home folder, as npm install --prefix leaves it (links followed).
@@ -802,7 +815,7 @@ const installPlaywright = (home, marker = null) => {
     const pkg = JSON.parse(readFileSync(join(dest, "playwright", "package.json"), "utf8")), entry = join(dest, "playwright", pkg.main || "index.js");
     writeFileSync(entry, `require("node:fs").writeFileSync(${JSON.stringify(marker)}, "home");\n` + readFileSync(entry, "utf8"));
   }
-  return { NODE_PATH: "", HOME: home, PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || dirname(dirname(dirname(lib.loadPlaywright().chromium.executablePath()))) };
+  return { NODE_PATH: "", ...homeEnv(home), PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || dirname(dirname(dirname(lib.loadPlaywright().chromium.executablePath()))) };
 };
 const PACKAGES = ["playwright", "playwright-core", "@playwright/test", "jsqr", "pngjs"];
 test("packages: nothing is loaded from the poster's folder, the current folder or a folder above them", () => {
@@ -810,10 +823,10 @@ test("packages: nothing is loaded from the poster's folder, the current folder o
   const d = join(top, "poster"), sub = join(d, "sub"), note = join(top, "LOADED"); cpSync(FIX, d, { recursive: true }); mkdirSync(sub);
   for (const f of [top, d, sub]) for (const n of PACKAGES) standIn(f, n, note);
   for (const cwd of [d, sub, top, ROOT]) for (const [script, a] of [["render.mjs", ["--layout", "keep", "--dry-run"]], ["health.mjs", []], ["drafts.mjs", ["--out", join(d, "g.html")]], ["variants.mjs", ["--count", "1"]]]) {
-    run(script, [join(d, "poster.html"), ...a], { cwd, env: { NODE_PATH: "", HOME: join(top, "home") } });
+    run(script, [join(d, "poster.html"), ...a], { cwd, env: { NODE_PATH: "", ...homeEnv(join(top, "home")) } });
     ok(!existsSync(note), `${script} run from ${relative(top, cwd) || "above"} loaded ${existsSync(note) ? readFileSync(note, "utf8").trim() : ""}`);
   }
-  run("style.mjs", [join(d, "fig", readdirSync(join(d, "fig")).find((f) => f.endsWith(".png")))], { cwd: d, env: { NODE_PATH: "", HOME: join(top, "home") } });
+  run("style.mjs", [join(d, "fig", readdirSync(join(d, "fig")).find((f) => f.endsWith(".png")))], { cwd: d, env: { NODE_PATH: "", ...homeEnv(join(top, "home")) } });
   ok(!existsSync(note), "style.mjs loaded a package from the poster's folder");
 });
 test("packages: a relative NODE_PATH entry is ignored, and a skill kept inside the project does not use the project's packages", () => {
@@ -821,7 +834,7 @@ test("packages: a relative NODE_PATH entry is ignored, and a skill kept inside t
   const d = join(top, "poster"), note = join(top, "LOADED"), copy = join(d, ".agents", "skills", "academic-poster"); cpSync(FIX, d, { recursive: true }); cpSync(join(SCRIPTS, ".."), copy, { recursive: true });
   for (const n of PACKAGES) standIn(d, n, note);
   const hasGlobalPw = (lib.GLOBAL_MODULES || []).some((g) => ["playwright", "playwright-core", "@playwright/test"].some((n) => existsSync(join(g, n))));
-  const go = (scripts, NODE_PATH, extra = []) => spawnSync(process.execPath, [join(scripts, "render.mjs"), join(d, "poster.html"), "--layout", "keep", "--dry-run", ...extra, "--json"], { cwd: d, encoding: "utf8", env: { ...process.env, NODE_PATH, HOME: join(top, "home") } });
+  const go = (scripts, NODE_PATH, extra = []) => spawnSync(process.execPath, [join(scripts, "render.mjs"), join(d, "poster.html"), "--layout", "keep", "--dry-run", ...extra, "--json"], { cwd: d, encoding: "utf8", env: { ...process.env, NODE_PATH, ...homeEnv(join(top, "home")) } });
   for (const [where, np] of [[SCRIPTS, "node_modules"], [SCRIPTS, "."], [SCRIPTS, "./node_modules:"], [join(copy, "scripts"), ""]]) {
     const r = go(where, np); ok(!existsSync(note), `loaded with NODE_PATH "${np}"`);
     if (hasGlobalPw) { eq(r.status, 0, `exit code with global Playwright and NODE_PATH "${np}"`); eq(JSON.parse(r.stdout).engine, "playwright", "global Playwright used, not project stand-in"); }
@@ -849,7 +862,7 @@ test("sandbox: a browser wrapper that quietly turns the sandbox off is not repor
   eq(r.code, 3, "exit code"); eq(r.json.engine, "none", "rendered with the sandbox off"); ok(!existsSync(join(d, "poster.pdf")), "a PDF was written");
   r = run("render.mjs", [join(d, "poster.html"), "--chrome", sly, "--layout", "keep", "--no-png", "--json"], { env: { ACADEMIC_POSTER_ALLOW_UNSANDBOXED: "1" } });
   eq(r.json.engine, "playwright", "engine when allowed"); eq(r.json.browserSandbox, false, "reported as sandboxed");
-}, ["browser"]);
+}, ["browser", "script-as-program"]);
 test("browser: with no Chromium of Playwright's own, a browser installed on the machine is driven through Playwright", () => {
   // Playwright's browser folder is pointed at nothing, and a "chromium" is put on the PATH: what a cloud
   // workspace with a system browser and the small playwright-core package looks like.
@@ -1414,7 +1427,9 @@ test("claims: a table file still marked UNCHECKED cannot verify a number until t
 });
 
 /* ---------- run ---------- */
-const need = { browser: HAS_BROWSER, poppler: HAS_POPPLER };
+// "script-as-program": a shell script can stand in for a browser (--chrome). Windows starts no script as a
+// program, so the two tests that need such a stand-in cannot be set up there and are listed as skipped.
+const need = { browser: HAS_BROWSER, poppler: HAS_POPPLER, "script-as-program": process.platform !== "win32" };
 const required = { browser: argv.includes("--require-browser"), poppler: argv.includes("--require-poppler") };
 const part = argv.includes("--partition") ? argv[argv.indexOf("--partition") + 1].split("/").map(Number) : null;
 if (part && (!Number.isInteger(part[0]) || !Number.isInteger(part[1]) || part[0] < 1 || part[0] > part[1])) { console.error("--partition takes k/n"); process.exit(2); }

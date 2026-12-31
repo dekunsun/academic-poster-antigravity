@@ -33,7 +33,9 @@ export function register(test, { run, ok, eq, join, ROOT }) {
     const judged = L.tried[0];
     eq(judged.preset, L.chosen, "the first layout in the list is the one chosen");
     eq(f.layout.scale, judged.scale, "the type size is as judged");
-    ok(Math.min(...f.figures.map((x) => x.hPct)) >= 12.5, `no other figure paid for it: ${f.figures.map((x) => x.hPct).join(", ")}% of the page height`);
+    // How tall the smallest figure is depends on the fonts of the machine (13.4% of the page height with Inter,
+    // 12.4% with Arial on Windows), so the bar is the layout as it was judged, not a number.
+    ok(Math.min(...f.figures.map((x) => x.hPct)) >= judged.smallestFigurePct - 0.05, `no other figure paid for it: ${f.figures.map((x) => x.hPct).join(", ")}% of the page height (smallest as judged: ${judged.smallestFigurePct}%)`);
     eq(r.json.checks.filter((c) => c.state === "FAIL").length, 0, "no check fails");
   }, ["browser"]);
 
@@ -63,13 +65,27 @@ export function register(test, { run, ok, eq, join, ROOT }) {
     eq(splitsOf(file).length, 1, "one .split in the replica");
     writeFileSync(file, html);
     eq(splitsOf(file).join("|"), "", "the .split is back as the author wrote it");
+    const asWritten = readFileSync(file, "utf8");
     const r = best(file), L = r.json.layout;
     eq(L.chosen, "kept", "the page is kept");
-    eq(L.fitted, true, "and fitted inside its panels");
     eq(L.rows, r1.json.layout.rows, "same rows"); eq(JSON.stringify(L.cols), JSON.stringify(r1.json.layout.cols), "same columns"); eq(L.scale, r1.json.layout.scale, "same type");
-    ok(beside(r).hPct >= 20.5, `the picture in the .split is back at ${beside(r).hPct}% of the page height`);
+    // A kept page is changed inside its panels only for a gain of 1% of the page. On this replica the gain is
+    // near that line: with Inter it is over it and the .split is fitted, with Arial on Windows it is under it
+    // and the page is left exactly as it was. Both are the rule; which one happens is the machine's fonts.
+    if (L.fitted) ok(beside(r).hPct >= beside(r1).hPct - 0.5, `fitted: the picture in the .split is back at ${beside(r).hPct}% of the page height (${beside(r1).hPct}% on the page as best made it)`);
+    else { eq(splitsOf(file).join("|"), "", "not fitted: the .split is still as written"); eq(readFileSync(file, "utf8").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, ""), asWritten.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, ""), "not fitted: nothing on the page was changed"); }
     const again = best(file);
     eq(again.json.layout.chosen, "kept", "a further run keeps it"); eq(again.json.layout.fitted, false, "with nothing left to fit");
+    // A width inside a panel that is plainly wrong (the text half wider than the picture's) is a clear gain with
+    // any fonts: the kept page is fitted, and only inside its panels.
+    writeFileSync(file, readFileSync(file, "utf8").replace(/(<div class="split")[^>]*>/, '$1 style="--split: 1.000fr 0.550fr;">'));
+    const poor = best(file), P = poor.json.layout;
+    eq(P.chosen, "kept", "with a poor width inside a panel the page is still kept");
+    eq(P.fitted, true, "and this time fitted inside its panels");
+    eq(P.rows, r1.json.layout.rows, "same rows"); eq(JSON.stringify(P.cols), JSON.stringify(r1.json.layout.cols), "same columns"); eq(P.scale, r1.json.layout.scale, "same type");
+    const sp = shares(splitsOf(file)[0], "--split");
+    ok(sp && sp[0] < sp[1], `the picture's half is the wider one again: ${JSON.stringify(sp)}`);
+    ok(beside(poor).hPct >= beside(r1).hPct - 1.5, `the picture in the .split stands ${beside(poor).hPct}% of the page height tall (${beside(r1).hPct}% on the page as best made it)`);
   }, ["browser"]);
 
   test("layout: a named layout starts from the widths the author wrote, wherever the page started", () => {
