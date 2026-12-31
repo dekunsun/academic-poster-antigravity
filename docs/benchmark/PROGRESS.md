@@ -165,4 +165,21 @@ Branch `feature/v1.1-evidence-layout`, from `main` at `168afaa` (plugin version 
   fixture's font is installed); Windows 203 of 214 pass after two failures from CRLF line endings were fixed
   with `.gitattributes`, seven of the eleven that remain are premises of the tests, two are the fixture's font,
   two layout fixtures are open. The benchmark was not run on either.
+- 2026-12-31, the author's decisions on release candidate 2, carried out on `integration/v1.1.0-rc3` (release
+  candidate 2 stays at `3b73065`): `best` profiled and made faster with the same pages; a rule for the page's
+  main figure in column layouts; `--repair` back to 2% of the page height with `--repair-limit lines` as the
+  option; refusals counted apart in the benchmark; the tests' premises stated for every system
+  (`docs/audit/integration-rc3/RC3.md`).
+- 2026-12-31, verification at `db21c50`: the validator reports no findings; 216 tests pass on hosted Linux, on
+  hosted macOS and in the development container (unprivileged, sandbox on), and 214 pass on hosted Windows
+  with 2 skipped; the 638 scenarios on three runs, 634 pass on each, no status and no verdict changed against
+  release candidate 2, 559 of 559 mutants caught, all 25 stability scenarios pass, 4 refusals all well made;
+  the layout differs from release candidate 2 on one fixture (the main-figure rule). Repair evaluation on the
+  hosted runner: 91 of 113 and 103 of 133 spilling edits print-ready with the 2% limit, 103 and 117 with the
+  wider limit, none outside a limit; in the container with two edits of each size per case, 76 of 94 with the 2% limit and 83 with the wider one. L3: the grader's 21 self-tests and the end-to-end
+  self-test pass; the frozen bundles NOT RUN. Both examples print-ready as committed and from zero; fresh
+  install and upgrade (from `v1.0.2`, 1.0.4 and release candidate 2) print-ready. `best` on 72 real-paper pages:
+  14% less time than pull request 7 in total, median 16.8 s against 18.0 s, P95 25.5 s against 29.6 s. On the
+  36 real-paper posters C differs from release candidate 2 on the three pages of one poster, now laid out in
+  rows, and from pull request 7 on 9 pages, none worse.
 

@@ -102,3 +102,12 @@ Open:
 - **Private security material of the other line** (proofs of concept) was not part of what the integration
   received and is not in this repository.
 
+## After release candidate 3 (`integration/v1.1.0-rc3`)
+
+- **Level 3 is still not run on the platform's own agent**, and the twelve frozen L3 bundles are still not
+  available here. Both are for the independent review.
+- **The private proofs of concept of the other line** were not replayed (not available here).
+- **No rating by a person**, still.
+- No longer open: the offline tests on macOS and Windows (they pass; two are skipped on Windows, with the
+  reason).
+

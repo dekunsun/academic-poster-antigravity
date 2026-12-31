@@ -983,6 +983,40 @@ is a loss against both lines and is not mended in this round.
 Limits, as before: one machine and one font set for the 36; no rating by a person; the agent that joined the two
 lines is the one that looked at the pages.
 
+### 6.14 After the author's decisions: the main figure kept, the same pages faster
+
+The author decided the open point of 6.13: `best` keeps the column layouts, and a column layout may not shrink
+the figure the page is about. Release candidate 3 (C below; A and B as in 6.13) also makes `best` faster without
+changing a page. The full account is `docs/audit/integration-rc3/RC3.md`.
+
+**The rule and its bar.** The main figure is the largest figure of the results panel, or of the page when that
+panel has none, as it stands in the best row layout; a layout that turns a page of rows into columns and leaves
+it under 60% of that area is reported and passed over. On the benchmark's 79 landscape scenarios that run `best`,
+37 column layouts lead as judged: in 34 the main figure keeps 92% or more of its area (in 27 it grows), in 3
+(one fixture on three boards) it keeps 36% to 46%. The real poster of 6.13 is at 14% and 23%. The bar stands in
+the gap. The comparison's own results term had not seen that poster's loss because its "results" panel holds
+numbers and no figure.
+
+**On the 36.** C differs from release candidate 2 on 3 of 108 pages, the three views of that poster, and they
+are now A's pages. Against A, C differs on 9 pages of 5 posters and on no finished page: 5 pages better (3
+posters), 2 a trade looked at figure by figure (the two results figures larger, the method diagram smaller,
+type 30.9 to 29.6 pt), 2 within a point. By the benchmark's inspection, over the 36 pages (A, B, C): blank in
+panels 179.5, 183.5, 176.4 on first layouts and 183.1, 214.8, 178.8 on ungrouped drafts; figure area 1008.7,
+987.0, 1034.6 and 1014.5, 938.4, 1041.0; the finished pages of C measure as A's (184.2 and 1027.7). No page of C
+is laid out in columns, none has a failed check, and a second run changes none.
+
+**On the fixtures.** No scenario of the 638 changes its status or its verdict against release candidate 2, on
+three runs. The layout changes on one fixture only (three or four landscape boards, by font set), where the rule
+replaces `newspaper` by `hero`: results charts from about 3% to about 10% of the page each, body type 38 to
+28 pt on A0, the plugin's empty share 5.1% to 12.0%. The rule pays for the main figure with fullness and type
+size there, which is what it was asked to do, and it is a case for ratings by people.
+
+**Time.** `best` on 72 pages (36 posters, first layout and finished page), the three builds back to back: C
+takes 14% less time than A in total (release candidate 2 took 21% more), median 16.8 s against 18.0 s, P95
+25.5 s against 29.6 s; two pages of 72 take more than 10% longer than with A. The pages are the same as before
+the change: within one search a set of tracks is now measured once, and two layouts with the same start are
+searched once.
+
 ## 7. Findings, ranked: what would most improve how these posters look
 
 Each item says what was seen, how many of the 36 it concerns, the expected effect, the risk, and how to test it.
@@ -1247,7 +1281,9 @@ private folder; raters get one local file and return one file of ratings.
 10. **Decide the column-flow layouts by ratings** (section 6.13): on the one poster of 36 where `best` takes
     `newspaper`, the page is fuller and the main results chart is less than half as tall. Human pairs on that
     page and on synthetic landscape pages; then either a guard on the largest results figure or `newspaper`
-    and `spotlight` by name only.
+    and `spotlight` by name only. Decided by the author without ratings and done as a guard on the page's
+    main figure (section 6.14); what is left for ratings is the trade the guard makes on the one fixture where
+    it applies.
 
 ## 10. Files
 

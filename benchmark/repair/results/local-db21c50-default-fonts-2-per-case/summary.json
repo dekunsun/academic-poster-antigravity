@@ -1,0 +1,277 @@
+{
+  "run_id": "local-db21c50-default-fonts-2-per-case",
+  "commit": "db21c508cacbd03a745d72565b2cc4e4de771ae4",
+  "environment": {
+    "os": "linux 6.18.44-fc-v5796",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 4,
+    "playwright": "1.63.0",
+    "chromium": "158.0.8127.88",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "off (root container)",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "4e09c087ee481c148e2da4cc95fafbfd15ede6d4dd1d7f975fff526f160bb1f0",
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+  },
+  "limits": {
+    "maxLines": 2,
+    "maxMovePctOfPage": 2,
+    "maxFigureLossPct": 8
+  },
+  "per_case": 2,
+  "clean_cases": 32,
+  "cases_skipped": [],
+  "census": {
+    "blocks": 502,
+    "two_words_spill": 61,
+    "sentence_spill": 265,
+    "by_case": {
+      "AP-001-a": {
+        "blocks": 22,
+        "spill_two_words": 4,
+        "spill_sentence": 14
+      },
+      "AP-001-b": {
+        "blocks": 16,
+        "spill_two_words": 2,
+        "spill_sentence": 11
+      },
+      "AP-001-c": {
+        "blocks": 23,
+        "spill_two_words": 3,
+        "spill_sentence": 11
+      },
+      "AP-001-d": {
+        "blocks": 19,
+        "spill_two_words": 1,
+        "spill_sentence": 8
+      },
+      "AP-001-e": {
+        "blocks": 19,
+        "spill_two_words": 3,
+        "spill_sentence": 6
+      },
+      "AP-002-a": {
+        "blocks": 7,
+        "spill_two_words": 0,
+        "spill_sentence": 0
+      },
+      "AP-002-b": {
+        "blocks": 5,
+        "spill_two_words": 0,
+        "spill_sentence": 1
+      },
+      "AP-002-c": {
+        "blocks": 6,
+        "spill_two_words": 0,
+        "spill_sentence": 0
+      },
+      "AP-003-b": {
+        "blocks": 16,
+        "spill_two_words": 3,
+        "spill_sentence": 4
+      },
+      "AP-003-c": {
+        "blocks": 11,
+        "spill_two_words": 0,
+        "spill_sentence": 0
+      },
+      "AP-004-a": {
+        "blocks": 14,
+        "spill_two_words": 0,
+        "spill_sentence": 1
+      },
+      "AP-004-b": {
+        "blocks": 16,
+        "spill_two_words": 3,
+        "spill_sentence": 10
+      },
+      "AP-004-c": {
+        "blocks": 12,
+        "spill_two_words": 3,
+        "spill_sentence": 4
+      },
+      "AP-004-d": {
+        "blocks": 17,
+        "spill_two_words": 1,
+        "spill_sentence": 6
+      },
+      "AP-004-e": {
+        "blocks": 17,
+        "spill_two_words": 2,
+        "spill_sentence": 14
+      },
+      "AP-004-f": {
+        "blocks": 17,
+        "spill_two_words": 4,
+        "spill_sentence": 14
+      },
+      "AP-005-a": {
+        "blocks": 15,
+        "spill_two_words": 0,
+        "spill_sentence": 12
+      },
+      "AP-005-c": {
+        "blocks": 15,
+        "spill_two_words": 0,
+        "spill_sentence": 0
+      },
+      "AP-006-a": {
+        "blocks": 10,
+        "spill_two_words": 2,
+        "spill_sentence": 4
+      },
+      "AP-006-b": {
+        "blocks": 17,
+        "spill_two_words": 2,
+        "spill_sentence": 13
+      },
+      "AP-006-c": {
+        "blocks": 19,
+        "spill_two_words": 6,
+        "spill_sentence": 14
+      },
+      "AP-007-a": {
+        "blocks": 17,
+        "spill_two_words": 1,
+        "spill_sentence": 13
+      },
+      "AP-007-b": {
+        "blocks": 11,
+        "spill_two_words": 0,
+        "spill_sentence": 10
+      },
+      "AP-007-c": {
+        "blocks": 17,
+        "spill_two_words": 1,
+        "spill_sentence": 9
+      },
+      "AP-008-a": {
+        "blocks": 13,
+        "spill_two_words": 1,
+        "spill_sentence": 10
+      },
+      "AP-009-a": {
+        "blocks": 16,
+        "spill_two_words": 2,
+        "spill_sentence": 5
+      },
+      "AP-009-f": {
+        "blocks": 19,
+        "spill_two_words": 6,
+        "spill_sentence": 12
+      },
+      "AP-010-a": {
+        "blocks": 17,
+        "spill_two_words": 1,
+        "spill_sentence": 12
+      },
+      "AP-011-a": {
+        "blocks": 19,
+        "spill_two_words": 3,
+        "spill_sentence": 10
+      },
+      "AP-011-b": {
+        "blocks": 23,
+        "spill_two_words": 5,
+        "spill_sentence": 16
+      },
+      "AP-012-a": {
+        "blocks": 17,
+        "spill_two_words": 2,
+        "spill_sentence": 14
+      },
+      "AP-012-e": {
+        "blocks": 20,
+        "spill_two_words": 0,
+        "spill_sentence": 7
+      }
+    }
+  },
+  "edits_run": 152,
+  "pass": 152,
+  "fail": 0,
+  "error": 0,
+  "spilling_edits_run": 94,
+  "print_ready_with_layout_kept": 1,
+  "print_ready_after_repair": 76,
+  "with_line_limit": {
+    "print_ready_after_repair": 83,
+    "mended_only_by_the_line_limit": 7,
+    "by_edit_size": {
+      "two-words": 38,
+      "sentence": 45
+    },
+    "on_those_pages": {
+      "boundary_move_pct_of_page": {
+        "median": 2.2,
+        "max": 3.64,
+        "n": 7
+      },
+      "figure_height_loss_pct": {
+        "median": 6.67,
+        "max": 7.81,
+        "n": 7
+      },
+      "lines_over": {
+        "median": 1.41,
+        "max": 1.7,
+        "n": 7
+      }
+    },
+    "on_pages_the_page_limit_mends": {
+      "boundary_move_pct_of_page": {
+        "median": 1.09,
+        "max": 1.88,
+        "n": 75
+      },
+      "figure_height_loss_pct": {
+        "median": 3.06,
+        "max": 7.86,
+        "n": 75
+      }
+    },
+    "still_refused": 11
+  },
+  "by_edit_size": {
+    "two-words": {
+      "spilling_edits_run": 40,
+      "print_ready_with_layout_kept": 0,
+      "print_ready_after_repair": 37,
+      "refused": 3
+    },
+    "sentence": {
+      "spilling_edits_run": 54,
+      "print_ready_with_layout_kept": 1,
+      "print_ready_after_repair": 39,
+      "refused": 15
+    }
+  },
+  "outcomes": {
+    "repaired": 75,
+    "nothing-to-repair": 58,
+    "refused": 18,
+    "fitted-without-repair": 1
+  },
+  "measured_on_repaired_pages": {
+    "boundary_move_pct_of_page_max": 1.88,
+    "figure_height_loss_pct_max": 7.86,
+    "lines_over_max": 1.44
+  },
+  "refusal_reasons": {
+    "row N needs Npx, more than N% of the page height (Npx)": 12,
+    "row N in column N needs Npx, more than N% of the page height (Npx)": 2,
+    "a panel is about N lines too tall, and this repair gives at most N": 2,
+    "no row can give row N the height it lacks (the last one tried: row N has no room to give)": 2
+  },
+  "violations": [],
+  "parts": [
+    {
+      "command": "node benchmark/repair/run.mjs --workers 4 --per-case 2 --run-id local-db21c50-default-fonts-2-per-case --out /var/tmp/rc3/out/repair2",
+      "edits_run": 152,
+      "cases": 32
+    }
+  ],
+  "note": "Development container at db21c50, the container's own fonts, run as root with the browser's sandbox off, two edits of each size per case; every spilling edit the 2% limit left unmended was run again with --repair-limit lines."
+}

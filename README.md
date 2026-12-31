@@ -142,7 +142,7 @@ No additional API keys, accounts or developer-operated services.
 | `benchmark/` | Deterministic L0/L1/L2 benchmark suite (54 synthetic cases, 638 scenarios) and `--repair` evaluation |
 | `docs/images/` | The pictures on this page |
 
-**Status:** version 1.1.0, tested on Ubuntu with Node.js 22, Chromium and Poppler across `evals/` and the 638-scenario `benchmark/` suite. The offline tests were also run on hosted macOS and Windows runners, where some fail; what fails and why is in [`docs/audit/integration-rc2/PLATFORMS.md`](docs/audit/integration-rc2/PLATFORMS.md). The benchmark has been run on Linux only.
+**Status:** version 1.1.0, tested on Ubuntu with Node.js 22, Chromium and Poppler across `evals/` and the 638-scenario `benchmark/` suite. The offline tests also pass on hosted macOS and Windows runners (on Windows two that need a shell script as a stand-in browser are skipped); see [`docs/audit/integration-rc3/RC3.md`](docs/audit/integration-rc3/RC3.md). The benchmark has been run on Linux only.
 
 ## Security, privacy and terms
 

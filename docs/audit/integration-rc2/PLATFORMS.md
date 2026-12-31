@@ -1,5 +1,9 @@
 # The offline tests on macOS and Windows: first native runs
 
+> Later, on `integration/v1.1.0-rc3`: the two open layout tests were explained, the test premises were stated for
+> every system, and the tests pass on both (macOS 216 of 216; Windows 214 passed, 2 skipped). See
+> `docs/audit/integration-rc3/RC3.md`, section 6. What follows is the account as it stood for release candidate 2.
+
 Until this branch every run of the tests and of the benchmark was on Linux. The workflow `platforms`
 (`.github/workflows/platforms.yml`) runs `node evals/run.mjs --require-browser` on a hosted macOS runner and a
 hosted Windows runner. It does not gate a pull request: what fails there is a finding, recorded here, and no

@@ -116,3 +116,14 @@ After the integration (2026-12-31, `integration/v1.1.0-rc2`):
 40. The twelve frozen L3 bundles were not in the material this integration was given; the grader's self-tests
     ran, the re-score of the frozen bundles did not. Re-score them with `benchmark/l3/grade.mjs` at this branch.
 
+After release candidate 3 (2026-12-31, `integration/v1.1.0-rc3`; `docs/audit/integration-rc3/RC3.md`, section 9):
+
+41. The independent review: level 3 on the platform's own agent, the re-score of the twelve frozen L3 bundles,
+    and the replay of the private proofs of concept against this branch.
+42. Ratings by people of the three-way pages and of the trade the main-figure rule makes on `AP-004-a`.
+43. Whether row layouts are held to the main-figure rule too.
+44. A wrapped figure whose caption does not share a line with the text beside it is declined by `figures.mjs`:
+    find it by the caption's own column.
+45. Windows: a way to test the refusal to render without a sandbox; then the benchmark on macOS or Windows.
+46. Items 37 (the author's decisions) and 38 (the tests on macOS and Windows) above are done; item 40 is 41 here.
+

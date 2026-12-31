@@ -165,6 +165,11 @@ on those pages a figure gives up about two and a half times as much of its heigh
 Nearly all of them are a sentence added, and most are on A1 boards (9 of 12 and 11 of 14), where two lines of
 the text are more than 2% of the page.
 
+`repair-limits.jpg` in this folder shows one such edit on a fixture (invented content). Left, the page as the 2%
+limit leaves it: refused, the last line of the first panel cut off ("needs 82px, more than 2% of the page height
+(44px)"). Right, after `--repair-limit lines`: the boundary under that panel has moved 82 px, 3.65% of the page
+height, and the chart below it is 6.8% shorter; nothing else moved.
+
 ## 5. The four edit scenarios, and refusals counted apart
 
 The scenarios and their criterion are as they were: 634 of 638 pass, and the four where two words added to a
@@ -220,3 +225,129 @@ the text, as papers usually set it, may be declined. Not changed here.
 
 Still not run on macOS or Windows: the benchmark, the repair evaluation, and any run that requires Chromium's
 sandbox. On Windows the refusal to render without a sandbox is not tested (the two skipped tests).
+
+## 7. Regression on `db21c50`
+
+| What | Where | Result |
+|---|---|---|
+| `agy plugin validate --strict` | development container | no findings |
+| Offline tests (216: the 214 of release candidate 2 and two new ones) | hosted Linux; container as an unprivileged user with the sandbox on | 216 passed, 0 failed on each |
+| Offline tests, macOS (26, arm64) | `platforms` workflow | 216 passed, 0 failed, 0 skipped |
+| Offline tests, Windows (Server 2022) | `platforms` workflow | 214 passed, 0 failed, 2 skipped (a shell script cannot stand in for a browser there) |
+| 638 scenarios | hosted Linux, the runner's fonts and the reference fonts; container, its own fonts with the sandbox on | 634 pass on each; the four edit scenarios fail by design; no status and no verdict changed against release candidate 2 |
+| 559 mutants (inside the 638) | same three | 559 caught on each |
+| 25 stability scenarios (inside the 638) | same three | 25 pass on each |
+| Refusals with the layout kept, counted apart | same three | 4 pages refused, 4 refusals well made, on each |
+| Repair evaluation, both limits | hosted Linux, two font sets | section 4; no repair outside a limit |
+| Repair experiment, two edits of each size per case, both limits | container | 152 edits, 94 spilling: 76 print-ready with the 2% limit, 83 with the wider limit, none outside a limit. On the 93 spilling edits this run shares with release candidate 2's (whose only limit was the wider one): 82 there, 82 here with the wider limit, 75 with the 2% limit |
+| L3 grader self-tests; end-to-end self-test; detector self-test | container | 21 of 21; the two reference bundles pass and the leaky one fails; pass |
+| Re-score of the twelve frozen L3 bundles | | **NOT RUN**: the bundles were not in the material this integration was given |
+| Both examples, as committed and from zero (saved tracks removed, `--preset best`) | container, unprivileged, sandbox on | PRINT_READY, 19 of 19 required checks, on all four |
+| Fresh install: `agy plugin install`, the README's npm commands, a new home folder, no `NODE_PATH` | container, unprivileged, sandbox on, Playwright 1.66.1 | both examples PRINT_READY, 19 of 19 |
+| Upgrade: the example projects as shipped at `v1.0.2`, at 1.0.4 (`4171575`) and at release candidate 2 (`3b73065`, both examples) handed to these scripts | same | PRINT_READY as they stand, after `--layout keep`, and after `--layout auto` |
+| 36 posters built from real papers, as built, handed to `--preset best` | container | no failed check; 30 kept as they stood; the 36 pages are the same as with pull request 7 |
+| Speed, 72 pages, three builds back to back | container | section 2 |
+| Level 3 on the platform's own agent | | **NOT RUN** |
+| Replay of the other line's private proofs of concept | | **NOT RUN**: not part of the material given |
+| The benchmark, the repair evaluation and a required sandbox on macOS or Windows | | **NOT RUN** |
+
+On the hosted run with the reference fonts one row of the 638 (`L2-render-AP-008-b-A1-portrait-best`) was not
+inspected by the benchmark: the runner's browser failed to take the picture the inspection reads. The row says
+so; what the plugin reported for it is the same as in release candidate 2. The eight red jobs of `Sandbox
+benchmark` (shards 3, 7, 8, 9 on each font set) are the four edit scenarios.
+
+The hosted checks of the later commits on this branch, which change stored results and documents only, give the
+same: Linux tests pass, macOS and Windows pass, the same eight shards are red.
+
+## 8. Three builds on the 36 real-paper posters
+
+A is pull request 7 (`a585e6c`), B is release candidate 1 (`2f90be3`), C is release candidate 3 (`db21c50`). The
+same 36 posters, fonts, boards and machine; three views (first layout, ungrouped draft, finished page), 108 pages
+a build. The pages of A and B are the ones stored for release candidate 2; a fresh run of both in two of the
+views gave the same bytes (144 of 144 pages). Aggregates only; the pictures are not in the repository.
+
+Measured from the rendered pages by the benchmark's inspection (pixels and geometry, not the plugin's numbers):
+
+| | First layout | | | Ungrouped draft | | | Finished page | | |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| | A | B | C | A | B | C | A | B | C |
+| Blank in panels, sum over the 36 pages (largest blank rectangle of each panel, % of the page) | 179.5 | 183.5 | 176.4 | 183.1 | 214.8 | 178.8 | 184.2 | 183.7 | 184.2 |
+| Pages with a blank rectangle of 4% of the page or more | 1 | 1 | 1 | 1 | 3 | 1 | 1 | 1 | 1 |
+| Figure area, sum over the 36 pages (% of the page) | 1008.7 | 987.0 | 1034.6 | 1014.5 | 938.4 | 1041.0 | 1027.7 | 1011.1 | 1027.7 |
+| Clipped lines, lines off the page, overlapping text, text over a figure | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Reading order kept | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 |
+
+What the plugin reports:
+
+| | First layout | | | Ungrouped draft | | | Finished page | | |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| | A | B | C | A | B | C | A | B | C |
+| Empty share, median (%) | 2.41 | 2.73 | 2.39 | 2.58 | 4.06 | 2.46 | 2.64 | 2.64 | 2.64 |
+| Figure share, median (%) | 29.16 | 29.01 | 29.66 | 28.88 | 28.23 | 29.68 | 29.81 | 29.39 | 29.81 |
+| Smallest figure, median (% of the page height) | 12.82 | 12.27 | 12.71 | 12.37 | 11.96 | 12.18 | 13.28 | 12.88 | 13.28 |
+| Body type, median (pt) | 27.0 | 27.0 | 26.9 | 26.9 | 26.65 | 26.9 | 26.9 | 26.9 | 26.9 |
+| Pages with a figure under 8% of the page height | 1 | 1 | 1 | 1 | 4 | 1 | 2 | 2 | 2 |
+| Pages with a failed check | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
+| A second run changes the page | 1 | 1 | 0 | | | | | | |
+| Pages laid out in column flow | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Pages kept as they stood | | | | | | | 30 | 31 | 30 |
+
+**C against release candidate 2:** 3 of 108 pages differ, the three views of the one poster where `newspaper`
+had shrunk the main chart. All three are now the pages A makes (main chart 22% of the page in the first layout
+and from the ungrouped draft, 13.7% on the finished page laid out again).
+
+**C against A:** 9 of 108 pages differ, on 5 posters, none of them a finished page (the 36 finished pages are
+the same). Looked at side by side:
+
+- Clearly better, 1 poster (2 pages): figure area 16.3% to 32.6%, smallest figure 14.0% to 23.5% of the page
+  height, and a second run keeps the page, which A's did not.
+- Better, 2 posters (3 pages): figure area 28.8% to 33.1% with the bare patch gone; empty share 1.9% to 0.5%.
+- A trade, 1 poster (2 pages), looked at figure by figure for this round: the two results figures are larger
+  in C (2.9% to 8.6% and 6.7% to 9.8% of the page), the method diagram is smaller (8.0% to 4.4% of the page,
+  13.5% to 10.1% of its height), body type 30.9 to 29.6 pt. The results gain; it is not a loss of the main
+  figure.
+- 2 pages on one more poster differ by less than a point on every count.
+
+**C against B:** 42 of 108 pages differ; B's losses are the ones listed for release candidate 2 (no rows by need
+on ungrouped drafts, a finished page replaced by `hero`, a false alarm of the font check, an overflow of 2 px),
+and now also the poster laid out as `newspaper`.
+
+No page of C has a failed check, a clipped line or a changed reading order, and no page of C is worse than A's
+by any of these measures or by eye.
+
+Limits, as before: one machine and one font set for the 36; no rating by a person; the agent that made the
+changes is the one that looked at the pages.
+
+## 9. Open, and the hand-over
+
+Not done here, and for the independent review:
+
+1. **Level 3 on the platform's own agent**, and the re-score of the twelve frozen L3 bundles with
+   `benchmark/l3/grade.mjs` at this branch.
+2. **The security regression**: replay of the private proofs of concept against this branch. The 30 fixes are
+   covered here by the other line's own tests, which pass on Linux, macOS and Windows.
+3. **Ratings by people** of the pages in section 8, and of the trade the main-figure rule makes on the fixture
+   `AP-004-a` (results charts three times as large; type 38 to 28 pt; more empty space).
+4. Whether row layouts should be held to the main-figure rule as well.
+5. A wrapped figure whose caption does not share a line with the text beside it is declined by `figures.mjs`
+   (section 6).
+6. On Windows: the refusal to render without a sandbox is not tested; the benchmark has not been run on macOS
+   or Windows.
+7. Repeats of states across searches are still measured again (section 2); with them `best` could be faster
+   still, at the price of a key that must be exact.
+
+To check this branch:
+
+```
+git fetch origin integration/v1.1.0-rc3 && git checkout FETCH_HEAD
+git merge-base --is-ancestor 3b73065 HEAD && echo "release candidate 2 is contained"
+git merge-base --is-ancestor 2f90be3a7e15825a840f9c59b6e4711657cd6c0f HEAD && echo "release candidate 1 is contained"
+git diff 3b73065 db21c50 --stat -- plugins/                       # what changed in the plugin since rc2
+agy plugin validate --strict --json plugins/academic-poster       # findings: []
+node evals/run.mjs --require-browser --require-poppler --require-sandbox   # 216 passed
+node benchmark/run.mjs --workers 4 --out /tmp/out --run-id check  # 634 pass, 4 fail (the four L2-edit-text scenarios)
+node benchmark/tools/validate-results.mjs /tmp/out/results.jsonl  # 638 lines valid
+node benchmark/repair/run.mjs --workers 4 --per-case 2 --run-id check --out /tmp/repair   # both limits, in summary.md
+node benchmark/l3/selftest-grader.mjs                             # 21/21
+node evals/diag/platform-layout.mjs                               # the fonts and layout numbers of this machine
+```

@@ -168,3 +168,23 @@ Each entry: what was decided, why, and what would change it.
 44. **A check that fails on a correct page is a fault of the check.** The other line's glyph check failed a
     real poster on U+2061, the invisible "function application" operator MathML puts between a function and its
     argument. Format characters are now skipped; a character from the private use area still fails.
+45. **The author's decisions on release candidate 2** (2026-12-31), carried out on `integration/v1.1.0-rc3`: the
+    four edit scenarios stay failures and well-made refusals are counted apart; `best` keeps the column layouts
+    under a rule for the page's main figure; `--repair` goes back to 2% of the page height and the wider limit
+    is an option; `best` is made faster after profiling; the tests' premises are stated for every system.
+    Release candidate 2 stays as it is for comparison.
+46. **Faster by not measuring the same thing twice, and by nothing else.** The time of `best` is the number of
+    times the page is measured. The changes taken are the ones that cannot change a page: one measure per set
+    of tracks inside a search, one search per start. Proven on the 36 real-paper posters (every page and every
+    layout report the same) and on the benchmark (the layout the same on every scenario the main-figure rule
+    does not touch). A cache across searches would save more and was not taken: its key has to be exact.
+47. **The main figure's bar is where the data has a gap.** 60% of its area in rows: on the benchmark's
+    landscape scenarios no leading column layout lies between 46% and 92%, and the real poster is at 14% and
+    23%. The rule holds column layouts only; row layouts are compared as before.
+48. **The rule may cost by the numbers, and that is accepted.** On one fixture it replaces a fuller page with
+    larger type by one whose results charts are three times as large. The author's direction was that a fuller
+    page is not to be bought with the main figure.
+49. **A test that holds a number true for one font is a test of the font.** The two layout tests that failed on
+    Windows now check the rule they were about. Tests that cannot be set up on a system (a script as a browser
+    on Windows) are listed as skipped with the reason, never passed silently and never removed.
+
