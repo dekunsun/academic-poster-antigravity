@@ -401,7 +401,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const argv = process.argv.slice(2), only = argv.includes("--only") ? argv[argv.indexOf("--only") + 1] : null, verbose = argv.includes("--verbose");
   // As in run.mjs: Chromium's sandbox cannot start for root, so a root run (a disposable container) says so.
   if (typeof process.getuid === "function" && process.getuid() === 0) process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED = "1";
-  const lib = await import(join(SCRIPTS, "lib.mjs"));
+  const lib = await import(pathToFileURL(join(SCRIPTS, "lib.mjs")).href);
   const has = (tool) => { try { execFileSync(tool, ["-v"], { stdio: "ignore" }); return true; } catch (e) { return e.code !== "ENOENT"; } };
   const need = { browser: !!lib.loadPlaywright([ROOT, HERE]), poppler: has("pdftotext") && has("pdftoppm") };
   class Fail extends Error {}

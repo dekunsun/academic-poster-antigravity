@@ -29,7 +29,7 @@ else delete process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED;
 
 // The plugin looks for npm packages in fixed places; the test-only Playwright is pointed to through NODE_PATH.
 process.env.NODE_PATH = [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":");
-const lib = await import(join(SCRIPTS, "lib.mjs"));
+const lib = await import(pathToFileURL(join(SCRIPTS, "lib.mjs")).href); // a file URL: Windows refuses a drive path here
 const HAS_BROWSER = !!lib.loadPlaywright();
 const HAS_PLAYWRIGHT = !!lib.loadPlaywright();
 const has = (tool) => { try { execFileSync(tool, ["-v"], { stdio: "ignore" }); return true; } catch (e) { return e.code !== "ENOENT"; } };
