@@ -1,0 +1,60 @@
+{
+  "id": "AP-004-b",
+  "category_id": "AP-004",
+  "category": "Figure-heavy",
+  "title": "A very wide figure (4:1)",
+  "hard": "The main figure is four times as wide as it is tall; in a narrow or tall box it leaves blank strips, and it must not be stretched.",
+  "topic": "tide",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A0-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "The season at a glance",
+    "Calibration closes most of the gap",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "wide-figure"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/season.svg": {
+      "viewBox": [
+        2000,
+        500
+      ],
+      "letteringUnits": 30
+    },
+    "fig/calib.svg": {
+      "viewBox": [
+        700,
+        700
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "e2ef6d59492deab62f099e44a41f401455bf7a4fcfa7266165ff458f1edd011f"
+}

@@ -1,0 +1,9 @@
+# Does the automated score predict visual preference?
+
+Freeze before collecting any human responses. This is an exploratory, within-rater study on synthetic posters. Do not generalize to scientists or fresh papers. Retain the source commit and hashes. No training on these ratings.
+
+Sample up to 36 pairs without viewing scores, from successful L2 renders marked PRINT_READY. Pair distinct screenshots only within one case, source and board. Prefer one pair per case, then another board or arrangement. Balance task categories by round robin. Use a seeded hash to break ties. Exclude missing images. Repeat four pairs with reversed sides after a gap of at least eight trials. Randomize the original order and orientation per browser. Save locally. Do not open the key until done.
+
+Ask which layout best communicates the finding and can be read at the intended size. Use Tie only if both are usable. Both unacceptable means neither is suitable. Separately mark any individual image that is unusable. A loser alone does not imply rejection. Tags describe the pair. Zoom for detail. Single browser, one rater per export. No ratings are prefilled.
+
+Primary comparison: among nonrepeat A/B choices with unequal scores, report higher-score wins / eligible decisions. Report missing, tied scores, ties and double rejections separately. Discrimination: proportion of decisive comparisons with unequal scores, and concordance by absolute point gap (0, 1, 2+). For each repeated pair compare canonical choice with first choice, accounting for reversal. Report unacceptable PRINT_READY exposures / rated exposures, plus a separate table by layout and issue. Counts describe exposures rather than independent samples. Report case counts, shared templates, image reuse and exclusions. No significance test on correlated rows. Incomplete exports remain descriptive. Visual rejection cannot establish an incorrect scientific claim.

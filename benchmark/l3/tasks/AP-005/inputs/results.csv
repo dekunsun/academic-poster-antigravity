@@ -1,0 +1,9 @@
+tokenizer,latin,cyrillic,han,mean_fidelity,throughput_tok_s
+T1 whitespace,0.801,0.744,0.291,0.612,48300
+T2 byte-pair 8k,0.902,0.871,0.706,0.826,31200
+T3 byte-pair 32k,0.931,0.905,0.811,0.882,27900
+T4 unigram 8k,0.897,0.866,0.742,0.835,22400
+T5 unigram 32k,0.936,0.918,0.861,0.905,19800
+T6 character,0.958,0.951,0.893,0.934,12600
+T7 byte,0.949,0.947,0.878,0.925,9700
+T8 morpheme rules,0.874,0.662,0.517,0.684,15100

@@ -1,0 +1,4 @@
+detector,f1
+Fixed threshold,0.79
+Moving average,0.83
+Change-point,0.88

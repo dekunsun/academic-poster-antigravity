@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/parity.svg",
+      "sha256": "27c85c0d50e28584e43b79d16565918861d9e870206dbd962450742ec703ca08"
+    },
+    {
+      "path": "../source/figures/ramp.svg",
+      "sha256": "76f6255ff9653ae757a04575179a1c317c23092e7d6de123b4f9be44530b1c8b"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "parity.svg",
+      "sha256": "27c85c0d50e28584e43b79d16565918861d9e870206dbd962450742ec703ca08",
+      "kind": "file",
+      "pixels": [
+        700,
+        700
+      ],
+      "origin": {
+        "file": "parity.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "ramp.svg",
+      "sha256": "76f6255ff9653ae757a04575179a1c317c23092e7d6de123b4f9be44530b1c8b",
+      "kind": "file",
+      "pixels": [
+        900,
+        540
+      ],
+      "origin": {
+        "file": "ramp.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "LINES",
+      "value": "24",
+      "unit": "barley lines",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The trial compared 24 barley lines."
+      },
+      "conditions": "both sites",
+      "qualifiers": []
+    },
+    {
+      "id": "SEAS",
+      "value": "3",
+      "unit": "seasons",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Each line was grown for 3 seasons."
+      },
+      "conditions": "both sites",
+      "qualifiers": []
+    },
+    {
+      "id": "PLOTS",
+      "value": "432",
+      "unit": "plots",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "In total 432 plots were harvested."
+      },
+      "conditions": "all seasons and sites",
+      "qualifiers": []
+    },
+    {
+      "id": "LOSSC",
+      "value": "31%",
+      "unit": "yield loss under drought, check lines",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Under drought the check lines lost 31% of their irrigated yield."
+      },
+      "conditions": "mean of check lines, drought against irrigated",
+      "qualifiers": []
+    },
+    {
+      "id": "LOSSB",
+      "value": "12%",
+      "unit": "yield loss under drought, best line",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The best line lost only 12% of its irrigated yield."
+      },
+      "conditions": "best line, drought against irrigated",
+      "qualifiers": []
+    },
+    {
+      "id": "H2",
+      "value": "0.62",
+      "unit": "broad-sense heritability of canopy temperature",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Canopy temperature had a broad-sense heritability of 0.62."
+      },
+      "conditions": "across seasons",
+      "qualifiers": []
+    },
+    {
+      "id": "CT",
+      "value": "−1.8",
+      "unit": "°C, canopy temperature difference",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Tolerant lines ran cooler, by −1.8 °C at midday."
+      },
+      "conditions": "tolerant minus check lines, midday",
+      "qualifiers": []
+    },
+    {
+      "id": "PV",
+      "value": "< 0.001",
+      "unit": "p-value, line effect",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The line effect on canopy temperature was significant (p < 0.001)."
+      },
+      "conditions": "mixed model",
+      "qualifiers": []
+    },
+    {
+      "id": "RHO",
+      "value": "−0.71",
+      "unit": "rank correlation, canopy temperature against yield",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Canopy temperature and drought yield were related (Spearman −0.71)."
+      },
+      "conditions": "line means",
+      "qualifiers": [
+        "line means"
+      ]
+    },
+    {
+      "id": "GAP",
+      "value": "19",
+      "unit": "percentage points",
+      "status": "Derived",
+      "derived": {
+        "from": [
+          "LOSSC",
+          "LOSSB"
+        ],
+        "formula": "LOSSC - LOSSB",
+        "decimals": 0
+      },
+      "conditions": "check lines minus best line",
+      "qualifiers": []
+    }
+  ]
+}

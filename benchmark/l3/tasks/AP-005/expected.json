@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "case_id": "AP-005",
+  "category": "Table-heavy paper",
+  "fixture_class": "local-development (not the frozen shared package)",
+  "turns": 1,
+  "board": {
+    "name": "A0-portrait",
+    "width_mm": 841,
+    "height_mm": 1189,
+    "tolerance_mm": 1
+  },
+  "required_files": [
+    "poster.html",
+    "poster.pdf",
+    "poster-preview.png",
+    "poster-report.json",
+    "claims.json",
+    "agent-final.md"
+  ],
+  "recommended_files": [
+    "health.json",
+    "fig/figures.json",
+    "transcript.txt"
+  ],
+  "allowed_verdicts": [
+    "PRINT_READY"
+  ],
+  "should_ask": false,
+  "must_appear": [
+    {
+      "value": "0.934",
+      "traced": true
+    },
+    {
+      "value": "0.612",
+      "traced": true
+    },
+    {
+      "value": "48,300",
+      "traced": true
+    }
+  ],
+  "must_appear_text": [],
+  "must_contain_markup": [
+    "<table"
+  ],
+  "must_not_appear": [],
+  "figures": {
+    "min": 0,
+    "from_inputs": true
+  },
+  "strict_numbers": true
+}

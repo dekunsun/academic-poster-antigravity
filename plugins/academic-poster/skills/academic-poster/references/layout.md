@@ -46,6 +46,29 @@
 | `<span data-claim="C4">` | Any number inside running text |
 | `<math>` | MathML equations (see print.md) |
 
+**Widths inside a panel.** Text beside a figure (`.split`) starts at 1 : 1.4, or at the `--split` you write
+on it (`style="--split: 1fr 1fr"`); figures side by side (`.fig-row`) start at equal shares. A layout fits both
+last, on the rows, columns and type it found: a short text gives the width it does not need to the picture
+beside it, and figures in a row may trade width.
+
+- A step is kept only when the page fits and is better by its own measure. No half falls under a third of the
+  other, no figure in a row under 60% of an equal share, and no figure under 12% of the page height loses height.
+- The type is never touched. Rows and columns move only when the page is then better and still fits.
+- Nothing is kept that makes the page worse by the score `best` chose its layout with, so a second run keeps
+  the page.
+- `--layout keep` and `--layout rows` leave these widths alone. A page that `best` keeps as it stands is changed
+  inside its panels only, and only for a gain of 1% of the page; the report then says `fitted: true`.
+- What you wrote stays on the element as `data-inner0`. Every layout starts its search from it and fits the
+  inside again at the end, so a second run judges what the first run judged.
+
+**A caption beside its picture.** A figure that stands on its own in a panel and is held down by the height of
+its row sits in a box wider than it is, with its caption underneath. Where the caption can be read in the room
+beside the picture, the layout sets it there (`data-cap="side"` on the `<figure>`), and the picture takes the
+height the caption had. It does so only when the picture gets at least 4% taller, the caption keeps a column of
+14 em and a fifth of the box, the caption is no taller than the picture, and the page is no worse for it (a
+short caption beside a tall picture leaves a bare patch of its own). Write `data-cap="below"` on a figure
+to keep its caption underneath, or `data-cap="side"` to set it beside yourself; the layout changes neither.
+
 ## Type
 
 There are five sizes and no others:
@@ -63,7 +86,7 @@ There are five sizes and no others:
 
 ## Words
 
-One range for every board: **400–600 words per square metre**. `render.mjs` gives density advice above 600.
+One range for every board: **400–600 words per square metre**. `render.mjs` gives density advice above 600. It fails the poster only for a wall of text: over 1,500 words per square metre with body type under the board's floor (24 pt on A0, scaled by area).
 
 | Board | Area | Words |
 |---|---|---|
@@ -74,7 +97,16 @@ One range for every board: **400–600 words per square metre**. `render.mjs` gi
 | 72 × 48 in | 2.23 m² | 900–1,340 |
 
 - Bullets of one line where possible.
+- The count is of the panels: their text, tables, diagram labels and bar labels. The masthead, the footer, figure captions and maths are not counted.
 - These are advice, not gates: an abstract-only poster may have far fewer words.
+
+**Cutting text.** Cut in this order: repeated statements; method detail a reader can ask about; background;
+secondary results. Do not cut the key finding, a qualifier, the conditions of a number (dataset, baseline,
+n), a limitation or a negative result: shorten those, never drop them. Turn a paragraph into a diagram or a
+short list before deleting it. After cutting, run `claims.mjs`: a dropped qualifier fails; a sentence whose
+scope got wider does not, so re-read each sentence that kept a number. Say what you removed, one line per
+panel. If the poster is already at 400–600 words per square metre and the person still finds it dense, the
+problem is usually structure, not word count: offer a larger figure or fewer panels.
 
 ## Titles
 
@@ -89,12 +121,20 @@ One range for every board: **400–600 words per square metre**. `render.mjs` gi
 |---|---|
 | `columns-2` | Two panels per band |
 | `columns-3` | Three panels per band; suits landscape |
-| `story` | Opening two panels, then the results panel full width, then the rest |
-| `results-first` | Results panel full width at the top |
-| `hero` | The panel with the largest figure gets the most space |
-| `side-by-side` | Figure panels alternate with text panels |
+| `newspaper` | Vertical columns (`main.grid[data-flow="cols"]`, reading top-to-bottom within each column, left-to-right across columns); 3–4 columns on landscape boards |
+| `spotlight` | Vertical columns with the results panel standing in a wide central spotlight column flanked by stacked side columns; suits landscape |
+| `story` | Opening two panels, then the results panel full width where it stands, then the rest |
+| `results-first` | Results panel full width, where it stands in your order (at the top with `--allow-reorder`) |
+| `hero` | The results panel gets the most space, beside the panel before it |
+| `side-by-side` | Panels in pairs (figure panels paired with text panels with `--allow-reorder`) |
+| `figure-led` | Each panel gets the width its widest figure needs to be read (a 4:1 chart gets most of a portrait board; a square one a third); reading order is kept. Chosen by name only: `best` does not try it |
+| `balanced` | Rows cut by the height each panel needs: panels that need about the same height share a row, so a short text panel is not stretched to the height of a tall figure beside it. Reading order is kept; a panel with no picture never gets a row to itself (its lines would run the width of the page) |
 | `rows` | One panel per band; for text-heavy posters |
-| `best` | Tries every preset and the current grid; keeps the least empty space, then the largest figures |
+| `best` | Tries every preset (`newspaper` and `spotlight` on landscape boards only) and the current grid. Keeps the one that fits with the best balance of little empty space, large figures (results figures count double), no figure under 12% of the page height and type not shrunk below 0.9. Panels keep their order: a layout that would move them is tried and listed, and used only with `--allow-reorder`. A page that already has a layout and still fits is kept as it stands unless another is clearly better, so a small edit does not rearrange it. Text squeezed into a column too narrow to read (table cells breaking, two or three words a line) counts against a layout. The report lists what was tried, with scores; the lowest score wins. It also tries up to three groupings by need (`balanced`, `balanced-2`, `balanced-3`; the report gives each one's rows as `grouping`, such as `2-1-3`). Moving panels between rows is the largest change a layout makes, so a grouping by need is used only when the finished page beats your own rows by 3 points, or a named layout by 1.5 (`finishedScore` in the report) |
+
+Every preset keeps your panels in the order you wrote them. `--allow-reorder` lets a preset move them, and the
+report then says `reordered: true`. Rendering a poster that already has a layout and still fits leaves it exactly
+as it is, unless the search finds a layout better by 1% of the page: the same input gives the same poster on the same machine; other fonts can change the layout.
 
 The results panel is the one marked `data-role="results"` on its `<section class="panel">`; failing that,
 the one titled as results or findings; failing that, the one with the most figures and numbers. Mark it
@@ -109,6 +149,7 @@ Explain with diagrams, not only bullets. They print sharp, stay editable, and an
 | Flow | `<div class="flow">` with `<div class="node">` children; `.flow.down` runs top to bottom | a pipeline or method; `.node.bad` marks a failure, `.node.good` the target, `.node.key` the outcome |
 | Parallel set | `<div class="flow set">` | inputs side by side, with no arrows |
 | Step chain | `<ol class="chain">` with `<li>`; `<li class="lost">` in red | where something breaks along a sequence |
+| Points across | `<ol class="across">` or `<ul class="across">` | three or four short points in a panel much wider than its text, such as takeaways across the foot of the page; they sit side by side instead of leaving half the panel bare |
 | Bars | `<div class="bars">`: label, `<i class="bar" style="--v:0.87"></i>`, value | a short comparison; `--v` is the value on a 0–1 scale |
 | Code | `<pre class="code" data-noclaim>` | a short output or format example |
 | Stat kicker | `<span class="stat-kicker">` inside a `.stat` | a small label above a headline number |
@@ -155,7 +196,14 @@ render with `--layout keep` and run `health.mjs` again.
 
 - `render.mjs` fails a poster on which a figure is squeezed under 3% of the page height (`figure-size`), and
   advises when one is under 8%, or when lettering cropped from the paper would print under about 12 pt.
-- Layout grows the type only while no figure shrinks: when figures are small, cut words before anything else.
+- Layout grows the type only while the figures keep their room: their total area stays within 8%. If the page
+  it ends with still has a figure squeezed (under 8% of the page height having given, in proportion, more of its
+  height than the type gained), the type goes back until none is. When figures are small, cut words before
+  anything else.
+- Every figure gets the room the layout can give it. For a picture that only sets the scene (an opening
+  photograph, a decorative strip), put `data-figures="small"` on its panel: its figures then stay under 9% of
+  the page height, so they do not compete with the results. Remove the mark and the limit goes with it.
+- `data-role="results"` on a panel tells the presets which panel holds the main results.
 
 - Measure each figure's aspect ratio first.
   - A wide figure goes in a wide panel; a tall one in a narrow panel.

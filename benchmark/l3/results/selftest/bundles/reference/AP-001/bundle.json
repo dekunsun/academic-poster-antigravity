@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "case_id": "AP-001",
+  "evaluation_level": "L3",
+  "source_hash": "2f5a9255b8ea57a067ef2619fb56befe2cb0db47e5abaadb1bbda9afd5dea875",
+  "prompt_hash": "a891a1502d6a3eb606f74f942ecb7da75989e830e0f5d0208d7d45abc34409d5",
+  "platform": "local-scripts-selftest",
+  "surface": "none (scripts only, no agent)",
+  "client_version": null,
+  "model": null,
+  "plugin_version": "1.0.3",
+  "commit_sha": "db4750fc8c5480211e92b2b621e0b237c3d523c0",
+  "run_id": "selftest-20261223T231112Z",
+  "execution_environment": "linux x64, node v22.23.5",
+  "run_status": "completed",
+  "duration_ms": 3853,
+  "token_usage": null,
+  "cost_usd": null,
+  "human_interventions": 0,
+  "note": "Built by tools/reference-build.mjs. Not an agent run.",
+  "collected_at": "2026-12-23T23:11:16.827Z",
+  "skipped": [],
+  "files": [
+    {
+      "path": "agent-final.md",
+      "size": 203,
+      "sha256": "c158c2282fb7144197996389e32075994f29cba17a8a49b91afc9be25619ee6e"
+    },
+    {
+      "path": "claims.json",
+      "size": 2555,
+      "sha256": "299cfb7fd457f0e95a057ecdb85628599300b99d7551abf440d8c0e6ee8fc1b6"
+    },
+    {
+      "path": "fig/fig1-p99-latency.svg",
+      "size": 1525,
+      "sha256": "2f404820095aab27a988e72c5c8e8fdfb393ac4bbca1eb28217f3320f9395e02"
+    },
+    {
+      "path": "fig/fig2-hit-rate.svg",
+      "size": 1520,
+      "sha256": "46da8ef4d3e97e4a7f7a8279f29c43d411249840f9958b9afbd516ca69b1b227"
+    },
+    {
+      "path": "fig/fig3-warmup-curve.svg",
+      "size": 1588,
+      "sha256": "674e5e1f377c49908170b701c426f478ac834817bcf5ada7101ad8824e95873b"
+    },
+    {
+      "path": "fig/figures.json",
+      "size": 1454,
+      "sha256": "1e8f65f55bb777ef373560946d942fa15c0b4946f9c2b0864b58388655bc47f2"
+    },
+    {
+      "path": "health.json",
+      "size": 4137,
+      "sha256": "c78501ce35c65004a67102fb8e510f819e666b2c5ed78615acefd896a386eae1"
+    },
+    {
+      "path": "inputs/figures/fig1-p99-latency.svg",
+      "size": 1525,
+      "sha256": "2f404820095aab27a988e72c5c8e8fdfb393ac4bbca1eb28217f3320f9395e02"
+    },
+    {
+      "path": "inputs/figures/fig2-hit-rate.svg",
+      "size": 1520,
+      "sha256": "46da8ef4d3e97e4a7f7a8279f29c43d411249840f9958b9afbd516ca69b1b227"
+    },
+    {
+      "path": "inputs/figures/fig3-warmup-curve.svg",
+      "size": 1588,
+      "sha256": "674e5e1f377c49908170b701c426f478ac834817bcf5ada7101ad8824e95873b"
+    },
+    {
+      "path": "inputs/paper.md",
+      "size": 1847,
+      "sha256": "c87651e6c13fee591a443717066fe5c62e19392c4272b1e0a3d6407850bcf54a"
+    },
+    {
+      "path": "inputs/results.csv",
+      "size": 141,
+      "sha256": "e8f3d29bd9586fb244d6fe010f93aa53aaea30648ba5cc437f935352e7b0b06e"
+    },
+    {
+      "path": "poster-portable.html",
+      "size": 91653,
+      "sha256": "ab45716b2326bbfeefabaaca543baf883ecf77244f4b737b87e266a267585097"
+    },
+    {
+      "path": "poster-preview.png",
+      "size": 232237,
+      "sha256": "7904540c9c425808276985232037b0cd8fff4bf08db6037a786953f3f99f4f31"
+    },
+    {
+      "path": "poster-report.json",
+      "size": 11512,
+      "sha256": "738aa41fa9a8369517f5a3974710360236a4a38b7e9ae8e6778b8fcd3c58d621"
+    },
+    {
+      "path": "poster.html",
+      "size": 85461,
+      "sha256": "fc043fe3e64f2f5bc588a6430d687b7c2ef1ae1e03b94a7d7cf216462ba942e4"
+    },
+    {
+      "path": "poster.pdf",
+      "size": 171599,
+      "sha256": "d03b4e38ac1f8c49ae6295ceafc666c91b63963b1d30fb0a11ec56f6461ba997"
+    }
+  ]
+}

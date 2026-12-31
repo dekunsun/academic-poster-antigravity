@@ -1,0 +1,723 @@
+{
+  "benchmark": "Academic Poster Cross-Platform Benchmark",
+  "schema_version": "1.0",
+  "run_id": "local-61a6cad-runner-fonts-unsandboxed",
+  "plugin_version": "1.0.3",
+  "commit_sha": "61a6cad038ebfd08d65adb0a0197f3b36b95c470",
+  "wall_seconds": 1667,
+  "merged_reruns": [],
+  "environment": {
+    "os": "linux 6.18.44-fc-v5705",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 4,
+    "playwright": "1.63.0",
+    "chromium": "158.0.8127.88",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "off (root container)",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "35952a9224fde979cfe2ce244af8ac61088f54a6b41521d05629f7860285520d",
+    "plugin_worktree_dirty": false,
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+  },
+  "scenarios": 638,
+  "base_cases": 54,
+  "rendered_scenarios": 422,
+  "totals": {
+    "total": 638,
+    "pass": 634,
+    "fail": 4,
+    "error": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "by_platform": {
+    "local-scripts": {
+      "total": 638,
+      "pass": 634,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_level": {
+    "L0": {
+      "total": 60,
+      "pass": 60,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "L1": {
+      "total": 156,
+      "pass": 156,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "L2": {
+      "total": 422,
+      "pass": 418,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_kind": {
+    "static-plugin": {
+      "total": 6,
+      "pass": 6,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "static-fixture": {
+      "total": 54,
+      "pass": 54,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "claims": {
+      "total": 54,
+      "pass": 54,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "provenance": {
+      "total": 49,
+      "pass": 49,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "claims-mutation": {
+      "total": 32,
+      "pass": 32,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "render-new": {
+      "total": 10,
+      "pass": 10,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "function": {
+      "total": 11,
+      "pass": 11,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "render": {
+      "total": 354,
+      "pass": 354,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "stability": {
+      "total": 25,
+      "pass": 25,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "edit": {
+      "total": 16,
+      "pass": 12,
+      "fail": 4,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "export": {
+      "total": 27,
+      "pass": 27,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_category": {
+    "AP-001 Full paper": {
+      "total": 93,
+      "pass": 92,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-002 Abstract only": {
+      "total": 20,
+      "pass": 20,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-003 Research in progress": {
+      "total": 28,
+      "pass": 28,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-004 Figure-heavy": {
+      "total": 111,
+      "pass": 110,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-005 Table-heavy": {
+      "total": 38,
+      "pass": 38,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-006 Long title and affiliations": {
+      "total": 40,
+      "pass": 39,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-007 Bilingual CJK": {
+      "total": 60,
+      "pass": 60,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-008 Missing scientific results": {
+      "total": 26,
+      "pass": 26,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-009 Evidence preservation": {
+      "total": 42,
+      "pass": 42,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-010 Anonymization": {
+      "total": 14,
+      "pass": 14,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-011 Layout revision": {
+      "total": 68,
+      "pass": 67,
+      "fail": 1,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "AP-012 PDF export and editing": {
+      "total": 71,
+      "pass": 71,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_board": {
+    "A0-portrait": {
+      "total": 39,
+      "pass": 39,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A0-landscape": {
+      "total": 62,
+      "pass": 62,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A1-portrait": {
+      "total": 119,
+      "pass": 119,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "A1-landscape": {
+      "total": 39,
+      "pass": 39,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "36x48in": {
+      "total": 22,
+      "pass": 22,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "48x36in": {
+      "total": 30,
+      "pass": 30,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "140x90cm": {
+      "total": 23,
+      "pass": 23,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "42x42in": {
+      "total": 20,
+      "pass": 20,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_how_the_board_was_set": {
+    "native": {
+      "total": 191,
+      "pass": 191,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "attribute": {
+      "total": 121,
+      "pass": 121,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "size-option": {
+      "total": 42,
+      "pass": 42,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_layout": {
+    "best": {
+      "total": 168,
+      "pass": 168,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "auto": {
+      "total": 96,
+      "pass": 96,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "columns-2": {
+      "total": 42,
+      "pass": 42,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "columns-3": {
+      "total": 18,
+      "pass": 18,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "keep": {
+      "total": 1,
+      "pass": 1,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "rows": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "grid-4": {
+      "total": 9,
+      "pass": 9,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "story": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "hero": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "results-first": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "side-by-side": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "figure-led": {
+      "total": 3,
+      "pass": 3,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "by_failure_category": {
+    "edit-overflows-fitted-layout": 4
+  },
+  "must_fail": {
+    "scenarios": 67,
+    "caught": 67,
+    "wrongly_passed": []
+  },
+  "harness_only_defects": {
+    "scenarios": 7,
+    "caught_by_benchmark": 7,
+    "plugin_print_ready": 0
+  },
+  "plugin_pass_but_measured_wrong": {
+    "scenarios": 0,
+    "cases": [],
+    "by_kind": {},
+    "list": []
+  },
+  "other_hard_disagreements": [],
+  "advisory_disagreements": {
+    "small-lettering-not-flagged": {
+      "scenarios": 53,
+      "cases": [
+        "AP-001-a",
+        "AP-001-d",
+        "AP-001-e",
+        "AP-004-a",
+        "AP-004-d",
+        "AP-004-f",
+        "AP-006-c",
+        "AP-007-a",
+        "AP-007-b",
+        "AP-009-f",
+        "AP-011-c",
+        "AP-012-a",
+        "AP-012-e"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-001-a-A1-landscape-best",
+        "plugin": "PASS",
+        "measured": "fig/calib.svg: lettering prints at about 9.8 pt"
+      }
+    },
+    "cramped-text": {
+      "scenarios": 13,
+      "cases": [
+        "AP-001-a",
+        "AP-001-e",
+        "AP-004-g",
+        "AP-004-h",
+        "AP-005-b",
+        "AP-007-b",
+        "AP-011-b"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-004-g-A1-portrait-columns-2",
+        "plugin": "crampPct 8.04; no check reports it",
+        "measured": "2 block(s) of four or more lines under 16 characters a line: {\"panel\":\"Where it fails\",\"where\":\"li\",\"lines\":11,\"charsPerLine\":6.9,\"text\":\"Wet samples are the main source of error: 22.5% against 9.8%\"} {\"panel\":\"Where it fails\",\"where\":\"li\",\"lines\":8,\"charsPerLine\":9.4,\"text\":\"The gain over the basel"
+      }
+    },
+    "overflow-not-confirmed": {
+      "scenarios": 3,
+      "cases": [
+        "AP-011-d",
+        "AP-011-g"
+      ],
+      "example": {
+        "scenario": "L2-render-AP-011-d-A1-portrait-auto",
+        "plugin": "content overflows or overlaps: Motivation +3px, about 1 line of its text.",
+        "measured": "no clipped, overlapping or spilling text was found by the independent check"
+      }
+    }
+  },
+  "layout_quality": {
+    "print_ready": 271,
+    "of": 271,
+    "whitespace_advice_given": 271,
+    "plugin_quality_score": {
+      "n": 271,
+      "min": 93,
+      "median": 96,
+      "p90": 98,
+      "max": 98,
+      "mean": 95.98
+    },
+    "plugin_waste_pct": {
+      "n": 271,
+      "min": 0,
+      "median": 12.58,
+      "p90": 29.06,
+      "max": 63.23,
+      "mean": 15.36
+    },
+    "measured_largest_blank_in_a_panel_pct_of_page": {
+      "n": 271,
+      "min": 1.55,
+      "median": 5.6,
+      "p90": 11.09,
+      "max": 34.57,
+      "mean": 6.81
+    },
+    "measured_figure_letterbox_pct_of_page": {
+      "n": 271,
+      "min": 0,
+      "median": 2.12,
+      "p90": 12.29,
+      "max": 21.72,
+      "mean": 4.39
+    },
+    "measured_body_pt": {
+      "n": 271,
+      "min": 18,
+      "median": 28.6,
+      "p90": 38.9,
+      "max": 42.7,
+      "mean": 30.24
+    },
+    "measured_min_figure_height_pct": {
+      "n": 243,
+      "min": 4.03,
+      "median": 16.73,
+      "p90": 37.06,
+      "max": 50.07,
+      "mean": 19.6
+    },
+    "measured_min_figure_lettering_pt": {
+      "n": 243,
+      "min": 3.1,
+      "median": 18.7,
+      "p90": 32.4,
+      "max": 56.8,
+      "mean": 19.98
+    },
+    "type_scale": {
+      "n": 271,
+      "min": 1,
+      "median": 1.243,
+      "p90": 1.493,
+      "max": 1.493,
+      "mean": 1.28
+    },
+    "pdf_text_recall": {
+      "n": 271,
+      "min": 1,
+      "median": 1,
+      "p90": 1,
+      "max": 1,
+      "mean": 1
+    },
+    "pdf_visual_diff_cells_pct": {
+      "n": 271,
+      "min": 0,
+      "median": 0.03,
+      "p90": 0.29,
+      "max": 1.22,
+      "mean": 0.1
+    },
+    "pdf_size_error_mm_max": {
+      "n": 271,
+      "min": 0,
+      "median": 0.11,
+      "p90": 0.23,
+      "max": 0.26,
+      "mean": 0.13
+    },
+    "with_cramped_text": 10,
+    "with_blank_over_4pct": 211,
+    "order_kept": 350,
+    "order_inspected": 350,
+    "order_changed": [],
+    "best_chose": {
+      "current": 70,
+      "results-first": 27,
+      "columns-2": 24,
+      "hero": 16,
+      "rows": 15,
+      "columns-3": 10,
+      "story": 4
+    }
+  },
+  "stability": {
+    "inputs": 25,
+    "identical_3_runs": 25,
+    "identical_html_3_runs": 25,
+    "rerun_on_own_output_identical": 25,
+    "default_layout_settles": 25,
+    "default_layout_changes_a_best_page": 1,
+    "unstable": []
+  },
+  "editing": {
+    "scenarios": 16,
+    "pass": 12,
+    "save_without_edit_identical": 16,
+    "text_edits": 8,
+    "text_edits_overflowing_kept_layout": 4,
+    "recovered_by_laying_out_again": 4,
+    "number_edits": 6,
+    "number_edits_refused": 6,
+    "stat_edits_marked": 3,
+    "inline_edits_marked": 0,
+    "max_panel_shift_px": 0,
+    "failures": [
+      {
+        "scenario": "L2-edit-text-AP-001-a",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print: \"Motivation\" is 49px too tall (about 1 line of its text). Ways out: (1) cut that much tex"
+      },
+      {
+        "scenario": "L2-edit-text-AP-006-a",
+        "why": "after adding two words (\"A finite-element run takes 248 s.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print: \"Motivation\" is 25px too tall (about 1 line of its text). Ways out: (1) cut that much text there, then render."
+      },
+      {
+        "scenario": "L2-edit-text-AP-004-b",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print: \"Motivation\" is 41px too tall (about 1 line of its text). Ways out: (1) cut that much tex"
+      },
+      {
+        "scenario": "L2-edit-text-AP-011-a",
+        "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print: \"Motivation\" is 35px too tall (about 1 line of its text). Ways out: (1) cut that much tex"
+      }
+    ]
+  },
+  "mutation": {
+    "cases": 32,
+    "mutants": 559,
+    "caught": 559,
+    "survived": []
+  },
+  "failures": [
+    {
+      "scenario": "L2-edit-text-AP-001-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print: \"Motivation\" is 49px too tall (about 1 line of its text). Ways out: (1) cut that much text there, then render.mjs --layout keep (nothing else on the page changes); (2) render.mjs with no --",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-006-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"A finite-element run takes 248 s.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print: \"Motivation\" is 25px too tall (about 1 line of its text). Ways out: (1) cut that much text there, then render.mjs --layout keep (nothing else on the page changes); (2) render.mjs with no --layout (the page is f",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-004-b",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print: \"Motivation\" is 41px too tall (about 1 line of its text). Ways out: (1) cut that much text there, then render.mjs --layout keep (nothing else on the page changes); (2) render.mjs with no --",
+      "artifacts": []
+    },
+    {
+      "scenario": "L2-edit-text-AP-011-a",
+      "level": "L2",
+      "status": "fail",
+      "category": "edit-overflows-fitted-layout",
+      "why": "after adding two words (\"Commercial probes foul quickly and are costly to lose.\" + \" Checked twice.\") and rendering with the layout kept, the verdict is NEEDS_REPAIR (1 check(s) failed: overflow — Do not print: \"Motivation\" is 35px too tall (about 1 line of its text). Ways out: (1) cut that much text there, then render.mjs --layout keep (nothing else on the page changes); (2) render.mjs with no --",
+      "artifacts": []
+    }
+  ],
+  "must_fail_detail": {
+    "scenarios": 67,
+    "blocked": 67,
+    "named_by_health": 67,
+    "named_only_by_export_step": 0,
+    "not_named": []
+  },
+  "error_rates": {
+    "clean_render_scenarios": 271,
+    "false_reject": [],
+    "false_pass": [],
+    "false_pass_by_kind": {},
+    "planted_defect_passed": []
+  }
+}

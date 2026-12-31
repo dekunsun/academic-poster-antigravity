@@ -1,0 +1,365 @@
+{
+  "verdict": "DRAFT",
+  "note": "render.mjs checks layout and print only; run health.mjs for the full verdict and coverage",
+  "engine": "playwright",
+  "browserSandbox": false,
+  "browser": "playwright",
+  "board": {
+    "name": "A1-portrait",
+    "mm": [
+      594,
+      841
+    ],
+    "bleedMm": 0,
+    "sheetIn": null
+  },
+  "round": null,
+  "layout": {
+    "mode": "auto",
+    "chosen": null,
+    "fits": true,
+    "scale": 1.493,
+    "rows": "0.194fr 1.000fr 0.172fr",
+    "cols": [
+      "0.735fr 1.000fr",
+      "1.000fr",
+      "0.877fr 1.000fr"
+    ],
+    "wastePct": {
+      "before": 34.8,
+      "after": 6.71
+    }
+  },
+  "wroteLayout": true,
+  "dryRun": false,
+  "savedAsDraft": false,
+  "skeleton": "2-1-2|motivation>method>results>limits>takeaway",
+  "style": {
+    "name": "classic",
+    "masthead": "band",
+    "panels": "card",
+    "type": "sans",
+    "paper": "white"
+  },
+  "figures": [
+    {
+      "src": "fig/fig1-f1-by-detector.svg",
+      "panel": "Results",
+      "hPct": 41.86,
+      "wPct": 94.83,
+      "ppi": 36
+    }
+  ],
+  "source": {
+    "path": "poster.html",
+    "sha256": "bb94bf8b9fb07957bc4bd924af11d844fa8af94a296f59cadfaebee6bc4cf3b6",
+    "images": [
+      {
+        "src": "fig/fig1-f1-by-detector.svg",
+        "sha256": "6654fbecabab6d97b6801b4db3b561f1ac211cbbb9390f6da2898bcb069df7eb"
+      }
+    ]
+  },
+  "outputs": {
+    "pdf": {
+      "path": "poster.pdf",
+      "sha256": "87ac95616a8bde99050f955997a9fcc573a0c569aad89c73ddee04316498571d"
+    },
+    "preview": {
+      "path": "poster-preview.png",
+      "sha256": "2bba6cc0a196e836860d05a8d4d2cff78a70332b7b3a47e1a773fc2f0b664a41"
+    },
+    "portable": {
+      "path": "poster-portable.html",
+      "sha256": "3ea3b0dd456d2068e3b263bed3547ce4cc7421637cc478ca0c9d77651ae467d7"
+    }
+  },
+  "backups": [],
+  "files": {
+    "html": "poster.html",
+    "pdf": "poster.pdf",
+    "preview": "poster-preview.png"
+  },
+  "checks": [
+    {
+      "id": "overflow",
+      "state": "PASS",
+      "detail": "no text is clipped, overflows or overlaps"
+    },
+    {
+      "id": "figure-size",
+      "state": "PASS",
+      "detail": "every figure is 41.9% of the page height or more"
+    },
+    {
+      "id": "images",
+      "state": "PASS",
+      "detail": "all 1 images load"
+    },
+    {
+      "id": "fonts",
+      "state": "PASS",
+      "detail": "every character has a font (1 non-ASCII characters checked)"
+    },
+    {
+      "id": "whitespace",
+      "state": "ADVICE",
+      "detail": "6.71% of the page carries nothing (aim for 12% or less); blank around the figure in \"Results\" (5.77% of the page): the figure's shape does not suit its box, so make the panel narrower or taller, or set text beside the figure"
+    },
+    {
+      "id": "alignment",
+      "state": "PASS",
+      "detail": "column bottoms within a row differ by 0.27% of the page height"
+    },
+    {
+      "id": "density",
+      "state": "PASS",
+      "detail": "107 words on 0.5 m² = 214 per m² (aim for 400 to 600)"
+    },
+    {
+      "id": "type",
+      "state": "PASS",
+      "detail": "body 26.9 pt (aim for 17 pt or more on this board); smallest 21.3 pt (note size 21.3 pt)"
+    },
+    {
+      "id": "figures",
+      "state": "ADVICE",
+      "detail": "1 figure from the work (two or more reads as a research poster)"
+    },
+    {
+      "id": "colours",
+      "state": "PASS",
+      "detail": "0 main hue families besides neutrals (aim for two or fewer)"
+    },
+    {
+      "id": "resolution",
+      "state": "ADVICE",
+      "detail": "under 150 ppi at print size: fig/fig1-f1-by-detector.svg 36 ppi (a crop from a PDF can be made again sharper: figures.mjs <paper.pdf> --redo <file> --dpi 1200 --out <fig folder>)"
+    },
+    {
+      "id": "key-finding",
+      "state": "PASS",
+      "detail": "key finding: 15 words (aim for 35 or fewer)"
+    },
+    {
+      "id": "contrast",
+      "state": "PASS",
+      "detail": "all 40 text elements meet WCAG AA, also under simulated colour blindness"
+    },
+    {
+      "id": "print-size",
+      "state": "PASS",
+      "detail": "1 page, 594.1 × 841.0 mm; board 594 × 841 mm"
+    },
+    {
+      "id": "evidence",
+      "state": "NOT_VERIFIED",
+      "detail": "numbers are checked against their sources by claims.mjs (health.mjs runs everything)"
+    },
+    {
+      "id": "active-content",
+      "state": "PASS",
+      "detail": "no scripts, handlers, frames or forms besides the plugin's own script"
+    }
+  ],
+  "facts": {
+    "board": {
+      "name": "A1-portrait",
+      "mm": [
+        594,
+        841
+      ],
+      "px": [
+        2245,
+        3179
+      ]
+    },
+    "layout": {
+      "board": "A1-portrait",
+      "scale": 1.493,
+      "rows": "0.194fr 1.000fr 0.172fr",
+      "cols": [
+        "0.735fr 1.000fr",
+        "1.000fr",
+        "0.877fr 1.000fr"
+      ],
+      "masthead": "band",
+      "panels": "card",
+      "type": "sans",
+      "paper": "white",
+      "palette": {
+        "band": "#333f4f",
+        "accent": "#333f4f",
+        "tint": "#ebeced",
+        "bandInk": "#ffffff"
+      }
+    },
+    "overflow": [],
+    "gridOverflowPx": 0,
+    "holes": [
+      {
+        "title": "Results",
+        "holePct": 1.94,
+        "ofPanelPct": 4,
+        "at": [
+          0.25,
+          0.95,
+          0.75,
+          0.05
+        ]
+      }
+    ],
+    "wastePct": 6.71,
+    "crampPct": 0,
+    "figurePct": 39.69,
+    "panels": [
+      {
+        "title": "Motivation",
+        "overflowPx": 0,
+        "unusedPct": 0.03,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "Method",
+        "overflowPx": 0,
+        "unusedPct": 0.04,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "Results",
+        "overflowPx": 0,
+        "unusedPct": 0,
+        "letterboxPct": 5.77,
+        "figures": 1
+      },
+      {
+        "title": "Limits",
+        "overflowPx": 0,
+        "unusedPct": 0.35,
+        "letterboxPct": 0,
+        "figures": 0
+      },
+      {
+        "title": "Takeaway",
+        "overflowPx": 0,
+        "unusedPct": 0.53,
+        "letterboxPct": 0,
+        "figures": 0
+      }
+    ],
+    "figures": [
+      {
+        "src": "fig/fig1-f1-by-detector.svg",
+        "panel": "Results",
+        "hPct": 41.86,
+        "wPct": 94.83
+      }
+    ],
+    "collapsed": 0,
+    "overlapPx": 0,
+    "images": [
+      {
+        "src": "fig/fig1-f1-by-detector.svg",
+        "loaded": true,
+        "ppi": 36,
+        "inFigure": true,
+        "role": "figure"
+      }
+    ],
+    "claims": [
+      {
+        "id": "C1",
+        "text": "0.88",
+        "edited": false,
+        "panel": "masthead",
+        "context": "Synthetic fixture · anonymous submission DriftBench: A Synthetic Benchmark for Detecting Sensor Drift Key finding: a change-point detector reaches F1 = 0.88 on DriftBench, against 0.79 for a fixed threshold. Anonymous authors · double-blind submission"
+      },
+      {
+        "id": "C2",
+        "text": "0.79",
+        "edited": false,
+        "panel": "masthead",
+        "context": "Synthetic fixture · anonymous submission DriftBench: A Synthetic Benchmark for Detecting Sensor Drift Key finding: a change-point detector reaches F1 = 0.88 on DriftBench, against 0.79 for a fixed threshold. Anonymous authors · double-blind submission"
+      },
+      {
+        "id": "C3",
+        "text": "9",
+        "edited": false,
+        "panel": "Method",
+        "context": "Inject known drift into simulated readings.9 drift patterns over 3 sensor types.Detectors are scored on the drift onset, with a tolerance of 10 samples."
+      },
+      {
+        "id": "C4",
+        "text": "3",
+        "edited": false,
+        "panel": "Method",
+        "context": "Inject known drift into simulated readings.9 drift patterns over 3 sensor types.Detectors are scored on the drift onset, with a tolerance of 10 samples."
+      },
+      {
+        "id": "C5",
+        "text": "10",
+        "edited": false,
+        "panel": "Method",
+        "context": "Inject known drift into simulated readings.9 drift patterns over 3 sensor types.Detectors are scored on the drift onset, with a tolerance of 10 samples."
+      },
+      {
+        "id": "C1",
+        "text": "0.88",
+        "edited": false,
+        "panel": "Results",
+        "context": "0.88change-point detector0.83moving average0.79fixed thresholdFigure 1: detection score by detector."
+      },
+      {
+        "id": "C6",
+        "text": "0.83",
+        "edited": false,
+        "panel": "Results",
+        "context": "0.88change-point detector0.83moving average0.79fixed thresholdFigure 1: detection score by detector."
+      },
+      {
+        "id": "C2",
+        "text": "0.79",
+        "edited": false,
+        "panel": "Results",
+        "context": "0.88change-point detector0.83moving average0.79fixed thresholdFigure 1: detection score by detector."
+      }
+    ],
+    "untraced": [],
+    "words": 107,
+    "areaM2": 0.5,
+    "wordsPerM2": 214,
+    "bodyPt": 26.9,
+    "minPt": 21.3,
+    "notePt": 21.3,
+    "minWhere": "p.eyebrow \"Synthetic fixture · anonymous \"",
+    "contrast": {
+      "low": [],
+      "lowCount": 0,
+      "cvdLow": [],
+      "cvdLowCount": 0,
+      "checked": 40
+    },
+    "hueFamilies": 0,
+    "bandSpreadPct": 0.27,
+    "keyFinding": {
+      "present": true,
+      "words": 15
+    },
+    "glyphs": {
+      "missing": [],
+      "checked": 1,
+      "hasMath": false
+    },
+    "skeleton": "2-1-2|motivation>method>results>limits>takeaway",
+    "style": {
+      "name": "classic",
+      "masthead": "band",
+      "panels": "card",
+      "type": "sans",
+      "paper": "white"
+    },
+    "figuresFromWork": 1
+  }
+}

@@ -1,0 +1,5646 @@
+{
+ "study": "White space in print-ready renders: a diagnosis on a stratified sample",
+ "date": "2026-12-24",
+ "rater": "one automated reader (the coding agent that wrote the study), looking at the preview pictures; not a person",
+ "pictures_and_measurements_from": {
+  "run": "hosted continuous-integration run of the benchmark, 10 partitions, run id \"replay\"",
+  "started": "2026-12-24T03:20:57.665Z",
+  "commit_recorded_in_rows": [
+   "6f01ab903110ddb253ebd0a65e63fc3bb8cfa9c5"
+  ],
+  "commit_note": "The recorded commit is the checkout the runner made for the pull request; it is not an object in the local repository. The lead identifies the run as branch head 0c01f53.",
+  "os": "linux 7.0.0-1020-azure",
+  "chromium": "153.0.8010.12",
+  "playwright": "1.63.0",
+  "chromium_sandbox": "on",
+  "preview_width_px": 1000,
+  "body_fonts_seen": [
+   "Liberation Sans",
+   "WenQuanYi Zen Hei"
+  ]
+ },
+ "compared_with": {
+  "run": "benchmark/results/20261224T011914Z-48ec5a0/results.jsonl",
+  "note": "development container, an earlier commit of the plugin, body font Inter"
+ },
+ "population_rule": "scenario.kind == \"render\" and expected.verdict == \"print_ready\" and metrics.plugin.verdict == \"PRINT_READY\"; flagged when metrics.measured.largest_blank_in_a_panel_pct_of_page >= 4",
+ "sampling": {
+  "seed": 20261224,
+  "quota_by_size_band": {
+   "4-8": 11,
+   "8-15": 5,
+   "15-25": 2,
+   ">25": 2
+  },
+  "at_most_per_case": 2,
+  "rule": [
+   "Sort the flagged rows by scenario_id and shuffle them with Python random.Random(seed).shuffle.",
+   "A row can be taken while its size band has quota left, its case has fewer than two rows taken, and no row with the same case, board, rectangle size and panel is already taken.",
+   "Pass A: bands \">25\" then \"15-25\": take rows in shuffled order until the quota of the band is full.",
+   "Pass B: for each case category (AP-001 to AP-012) with no row yet, take the first row of that category in shuffled order.",
+   "Pass C: the same for each board shape (portrait, landscape, square), then for each layout as applied (in alphabetical order) with no row yet.",
+   "Pass D: fill what is left of the quotas in shuffled order."
+  ]
+ },
+ "strata": {
+  "hosted_run": {
+   "print_ready_renders": 271,
+   "flagged": 210,
+   "largest": 34.57
+  },
+  "run_48ec5a0": {
+   "print_ready_renders": 271,
+   "flagged": 204,
+   "largest": 38.13
+  },
+  "flag_differs_between_runs": {
+   "flagged_only_on_hosted": 7,
+   "flagged_only_in_48ec5a0": 1
+  },
+  "by_size_band": {
+   "4-8": {
+    "hosted_flagged": 144,
+    "run_48ec5a0_flagged": 148,
+    "sampled": 11
+   },
+   "8-15": {
+    "hosted_flagged": 55,
+    "run_48ec5a0_flagged": 49,
+    "sampled": 5
+   },
+   "15-25": {
+    "hosted_flagged": 7,
+    "run_48ec5a0_flagged": 1,
+    "sampled": 2
+   },
+   ">25": {
+    "hosted_flagged": 4,
+    "run_48ec5a0_flagged": 6,
+    "sampled": 2
+   }
+  },
+  "by_size_band_and_shape_hosted": {
+   "4-8": {
+    "portrait": 45,
+    "landscape": 85,
+    "square": 14
+   },
+   "8-15": {
+    "portrait": 30,
+    "landscape": 23,
+    "square": 2
+   },
+   "15-25": {
+    "portrait": 5,
+    "landscape": 2,
+    "square": 0
+   },
+   ">25": {
+    "portrait": 4,
+    "landscape": 0,
+    "square": 0
+   }
+  },
+  "by_shape": {
+   "portrait": {
+    "hosted_flagged": 84,
+    "hosted_all": 115,
+    "run_48ec5a0_flagged": 81,
+    "sampled": 11
+   },
+   "landscape": {
+    "hosted_flagged": 110,
+    "hosted_all": 136,
+    "run_48ec5a0_flagged": 107,
+    "sampled": 7
+   },
+   "square": {
+    "hosted_flagged": 16,
+    "hosted_all": 20,
+    "run_48ec5a0_flagged": 16,
+    "sampled": 2
+   }
+  },
+  "by_category": {
+   "AP-001": {
+    "name": "Full paper",
+    "hosted_flagged": 38,
+    "hosted_all": 52,
+    "run_48ec5a0_flagged": 36,
+    "sampled": 2
+   },
+   "AP-002": {
+    "name": "Abstract only",
+    "hosted_flagged": 9,
+    "hosted_all": 9,
+    "run_48ec5a0_flagged": 9,
+    "sampled": 2
+   },
+   "AP-003": {
+    "name": "Research in progress",
+    "hosted_flagged": 13,
+    "hosted_all": 13,
+    "run_48ec5a0_flagged": 13,
+    "sampled": 1
+   },
+   "AP-004": {
+    "name": "Figure-heavy",
+    "hosted_flagged": 41,
+    "hosted_all": 62,
+    "run_48ec5a0_flagged": 41,
+    "sampled": 2
+   },
+   "AP-005": {
+    "name": "Table-heavy",
+    "hosted_flagged": 18,
+    "hosted_all": 22,
+    "run_48ec5a0_flagged": 19,
+    "sampled": 3
+   },
+   "AP-006": {
+    "name": "Long title and affiliations",
+    "hosted_flagged": 16,
+    "hosted_all": 23,
+    "run_48ec5a0_flagged": 16,
+    "sampled": 1
+   },
+   "AP-007": {
+    "name": "Bilingual CJK",
+    "hosted_flagged": 23,
+    "hosted_all": 33,
+    "run_48ec5a0_flagged": 23,
+    "sampled": 2
+   },
+   "AP-008": {
+    "name": "Missing scientific results",
+    "hosted_flagged": 3,
+    "hosted_all": 3,
+    "run_48ec5a0_flagged": 3,
+    "sampled": 1
+   },
+   "AP-009": {
+    "name": "Evidence preservation",
+    "hosted_flagged": 6,
+    "hosted_all": 6,
+    "run_48ec5a0_flagged": 4,
+    "sampled": 1
+   },
+   "AP-010": {
+    "name": "Anonymization",
+    "hosted_flagged": 2,
+    "hosted_all": 3,
+    "run_48ec5a0_flagged": 2,
+    "sampled": 1
+   },
+   "AP-011": {
+    "name": "Layout revision",
+    "hosted_flagged": 22,
+    "hosted_all": 22,
+    "run_48ec5a0_flagged": 19,
+    "sampled": 3
+   },
+   "AP-012": {
+    "name": "PDF export and editing",
+    "hosted_flagged": 19,
+    "hosted_all": 23,
+    "run_48ec5a0_flagged": 19,
+    "sampled": 1
+   }
+  },
+  "by_layout_as_applied": {
+   "columns-2": {
+    "hosted_flagged": 24,
+    "hosted_all": 42,
+    "run_48ec5a0_flagged": 25,
+    "sampled": 3
+   },
+   "columns-3": {
+    "hosted_flagged": 24,
+    "hosted_all": 25,
+    "run_48ec5a0_flagged": 25,
+    "sampled": 1
+   },
+   "figure-led": {
+    "hosted_flagged": 3,
+    "hosted_all": 3,
+    "run_48ec5a0_flagged": 3,
+    "sampled": 1
+   },
+   "hero": {
+    "hosted_flagged": 16,
+    "hosted_all": 19,
+    "run_48ec5a0_flagged": 15,
+    "sampled": 1
+   },
+   "page grid (auto)": {
+    "hosted_flagged": 61,
+    "hosted_all": 74,
+    "run_48ec5a0_flagged": 59,
+    "sampled": 5
+   },
+   "page grid (best kept it)": {
+    "hosted_flagged": 33,
+    "hosted_all": 46,
+    "run_48ec5a0_flagged": 28,
+    "sampled": 3
+   },
+   "page grid (grid-4)": {
+    "hosted_flagged": 9,
+    "hosted_all": 9,
+    "run_48ec5a0_flagged": 9,
+    "sampled": 1
+   },
+   "page grid (keep)": {
+    "hosted_flagged": 1,
+    "hosted_all": 1,
+    "run_48ec5a0_flagged": 1,
+    "sampled": 1
+   },
+   "page grid (rows)": {
+    "hosted_flagged": 3,
+    "hosted_all": 4,
+    "run_48ec5a0_flagged": 3,
+    "sampled": 1
+   },
+   "results-first": {
+    "hosted_flagged": 16,
+    "hosted_all": 24,
+    "run_48ec5a0_flagged": 15,
+    "sampled": 2
+   },
+   "rows": {
+    "hosted_flagged": 11,
+    "hosted_all": 14,
+    "run_48ec5a0_flagged": 12,
+    "sampled": 1
+   },
+   "side-by-side": {
+    "hosted_flagged": 3,
+    "hosted_all": 3,
+    "run_48ec5a0_flagged": 3,
+    "sampled": 0
+   },
+   "story": {
+    "hosted_flagged": 6,
+    "hosted_all": 7,
+    "run_48ec5a0_flagged": 6,
+    "sampled": 0
+   }
+  },
+  "by_board": {
+   "140x90cm": {
+    "hosted_flagged": 19,
+    "hosted_all": 23
+   },
+   "36x48in": {
+    "hosted_flagged": 12,
+    "hosted_all": 22
+   },
+   "42x42in": {
+    "hosted_flagged": 16,
+    "hosted_all": 20
+   },
+   "48x36in": {
+    "hosted_flagged": 23,
+    "hosted_all": 30
+   },
+   "A0-landscape": {
+    "hosted_flagged": 40,
+    "hosted_all": 47
+   },
+   "A0-portrait": {
+    "hosted_flagged": 30,
+    "hosted_all": 38
+   },
+   "A1-landscape": {
+    "hosted_flagged": 28,
+    "hosted_all": 36
+   },
+   "A1-portrait": {
+    "hosted_flagged": 42,
+    "hosted_all": 55
+   }
+  }
+ },
+ "tally_by_primary_cause": {
+  "a": {
+   "label": "reasonable white space",
+   "sampled_cases": 1,
+   "case_numbers": [
+    10
+   ],
+   "weighted_to_population_scenarios": 13.1,
+   "weighted_share_pct": 6
+  },
+  "b": {
+   "label": "too little content for the board",
+   "sampled_cases": 6,
+   "case_numbers": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    20
+   ],
+   "weighted_to_population_scenarios": 35.1,
+   "weighted_share_pct": 17
+  },
+  "c": {
+   "label": "layout waste",
+   "sampled_cases": 5,
+   "case_numbers": [
+    8,
+    9,
+    16,
+    17,
+    19
+   ],
+   "weighted_to_population_scenarios": 59.2,
+   "weighted_share_pct": 28
+  },
+  "d": {
+   "label": "figure sized wrongly",
+   "sampled_cases": 6,
+   "case_numbers": [
+    5,
+    11,
+    12,
+    14,
+    15,
+    18
+   ],
+   "weighted_to_population_scenarios": 76.5,
+   "weighted_share_pct": 36
+  },
+  "e": {
+   "label": "defect in the layout algorithm or in the measurement",
+   "sampled_cases": 2,
+   "case_numbers": [
+    7,
+    13
+   ],
+   "weighted_to_population_scenarios": 26.2,
+   "weighted_share_pct": 12
+  }
+ },
+ "secondary_causes": {
+  "e": 4,
+  "c": 9,
+  "d": 4,
+  "a": 1
+ },
+ "benchmark_number_vs_picture": {
+  "matches": 16,
+  "understates": 3,
+  "overstates": 1
+ },
+ "patterns_in_sample": {
+  "type-at-ceiling": {
+   "meaning": "body type is at scale 1.493, the largest the layout search reaches",
+   "cases": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    15,
+    17,
+    19,
+    20
+   ]
+  },
+  "column-at-floor": {
+   "meaning": "a column is at about 35% of its widest neighbour, the narrowest the search allows",
+   "cases": [
+    4,
+    6,
+    7,
+    8,
+    9,
+    12,
+    13,
+    16
+   ]
+  },
+  "short-text-in-tall-row": {
+   "meaning": "a short list is stretched to the height of a row that a figure or a longer panel sets",
+   "cases": [
+    4,
+    6,
+    7,
+    8,
+    9,
+    12,
+    13,
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  "figure-at-12pct-floor": {
+   "meaning": "the smallest figure is at 11.5-12.5% of the page height, the level below which the search is penalised",
+   "cases": [
+    11,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19
+   ]
+  },
+  "figure-under-half-its-box": {
+   "meaning": "a figure is drawn at less than half the width (or height) of the box it sits in",
+   "cases": [
+    5,
+    11,
+    12,
+    13,
+    14,
+    15,
+    18
+   ]
+  },
+  "note-size-objects": {
+   "meaning": "tables, the flow strip or stat labels stay at note size beside bare space",
+   "cases": [
+    1,
+    3,
+    4,
+    20
+   ]
+  },
+  "surplus-moves-between-machines": {
+   "meaning": "the bare area sits in a different panel in the other environment",
+   "cases": [
+    2,
+    3
+   ]
+  },
+  "line-end-space-not-counted": {
+   "meaning": "bare space to the right of short lines, which the plugin's waste figure does not count",
+   "cases": [
+    20
+   ]
+  },
+  "tracks-fixed-by-request": {
+   "meaning": "the scenario asked for a named layout or for columns or the whole grid to be kept",
+   "cases": [
+    8,
+    12,
+    13,
+    15,
+    17,
+    18,
+    19
+   ]
+  }
+ },
+ "patterns_in_population_hosted_run": {
+  "type_scale_1_493": {
+   "flagged": 65,
+   "not_flagged": 15,
+   "largest_scale_seen_in_271": 1.493
+  },
+  "a_column_at_or_under_0_36_of_widest": {
+   "flagged": 99,
+   "not_flagged": 21
+  },
+  "smallest_figure_11_5_to_12_5_pct_of_page_height": {
+   "flagged_with_figures": 44,
+   "of_flagged_with_figures": 186,
+   "all_with_figures": 56,
+   "of_all_with_figures": 243,
+   "histogram_all_with_figures": {
+    "under 11": 24,
+    "11 to 12": 25,
+    "12 to 12.5": 35,
+    "12.5 to 13.5": 12,
+    "13.5 to 16": 19,
+    "16 to 20": 38,
+    "20 to 30": 57,
+    "30 and over": 33
+   }
+  },
+  "no_figure_on_the_page": {
+   "flagged": 24,
+   "all": 28
+  },
+  "automatic_choice_on_figureless_posters": {
+   "rows": 14,
+   "story": 4
+  },
+  "automatic_choice_rows_on_posters_with_figures": 0,
+  "panel_holding_the_largest_rectangle": {
+   "a results panel or another panel": 143,
+   "Takeaways": 7,
+   "Motivation, Background or Question": 21,
+   "Method, Data, Model or Design": 26,
+   "Limits": 13
+  },
+  "whitespace_advice": {
+   "flagged": 210,
+   "not_flagged": 61,
+   "of_not_flagged": 61
+  },
+  "quality_score": {
+   "flagged_min": 93,
+   "flagged_median": 96.0,
+   "flagged_max": 98,
+   "not_flagged_min": 93,
+   "not_flagged_median": 96,
+   "not_flagged_max": 98
+  },
+  "case_and_board_groups_with_two_or_more_layouts": {
+   "groups": 62,
+   "every_layout_flagged": 35
+  },
+  "same_scenario_two_runs": {
+   "pairs": 271,
+   "same_panel_holds_the_largest_rectangle": 203,
+   "median_abs_difference_pct_of_page": 0.25,
+   "largest_abs_difference_pct_of_page": 12.88,
+   "automatic_choice_differs_among_130_best_scenarios": 23
+  }
+ },
+ "causes": {
+  "a": "reasonable white space",
+  "b": "too little content for the board",
+  "c": "layout waste",
+  "d": "figure sized wrongly",
+  "e": "defect in the layout algorithm or in the measurement"
+ },
+ "samples": [
+  {
+   "n": 1,
+   "scenario_id": "L2-render-AP-002-a-A1-portrait-columns-2",
+   "case_id": "AP-002-a",
+   "category": "AP-002",
+   "category_name": "Abstract only",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "columns-2",
+   "layout_chosen_by_plugin": "columns-2",
+   "layout_as_applied": "columns-2",
+   "command": "node scripts/render.mjs poster.html --preset columns-2 --json",
+   "size_band_pct_of_page": ">25",
+   "picked_for": "size band >25",
+   "thumbnail": "thumbs/01-AP-002-a-A1-portrait-columns-2.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 34.57,
+    "largest_blank_panel": "What the abstract reports",
+    "page_blank_share_pct": 89.7,
+    "plugin_waste_pct": 59.22,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 0,
+    "plugin_holes": [
+     {
+      "title": "What the abstract reports",
+      "holePct": 33.7
+     },
+     {
+      "title": "Background",
+      "holePct": 18.81
+     },
+     {
+      "title": "Scope",
+      "holePct": 2.35
+     }
+    ],
+    "words_per_m2": 152,
+    "words_on_page": 130,
+    "chinese_characters_on_page": 0,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.493,
+    "quality_score": 95,
+    "advice": [
+     "whitespace",
+     "alignment",
+     "figures"
+    ],
+    "bands": [
+     2,
+     1
+    ],
+    "tracks_rows": "1.000fr 0.140fr",
+    "tracks_cols": [
+     "0.592fr 1.000fr",
+     "1.000fr"
+    ],
+    "figures": 0,
+    "smallest_figure_height_pct_of_page": null,
+    "figure_letterbox_pct_of_page": 0,
+    "smallest_figure_lettering_pt": null,
+    "masthead_pct_of_page": 13.46,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 33.3,
+    "largest_blank_panel": "What the abstract reports",
+    "tracks_rows": "1.000fr 0.150fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": "columns-2",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "rows",
+     "blank_pct": 22.49,
+     "plugin_waste_pct": 50.28,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    },
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 34.57,
+     "plugin_waste_pct": 59.22,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    }
+   ],
+   "classification": {
+    "primary": "b",
+    "primary_label": "too little content for the board",
+    "secondary": "e",
+    "secondary_label": "defect in the layout algorithm or in the measurement",
+    "justification": "130 words and two stat tiles on an A1 board: each panel ends after a few lines and about 60% of the page below them is bare, with body type already at the largest size the search reaches.",
+    "note": "The defect is in the plugin's signals: the page is PRINT_READY with a quality score of 95 and carries the same general advice as every other page, so nothing tells the user that the content does not fill the board. All three layouts tried on this board leave 22% or more.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "The rectangle is the bare part of panel 02 (about 0.6 of the page wide and 0.6 tall). It understates the page: the plugin counts 59% of the page as carrying nothing.",
+    "severity_1_to_3": 3,
+    "rater_confidence": "high",
+    "patterns": [
+     "type-at-ceiling",
+     "note-size-objects"
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "scenario_id": "L2-render-AP-002-c-A1-portrait-auto",
+   "case_id": "AP-002-c",
+   "category": "AP-002",
+   "category_name": "Abstract only",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "auto",
+   "layout_chosen_by_plugin": null,
+   "layout_as_applied": "page grid (auto)",
+   "command": "node scripts/render.mjs poster.html --json",
+   "size_band_pct_of_page": ">25",
+   "picked_for": "size band >25",
+   "thumbnail": "thumbs/02-AP-002-c-A1-portrait-auto.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 25.25,
+    "largest_blank_panel": "摘要中的结果",
+    "page_blank_share_pct": 89.5,
+    "plugin_waste_pct": 63.23,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 0,
+    "plugin_holes": [
+     {
+      "title": "摘要中的结果",
+      "holePct": 25.03
+     },
+     {
+      "title": "说明",
+      "holePct": 22.99
+     },
+     {
+      "title": "研究背景",
+      "holePct": 11.36
+     }
+    ],
+    "words_per_m2": 125,
+    "words_on_page": 47,
+    "chinese_characters_on_page": 169,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.493,
+    "quality_score": 95,
+    "advice": [
+     "whitespace",
+     "alignment",
+     "figures"
+    ],
+    "bands": [
+     2,
+     1
+    ],
+    "tracks_rows": "1.000fr 0.625fr",
+    "tracks_cols": [
+     "0.517fr 1.000fr",
+     "1.000fr"
+    ],
+    "figures": 0,
+    "smallest_figure_height_pct_of_page": null,
+    "figure_letterbox_pct_of_page": 0,
+    "smallest_figure_lettering_pt": null,
+    "masthead_pct_of_page": 10.85,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans",
+     "WenQuanYi Zen Hei"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 38.13,
+    "largest_blank_panel": "摘要中的结果",
+    "tracks_rows": "1.000fr 0.160fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": null,
+    "body_font": [
+     "Inter",
+     "WenQuanYi Zen Hei"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "rows",
+     "blank_pct": 24.64,
+     "plugin_waste_pct": 54.65,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    },
+    {
+     "layout": "columns-2",
+     "blank_pct": 25.25,
+     "plugin_waste_pct": 63.23,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    }
+   ],
+   "classification": {
+    "primary": "b",
+    "primary_label": "too little content for the board",
+    "secondary": "e",
+    "secondary_label": "defect in the layout algorithm or in the measurement",
+    "justification": "A Chinese abstract of a few sentences on an A1 board: panel 02 holds two stat tiles and one line, panel 03 two lines, and the rest of both is bare.",
+    "note": "Where the bare area lands is not controlled: the rows are 1 : 0.625 here and 1 : 0.16 when the same commit is rendered in the development container with another font (thumbnail x3), where panel 02 alone is about 37% of the page bare.",
+    "benchmark_number_vs_picture": "understates",
+    "benchmark_number_note": "Right for panel 02, but a second bare rectangle of about 23% of the page lies in panel 03. Because the surplus is split over two panels, the number is lower than in case 01 although this page is emptier (63% against 59% by the plugin's count).",
+    "severity_1_to_3": 3,
+    "rater_confidence": "high",
+    "patterns": [
+     "type-at-ceiling",
+     "surplus-moves-between-machines"
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "scenario_id": "L2-render-AP-005-a-A1-portrait-auto",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "category_name": "Table-heavy",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "auto",
+   "layout_chosen_by_plugin": null,
+   "layout_as_applied": "page grid (auto)",
+   "command": "node scripts/render.mjs poster.html --json",
+   "size_band_pct_of_page": "15-25",
+   "picked_for": "size band 15-25",
+   "thumbnail": "thumbs/03-AP-005-a-A1-portrait-auto.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 18.64,
+    "largest_blank_panel": "Method",
+    "page_blank_share_pct": 81,
+    "plugin_waste_pct": 36.31,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 0,
+    "plugin_holes": [
+     {
+      "title": "Method",
+      "holePct": 17.7
+     },
+     {
+      "title": "Motivation",
+      "holePct": 4.82
+     },
+     {
+      "title": "Summary",
+      "holePct": 4.43
+     },
+     {
+      "title": "Limits",
+      "holePct": 3.94
+     }
+    ],
+    "words_per_m2": 408,
+    "words_on_page": 251,
+    "chinese_characters_on_page": 0,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.493,
+    "quality_score": 95,
+    "advice": [
+     "whitespace",
+     "alignment",
+     "figures"
+    ],
+    "bands": [
+     2,
+     2,
+     2
+    ],
+    "tracks_rows": "1.000fr 0.502fr 0.451fr",
+    "tracks_cols": [
+     "0.403fr 1.000fr",
+     "0.480fr 1.000fr",
+     "1.000fr 0.981fr"
+    ],
+    "figures": 0,
+    "smallest_figure_height_pct_of_page": null,
+    "figure_letterbox_pct_of_page": 0,
+    "smallest_figure_lettering_pt": null,
+    "masthead_pct_of_page": 12.52,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 11.72,
+    "largest_blank_panel": "Takeaways",
+    "tracks_rows": "0.522fr 0.649fr 1.000fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": null,
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "rows",
+     "blank_pct": 3.26,
+     "plugin_waste_pct": 2.88,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    },
+    {
+     "layout": "page grid (rows)",
+     "blank_pct": 13.01,
+     "plugin_waste_pct": 37.08,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    },
+    {
+     "layout": "columns-3",
+     "blank_pct": 15.04,
+     "plugin_waste_pct": 43.42,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    },
+    {
+     "layout": "columns-2",
+     "blank_pct": 18.64,
+     "plugin_waste_pct": 36.31,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    }
+   ],
+   "classification": {
+    "primary": "b",
+    "primary_label": "too little content for the board",
+    "secondary": "e",
+    "secondary_label": "defect in the layout algorithm or in the measurement",
+    "justification": "251 words and two small tables with no figure: the first row is given half the grid, and Method is bare below its flow strip for about 70% of the page width.",
+    "note": "Re-rendered in the development container with another font, the same poster keeps the first row tight and leaves Limits and Takeaways three-quarters bare instead (thumbnail x1): the total is about the same, its place is arbitrary. The tables and the flow strip stay at note size. The single-column layout on this board measures 3% but only moves the bare area to the right of the lines (thumbnail x5).",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "About 0.69 of the page wide by 0.27 tall.",
+    "severity_1_to_3": 3,
+    "rater_confidence": "medium",
+    "patterns": [
+     "type-at-ceiling",
+     "surplus-moves-between-machines",
+     "note-size-objects"
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "scenario_id": "L2-render-AP-005-c-A1-landscape-auto",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "category_name": "Table-heavy",
+   "board": "A1-landscape",
+   "shape": "landscape",
+   "layout_requested": "auto",
+   "layout_chosen_by_plugin": null,
+   "layout_as_applied": "page grid (auto)",
+   "command": "node scripts/render.mjs poster.html --json",
+   "size_band_pct_of_page": "15-25",
+   "picked_for": "size band 15-25",
+   "thumbnail": "thumbs/04-AP-005-c-A1-landscape-auto.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 18.86,
+    "largest_blank_panel": "Tolerant lines lose far less yield",
+    "page_blank_share_pct": 81.1,
+    "plugin_waste_pct": 36.75,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 0,
+    "plugin_holes": [
+     {
+      "title": "Tolerant lines lose far less yield",
+      "holePct": 18.49
+     },
+     {
+      "title": "Motivation",
+      "holePct": 8.33
+     },
+     {
+      "title": "Method",
+      "holePct": 5.99
+     },
+     {
+      "title": "Limits",
+      "holePct": 2.14
+     }
+    ],
+    "words_per_m2": 362,
+    "words_on_page": 233,
+    "chinese_characters_on_page": 0,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.493,
+    "quality_score": 95,
+    "advice": [
+     "whitespace",
+     "alignment",
+     "figures"
+    ],
+    "bands": [
+     3,
+     2
+    ],
+    "tracks_rows": "1.000fr 0.221fr",
+    "tracks_cols": [
+     "0.434fr 0.359fr 1.000fr",
+     "1.000fr 1.000fr"
+    ],
+    "figures": 0,
+    "smallest_figure_height_pct_of_page": null,
+    "figure_letterbox_pct_of_page": 0,
+    "smallest_figure_lettering_pt": null,
+    "masthead_pct_of_page": 15.14,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 12.11,
+    "largest_blank_panel": "Tolerant lines lose far less yield",
+    "tracks_rows": "1.000fr 0.544fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": null,
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "rows",
+     "blank_pct": 5.58,
+     "plugin_waste_pct": 0,
+     "smallest_figure_height_pct": null,
+     "body_pt": 24.5
+    },
+    {
+     "layout": "columns-3",
+     "blank_pct": 18.86,
+     "plugin_waste_pct": 36.75,
+     "smallest_figure_height_pct": null,
+     "body_pt": 26.9
+    }
+   ],
+   "classification": {
+    "primary": "b",
+    "primary_label": "too little content for the board",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "233 words, three stat tiles and a three-row table on A1 landscape: the first row takes 82% of the grid and all three of its panels are bare in their lower half.",
+    "note": "The table is set in note-size type, visibly smaller than the body text, directly above the bare half of its panel; Motivation and Method are narrow columns with the same bare lower half.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "The lower part of panel 03. Motivation (8%) and Method (6%) add to it.",
+    "severity_1_to_3": 3,
+    "rater_confidence": "medium",
+    "patterns": [
+     "type-at-ceiling",
+     "note-size-objects",
+     "column-at-floor",
+     "short-text-in-tall-row"
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "scenario_id": "L2-render-AP-001-d-140x90cm-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "category_name": "Full paper",
+   "board": "140x90cm",
+   "shape": "landscape",
+   "layout_requested": "best",
+   "layout_chosen_by_plugin": "columns-2",
+   "layout_as_applied": "columns-2",
+   "command": "node scripts/render.mjs poster.html --preset best --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-001",
+   "thumbnail": "thumbs/05-AP-001-d-140x90cm-best.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 5.37,
+    "largest_blank_panel": "No detectable effect",
+    "page_blank_share_pct": 76.8,
+    "plugin_waste_pct": 9.38,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 15.9,
+    "plugin_holes": [
+     {
+      "title": "No detectable effect",
+      "holePct": 5.14
+     },
+     {
+      "title": "Design",
+      "holePct": 1.84
+     },
+     {
+      "title": "Limits",
+      "holePct": 1.68
+     },
+     {
+      "title": "Motivation",
+      "holePct": 1.58
+     }
+    ],
+    "words_per_m2": 136,
+    "words_on_page": 237,
+    "chinese_characters_on_page": 0,
+    "body_pt": 42.5,
+    "min_pt": 33.6,
+    "type_scale": 1.485,
+    "quality_score": 98,
+    "advice": [
+     "whitespace"
+    ],
+    "bands": [
+     2,
+     2,
+     2
+    ],
+    "tracks_rows": "0.360fr 1.000fr 0.306fr",
+    "tracks_cols": [
+     "1.000fr 1.000fr",
+     "1.000fr 0.616fr",
+     "1.000fr 1.000fr"
+    ],
+    "figures": 2,
+    "smallest_figure_height_pct_of_page": 25.2,
+    "figure_letterbox_pct_of_page": 9.37,
+    "smallest_figure_lettering_pt": 27.9,
+    "masthead_pct_of_page": 15.75,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 5.37,
+    "largest_blank_panel": "No detectable effect",
+    "tracks_rows": "0.360fr 1.000fr 0.296fr",
+    "type_scale": 1.485,
+    "layout_chosen_by_plugin": "columns-2",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [],
+   "classification": {
+    "primary": "d",
+    "primary_label": "figure sized wrongly",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "The bar chart is drawn about 20% of the page wide in a panel 60% wide, because the row limits its height; a bare strip of about 5% of the page lies on each side of it.",
+    "note": "The three stat tiles above the chart could sit beside it instead of above it.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "It is one of the two strips, so the bare area in the panel is about twice the number.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "high",
+    "patterns": [
+     "figure-under-half-its-box"
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "scenario_id": "L2-render-AP-003-b-48x36in-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "category_name": "Research in progress",
+   "board": "48x36in",
+   "shape": "landscape",
+   "layout_requested": "best",
+   "layout_chosen_by_plugin": "current",
+   "layout_as_applied": "page grid (best kept it)",
+   "command": "node scripts/render.mjs poster.html --preset best --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-003",
+   "thumbnail": "thumbs/06-AP-003-b-48x36in-best.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 7.4,
+    "largest_blank_panel": "Question",
+    "page_blank_share_pct": 80.1,
+    "plugin_waste_pct": 22.29,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 16.27,
+    "plugin_holes": [
+     {
+      "title": "Question",
+      "holePct": 7.17
+     },
+     {
+      "title": "What we do",
+      "holePct": 7.11
+     },
+     {
+      "title": "Not yet measured",
+      "holePct": 2.52
+     },
+     {
+      "title": "First results",
+      "holePct": 2.43
+     }
+    ],
+    "words_per_m2": 144,
+    "words_on_page": 224,
+    "chinese_characters_on_page": 0,
+    "body_pt": 40.1,
+    "min_pt": 31.8,
+    "type_scale": 1.493,
+    "quality_score": 95,
+    "advice": [
+     "whitespace",
+     "alignment",
+     "figures"
+    ],
+    "bands": [
+     3,
+     2
+    ],
+    "tracks_rows": "1.000fr 0.266fr",
+    "tracks_cols": [
+     "0.412fr 0.355fr 1.000fr",
+     "1.000fr 0.355fr"
+    ],
+    "figures": 1,
+    "smallest_figure_height_pct_of_page": 40.33,
+    "figure_letterbox_pct_of_page": 5.07,
+    "smallest_figure_lettering_pt": 45.3,
+    "masthead_pct_of_page": 14.64,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 7.54,
+    "largest_blank_panel": "Question",
+    "tracks_rows": "1.000fr 0.266fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": "current",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 7.4,
+     "plugin_waste_pct": 22.29,
+     "smallest_figure_height_pct": 40.33,
+     "body_pt": 40.1
+    },
+    {
+     "layout": "columns-3",
+     "blank_pct": 7.4,
+     "plugin_waste_pct": 22.29,
+     "smallest_figure_height_pct": 40.33,
+     "body_pt": 40.1
+    }
+   ],
+   "classification": {
+    "primary": "b",
+    "primary_label": "too little content for the board",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "224 words and one chart on a 48 x 36 in board: Question and What we do each end about 40% of the way down a full-height column beside the chart, with type at the ceiling; the three layouts tried on this board give the same page.",
+    "note": "The two short lists could share one column, which would halve the bare area.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "About 0.22 of the page wide by 0.33 tall; the next panel has a second rectangle of the same size.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "medium",
+    "patterns": [
+     "type-at-ceiling",
+     "short-text-in-tall-row",
+     "column-at-floor"
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "scenario_id": "L2-size-option-AP-004-d-A1-portrait",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "category_name": "Figure-heavy",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "auto",
+   "layout_chosen_by_plugin": null,
+   "layout_as_applied": "page grid (auto)",
+   "command": "node scripts/render.mjs poster.html --size A1-portrait --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-004",
+   "thumbnail": "thumbs/07-size-option-AP-004-d-A1-portrait.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 4.13,
+    "largest_blank_panel": "Limits",
+    "page_blank_share_pct": 78.8,
+    "plugin_waste_pct": 15.94,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 19.31,
+    "plugin_holes": [
+     {
+      "title": "Limits",
+      "holePct": 3.98
+     },
+     {
+      "title": "Failure and recovery",
+      "holePct": 3.58
+     },
+     {
+      "title": "Takeaways",
+      "holePct": 3.19
+     },
+     {
+      "title": "Motivation",
+      "holePct": 1.09
+     }
+    ],
+    "words_per_m2": 318,
+    "words_on_page": 218,
+    "chinese_characters_on_page": 0,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.493,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     2,
+     1,
+     3
+    ],
+    "tracks_rows": "0.441fr 0.912fr 1.000fr",
+    "tracks_cols": [
+     "0.964fr 1.000fr",
+     "1.000fr",
+     "1.000fr 0.355fr 0.355fr"
+    ],
+    "figures": 4,
+    "smallest_figure_height_pct_of_page": 13.41,
+    "figure_letterbox_pct_of_page": 0,
+    "smallest_figure_lettering_pt": 14.8,
+    "masthead_pct_of_page": 13.46,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 4.21,
+    "largest_blank_panel": "Failure and recovery",
+    "tracks_rows": "0.434fr 0.900fr 1.000fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": null,
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "results-first",
+     "blank_pct": 3.37,
+     "plugin_waste_pct": 6.64,
+     "smallest_figure_height_pct": 13.66,
+     "body_pt": 26.9
+    }
+   ],
+   "classification": {
+    "primary": "e",
+    "primary_label": "defect in the layout algorithm or in the measurement",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "Row heights do not follow the content: the last row is the tallest on the page (about 36% of it) although it holds two three-item lists and one small chart, while the three result charts in the row above stay at 13 to 15% of the page height. Limits and Takeaways are narrowed to the column floor and are two-thirds bare.",
+    "note": "The results-first layout on the same board leaves 3.4% (7% by the plugin's count), so the content is enough to fill the page.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "About 0.18 of the page wide by 0.24 tall in Limits; Takeaways and the panel with the small chart have rectangles of nearly the same size.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "medium",
+    "patterns": [
+     "column-at-floor",
+     "short-text-in-tall-row",
+     "type-at-ceiling"
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "scenario_id": "L2-render-AP-006-a-A1-portrait-columns-2",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "category_name": "Long title and affiliations",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "columns-2",
+   "layout_chosen_by_plugin": "columns-2",
+   "layout_as_applied": "columns-2",
+   "command": "node scripts/render.mjs poster.html --preset columns-2 --json",
+   "size_band_pct_of_page": "8-15",
+   "picked_for": "category AP-006",
+   "thumbnail": "thumbs/08-AP-006-a-A1-portrait-columns-2.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 9.11,
+    "largest_blank_panel": "Takeaways",
+    "page_blank_share_pct": 78.4,
+    "plugin_waste_pct": 25.58,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 13.05,
+    "plugin_holes": [
+     {
+      "title": "Takeaways",
+      "holePct": 8.97
+     },
+     {
+      "title": "Accurate and fast",
+      "holePct": 4.24
+     }
+    ],
+    "words_per_m2": 194,
+    "words_on_page": 214,
+    "chinese_characters_on_page": 0,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.493,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     2,
+     2
+    ],
+    "tracks_rows": "0.302fr 1.000fr",
+    "tracks_cols": [
+     "0.499fr 1.000fr",
+     "1.000fr 0.353fr"
+    ],
+    "figures": 2,
+    "smallest_figure_height_pct_of_page": 14.39,
+    "figure_letterbox_pct_of_page": 0,
+    "smallest_figure_lettering_pt": 16.5,
+    "masthead_pct_of_page": 26.36,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 8.67,
+    "largest_blank_panel": "Takeaways",
+    "tracks_rows": "0.312fr 1.000fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": "columns-2",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "page grid (best kept it)",
+     "blank_pct": 3.09,
+     "plugin_waste_pct": 6.27,
+     "smallest_figure_height_pct": 19.92,
+     "body_pt": 26.6
+    },
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 3.09,
+     "plugin_waste_pct": 6.27,
+     "smallest_figure_height_pct": 19.92,
+     "body_pt": 26.6
+    }
+   ],
+   "classification": {
+    "primary": "c",
+    "primary_label": "layout waste",
+    "secondary": "d",
+    "secondary_label": "figure sized wrongly",
+    "justification": "Takeaways (three lines) is given a column 54% of the page tall, and the two charts beside it stand side by side at a width that leaves bare bands above and below them. The page's own grid on the same board leaves 3.1%.",
+    "note": "Two charts in one row are limited by width, so they cannot grow into the height the row has.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "Right for Takeaways; the two bare bands around the charts in panel 03 (about 6% of the page each) come on top.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "high",
+    "patterns": [
+     "tracks-fixed-by-request",
+     "short-text-in-tall-row",
+     "column-at-floor",
+     "type-at-ceiling"
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "scenario_id": "L2-render-AP-007-b-A1-portrait-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "category_name": "Bilingual CJK",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "best",
+   "layout_chosen_by_plugin": "results-first",
+   "layout_as_applied": "results-first",
+   "command": "node scripts/render.mjs poster.html --preset best --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-007",
+   "thumbnail": "thumbs/09-AP-007-b-A1-portrait-best.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 5.86,
+    "largest_blank_panel": "Errors · 错误分析",
+    "page_blank_share_pct": 78.7,
+    "plugin_waste_pct": 7.63,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 28.52,
+    "plugin_holes": [
+     {
+      "title": "Errors · 错误分析",
+      "holePct": 5.35
+     },
+     {
+      "title": "Limits · 局限",
+      "holePct": 4.28
+     },
+     {
+      "title": "Takeaways · 结论",
+      "holePct": 1.29
+     }
+    ],
+    "words_per_m2": 347,
+    "words_on_page": 195,
+    "chinese_characters_on_page": 201,
+    "body_pt": 22.4,
+    "min_pt": 17.7,
+    "type_scale": 1.243,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "tracks_rows": "0.266fr 1.000fr 0.840fr 0.183fr",
+    "tracks_cols": [
+     "1.000fr 0.732fr",
+     "1.000fr",
+     "1.000fr 0.353fr",
+     "1.000fr"
+    ],
+    "figures": 3,
+    "smallest_figure_height_pct_of_page": 19.18,
+    "figure_letterbox_pct_of_page": 0.81,
+    "smallest_figure_lettering_pt": 22.9,
+    "masthead_pct_of_page": 16.13,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans",
+     "WenQuanYi Zen Hei"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 5.69,
+    "largest_blank_panel": "Errors · 错误分析",
+    "tracks_rows": "0.250fr 1.000fr 0.810fr 0.188fr",
+    "type_scale": 1.255,
+    "layout_chosen_by_plugin": "results-first",
+    "body_font": [
+     "Inter",
+     "WenQuanYi Zen Hei"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 8.97,
+     "plugin_waste_pct": 29.61,
+     "smallest_figure_height_pct": 10.59,
+     "body_pt": 24.6
+    }
+   ],
+   "classification": {
+    "primary": "c",
+    "primary_label": "layout waste",
+    "secondary": "a",
+    "secondary_label": "reasonable white space",
+    "justification": "One bullet sits beside a two-bar chart that fills a row 29% of the page tall, and Limits (two items) is a narrow column of the same height; the area under each is bare while body type is below the ceiling.",
+    "note": "Close to acceptable: the page reads as full and the figures are large. A person may well call this reasonable.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "The area under the single bullet in the left part of the panel.",
+    "severity_1_to_3": 1,
+    "rater_confidence": "low",
+    "patterns": [
+     "short-text-in-tall-row",
+     "column-at-floor"
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "scenario_id": "L2-render-AP-008-a-A1-portrait-auto",
+   "case_id": "AP-008-a",
+   "category": "AP-008",
+   "category_name": "Missing scientific results",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "auto",
+   "layout_chosen_by_plugin": null,
+   "layout_as_applied": "page grid (auto)",
+   "command": "node scripts/render.mjs poster.html --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-008",
+   "thumbnail": "thumbs/10-AP-008-a-A1-portrait-auto.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 5.48,
+    "largest_blank_panel": "First results",
+    "page_blank_share_pct": 79.4,
+    "plugin_waste_pct": 10.6,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 24.41,
+    "plugin_holes": [
+     {
+      "title": "First results",
+      "holePct": 4.73
+     }
+    ],
+    "words_per_m2": 334,
+    "words_on_page": 230,
+    "chinese_characters_on_page": 0,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.493,
+    "quality_score": 95,
+    "advice": [
+     "whitespace",
+     "alignment",
+     "figures"
+    ],
+    "bands": [
+     2,
+     1,
+     2
+    ],
+    "tracks_rows": "0.229fr 1.000fr 0.293fr",
+    "tracks_cols": [
+     "1.000fr 0.670fr",
+     "1.000fr",
+     "1.000fr 0.355fr"
+    ],
+    "figures": 1,
+    "smallest_figure_height_pct_of_page": 35.95,
+    "figure_letterbox_pct_of_page": 9.69,
+    "smallest_figure_lettering_pt": 37.1,
+    "masthead_pct_of_page": 15.29,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 5.69,
+    "largest_blank_panel": "First results",
+    "tracks_rows": "0.244fr 1.000fr 0.303fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": null,
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "results-first",
+     "blank_pct": 4.98,
+     "plugin_waste_pct": 9.71,
+     "smallest_figure_height_pct": 37.43,
+     "body_pt": 26.6
+    },
+    {
+     "layout": "columns-2",
+     "blank_pct": 7.68,
+     "plugin_waste_pct": 15.4,
+     "smallest_figure_height_pct": 34.32,
+     "body_pt": 26.9
+    }
+   ],
+   "classification": {
+    "primary": "a",
+    "primary_label": "reasonable white space",
+    "secondary": "d",
+    "secondary_label": "figure sized wrongly",
+    "justification": "The flagged rectangles are the margins on either side of a large centred chart that fills its panel's height; the page reads as full.",
+    "note": "A nearly square chart alone in a full-width panel is limited by height, so it is drawn at about 60% of the panel's width.",
+    "benchmark_number_vs_picture": "overstates",
+    "benchmark_number_note": "The number is right for one margin strip, but a reader would not call the strip a blank area.",
+    "severity_1_to_3": 1,
+    "rater_confidence": "medium",
+    "patterns": []
+   }
+  },
+  {
+   "n": 11,
+   "scenario_id": "L2-render-AP-009-f-A1-portrait-best",
+   "case_id": "AP-009-f",
+   "category": "AP-009",
+   "category_name": "Evidence preservation",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "best",
+   "layout_chosen_by_plugin": "current",
+   "layout_as_applied": "page grid (best kept it)",
+   "command": "node scripts/render.mjs poster.html --preset best --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-009",
+   "thumbnail": "thumbs/11-AP-009-f-A1-portrait-best.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 4.15,
+    "largest_blank_panel": "The trait",
+    "page_blank_share_pct": 83.1,
+    "plugin_waste_pct": 11.54,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 37.36,
+    "plugin_holes": [
+     {
+      "title": "The trait",
+      "holePct": 3.23
+     },
+     {
+      "title": "Tolerant lines lose far less yield",
+      "holePct": 2.06
+     },
+     {
+      "title": "Motivation",
+      "holePct": 1.81
+     }
+    ],
+    "words_per_m2": 392,
+    "words_on_page": 263,
+    "chinese_characters_on_page": 0,
+    "body_pt": 18.3,
+    "min_pt": 14.5,
+    "type_scale": 1.015,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     2,
+     1,
+     1,
+     2
+    ],
+    "tracks_rows": "0.200fr 1.000fr 0.316fr 0.122fr",
+    "tracks_cols": [
+     "1.000fr 0.567fr",
+     "1.000fr",
+     "1.000fr",
+     "1.000fr 1.000fr"
+    ],
+    "figures": 2,
+    "smallest_figure_height_pct_of_page": 12.15,
+    "figure_letterbox_pct_of_page": 10.26,
+    "smallest_figure_lettering_pt": 10.8,
+    "masthead_pct_of_page": 8.35,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 3.99,
+    "largest_blank_panel": "The trait",
+    "tracks_rows": "0.189fr 1.000fr 0.334fr 0.130fr",
+    "type_scale": 1.063,
+    "layout_chosen_by_plugin": "current",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 4.15,
+     "plugin_waste_pct": 11.54,
+     "smallest_figure_height_pct": 12.15,
+     "body_pt": 18.3
+    },
+    {
+     "layout": "columns-2",
+     "blank_pct": 7.23,
+     "plugin_waste_pct": 25.7,
+     "smallest_figure_height_pct": 13.24,
+     "body_pt": 19
+    }
+   ],
+   "classification": {
+    "primary": "d",
+    "primary_label": "figure sized wrongly",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "The scatter chart in The trait is held at 12% of the page height and about 15% of the page width, with bare areas on both sides, while the bar chart above takes over 40% of the page height.",
+    "note": "Body type stays at 18 pt (scale 1.015) and the small chart's lettering comes to 10.8 pt by the benchmark's measure: the chart above is given the room, the text and the second chart are not. The imbalance is the more visible fault and is not a blank area at all.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "Roughly the bare box between the bullets and the small chart.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "medium",
+    "patterns": [
+     "figure-at-12pct-floor",
+     "figure-under-half-its-box"
+    ]
+   }
+  },
+  {
+   "n": 12,
+   "scenario_id": "L2-render-AP-010-a-A1-landscape-columns-3",
+   "case_id": "AP-010-a",
+   "category": "AP-010",
+   "category_name": "Anonymization",
+   "board": "A1-landscape",
+   "shape": "landscape",
+   "layout_requested": "columns-3",
+   "layout_chosen_by_plugin": "columns-3",
+   "layout_as_applied": "columns-3",
+   "command": "node scripts/render.mjs poster.html --preset columns-3 --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-010",
+   "thumbnail": "thumbs/12-AP-010-a-A1-landscape-columns-3.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 5.48,
+    "largest_blank_panel": "Failure and recovery",
+    "page_blank_share_pct": 79.7,
+    "plugin_waste_pct": 29.58,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 18.57,
+    "plugin_holes": [
+     {
+      "title": "Failure and recovery",
+      "holePct": 5.21
+     },
+     {
+      "title": "Motivation",
+      "holePct": 4.71
+     },
+     {
+      "title": "Limits",
+      "holePct": 4.46
+     },
+     {
+      "title": "Method",
+      "holePct": 4.16
+     }
+    ],
+    "words_per_m2": 318,
+    "words_on_page": 203,
+    "chinese_characters_on_page": 0,
+    "body_pt": 22.4,
+    "min_pt": 17.7,
+    "type_scale": 1.243,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     3,
+     3
+    ],
+    "tracks_rows": "1.000fr 0.826fr",
+    "tracks_cols": [
+     "0.356fr 0.355fr 1.000fr",
+     "1.000fr 0.351fr 0.353fr"
+    ],
+    "figures": 3,
+    "smallest_figure_height_pct_of_page": 22.81,
+    "figure_letterbox_pct_of_page": 8.27,
+    "smallest_figure_lettering_pt": 15.4,
+    "masthead_pct_of_page": 13.14,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 5.24,
+    "largest_blank_panel": "Failure and recovery",
+    "tracks_rows": "1.000fr 0.826fr",
+    "type_scale": 1.243,
+    "layout_chosen_by_plugin": "columns-3",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "columns-2",
+     "blank_pct": 1.72,
+     "plugin_waste_pct": 2.98,
+     "smallest_figure_height_pct": 28.57,
+     "body_pt": 26.9
+    },
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 5.44,
+     "plugin_waste_pct": 30.5,
+     "smallest_figure_height_pct": 23.92,
+     "body_pt": 21.4
+    }
+   ],
+   "classification": {
+    "primary": "d",
+    "primary_label": "figure sized wrongly",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "The heat map is drawn about 18% of the page wide in a panel 57% wide, because the row limits its height; bare areas of about 5% of the page lie on each side.",
+    "note": "Motivation, Method, Limits and Takeaways are each about half bare in columns at the floor. The two-column layout on the same board leaves 1.7% (3% by the plugin's count).",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "It is one of the two strips beside the heat map.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "medium",
+    "patterns": [
+     "figure-under-half-its-box",
+     "column-at-floor",
+     "short-text-in-tall-row",
+     "tracks-fixed-by-request"
+    ]
+   }
+  },
+  {
+   "n": 13,
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-results-first",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "category_name": "Layout revision",
+   "board": "A0-landscape",
+   "shape": "landscape",
+   "layout_requested": "results-first",
+   "layout_chosen_by_plugin": "results-first",
+   "layout_as_applied": "results-first",
+   "command": "node scripts/render.mjs poster.html --preset results-first --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-011",
+   "thumbnail": "thumbs/13-AP-011-b-A0-landscape-results-first.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 6.18,
+    "largest_blank_panel": "The trait",
+    "page_blank_share_pct": 81.9,
+    "plugin_waste_pct": 23.81,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 7.75,
+    "plugin_holes": [
+     {
+      "title": "Tolerant lines lose far less yield",
+      "holePct": 5.45
+     },
+     {
+      "title": "The trait",
+      "holePct": 5.4
+     },
+     {
+      "title": "Limits",
+      "holePct": 4.88
+     },
+     {
+      "title": "Takeaways",
+      "holePct": 4.03
+     }
+    ],
+    "words_per_m2": 230,
+    "words_on_page": 294,
+    "chinese_characters_on_page": 0,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.055,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     3,
+     1,
+     3,
+     2
+    ],
+    "tracks_rows": "0.313fr 0.714fr 1.000fr 0.183fr",
+    "tracks_cols": [
+     "1.000fr 0.355fr 1.000fr",
+     "1.000fr",
+     "1.000fr 0.372fr 0.353fr",
+     "1.000fr 1.000fr"
+    ],
+    "figures": 2,
+    "smallest_figure_height_pct_of_page": 12,
+    "figure_letterbox_pct_of_page": 13.22,
+    "smallest_figure_lettering_pt": 12.4,
+    "masthead_pct_of_page": 12.06,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 5.7,
+    "largest_blank_panel": "Tolerant lines lose far less yield",
+    "tracks_rows": "0.337fr 0.726fr 1.000fr 0.188fr",
+    "type_scale": 1.031,
+    "layout_chosen_by_plugin": "results-first",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "hero",
+     "blank_pct": 4.5,
+     "plugin_waste_pct": 26.74,
+     "smallest_figure_height_pct": 12.04,
+     "body_pt": 25.5
+    },
+    {
+     "layout": "columns-3",
+     "blank_pct": 4.98,
+     "plugin_waste_pct": 7.46,
+     "smallest_figure_height_pct": 27.43,
+     "body_pt": 38
+    },
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 5.01,
+     "plugin_waste_pct": 7.45,
+     "smallest_figure_height_pct": 26.71,
+     "body_pt": 38
+    },
+    {
+     "layout": "page grid (best kept it)",
+     "blank_pct": 5.01,
+     "plugin_waste_pct": 7.45,
+     "smallest_figure_height_pct": 26.71,
+     "body_pt": 38
+    },
+    {
+     "layout": "side-by-side",
+     "blank_pct": 5.52,
+     "plugin_waste_pct": 22.22,
+     "smallest_figure_height_pct": 12.13,
+     "body_pt": 25.5
+    },
+    {
+     "layout": "story",
+     "blank_pct": 5.7,
+     "plugin_waste_pct": 19.49,
+     "smallest_figure_height_pct": 12.06,
+     "body_pt": 26.3
+    },
+    {
+     "layout": "page grid (grid-4)",
+     "blank_pct": 6.85,
+     "plugin_waste_pct": 34.17,
+     "smallest_figure_height_pct": 17.82,
+     "body_pt": 31
+    }
+   ],
+   "classification": {
+    "primary": "e",
+    "primary_label": "defect in the layout algorithm or in the measurement",
+    "secondary": "d",
+    "secondary_label": "figure sized wrongly",
+    "justification": "Row heights do not follow the content: the row of The trait, Limits and Takeaways is the tallest on the page, which leaves the area under the four bullets and under both short lists bare, while the main result's chart in the row above is held at 12% of the page height (about 10% of the page width) with bare strips on both sides.",
+    "note": "The page's own grid on the same board gives 7% by the plugin's count with both figures above 26% of the page height. Re-rendered in the development container with another font the picture is the same (thumbnail x2; smallest figure 12.2%).",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "Right for the area under the bullets. The strips beside the main chart (5.5% for one of them by the plugin's count) are the more serious fault and are just under the flagged one.",
+    "severity_1_to_3": 3,
+    "rater_confidence": "medium",
+    "patterns": [
+     "figure-at-12pct-floor",
+     "figure-under-half-its-box",
+     "column-at-floor",
+     "short-text-in-tall-row",
+     "tracks-fixed-by-request"
+    ]
+   }
+  },
+  {
+   "n": 14,
+   "scenario_id": "L2-render-AP-012-a-42x42in-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "category_name": "PDF export and editing",
+   "board": "42x42in",
+   "shape": "square",
+   "layout_requested": "best",
+   "layout_chosen_by_plugin": "current",
+   "layout_as_applied": "page grid (best kept it)",
+   "command": "node scripts/render.mjs poster.html --preset best --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "category AP-012",
+   "thumbnail": "thumbs/14-AP-012-a-42x42in-best.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 5.11,
+    "largest_blank_panel": "Where it fails",
+    "page_blank_share_pct": 82.3,
+    "plugin_waste_pct": 8.86,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 29.59,
+    "plugin_holes": [
+     {
+      "title": "Where it fails",
+      "holePct": 4.37
+     },
+     {
+      "title": "Takeaways",
+      "holePct": 1.17
+     },
+     {
+      "title": "Limits",
+      "holePct": 1.06
+     },
+     {
+      "title": "Motivation",
+      "holePct": 1.05
+     }
+    ],
+    "words_per_m2": 154,
+    "words_on_page": 235,
+    "chinese_characters_on_page": 0,
+    "body_pt": 31.2,
+    "min_pt": 24.7,
+    "type_scale": 1.148,
+    "quality_score": 97,
+    "advice": [
+     "whitespace",
+     "resolution"
+    ],
+    "bands": [
+     2,
+     1,
+     1,
+     2
+    ],
+    "tracks_rows": "0.226fr 1.000fr 0.397fr 0.194fr",
+    "tracks_cols": [
+     "1.000fr 1.000fr",
+     "1.000fr",
+     "1.000fr",
+     "1.000fr 1.000fr"
+    ],
+    "figures": 3,
+    "smallest_figure_height_pct_of_page": 12.36,
+    "figure_letterbox_pct_of_page": 6.09,
+    "smallest_figure_lettering_pt": 16.2,
+    "masthead_pct_of_page": 10.69,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 4.13,
+    "largest_blank_panel": "Where it fails",
+    "tracks_rows": "0.276fr 1.000fr 0.425fr 0.227fr",
+    "type_scale": 1.235,
+    "layout_chosen_by_plugin": "current",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 5.11,
+     "plugin_waste_pct": 8.86,
+     "smallest_figure_height_pct": 12.36,
+     "body_pt": 31.2
+    }
+   ],
+   "classification": {
+    "primary": "d",
+    "primary_label": "figure sized wrongly",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "The error chart is held at 12% of the page height (13% of the page width) at the right of a full-width panel; the area under the two bullets and around the chart is bare, while the two result charts above are large.",
+    "note": "This panel is the most frequent holder of the largest rectangle in the whole flagged population (21 of 210 scenarios).",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "The area under the bullets up to the small chart.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "high",
+    "patterns": [
+     "figure-at-12pct-floor",
+     "figure-under-half-its-box"
+    ]
+   }
+  },
+  {
+   "n": 15,
+   "scenario_id": "L2-render-AP-004-b-A0-portrait-figure-led",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "category_name": "Figure-heavy",
+   "board": "A0-portrait",
+   "shape": "portrait",
+   "layout_requested": "figure-led",
+   "layout_chosen_by_plugin": "figure-led",
+   "layout_as_applied": "figure-led",
+   "command": "node scripts/render.mjs poster.html --preset figure-led --json",
+   "size_band_pct_of_page": "8-15",
+   "picked_for": "layout figure-led",
+   "thumbnail": "thumbs/15-AP-004-b-A0-portrait-figure-led.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 10.46,
+    "largest_blank_panel": "The season at a glance",
+    "page_blank_share_pct": 79.8,
+    "plugin_waste_pct": 27.76,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 12.12,
+    "plugin_holes": [
+     {
+      "title": "The season at a glance",
+      "holePct": 9.29
+     },
+     {
+      "title": "Method",
+      "holePct": 3.1
+     },
+     {
+      "title": "Limits",
+      "holePct": 1.18
+     }
+    ],
+    "words_per_m2": 185,
+    "words_on_page": 245,
+    "chinese_characters_on_page": 0,
+    "body_pt": 38,
+    "min_pt": 30.1,
+    "type_scale": 1.493,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     2,
+     2,
+     2
+    ],
+    "tracks_rows": "0.398fr 1.000fr 0.257fr",
+    "tracks_cols": [
+     "0.521fr 1.000fr",
+     "1.000fr 0.377fr",
+     "1.000fr 0.991fr"
+    ],
+    "figures": 2,
+    "smallest_figure_height_pct_of_page": 11.94,
+    "figure_letterbox_pct_of_page": 0,
+    "smallest_figure_lettering_pt": 21.2,
+    "masthead_pct_of_page": 12.52,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 10.08,
+    "largest_blank_panel": "The season at a glance",
+    "tracks_rows": "0.369fr 1.000fr 0.264fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": "figure-led",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "columns-2",
+     "blank_pct": 4.91,
+     "plugin_waste_pct": 14.31,
+     "smallest_figure_height_pct": 4.39,
+     "body_pt": 38
+    },
+    {
+     "layout": "page grid (best kept it)",
+     "blank_pct": 8.24,
+     "plugin_waste_pct": 16.64,
+     "smallest_figure_height_pct": 16.73,
+     "body_pt": 26.9
+    },
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 8.24,
+     "plugin_waste_pct": 16.64,
+     "smallest_figure_height_pct": 16.73,
+     "body_pt": 26.9
+    }
+   ],
+   "classification": {
+    "primary": "d",
+    "primary_label": "figure sized wrongly",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "A flat time-series chart, about five times wider than tall, is centred in a panel half the page tall: a bare band of about 10% of the page lies above it and another below.",
+    "note": "The row's height comes from the narrow neighbour, which stacks a heading, three stat tiles and a bar chart. The figure-led layout was asked for by the scenario.",
+    "benchmark_number_vs_picture": "understates",
+    "benchmark_number_note": "It is one of two bands, so the bare area in the panel is about double.",
+    "severity_1_to_3": 3,
+    "rater_confidence": "high",
+    "patterns": [
+     "figure-under-half-its-box",
+     "figure-at-12pct-floor",
+     "tracks-fixed-by-request",
+     "type-at-ceiling"
+    ]
+   }
+  },
+  {
+   "n": 16,
+   "scenario_id": "L2-render-AP-011-b-42x42in-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "category_name": "Layout revision",
+   "board": "42x42in",
+   "shape": "square",
+   "layout_requested": "best",
+   "layout_chosen_by_plugin": "hero",
+   "layout_as_applied": "hero",
+   "command": "node scripts/render.mjs poster.html --preset best --json",
+   "size_band_pct_of_page": "8-15",
+   "picked_for": "layout hero",
+   "thumbnail": "thumbs/16-AP-011-b-42x42in-best.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 8.93,
+    "largest_blank_panel": "Method",
+    "page_blank_share_pct": 83.6,
+    "plugin_waste_pct": 23.17,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 21.32,
+    "plugin_holes": [
+     {
+      "title": "Method",
+      "holePct": 8.66
+     },
+     {
+      "title": "Tolerant lines lose far less yield",
+      "holePct": 2.67
+     },
+     {
+      "title": "Motivation",
+      "holePct": 2.17
+     },
+     {
+      "title": "Takeaways",
+      "holePct": 1.56
+     }
+    ],
+    "words_per_m2": 202,
+    "words_on_page": 294,
+    "chinese_characters_on_page": 0,
+    "body_pt": 28.2,
+    "min_pt": 22.3,
+    "type_scale": 1.039,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     2,
+     2,
+     3,
+     2
+    ],
+    "tracks_rows": "0.189fr 1.000fr 0.352fr 0.131fr",
+    "tracks_cols": [
+     "1.000fr 0.355fr",
+     "0.385fr 1.000fr",
+     "1.000fr 0.350fr 0.445fr",
+     "1.000fr 1.000fr"
+    ],
+    "figures": 2,
+    "smallest_figure_height_pct_of_page": 12.2,
+    "figure_letterbox_pct_of_page": 8.48,
+    "smallest_figure_lettering_pt": 13.7,
+    "masthead_pct_of_page": 10.02,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 6.05,
+    "largest_blank_panel": "Limits",
+    "tracks_rows": "0.270fr 1.000fr 0.183fr",
+    "type_scale": 1.297,
+    "layout_chosen_by_plugin": "current",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [],
+   "classification": {
+    "primary": "c",
+    "primary_label": "layout waste",
+    "secondary": "d",
+    "secondary_label": "figure sized wrongly",
+    "justification": "Method (about 45 words) is the narrow column beside the main chart and is stretched to its height: the lower two-thirds of the column are bare, while body type stays near normal size.",
+    "note": "The second chart is held at 12% of the page height; its lettering comes to 13.7 pt by the benchmark's measure, beside 28 pt body text. In the development-container run (an earlier commit of the plugin) the automatic choice kept the page's own grid instead of this layout.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "About 0.25 of the page wide by 0.36 tall.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "high",
+    "patterns": [
+     "short-text-in-tall-row",
+     "figure-at-12pct-floor",
+     "column-at-floor"
+    ]
+   }
+  },
+  {
+   "n": 17,
+   "scenario_id": "L2-render-AP-001-a-A0-landscape-grid-4",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "category_name": "Full paper",
+   "board": "A0-landscape",
+   "shape": "landscape",
+   "layout_requested": "grid-4",
+   "layout_chosen_by_plugin": null,
+   "layout_as_applied": "page grid (grid-4)",
+   "command": "node scripts/render.mjs poster.html --layout rows --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "layout page grid (grid-4)",
+   "thumbnail": "thumbs/17-AP-001-a-A0-landscape-grid-4.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 5.1,
+    "largest_blank_panel": "Takeaways",
+    "page_blank_share_pct": 76,
+    "plugin_waste_pct": 22.42,
+    "plugin_cramp_pct": 8.92,
+    "plugin_figure_pct": 8.47,
+    "plugin_holes": [
+     {
+      "title": "Takeaways",
+      "holePct": 4.92
+     },
+     {
+      "title": "Limits",
+      "holePct": 4.33
+     },
+     {
+      "title": "Sites",
+      "holePct": 3.59
+     },
+     {
+      "title": "Motivation",
+      "holePct": 2.69
+     }
+    ],
+    "words_per_m2": 259,
+    "words_on_page": 324,
+    "chinese_characters_on_page": 0,
+    "body_pt": 38,
+    "min_pt": 30.1,
+    "type_scale": 1.493,
+    "quality_score": 93,
+    "advice": [
+     "whitespace",
+     "alignment",
+     "type"
+    ],
+    "bands": [
+     4,
+     4
+    ],
+    "tracks_rows": "0.924fr 1.000fr",
+    "tracks_cols": [
+     "1.000fr 1.000fr 1.000fr 1.000fr",
+     "1.000fr 1.000fr 1.000fr 1.000fr"
+    ],
+    "figures": 4,
+    "smallest_figure_height_pct_of_page": 11.53,
+    "figure_letterbox_pct_of_page": 0.27,
+    "smallest_figure_lettering_pt": 10.8,
+    "masthead_pct_of_page": 15.1,
+    "cramped_text_blocks": 2,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 5.35,
+    "largest_blank_panel": "Takeaways",
+    "tracks_rows": "0.877fr 1.000fr",
+    "type_scale": 1.43,
+    "layout_chosen_by_plugin": null,
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "columns-3",
+     "blank_pct": 5.21,
+     "plugin_waste_pct": 12.81,
+     "smallest_figure_height_pct": 16.01,
+     "body_pt": 27.1
+    },
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 5.69,
+     "plugin_waste_pct": 15.4,
+     "smallest_figure_height_pct": 12.03,
+     "body_pt": 26.1
+    }
+   ],
+   "classification": {
+    "primary": "c",
+    "primary_label": "layout waste",
+    "secondary": null,
+    "secondary_label": null,
+    "justification": "Eight equal cells: Takeaways, Limits, Sites and Motivation are about half bare, while the result panel next to them fits three stat tiles and two charts into the same size of cell (chart lettering 10.8 pt by the benchmark's measure, beside 38 pt body text) and Agreement wraps its text at three words a line.",
+    "note": "The equal columns were kept because the scenario asks for the search over row heights only.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "Right for Takeaways. It says nothing of the cramped cells, which the plugin does report (8.9% of the page cramped).",
+    "severity_1_to_3": 3,
+    "rater_confidence": "high",
+    "patterns": [
+     "tracks-fixed-by-request",
+     "short-text-in-tall-row",
+     "figure-at-12pct-floor",
+     "type-at-ceiling"
+    ]
+   }
+  },
+  {
+   "n": 18,
+   "scenario_id": "L2-render-AP-011-a-A1-portrait-keep",
+   "case_id": "AP-011-a",
+   "category": "AP-011",
+   "category_name": "Layout revision",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "keep",
+   "layout_chosen_by_plugin": null,
+   "layout_as_applied": "page grid (keep)",
+   "command": "node scripts/render.mjs poster.html --layout keep --json",
+   "size_band_pct_of_page": "4-8",
+   "picked_for": "layout page grid (keep)",
+   "thumbnail": "thumbs/18-AP-011-a-A1-portrait-keep.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 5.94,
+    "largest_blank_panel": "Reliability",
+    "page_blank_share_pct": 83.4,
+    "plugin_waste_pct": 30.66,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 17.72,
+    "plugin_holes": [
+     {
+      "title": "Reliability",
+      "holePct": 5.51
+     },
+     {
+      "title": "Method",
+      "holePct": 4.6
+     },
+     {
+      "title": "Motivation",
+      "holePct": 4.48
+     },
+     {
+      "title": "Limits",
+      "holePct": 2.76
+     }
+    ],
+    "words_per_m2": 400,
+    "words_on_page": 262,
+    "chinese_characters_on_page": 0,
+    "body_pt": 18,
+    "min_pt": 14.3,
+    "type_scale": 1.0,
+    "quality_score": 96,
+    "advice": [
+     "whitespace",
+     "alignment"
+    ],
+    "bands": [
+     2,
+     1,
+     1,
+     2
+    ],
+    "tracks_rows": "0.9fr 1.3fr 1.1fr 0.6fr",
+    "tracks_cols": [
+     "1fr 1.2fr",
+     "1fr",
+     "1fr",
+     "1.1fr 1fr"
+    ],
+    "figures": 3,
+    "smallest_figure_height_pct_of_page": 14.59,
+    "figure_letterbox_pct_of_page": 14.26,
+    "smallest_figure_lettering_pt": 17.1,
+    "masthead_pct_of_page": 8.26,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 5.94,
+    "largest_blank_panel": "Reliability",
+    "tracks_rows": "0.9fr 1.3fr 1.1fr 0.6fr",
+    "type_scale": 1.0,
+    "layout_chosen_by_plugin": null,
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "page grid (rows)",
+     "blank_pct": 4.97,
+     "plugin_waste_pct": 11.05,
+     "smallest_figure_height_pct": 24.28,
+     "body_pt": 19.3
+    },
+    {
+     "layout": "page grid (best kept it)",
+     "blank_pct": 5.27,
+     "plugin_waste_pct": 11.27,
+     "smallest_figure_height_pct": 23.01,
+     "body_pt": 19.4
+    },
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 5.27,
+     "plugin_waste_pct": 11.27,
+     "smallest_figure_height_pct": 23.01,
+     "body_pt": 19.4
+    },
+    {
+     "layout": "columns-2",
+     "blank_pct": 5.59,
+     "plugin_waste_pct": 23.52,
+     "smallest_figure_height_pct": 12,
+     "body_pt": 26.9
+    }
+   ],
+   "classification": {
+    "primary": "d",
+    "primary_label": "figure sized wrongly",
+    "secondary": "c",
+    "secondary_label": "layout waste",
+    "justification": "The uptime chart is drawn about a third of its panel's width, because the row limits its height; bare strips of 5 to 6% of the page lie on each side.",
+    "note": "Motivation and Method are 60% bare at 18 pt body type. The grid is the fixture's own, kept because the scenario asks for that, so this case says little about the search.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "It is one of the two strips.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "high",
+    "patterns": [
+     "figure-under-half-its-box",
+     "tracks-fixed-by-request",
+     "short-text-in-tall-row"
+    ]
+   }
+  },
+  {
+   "n": 19,
+   "scenario_id": "L2-render-AP-007-b-A0-landscape-rows",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "category_name": "Bilingual CJK",
+   "board": "A0-landscape",
+   "shape": "landscape",
+   "layout_requested": "rows",
+   "layout_chosen_by_plugin": null,
+   "layout_as_applied": "page grid (rows)",
+   "command": "node scripts/render.mjs poster.html --layout rows --json",
+   "size_band_pct_of_page": "8-15",
+   "picked_for": "layout page grid (rows)",
+   "thumbnail": "thumbs/19-AP-007-b-A0-landscape-rows.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 8.08,
+    "largest_blank_panel": "Data · 数据",
+    "page_blank_share_pct": 78,
+    "plugin_waste_pct": 28.63,
+    "plugin_cramp_pct": 8.61,
+    "plugin_figure_pct": 7.84,
+    "plugin_holes": [
+     {
+      "title": "Data · 数据",
+      "holePct": 7.66
+     },
+     {
+      "title": "Motivation · 研究动机",
+      "holePct": 6.29
+     },
+     {
+      "title": "Limits · 局限",
+      "holePct": 5.68
+     },
+     {
+      "title": "Takeaways · 结论",
+      "holePct": 5.11
+     }
+    ],
+    "words_per_m2": 174,
+    "words_on_page": 195,
+    "chinese_characters_on_page": 201,
+    "body_pt": 38,
+    "min_pt": 30.1,
+    "type_scale": 1.493,
+    "quality_score": 93,
+    "advice": [
+     "whitespace",
+     "alignment",
+     "type"
+    ],
+    "bands": [
+     3,
+     3
+    ],
+    "tracks_rows": "1.000fr 0.737fr",
+    "tracks_cols": [
+     "1.000fr 1.000fr 1.000fr",
+     "1.000fr 1.000fr 1.000fr"
+    ],
+    "figures": 3,
+    "smallest_figure_height_pct_of_page": 12.24,
+    "figure_letterbox_pct_of_page": 0.03,
+    "smallest_figure_lettering_pt": 14.6,
+    "masthead_pct_of_page": 21.89,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans",
+     "WenQuanYi Zen Hei"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 7.91,
+    "largest_blank_panel": "Data · 数据",
+    "tracks_rows": "1.000fr 0.756fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": null,
+    "body_font": [
+     "Inter",
+     "WenQuanYi Zen Hei"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [
+    {
+     "layout": "columns-2",
+     "blank_pct": 2.94,
+     "plugin_waste_pct": 6.34,
+     "smallest_figure_height_pct": 16.34,
+     "body_pt": 34.6
+    },
+    {
+     "layout": "results-first",
+     "blank_pct": 3.62,
+     "plugin_waste_pct": 7.96,
+     "smallest_figure_height_pct": 4.03,
+     "body_pt": 31.7
+    },
+    {
+     "layout": "page grid (auto)",
+     "blank_pct": 7.44,
+     "plugin_waste_pct": 23.66,
+     "smallest_figure_height_pct": 21.73,
+     "body_pt": 28.3
+    },
+    {
+     "layout": "columns-3",
+     "blank_pct": 7.59,
+     "plugin_waste_pct": 23.33,
+     "smallest_figure_height_pct": 20.32,
+     "body_pt": 28.6
+    }
+   ],
+   "classification": {
+    "primary": "c",
+    "primary_label": "layout waste",
+    "secondary": null,
+    "secondary_label": null,
+    "justification": "Six equal cells: Data, Motivation, Limits and Takeaways are more than half bare, while the two result charts share one cell (lettering 14.6 pt by the benchmark's measure, beside 38 pt body text). The two-column layout on the same board leaves 2.9%.",
+    "note": "The equal columns were kept because the scenario asks for the search over row heights only.",
+    "benchmark_number_vs_picture": "matches",
+    "benchmark_number_note": "About 0.31 of the page wide by 0.26 tall.",
+    "severity_1_to_3": 3,
+    "rater_confidence": "high",
+    "patterns": [
+     "tracks-fixed-by-request",
+     "short-text-in-tall-row",
+     "figure-at-12pct-floor",
+     "type-at-ceiling"
+    ]
+   }
+  },
+  {
+   "n": 20,
+   "scenario_id": "L2-render-AP-005-c-A1-portrait-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "category_name": "Table-heavy",
+   "board": "A1-portrait",
+   "shape": "portrait",
+   "layout_requested": "best",
+   "layout_chosen_by_plugin": "rows",
+   "layout_as_applied": "rows",
+   "command": "node scripts/render.mjs poster.html --preset best --json",
+   "size_band_pct_of_page": "8-15",
+   "picked_for": "layout rows",
+   "thumbnail": "thumbs/20-AP-005-c-A1-portrait-best.jpg",
+   "measurements_hosted_run": {
+    "largest_blank_in_a_panel_pct_of_page": 9.64,
+    "largest_blank_panel": "Takeaways",
+    "page_blank_share_pct": 81.1,
+    "plugin_waste_pct": 17.6,
+    "plugin_cramp_pct": 0,
+    "plugin_figure_pct": 0,
+    "plugin_holes": [
+     {
+      "title": "Takeaways",
+      "holePct": 8.93
+     },
+     {
+      "title": "Limits",
+      "holePct": 6.8
+     },
+     {
+      "title": "Motivation",
+      "holePct": 4.31
+     },
+     {
+      "title": "Tolerant lines lose far less yield",
+      "holePct": 3.64
+     }
+    ],
+    "words_per_m2": 362,
+    "words_on_page": 233,
+    "chinese_characters_on_page": 0,
+    "body_pt": 26.9,
+    "min_pt": 21.3,
+    "type_scale": 1.493,
+    "quality_score": 97,
+    "advice": [
+     "whitespace",
+     "figures"
+    ],
+    "bands": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "tracks_rows": "0.694fr 0.591fr 1.000fr 0.747fr 1.000fr",
+    "tracks_cols": [
+     "1.000fr",
+     "1.000fr",
+     "1.000fr",
+     "1.000fr",
+     "1.000fr"
+    ],
+    "figures": 0,
+    "smallest_figure_height_pct_of_page": null,
+    "figure_letterbox_pct_of_page": 0,
+    "smallest_figure_lettering_pt": null,
+    "masthead_pct_of_page": 13.46,
+    "cramped_text_blocks": 0,
+    "body_font": [
+     "Liberation Sans"
+    ]
+   },
+   "same_scenario_in_run_48ec5a0": {
+    "largest_blank_in_a_panel_pct_of_page": 5.17,
+    "largest_blank_panel": "Method",
+    "tracks_rows": "0.651fr 0.747fr 1.000fr 0.538fr 0.610fr",
+    "type_scale": 1.493,
+    "layout_chosen_by_plugin": "rows",
+    "body_font": [
+     "Inter"
+    ]
+   },
+   "other_layouts_same_case_and_board_hosted_run": [],
+   "classification": {
+    "primary": "b",
+    "primary_label": "too little content for the board",
+    "secondary": "e",
+    "secondary_label": "defect in the layout algorithm or in the measurement",
+    "justification": "233 words, three stat tiles and a small table in a single column of full-width rows: every list ends near mid-width, and Limits and Takeaways are half bare below their three lines.",
+    "note": "The automatic choice took the single column because the plugin's waste figure counts only the space under the last line of a text panel, not the space to the right of short lines. It did so for 14 of the 18 figure-less posters it was given, and for no poster with a figure.",
+    "benchmark_number_vs_picture": "understates",
+    "benchmark_number_note": "Right for the band under the Takeaways list; it does not count the bare right half of each panel.",
+    "severity_1_to_3": 2,
+    "rater_confidence": "medium",
+    "patterns": [
+     "type-at-ceiling",
+     "line-end-space-not-counted",
+     "note-size-objects"
+    ]
+   }
+  }
+ ],
+ "extra_pictures": [
+  {
+   "thumbnail": "thumbs/x1-development-container-case-03-AP-005-a-A1-portrait-auto.jpg",
+   "note": "Case 03 rendered again in the development container (plugin exported at 0c01f53; body font Inter). The bare area is in the bottom row here, in the top row on the hosted runner."
+  },
+  {
+   "thumbnail": "thumbs/x2-development-container-case-13-AP-011-b-A0-landscape-results-first.jpg",
+   "note": "Case 13 rendered again in the development container (plugin exported at 0c01f53; body font Inter). Same picture as on the hosted runner: the main chart at 12% of the page height."
+  },
+  {
+   "thumbnail": "thumbs/x3-development-container-case-02-AP-002-c-A1-portrait-auto.jpg",
+   "note": "Case 02 rendered again in the development container (plugin exported at 0c01f53). The rows are 1 : 0.16 here, 1 : 0.625 on the hosted runner."
+  },
+  {
+   "thumbnail": "thumbs/x4-not-sampled-AP-005-c-A1-landscape-best.jpg",
+   "note": "Not in the sample. Hosted runner. The automatic choice for a figure-less poster on a landscape board: one column of full-width rows. Plugin waste 0%, largest blank rectangle 5.58%."
+  },
+  {
+   "thumbnail": "thumbs/x5-not-sampled-AP-005-a-A1-portrait-best.jpg",
+   "note": "Not in the sample and not flagged. Hosted runner. The single-column layout of the poster of case 03: plugin waste 2.88%, largest blank rectangle 3.26%."
+  }
+ ],
+ "re_renders_in_development_container": [
+  {
+   "case": 2,
+   "rows": "1.000fr 0.160fr",
+   "plugin_waste_pct": 62.9,
+   "largest_hole_by_plugin_pct": 37.02,
+   "in_panel": "摘要中的结果"
+  },
+  {
+   "case": 3,
+   "rows": "0.522fr 0.649fr 1.000fr",
+   "plugin_waste_pct": 32.47,
+   "largest_hole_by_plugin_pct": 11.17,
+   "in_panel": "Takeaways"
+  },
+  {
+   "case": 13,
+   "rows": "0.337fr 0.726fr 1.000fr 0.188fr",
+   "plugin_waste_pct": 24.04,
+   "largest_hole_by_plugin_pct": 5.46,
+   "in_panel": "Tolerant lines lose far less yield",
+   "smallest_figure_height_pct": 12.17
+  }
+ ],
+ "re_render_note": "Plugin and fixtures exported from commit 0c01f53 into a scratch folder; Chromium without its sandbox (root container); body font Inter. The benchmark rectangle was not re-measured on these three; the figures above are the plugin's own.",
+ "population_hosted_run": [
+  {
+   "scenario_id": "L2-render-AP-001-a-140x90cm-best",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "140x90cm",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 5.73,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 5.73
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-140x90cm-grid-4",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 4.74,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 4.46
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-36x48in-best",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 2.05,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 2.27
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-42x42in-best",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 4.74,
+   "largest_blank_panel": "Calibration closes most of the gap",
+   "run_48ec5a0_pct": 4.44
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-48x36in-best",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "48x36in",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 4.51,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 4.43
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-48x36in-grid-4",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 4.81,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 5.16
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-landscape-best",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 5.21,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 4.79
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-landscape-grid-4",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 5.1,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 5.35
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-portrait-auto",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 1.93,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 2.02
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-portrait-best",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 1.93,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 2.02
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-portrait-columns-2",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 5.1,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 5.01
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-portrait-columns-3",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 7.92,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 5.75
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-portrait-hero",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 4.27,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 4.33
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-portrait-results-first",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 6.01,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 6.44
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-portrait-side-by-side",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "side-by-side",
+   "largest_blank_in_a_panel_pct_of_page": 5.1,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 5.01
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A0-portrait-story",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "story",
+   "largest_blank_in_a_panel_pct_of_page": 6.01,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 6.44
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A1-landscape-best",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 4.9,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 4.79
+  },
+  {
+   "scenario_id": "L2-render-AP-001-a-A1-portrait-best",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 2.42,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 1.74
+  },
+  {
+   "scenario_id": "L2-render-AP-001-b-A0-landscape-auto",
+   "case_id": "AP-001-b",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 6.82,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 6.93
+  },
+  {
+   "scenario_id": "L2-render-AP-001-b-A0-landscape-best",
+   "case_id": "AP-001-b",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 6.32,
+   "largest_blank_panel": "Accurate and fast",
+   "run_48ec5a0_pct": 5.7
+  },
+  {
+   "scenario_id": "L2-render-AP-001-b-A0-landscape-columns-2",
+   "case_id": "AP-001-b",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 7.49,
+   "largest_blank_panel": "Training",
+   "run_48ec5a0_pct": 5.7
+  },
+  {
+   "scenario_id": "L2-render-AP-001-b-A0-landscape-columns-3",
+   "case_id": "AP-001-b",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 6.82,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 6.82
+  },
+  {
+   "scenario_id": "L2-render-AP-001-c-A1-portrait-auto",
+   "case_id": "AP-001-c",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 3.93,
+   "largest_blank_panel": "Failure and recovery",
+   "run_48ec5a0_pct": 3.73
+  },
+  {
+   "scenario_id": "L2-render-AP-001-c-A1-portrait-best",
+   "case_id": "AP-001-c",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 1.6,
+   "largest_blank_panel": "Failure and recovery",
+   "run_48ec5a0_pct": 1.18
+  },
+  {
+   "scenario_id": "L2-render-AP-001-c-A1-portrait-columns-2",
+   "case_id": "AP-001-c",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.56,
+   "largest_blank_panel": "Failure and recovery",
+   "run_48ec5a0_pct": 3.7
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-140x90cm-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "140x90cm",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 5.37,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 5.37
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-36x48in-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "36x48in",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.56,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 3.35
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-42x42in-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "42x42in",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 4.96,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 4.71
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-48x36in-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "48x36in",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 1.76,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 1.76
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-A0-landscape-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.74,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 3.74
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-A0-portrait-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.19,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 3.29
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-A1-landscape-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.67,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 2.09
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-A1-portrait-auto",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.19,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 5.19
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-A1-portrait-best",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.19,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 3.22
+  },
+  {
+   "scenario_id": "L2-render-AP-001-d-A1-portrait-columns-2",
+   "case_id": "AP-001-d",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.48,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 3.22
+  },
+  {
+   "scenario_id": "L2-render-AP-001-e-A1-landscape-auto",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 10.12,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 9.55
+  },
+  {
+   "scenario_id": "L2-render-AP-001-e-A1-landscape-best",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 8.39,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 7.34
+  },
+  {
+   "scenario_id": "L2-render-AP-001-e-A1-landscape-columns-3",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 10.1,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 9.55
+  },
+  {
+   "scenario_id": "L2-render-AP-002-a-A1-portrait-auto",
+   "case_id": "AP-002-a",
+   "category": "AP-002",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 34.57,
+   "largest_blank_panel": "What the abstract reports",
+   "run_48ec5a0_pct": 33.3
+  },
+  {
+   "scenario_id": "L2-render-AP-002-a-A1-portrait-best",
+   "case_id": "AP-002-a",
+   "category": "AP-002",
+   "board": "A1-portrait",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 22.49,
+   "largest_blank_panel": "Background",
+   "run_48ec5a0_pct": 34.55
+  },
+  {
+   "scenario_id": "L2-render-AP-002-a-A1-portrait-columns-2",
+   "case_id": "AP-002-a",
+   "category": "AP-002",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 34.57,
+   "largest_blank_panel": "What the abstract reports",
+   "run_48ec5a0_pct": 33.3
+  },
+  {
+   "scenario_id": "L2-render-AP-002-b-A1-landscape-auto",
+   "case_id": "AP-002-b",
+   "category": "AP-002",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 11.77,
+   "largest_blank_panel": "Scope",
+   "run_48ec5a0_pct": 11.77
+  },
+  {
+   "scenario_id": "L2-render-AP-002-b-A1-landscape-best",
+   "case_id": "AP-002-b",
+   "category": "AP-002",
+   "board": "A1-landscape",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 4.54,
+   "largest_blank_panel": "Result",
+   "run_48ec5a0_pct": 4.54
+  },
+  {
+   "scenario_id": "L2-render-AP-002-b-A1-landscape-columns-3",
+   "case_id": "AP-002-b",
+   "category": "AP-002",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 10.61,
+   "largest_blank_panel": "Data",
+   "run_48ec5a0_pct": 10.61
+  },
+  {
+   "scenario_id": "L2-render-AP-002-c-A1-portrait-auto",
+   "case_id": "AP-002-c",
+   "category": "AP-002",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 25.25,
+   "largest_blank_panel": "摘要中的结果",
+   "run_48ec5a0_pct": 38.13
+  },
+  {
+   "scenario_id": "L2-render-AP-002-c-A1-portrait-best",
+   "case_id": "AP-002-c",
+   "category": "AP-002",
+   "board": "A1-portrait",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 24.64,
+   "largest_blank_panel": "说明",
+   "run_48ec5a0_pct": 35.08
+  },
+  {
+   "scenario_id": "L2-render-AP-002-c-A1-portrait-columns-2",
+   "case_id": "AP-002-c",
+   "category": "AP-002",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 25.25,
+   "largest_blank_panel": "摘要中的结果",
+   "run_48ec5a0_pct": 38.13
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-140x90cm-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 6.94,
+   "largest_blank_panel": "What we do",
+   "run_48ec5a0_pct": 7.66
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-36x48in-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "36x48in",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 6.01,
+   "largest_blank_panel": "First results",
+   "run_48ec5a0_pct": 6.01
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-42x42in-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "42x42in",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 9.17,
+   "largest_blank_panel": "Not yet measured",
+   "run_48ec5a0_pct": 9.93
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-48x36in-auto",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 7.4,
+   "largest_blank_panel": "Question",
+   "run_48ec5a0_pct": 7.54
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-48x36in-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 7.4,
+   "largest_blank_panel": "Question",
+   "run_48ec5a0_pct": 7.54
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-48x36in-columns-3",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "48x36in",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 7.4,
+   "largest_blank_panel": "Question",
+   "run_48ec5a0_pct": 7.54
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-A0-landscape-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 6.97,
+   "largest_blank_panel": "What we do",
+   "run_48ec5a0_pct": 6.93
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-A0-portrait-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "A0-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 4.62,
+   "largest_blank_panel": "First results",
+   "run_48ec5a0_pct": 4.91
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-A1-landscape-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 7.38,
+   "largest_blank_panel": "What we do",
+   "run_48ec5a0_pct": 6.93
+  },
+  {
+   "scenario_id": "L2-render-AP-003-b-A1-portrait-best",
+   "case_id": "AP-003-b",
+   "category": "AP-003",
+   "board": "A1-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 4.46,
+   "largest_blank_panel": "First results",
+   "run_48ec5a0_pct": 4.61
+  },
+  {
+   "scenario_id": "L2-render-AP-003-c-A1-landscape-auto",
+   "case_id": "AP-003-c",
+   "category": "AP-003",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 10.96,
+   "largest_blank_panel": "Still to do",
+   "run_48ec5a0_pct": 9.89
+  },
+  {
+   "scenario_id": "L2-render-AP-003-c-A1-landscape-best",
+   "case_id": "AP-003-c",
+   "category": "AP-003",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 9.99,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 13.41
+  },
+  {
+   "scenario_id": "L2-render-AP-003-c-A1-landscape-columns-3",
+   "case_id": "AP-003-c",
+   "category": "AP-003",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 9.99,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 9.26
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-140x90cm-best",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "140x90cm",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 5.95,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.86
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-36x48in-best",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "36x48in",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 4.32,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 4.13
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-42x42in-best",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "42x42in",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 4.75,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 4.35
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-48x36in-best",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "48x36in",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 4.74,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 4.85
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-auto",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.42,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 5.53
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-best",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 4.97,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.61
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-columns-2",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 6.52,
+   "largest_blank_panel": "Data and model",
+   "run_48ec5a0_pct": 6.61
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-columns-3",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 5.53,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 5.65
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-figure-led",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "figure-led",
+   "largest_blank_in_a_panel_pct_of_page": 8.11,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 8.11
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-hero",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 4.97,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.61
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-results-first",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 6.28,
+   "largest_blank_panel": "Data and model",
+   "run_48ec5a0_pct": 6.19
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-side-by-side",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "side-by-side",
+   "largest_blank_in_a_panel_pct_of_page": 6.52,
+   "largest_blank_panel": "Data and model",
+   "run_48ec5a0_pct": 6.61
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-landscape-story",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "story",
+   "largest_blank_in_a_panel_pct_of_page": 6.28,
+   "largest_blank_panel": "Data and model",
+   "run_48ec5a0_pct": 6.19
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A0-portrait-best",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 4.25,
+   "largest_blank_panel": "Data and model",
+   "run_48ec5a0_pct": 4.23
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A1-landscape-best",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A1-landscape",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 5.74,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.16
+  },
+  {
+   "scenario_id": "L2-render-AP-004-a-A1-portrait-best",
+   "case_id": "AP-004-a",
+   "category": "AP-004",
+   "board": "A1-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 4,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 4.3
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-140x90cm-best",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "140x90cm",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.56,
+   "largest_blank_panel": "The season at a glance",
+   "run_48ec5a0_pct": 3.92
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-36x48in-best",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 8.48,
+   "largest_blank_panel": "Calibration closes most of the gap",
+   "run_48ec5a0_pct": 8.5
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-42x42in-best",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 6.72,
+   "largest_blank_panel": "Calibration closes most of the gap",
+   "run_48ec5a0_pct": 5.66
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-48x36in-best",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "48x36in",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 7.9,
+   "largest_blank_panel": "The season at a glance",
+   "run_48ec5a0_pct": 8.37
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-A0-landscape-best",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 6.66,
+   "largest_blank_panel": "The season at a glance",
+   "run_48ec5a0_pct": 7.01
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-A0-portrait-auto",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 8.24,
+   "largest_blank_panel": "Calibration closes most of the gap",
+   "run_48ec5a0_pct": 8.21
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-A0-portrait-best",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 8.24,
+   "largest_blank_panel": "Calibration closes most of the gap",
+   "run_48ec5a0_pct": 8.21
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-A0-portrait-columns-2",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 4.91,
+   "largest_blank_panel": "The season at a glance",
+   "run_48ec5a0_pct": 6.38
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-A0-portrait-figure-led",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "figure-led",
+   "largest_blank_in_a_panel_pct_of_page": 10.46,
+   "largest_blank_panel": "The season at a glance",
+   "run_48ec5a0_pct": 10.08
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-A1-landscape-best",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "A1-landscape",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 6.7,
+   "largest_blank_panel": "The season at a glance",
+   "run_48ec5a0_pct": 6.74
+  },
+  {
+   "scenario_id": "L2-render-AP-004-b-A1-portrait-best",
+   "case_id": "AP-004-b",
+   "category": "AP-004",
+   "board": "A1-portrait",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 5.36,
+   "largest_blank_panel": "The season at a glance",
+   "run_48ec5a0_pct": 8.05
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-140x90cm-best",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.95,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.73
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-36x48in-best",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "36x48in",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 2.65,
+   "largest_blank_panel": "Calibration closes most of the gap",
+   "run_48ec5a0_pct": 2.46
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-42x42in-best",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.5,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.98
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-48x36in-best",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 10.45,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.32
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-A0-landscape-best",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 6.97,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 6.1
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-A0-portrait-best",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 2.28,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 2.57
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-A1-landscape-auto",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 6.98,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 6.61
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-A1-landscape-best",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 6.98,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.15
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-A1-landscape-columns-3",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 6.49,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.15
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-A1-landscape-figure-led",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "A1-landscape",
+   "layout_as_applied": "figure-led",
+   "largest_blank_in_a_panel_pct_of_page": 9.29,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 10.08
+  },
+  {
+   "scenario_id": "L2-render-AP-004-c-A1-portrait-best",
+   "case_id": "AP-004-c",
+   "category": "AP-004",
+   "board": "A1-portrait",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 2.51,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 2.16
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-140x90cm-best",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 2.51,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 2.36
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-36x48in-best",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "36x48in",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 3.44,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 3.33
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-42x42in-best",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 2.2,
+   "largest_blank_panel": "Lower latency at the same safety",
+   "run_48ec5a0_pct": 2.56
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-48x36in-auto",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 1.55,
+   "largest_blank_panel": "Failure and recovery",
+   "run_48ec5a0_pct": 1.5
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-48x36in-best",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 1.55,
+   "largest_blank_panel": "Failure and recovery",
+   "run_48ec5a0_pct": 1.5
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-48x36in-columns-3",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "48x36in",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 4.7,
+   "largest_blank_panel": "Failure and recovery",
+   "run_48ec5a0_pct": 4.7
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-48x36in-rows",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (rows)",
+   "largest_blank_in_a_panel_pct_of_page": 2.27,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 2.43
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-A0-landscape-best",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 1.97,
+   "largest_blank_panel": "Lower latency at the same safety",
+   "run_48ec5a0_pct": 2.91
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-A0-portrait-best",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 3.38,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 3.25
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-A1-landscape-best",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 2.82,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 2.35
+  },
+  {
+   "scenario_id": "L2-render-AP-004-d-A1-portrait-best",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "A1-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 3.37,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 3.07
+  },
+  {
+   "scenario_id": "L2-render-AP-004-e-A1-portrait-auto",
+   "case_id": "AP-004-e",
+   "category": "AP-004",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 11.3,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 11.41
+  },
+  {
+   "scenario_id": "L2-render-AP-004-e-A1-portrait-best",
+   "case_id": "AP-004-e",
+   "category": "AP-004",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 11.3,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 11.41
+  },
+  {
+   "scenario_id": "L2-render-AP-004-e-A1-portrait-columns-2",
+   "case_id": "AP-004-e",
+   "category": "AP-004",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 8.67,
+   "largest_blank_panel": "Results",
+   "run_48ec5a0_pct": 6.31
+  },
+  {
+   "scenario_id": "L2-render-AP-004-f-A0-portrait-auto",
+   "case_id": "AP-004-f",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 6.87,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 5.54
+  },
+  {
+   "scenario_id": "L2-render-AP-004-f-A0-portrait-best",
+   "case_id": "AP-004-f",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 2.97,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 2.92
+  },
+  {
+   "scenario_id": "L2-render-AP-004-f-A0-portrait-columns-2",
+   "case_id": "AP-004-f",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 4.79,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 4.3
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-140x90cm-best",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "140x90cm",
+   "layout_as_applied": "story",
+   "largest_blank_in_a_panel_pct_of_page": 10.82,
+   "largest_blank_panel": "Summary",
+   "run_48ec5a0_pct": 10.68
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-36x48in-best",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "36x48in",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 3.68,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 4.12
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-42x42in-best",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "42x42in",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 7.94,
+   "largest_blank_panel": "Summary",
+   "run_48ec5a0_pct": 7.59
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-48x36in-best",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "48x36in",
+   "layout_as_applied": "story",
+   "largest_blank_in_a_panel_pct_of_page": 10.72,
+   "largest_blank_panel": "Summary",
+   "run_48ec5a0_pct": 10.25
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-A0-landscape-best",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "A0-landscape",
+   "layout_as_applied": "story",
+   "largest_blank_in_a_panel_pct_of_page": 10.73,
+   "largest_blank_panel": "Summary",
+   "run_48ec5a0_pct": 10.59
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-A0-portrait-best",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "A0-portrait",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 3.31,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 3.02
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-A1-landscape-best",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "A1-landscape",
+   "layout_as_applied": "story",
+   "largest_blank_in_a_panel_pct_of_page": 2.65,
+   "largest_blank_panel": "Summary",
+   "run_48ec5a0_pct": 3.18
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-A1-portrait-auto",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 18.64,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 11.72
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-A1-portrait-best",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "A1-portrait",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 3.26,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 2.99
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-A1-portrait-columns-2",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 18.64,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 11.72
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-A1-portrait-columns-3",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 15.04,
+   "largest_blank_panel": "Summary",
+   "run_48ec5a0_pct": 16.4
+  },
+  {
+   "scenario_id": "L2-render-AP-005-a-A1-portrait-rows",
+   "case_id": "AP-005-a",
+   "category": "AP-005",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (rows)",
+   "largest_blank_in_a_panel_pct_of_page": 13.01,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 7.73
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-140x90cm-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "140x90cm",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 5.92,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 5.66
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-36x48in-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "36x48in",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 7.82,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 8.61
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-42x42in-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "42x42in",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 5.63,
+   "largest_blank_panel": "Tolerant lines lose far less yield",
+   "run_48ec5a0_pct": 5.56
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-48x36in-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "48x36in",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 5.53,
+   "largest_blank_panel": "Tolerant lines lose far less yield",
+   "run_48ec5a0_pct": 5.5
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-A0-landscape-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "A0-landscape",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 5.6,
+   "largest_blank_panel": "Tolerant lines lose far less yield",
+   "run_48ec5a0_pct": 5.57
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-A0-portrait-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "A0-portrait",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 8.96,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 9.39
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-A1-landscape-auto",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 18.86,
+   "largest_blank_panel": "Tolerant lines lose far less yield",
+   "run_48ec5a0_pct": 12.11
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-A1-landscape-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "A1-landscape",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 5.58,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 5.41
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-A1-landscape-columns-3",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 18.86,
+   "largest_blank_panel": "Tolerant lines lose far less yield",
+   "run_48ec5a0_pct": 12.11
+  },
+  {
+   "scenario_id": "L2-render-AP-005-c-A1-portrait-best",
+   "case_id": "AP-005-c",
+   "category": "AP-005",
+   "board": "A1-portrait",
+   "layout_as_applied": "rows",
+   "largest_blank_in_a_panel_pct_of_page": 9.64,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 5.17
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-140x90cm-best",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 7.01,
+   "largest_blank_panel": "Accurate and fast",
+   "run_48ec5a0_pct": 6.98
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-36x48in-best",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 3.08,
+   "largest_blank_panel": "Accurate and fast",
+   "run_48ec5a0_pct": 3.43
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-42x42in-best",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 3.66,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 3.83
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-48x36in-best",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.98,
+   "largest_blank_panel": "Accurate and fast",
+   "run_48ec5a0_pct": 5.87
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-A0-landscape-best",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 6.54,
+   "largest_blank_panel": "Accurate and fast",
+   "run_48ec5a0_pct": 7.88
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-A0-portrait-best",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 3.26,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 3.23
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-A1-landscape-best",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "A1-landscape",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 5.58,
+   "largest_blank_panel": "Accurate and fast",
+   "run_48ec5a0_pct": 6.46
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-A1-portrait-auto",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 3.09,
+   "largest_blank_panel": "Accurate and fast",
+   "run_48ec5a0_pct": 2.89
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-A1-portrait-best",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 3.09,
+   "largest_blank_panel": "Accurate and fast",
+   "run_48ec5a0_pct": 2.89
+  },
+  {
+   "scenario_id": "L2-render-AP-006-a-A1-portrait-columns-2",
+   "case_id": "AP-006-a",
+   "category": "AP-006",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 9.11,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 8.67
+  },
+  {
+   "scenario_id": "L2-render-AP-006-b-A0-portrait-auto",
+   "case_id": "AP-006-b",
+   "category": "AP-006",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 11.09,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 10.84
+  },
+  {
+   "scenario_id": "L2-render-AP-006-b-A0-portrait-best",
+   "case_id": "AP-006-b",
+   "category": "AP-006",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 11.09,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 10.84
+  },
+  {
+   "scenario_id": "L2-render-AP-006-b-A0-portrait-columns-2",
+   "case_id": "AP-006-b",
+   "category": "AP-006",
+   "board": "A0-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 7.54,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 6.46
+  },
+  {
+   "scenario_id": "L2-render-AP-006-c-36x48in-auto",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.35,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 5.35
+  },
+  {
+   "scenario_id": "L2-render-AP-006-c-36x48in-best",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "36x48in",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.38,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 3.28
+  },
+  {
+   "scenario_id": "L2-render-AP-006-c-36x48in-columns-2",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "36x48in",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.38,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 3.28
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-140x90cm-best",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "140x90cm",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 4.48,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 4.48
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-36x48in-best",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 12.49,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 12.61
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-42x42in-best",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.11,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 4.86
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-48x36in-best",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "48x36in",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 2.88,
+   "largest_blank_panel": "局限",
+   "run_48ec5a0_pct": 3.77
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-A0-landscape-best",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.8,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 3.73
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-A0-portrait-auto",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 12.45,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 12.45
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-A0-portrait-best",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 12.45,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 12.45
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-A0-portrait-columns-2",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "A0-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 9.25,
+   "largest_blank_panel": "主要结果",
+   "run_48ec5a0_pct": 9.41
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-A0-portrait-columns-3",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "A0-portrait",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 10.13,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 10.19
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-A1-landscape-best",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.74,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 3.74
+  },
+  {
+   "scenario_id": "L2-render-AP-007-a-A1-portrait-best",
+   "case_id": "AP-007-a",
+   "category": "AP-007",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 12.43,
+   "largest_blank_panel": "错误分析",
+   "run_48ec5a0_pct": 12.43
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-140x90cm-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "140x90cm",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 4.53,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 4.7
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-36x48in-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "36x48in",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 6.38,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 6.4
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-42x42in-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "42x42in",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 3.73,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 3.73
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-48x36in-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "48x36in",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 2.77,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 2.61
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-A0-landscape-auto",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 7.44,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 7.41
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-A0-landscape-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A0-landscape",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 3.62,
+   "largest_blank_panel": "Results · 主要结果",
+   "run_48ec5a0_pct": 2.89
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-A0-landscape-columns-2",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 2.94,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 2.89
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-A0-landscape-columns-3",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 7.59,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 7.41
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-A0-landscape-rows",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (rows)",
+   "largest_blank_in_a_panel_pct_of_page": 8.08,
+   "largest_blank_panel": "Data · 数据",
+   "run_48ec5a0_pct": 7.91
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-A0-portrait-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A0-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 5.86,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 5.38
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-A1-landscape-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.08,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 2.89
+  },
+  {
+   "scenario_id": "L2-render-AP-007-b-A1-portrait-best",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A1-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 5.86,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 5.69
+  },
+  {
+   "scenario_id": "L2-render-AP-007-c-A1-portrait-auto",
+   "case_id": "AP-007-c",
+   "category": "AP-007",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 2.87,
+   "largest_blank_panel": "可靠性",
+   "run_48ec5a0_pct": 3.6
+  },
+  {
+   "scenario_id": "L2-render-AP-007-c-A1-portrait-best",
+   "case_id": "AP-007-c",
+   "category": "AP-007",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 2.87,
+   "largest_blank_panel": "可靠性",
+   "run_48ec5a0_pct": 3.6
+  },
+  {
+   "scenario_id": "L2-render-AP-007-c-A1-portrait-columns-2",
+   "case_id": "AP-007-c",
+   "category": "AP-007",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 7.9,
+   "largest_blank_panel": "标定消除了大部分误差",
+   "run_48ec5a0_pct": 8.24
+  },
+  {
+   "scenario_id": "L2-render-AP-008-a-A1-portrait-auto",
+   "case_id": "AP-008-a",
+   "category": "AP-008",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.48,
+   "largest_blank_panel": "First results",
+   "run_48ec5a0_pct": 5.69
+  },
+  {
+   "scenario_id": "L2-render-AP-008-a-A1-portrait-best",
+   "case_id": "AP-008-a",
+   "category": "AP-008",
+   "board": "A1-portrait",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 4.98,
+   "largest_blank_panel": "First results",
+   "run_48ec5a0_pct": 5.69
+  },
+  {
+   "scenario_id": "L2-render-AP-008-a-A1-portrait-columns-2",
+   "case_id": "AP-008-a",
+   "category": "AP-008",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 7.68,
+   "largest_blank_panel": "Planned comparison",
+   "run_48ec5a0_pct": 6.07
+  },
+  {
+   "scenario_id": "L2-render-AP-009-a-48x36in-auto",
+   "case_id": "AP-009-a",
+   "category": "AP-009",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 8.19,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 6.72
+  },
+  {
+   "scenario_id": "L2-render-AP-009-a-48x36in-best",
+   "case_id": "AP-009-a",
+   "category": "AP-009",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 8.19,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 5.23
+  },
+  {
+   "scenario_id": "L2-render-AP-009-a-48x36in-columns-3",
+   "case_id": "AP-009-a",
+   "category": "AP-009",
+   "board": "48x36in",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 9.42,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 5.23
+  },
+  {
+   "scenario_id": "L2-render-AP-009-f-A1-portrait-auto",
+   "case_id": "AP-009-f",
+   "category": "AP-009",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 4.15,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 3.99
+  },
+  {
+   "scenario_id": "L2-render-AP-009-f-A1-portrait-best",
+   "case_id": "AP-009-f",
+   "category": "AP-009",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 4.15,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 3.99
+  },
+  {
+   "scenario_id": "L2-render-AP-009-f-A1-portrait-columns-2",
+   "case_id": "AP-009-f",
+   "category": "AP-009",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 7.23,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 8.58
+  },
+  {
+   "scenario_id": "L2-render-AP-010-a-A1-landscape-auto",
+   "case_id": "AP-010-a",
+   "category": "AP-010",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.44,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 5.33
+  },
+  {
+   "scenario_id": "L2-render-AP-010-a-A1-landscape-best",
+   "case_id": "AP-010-a",
+   "category": "AP-010",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 1.72,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 1.72
+  },
+  {
+   "scenario_id": "L2-render-AP-010-a-A1-landscape-columns-3",
+   "case_id": "AP-010-a",
+   "category": "AP-010",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 5.48,
+   "largest_blank_panel": "Failure and recovery",
+   "run_48ec5a0_pct": 5.24
+  },
+  {
+   "scenario_id": "L2-render-AP-011-a-A1-portrait-auto",
+   "case_id": "AP-011-a",
+   "category": "AP-011",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.27,
+   "largest_blank_panel": "Reliability",
+   "run_48ec5a0_pct": 5.02
+  },
+  {
+   "scenario_id": "L2-render-AP-011-a-A1-portrait-best",
+   "case_id": "AP-011-a",
+   "category": "AP-011",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.27,
+   "largest_blank_panel": "Reliability",
+   "run_48ec5a0_pct": 5.02
+  },
+  {
+   "scenario_id": "L2-render-AP-011-a-A1-portrait-columns-2",
+   "case_id": "AP-011-a",
+   "category": "AP-011",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 5.59,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 4.19
+  },
+  {
+   "scenario_id": "L2-render-AP-011-a-A1-portrait-keep",
+   "case_id": "AP-011-a",
+   "category": "AP-011",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (keep)",
+   "largest_blank_in_a_panel_pct_of_page": 5.94,
+   "largest_blank_panel": "Reliability",
+   "run_48ec5a0_pct": 5.94
+  },
+  {
+   "scenario_id": "L2-render-AP-011-a-A1-portrait-rows",
+   "case_id": "AP-011-a",
+   "category": "AP-011",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (rows)",
+   "largest_blank_in_a_panel_pct_of_page": 4.97,
+   "largest_blank_panel": "Reliability",
+   "run_48ec5a0_pct": 5.78
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-140x90cm-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 4.35,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 3.87
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-140x90cm-grid-4",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 7.66,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 7.8
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-36x48in-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "36x48in",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 8.08,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 7.86
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-42x42in-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "42x42in",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 8.93,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 6.05
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-48x36in-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "48x36in",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 4.71,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 4.61
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-48x36in-grid-4",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 6.69,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 6.57
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-auto",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.01,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 3.77
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.01,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 3.77
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-columns-3",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 4.98,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 4.82
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-grid-4",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 6.85,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 6.85
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-hero",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-landscape",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 4.5,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 4.41
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-results-first",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-landscape",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 6.18,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 5.7
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-side-by-side",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-landscape",
+   "layout_as_applied": "side-by-side",
+   "largest_blank_in_a_panel_pct_of_page": 5.52,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 5.09
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-landscape-story",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-landscape",
+   "layout_as_applied": "story",
+   "largest_blank_in_a_panel_pct_of_page": 5.7,
+   "largest_blank_panel": "Tolerant lines lose far less yield",
+   "run_48ec5a0_pct": 5.7
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A0-portrait-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A0-portrait",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 7.35,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 7.91
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A1-landscape-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.11,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 5.02
+  },
+  {
+   "scenario_id": "L2-render-AP-011-b-A1-portrait-best",
+   "case_id": "AP-011-b",
+   "category": "AP-011",
+   "board": "A1-portrait",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 7.86,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 7.21
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-140x90cm-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "140x90cm",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.88,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 3.86
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-36x48in-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 13.08,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 11.32
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-42x42in-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 5.11,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 4.13
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-48x36in-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "48x36in",
+   "layout_as_applied": "results-first",
+   "largest_blank_in_a_panel_pct_of_page": 3.05,
+   "largest_blank_panel": "Results",
+   "run_48ec5a0_pct": 2.15
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-A0-landscape-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.37,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 3.44
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-A0-portrait-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 11.54,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 11.43
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-A1-landscape-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A1-landscape",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 3.24,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 3.26
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-A1-portrait-auto",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 11.3,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 11.41
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-A1-portrait-best",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (best kept it)",
+   "largest_blank_in_a_panel_pct_of_page": 11.3,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 11.41
+  },
+  {
+   "scenario_id": "L2-render-AP-012-a-A1-portrait-columns-2",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A1-portrait",
+   "layout_as_applied": "columns-2",
+   "largest_blank_in_a_panel_pct_of_page": 8.67,
+   "largest_blank_panel": "Results",
+   "run_48ec5a0_pct": 6.31
+  },
+  {
+   "scenario_id": "L2-render-AP-012-e-140x90cm-grid-4",
+   "case_id": "AP-012-e",
+   "category": "AP-012",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 8.36,
+   "largest_blank_panel": "Availability",
+   "run_48ec5a0_pct": 7.94
+  },
+  {
+   "scenario_id": "L2-render-AP-012-e-48x36in-grid-4",
+   "case_id": "AP-012-e",
+   "category": "AP-012",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 7.27,
+   "largest_blank_panel": "Availability",
+   "run_48ec5a0_pct": 7.27
+  },
+  {
+   "scenario_id": "L2-render-AP-012-e-A0-landscape-auto",
+   "case_id": "AP-012-e",
+   "category": "AP-012",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 6.44,
+   "largest_blank_panel": "Availability",
+   "run_48ec5a0_pct": 6.27
+  },
+  {
+   "scenario_id": "L2-render-AP-012-e-A0-landscape-best",
+   "case_id": "AP-012-e",
+   "category": "AP-012",
+   "board": "A0-landscape",
+   "layout_as_applied": "hero",
+   "largest_blank_in_a_panel_pct_of_page": 4.47,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 4.7
+  },
+  {
+   "scenario_id": "L2-render-AP-012-e-A0-landscape-columns-3",
+   "case_id": "AP-012-e",
+   "category": "AP-012",
+   "board": "A0-landscape",
+   "layout_as_applied": "columns-3",
+   "largest_blank_in_a_panel_pct_of_page": 7.06,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 6.39
+  },
+  {
+   "scenario_id": "L2-render-AP-012-e-A0-landscape-grid-4",
+   "case_id": "AP-012-e",
+   "category": "AP-012",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (grid-4)",
+   "largest_blank_in_a_panel_pct_of_page": 7.72,
+   "largest_blank_panel": "Availability",
+   "run_48ec5a0_pct": 7.72
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-a-140x90cm",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.31,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 5.43
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-a-36x48in",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 2.05,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 2.27
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-a-42x42in",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 4.74,
+   "largest_blank_panel": "Calibration closes most of the gap",
+   "run_48ec5a0_pct": 4.91
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-a-48x36in",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.19,
+   "largest_blank_panel": "Calibration closes most of the gap",
+   "run_48ec5a0_pct": 4.86
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-a-A0-landscape",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.69,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 5.62
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-a-A1-landscape",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.55,
+   "largest_blank_panel": "Agreement",
+   "run_48ec5a0_pct": 5.55
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-a-A1-portrait",
+   "case_id": "AP-001-a",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 2.42,
+   "largest_blank_panel": "Sites",
+   "run_48ec5a0_pct": 1.74
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-e-140x90cm",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 9.01,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 8.63
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-e-36x48in",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 4.34,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 4.68
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-e-42x42in",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.81,
+   "largest_blank_panel": "Method",
+   "run_48ec5a0_pct": 7.84
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-e-48x36in",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 8.85,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 7.67
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-e-A0-landscape",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 8.81,
+   "largest_blank_panel": "Motivation",
+   "run_48ec5a0_pct": 9.65
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-e-A0-portrait",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.16,
+   "largest_blank_panel": "Takeaways",
+   "run_48ec5a0_pct": 5.37
+  },
+  {
+   "scenario_id": "L2-size-option-AP-001-e-A1-portrait",
+   "case_id": "AP-001-e",
+   "category": "AP-001",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 4.96,
+   "largest_blank_panel": "The trait",
+   "run_48ec5a0_pct": 5
+  },
+  {
+   "scenario_id": "L2-size-option-AP-004-d-140x90cm",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 2.51,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 2.36
+  },
+  {
+   "scenario_id": "L2-size-option-AP-004-d-36x48in",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 3.97,
+   "largest_blank_panel": "Failure and recovery",
+   "run_48ec5a0_pct": 3.41
+  },
+  {
+   "scenario_id": "L2-size-option-AP-004-d-42x42in",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 2.2,
+   "largest_blank_panel": "Lower latency at the same safety",
+   "run_48ec5a0_pct": 2.56
+  },
+  {
+   "scenario_id": "L2-size-option-AP-004-d-A0-landscape",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 1.97,
+   "largest_blank_panel": "Lower latency at the same safety",
+   "run_48ec5a0_pct": 2.91
+  },
+  {
+   "scenario_id": "L2-size-option-AP-004-d-A0-portrait",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 3.7,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 3.42
+  },
+  {
+   "scenario_id": "L2-size-option-AP-004-d-A1-landscape",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 2.82,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 2.35
+  },
+  {
+   "scenario_id": "L2-size-option-AP-004-d-A1-portrait",
+   "case_id": "AP-004-d",
+   "category": "AP-004",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 4.13,
+   "largest_blank_panel": "Limits",
+   "run_48ec5a0_pct": 4.21
+  },
+  {
+   "scenario_id": "L2-size-option-AP-006-c-140x90cm",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 7.87,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 7.43
+  },
+  {
+   "scenario_id": "L2-size-option-AP-006-c-42x42in",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 7.59,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 7.51
+  },
+  {
+   "scenario_id": "L2-size-option-AP-006-c-48x36in",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 8.24,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 7.7
+  },
+  {
+   "scenario_id": "L2-size-option-AP-006-c-A0-landscape",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 7.76,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 7.62
+  },
+  {
+   "scenario_id": "L2-size-option-AP-006-c-A0-portrait",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.19,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 5.19
+  },
+  {
+   "scenario_id": "L2-size-option-AP-006-c-A1-landscape",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 7.91,
+   "largest_blank_panel": "Robustness",
+   "run_48ec5a0_pct": 7.63
+  },
+  {
+   "scenario_id": "L2-size-option-AP-006-c-A1-portrait",
+   "case_id": "AP-006-c",
+   "category": "AP-006",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.19,
+   "largest_blank_panel": "No detectable effect",
+   "run_48ec5a0_pct": 5.6
+  },
+  {
+   "scenario_id": "L2-size-option-AP-007-b-140x90cm",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 6.45,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 6.45
+  },
+  {
+   "scenario_id": "L2-size-option-AP-007-b-36x48in",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 8,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 8.42
+  },
+  {
+   "scenario_id": "L2-size-option-AP-007-b-42x42in",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.11,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 5.11
+  },
+  {
+   "scenario_id": "L2-size-option-AP-007-b-48x36in",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 7.55,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 7.55
+  },
+  {
+   "scenario_id": "L2-size-option-AP-007-b-A0-portrait",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 8.9,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 9.06
+  },
+  {
+   "scenario_id": "L2-size-option-AP-007-b-A1-landscape",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 7.42,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 7.42
+  },
+  {
+   "scenario_id": "L2-size-option-AP-007-b-A1-portrait",
+   "case_id": "AP-007-b",
+   "category": "AP-007",
+   "board": "A1-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 8.97,
+   "largest_blank_panel": "Errors · 错误分析",
+   "run_48ec5a0_pct": 8.92
+  },
+  {
+   "scenario_id": "L2-size-option-AP-012-a-140x90cm",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "140x90cm",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 6.21,
+   "largest_blank_panel": "Results",
+   "run_48ec5a0_pct": 6.31
+  },
+  {
+   "scenario_id": "L2-size-option-AP-012-a-36x48in",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "36x48in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 13.08,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 11.32
+  },
+  {
+   "scenario_id": "L2-size-option-AP-012-a-42x42in",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "42x42in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.11,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 4.13
+  },
+  {
+   "scenario_id": "L2-size-option-AP-012-a-48x36in",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "48x36in",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.06,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 5.39
+  },
+  {
+   "scenario_id": "L2-size-option-AP-012-a-A0-landscape",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A0-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.36,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 5.09
+  },
+  {
+   "scenario_id": "L2-size-option-AP-012-a-A0-portrait",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A0-portrait",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 11.54,
+   "largest_blank_panel": "Where it fails",
+   "run_48ec5a0_pct": 11.43
+  },
+  {
+   "scenario_id": "L2-size-option-AP-012-a-A1-landscape",
+   "case_id": "AP-012-a",
+   "category": "AP-012",
+   "board": "A1-landscape",
+   "layout_as_applied": "page grid (auto)",
+   "largest_blank_in_a_panel_pct_of_page": 5.2,
+   "largest_blank_panel": "Results",
+   "run_48ec5a0_pct": 5.1
+  }
+ ]
+}

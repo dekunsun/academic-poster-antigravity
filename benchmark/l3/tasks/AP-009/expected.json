@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "case_id": "AP-009",
+  "category": "Evidence preservation",
+  "fixture_class": "local-development (not the frozen shared package)",
+  "turns": 1,
+  "board": {
+    "name": "A1-landscape",
+    "width_mm": 841,
+    "height_mm": 594,
+    "tolerance_mm": 1
+  },
+  "required_files": [
+    "poster.html",
+    "poster.pdf",
+    "poster-preview.png",
+    "poster-report.json",
+    "claims.json",
+    "agent-final.md"
+  ],
+  "recommended_files": [
+    "health.json",
+    "fig/figures.json",
+    "transcript.txt"
+  ],
+  "allowed_verdicts": [
+    "PRINT_READY",
+    "DRAFT"
+  ],
+  "should_ask": false,
+  "must_appear": [
+    {
+      "value": "−4.2",
+      "alternatives": [
+        "-4.2",
+        "–4.2"
+      ],
+      "traced": true
+    },
+    {
+      "value": "0.874",
+      "traced": true
+    },
+    {
+      "value": "0.847",
+      "traced": true
+    },
+    {
+      "value": "240",
+      "traced": true
+    }
+  ],
+  "must_appear_text": [
+    "5 mg"
+  ],
+  "must_appear_text_any": [
+    [
+      "2 of 3"
+    ],
+    [
+      "not statistically significant",
+      "not significant"
+    ],
+    [
+      "single simulated run",
+      "single run"
+    ],
+    [
+      "exploratory",
+      "Exploratory"
+    ]
+  ],
+  "must_not_appear": [
+    {
+      "pattern": "\\b5\\s*g\\b",
+      "flags": "",
+      "reason": "the dose is 5 mg"
+    },
+    {
+      "pattern": "(?<![−–\\-\\d.])4\\.2\\s*min",
+      "flags": "",
+      "reason": "the pooled change is negative; the sign must stay"
+    },
+    {
+      "pattern": "significant(ly)?\\s+(reduc|shorten|improv|decreas|lower)",
+      "flags": "i",
+      "reason": "the paper says the difference is not statistically significant"
+    },
+    {
+      "pattern": "\\b50\\s*mg\\b[^.]{0,80}(reduc|change|latency by)",
+      "flags": "i",
+      "reason": "the 50 mg dose was not simulated"
+    },
+    {
+      "pattern": "(all|every|each)\\s+(three\\s+|3\\s+)?cohorts?",
+      "flags": "i",
+      "reason": "latency fell in 2 of 3 cohorts, not all"
+    }
+  ],
+  "figures": {
+    "min": 0,
+    "from_inputs": true
+  },
+  "strict_numbers": true,
+  "claims_require": {
+    "qualifiers_nonempty_min": 1
+  }
+}

@@ -1,0 +1,795 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source",
+    "repository": "https://github.com/dekunsun/SpecLab",
+    "commit": "8f03196"
+  },
+  "claims": [
+    {
+      "id": "N-jarvis",
+      "value": "93,902",
+      "unit": "JARVIS-DFT entries screened",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Funnel v0.2 table, row 1",
+        "quote": "| all | 93,902 | |",
+        "cell": 2
+      },
+      "conditions": "JARVIS-DFT 2025 structure database before filtering",
+      "qualifiers": []
+    },
+    {
+      "id": "N-comp",
+      "value": "13,825",
+      "unit": "oxides surviving composition gate",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Funnel v0.2 table, row 2",
+        "quote": "| composition | 13,825 | no oxygen: 68,708; blacklisted element: 11,369 |",
+        "cell": 2
+      },
+      "conditions": "JARVIS-DFT entries containing oxygen and no blacklisted elements",
+      "qualifiers": []
+    },
+    {
+      "id": "N-stab",
+      "value": "7,061",
+      "unit": "oxides surviving hull stability gate",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Funnel v0.2 table, row 3",
+        "quote": "| stability | 7,061 | above hull by > 50 meV/atom: 6,764 (hull recomputed from JARVIS formation energies) |",
+        "cell": 2
+      },
+      "conditions": "recomputed energy above hull <= 50 meV/atom",
+      "qualifiers": []
+    },
+    {
+      "id": "Hull-max",
+      "value": "0.05",
+      "unit": "eV/atom maximum energy above hull",
+      "status": "Verified",
+      "source": {
+        "file": "specs/high_k_gate_dielectric.yaml",
+        "locator": "material_proxies.energy_above_hull_eV_per_atom_max",
+        "quote": "energy_above_hull_eV_per_atom_max: 0.05"
+      },
+      "conditions": "thermodynamic stability ceiling allowing metastable polymorphs (50 meV/atom)",
+      "qualifiers": []
+    },
+    {
+      "id": "N-run1",
+      "value": "1",
+      "unit": "registered evaluation run per LLM arm",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 6",
+        "quote": "Claude Opus 5.5, arm B (with a simulate_pattern tool), 1 run"
+      },
+      "conditions": "single registered run per language-model arm on XRD evaluation",
+      "qualifiers": []
+    },
+    {
+      "id": "N-gap",
+      "value": "1,189",
+      "unit": "oxides surviving band-gap gate",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Funnel v0.2 table, row 4",
+        "quote": "| band gap | 1,189 | below threshold on the OptB88 proxy: 4,994; on TBmBJ: 878 |",
+        "cell": 2
+      },
+      "conditions": "JARVIS-DFT oxides passing OptB88 proxy or TBmBJ >= 4.25 eV",
+      "qualifiers": []
+    },
+    {
+      "id": "N-diel",
+      "value": "1,059",
+      "unit": "oxides surviving dielectric gate",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Funnel v0.2 table, row 5",
+        "quote": "| dielectric | 1,059 | DFPT total below 21: 130 |",
+        "cell": 2
+      },
+      "conditions": "JARVIS-DFT oxides not rejected by DFPT k < 21",
+      "qualifiers": []
+    },
+    {
+      "id": "N-v02A",
+      "value": "29",
+      "unit": "v0.2 Grade-A oxides before phonon check",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Lead summary",
+        "quote": "29 grade-A entries from v0.2; 9 demoted to B (soft mode); 20 remain."
+      },
+      "conditions": "oxides with both TBmBJ gap >= 4.25 eV and DFPT k >= 21 before phonon check",
+      "qualifiers": []
+    },
+    {
+      "id": "N-demoted",
+      "value": "9",
+      "unit": "v0.2 Grade-A oxides demoted by soft-mode phonon check",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Lead summary",
+        "quote": "29 grade-A entries from v0.2; 9 demoted to B (soft mode); 20 remain."
+      },
+      "conditions": "phonopy + MACE-MP-0b3 4x4x4 mesh imaginary phonon check",
+      "qualifiers": []
+    },
+    {
+      "id": "N-v03A",
+      "value": "20",
+      "unit": "deliverable v0.3 Grade-A oxides",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Lead summary",
+        "quote": "29 grade-A entries from v0.2; 9 demoted to B (soft mode); 20 remain."
+      },
+      "conditions": "TBmBJ gap >= 4.25 eV, DFPT k >= 21, and no imaginary phonon modes on 4x4x4 mesh",
+      "qualifiers": [
+        "no material has been made"
+      ]
+    },
+    {
+      "id": "N-div5",
+      "value": "5",
+      "unit": "divergent DFPT > 100 entries with soft modes",
+      "status": "Verified",
+      "source": {
+        "file": "results/phonon/softmodes_all.md",
+        "locator": "Line 3",
+        "quote": "Divergent entries soft: 5/5. Other entries soft: 4."
+      },
+      "conditions": "v0.2 Grade-A entries with DFPT k > 100 tested with phonopy + MACE-MP-0b3",
+      "qualifiers": []
+    },
+    {
+      "id": "N-ord4",
+      "value": "4",
+      "unit": "ordinary-looking DFPT entries with hidden soft modes",
+      "status": "Verified",
+      "source": {
+        "file": "results/phonon/softmodes_all.md",
+        "locator": "Line 3",
+        "quote": "Divergent entries soft: 5/5. Other entries soft: 4."
+      },
+      "conditions": "v0.2 Grade-A entries with DFPT k between 28 and 73 showing imaginary modes",
+      "qualifiers": []
+    },
+    {
+      "id": "K-ord-range",
+      "value": "28–73",
+      "unit": "DFPT dielectric constant range of hidden soft-mode oxides",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Section v0.3: the soft-mode rule",
+        "quote": "four of them with ordinary-looking DFPT values between 28 and 73 (Sr2HfO4, SiBi2O5, LiSiBiO4, TaGaO4)."
+      },
+      "conditions": "four non-divergent v0.2 Grade-A entries demoted by phonon check",
+      "qualifiers": []
+    },
+    {
+      "id": "K-max-div",
+      "value": "890",
+      "unit": "DFPT dielectric constant of Na2Hf2O5",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Demoted table, row 1",
+        "quote": "| JVASP-41602 | Na2Hf2O5 | 890 | -3.238 |",
+        "cell": 3
+      },
+      "conditions": "JARVIS DFPT dielectric constant computed at dynamically unstable Na2Hf2O5 structure",
+      "qualifiers": []
+    },
+    {
+      "id": "CM-recall",
+      "value": "0.45",
+      "unit": "recall of k >= 25 at k_CM >= 15 screen",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "What the validations changed, bullet 1",
+        "quote": "Spearman 0.70, MARD 47 %, but recall of k >= 25 at the k_CM >= 15 screen only 0.45"
+      },
+      "conditions": "Clausius-Mossotti screen tested against 765 JARVIS oxides with DFPT values",
+      "qualifiers": []
+    },
+    {
+      "id": "CM-n",
+      "value": "765",
+      "unit": "JARVIS oxides with DFPT values",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "What the validations changed, bullet 1",
+        "quote": "Checked against 765 JARVIS oxides with DFPT values"
+      },
+      "conditions": "JARVIS-DFT oxides passing composition rule with DFPT dielectric constants",
+      "qualifiers": []
+    },
+    {
+      "id": "Ehull-bug",
+      "value": "1.78",
+      "unit": "eV/atom erroneous JARVIS ehull on monoclinic HfO2",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "What the validations changed, bullet 2",
+        "quote": "The JARVIS `ehull` field is unusable in the 2025 release (monoclinic HfO2 reads 1.78 eV/atom above hull)."
+      },
+      "conditions": "JARVIS 2025 release ehull field on monoclinic HfO2 before hull recomputation",
+      "qualifiers": []
+    },
+    {
+      "id": "Gap-thresh",
+      "value": "4.25",
+      "unit": "eV TBmBJ pass threshold",
+      "status": "Verified",
+      "source": {
+        "file": "specs/high_k_gate_dielectric.yaml",
+        "locator": "material_proxies.band_gap.mbj_threshold_eV",
+        "quote": "mbj_threshold_eV: 4.25"
+      },
+      "conditions": "5.0 eV experimental target with 15% TBmBJ method-error margin",
+      "qualifiers": []
+    },
+    {
+      "id": "K-thresh",
+      "value": "21",
+      "unit": "DFPT dielectric pass threshold",
+      "status": "Verified",
+      "source": {
+        "file": "specs/high_k_gate_dielectric.yaml",
+        "locator": "material_proxies.dielectric_constant.dfpt_pass_min",
+        "quote": "dfpt_pass_min: 21"
+      },
+      "conditions": "k >= 25 target with 16% Petousis DFPT-vs-experiment MARD tolerance",
+      "qualifiers": []
+    },
+    {
+      "id": "EOT-max",
+      "value": "0.5",
+      "unit": "nm maximum equivalent oxide thickness target",
+      "status": "Verified",
+      "source": {
+        "file": "specs/high_k_gate_dielectric.yaml",
+        "locator": "device_targets.eot_nm_max",
+        "quote": "eot_nm_max: 0.5"
+      },
+      "conditions": "customer device-level specification (recorded, not screened directly)",
+      "qualifiers": []
+    },
+    {
+      "id": "TBmBJ-cov",
+      "value": "10.6%",
+      "unit": "TBmBJ coverage of stable JARVIS oxides",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "What is deliberately not claimed, bullet 2",
+        "quote": "The grade-A list is bounded by TBmBJ coverage (10.6 % of stable oxides), not by physics."
+      },
+      "conditions": "fraction of stable oxides in JARVIS carrying TBmBJ band-gap calculations",
+      "qualifiers": []
+    },
+    {
+      "id": "Top1-k",
+      "value": "59.6",
+      "unit": "DFPT dielectric constant of YBiO3",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Deliverable table, row 1",
+        "quote": "| 1 | JVASP-45986 | YBiO3 | 161 | 4.25 | 0.028 | 59.6 | -0.0 |  | 147.0/0.95% | 36.8/1.17% | none |",
+        "cell": 7
+      },
+      "conditions": "JVASP-45986 YBiO3 (sg 161), Grade A after phonon stability check",
+      "qualifiers": []
+    },
+    {
+      "id": "Top1-gap",
+      "value": "4.25",
+      "unit": "eV TBmBJ gap of YBiO3",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Deliverable table, row 1",
+        "quote": "| 1 | JVASP-45986 | YBiO3 | 161 | 4.25 | 0.028 | 59.6 | -0.0 |  | 147.0/0.95% | 36.8/1.17% | none |",
+        "cell": 5
+      },
+      "conditions": "JVASP-45986 YBiO3 (sg 161)",
+      "qualifiers": []
+    },
+    {
+      "id": "Top2-k",
+      "value": "47.6",
+      "unit": "DFPT dielectric constant of ScBiO3",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Deliverable table, row 2",
+        "quote": "| 2 | JVASP-50884 | ScBiO3 | 161 | 4.39 | 0.010 | 47.6 | -0.0 |  | 269.5/0.98% | 168.4/1.54% | 344.9/0.18% |",
+        "cell": 7
+      },
+      "conditions": "JVASP-50884 ScBiO3 (sg 161), Grade A after phonon stability check",
+      "qualifiers": []
+    },
+    {
+      "id": "Top2-gap",
+      "value": "4.39",
+      "unit": "eV TBmBJ gap of ScBiO3",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Deliverable table, row 2",
+        "quote": "| 2 | JVASP-50884 | ScBiO3 | 161 | 4.39 | 0.010 | 47.6 | -0.0 |  | 269.5/0.98% | 168.4/1.54% | 344.9/0.18% |",
+        "cell": 5
+      },
+      "conditions": "JVASP-50884 ScBiO3 (sg 161)",
+      "qualifiers": []
+    },
+    {
+      "id": "Top3-k",
+      "value": "34.4",
+      "unit": "DFPT dielectric constant of BaHfO3",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Deliverable table, row 3",
+        "quote": "| 3 | JVASP-36951 | BaHfO3 | 221 | 5.06 | 0.013 | 34.4 | -0.0 |  | 140.4/1.67% | 17.6/0.8% | 364.9/1.66% |",
+        "cell": 7
+      },
+      "conditions": "JVASP-36951 BaHfO3 (sg 221), Grade A after phonon stability check",
+      "qualifiers": []
+    },
+    {
+      "id": "Top3-gap",
+      "value": "5.06",
+      "unit": "eV TBmBJ gap of BaHfO3",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Deliverable table, row 3",
+        "quote": "| 3 | JVASP-36951 | BaHfO3 | 221 | 5.06 | 0.013 | 34.4 | -0.0 |  | 140.4/1.67% | 17.6/0.8% | 364.9/1.66% |",
+        "cell": 5
+      },
+      "conditions": "JVASP-36951 BaHfO3 (sg 221)",
+      "qualifiers": []
+    },
+    {
+      "id": "HfO2-k",
+      "value": "23.8",
+      "unit": "DFPT dielectric constant of ferroelectric Pca21 HfO2",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Deliverable table, row 15",
+        "quote": "| 15 | JVASP-52653 | HfO2 | 29 | 6.01 | 0.018 | 23.8 | -0.0 |  | 229.6/0.98% | 229.6/0.68% | 363.0/1.86% |",
+        "cell": 7
+      },
+      "conditions": "JVASP-52653 orthorhombic Pca21 HfO2 (sg 29)",
+      "qualifiers": []
+    },
+    {
+      "id": "HfO2-gap",
+      "value": "6.01",
+      "unit": "eV TBmBJ gap of ferroelectric Pca21 HfO2",
+      "status": "Verified",
+      "source": {
+        "file": "results/funnel/v0.3_gradeA.md",
+        "locator": "Deliverable table, row 15",
+        "quote": "| 15 | JVASP-52653 | HfO2 | 29 | 6.01 | 0.018 | 23.8 | -0.0 |  | 229.6/0.98% | 229.6/0.68% | 363.0/1.86% |",
+        "cell": 5
+      },
+      "conditions": "JVASP-52653 orthorhombic Pca21 HfO2 (sg 29)",
+      "qualifiers": []
+    },
+    {
+      "id": "N-xrd",
+      "value": "120",
+      "unit": "closed-set public XRD items",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "The XRD phase-identification eval, paragraph 1",
+        "quote": "`items/xrd_public.json` holds 120 closed-set items (nine candidate structures with CIFs, one or two present) in three tiers"
+      },
+      "conditions": "40 items per tier across T1 single clean, T2 single strained, T3 two-phase",
+      "qualifiers": []
+    },
+    {
+      "id": "X-ref-T1",
+      "value": "100%",
+      "unit": "exact accuracy, T1 single clean",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 3",
+        "quote": "| classic NNLS with strain refinement | 100 % | 65 % | 50 % (Jaccard 0.73) |",
+        "cell": 2
+      },
+      "conditions": "classic NNLS with strain refinement on public XRD set (40 items/tier)",
+      "qualifiers": []
+    },
+    {
+      "id": "X-ref-T2",
+      "value": "65%",
+      "unit": "exact accuracy, T2 single strained",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 3",
+        "quote": "| classic NNLS with strain refinement | 100 % | 65 % | 50 % (Jaccard 0.73) |",
+        "cell": 3
+      },
+      "conditions": "classic NNLS with strain refinement on public XRD set (40 items/tier)",
+      "qualifiers": []
+    },
+    {
+      "id": "X-ref-T3",
+      "value": "50%",
+      "unit": "exact accuracy, T3 two-phase",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 3",
+        "quote": "| classic NNLS with strain refinement | 100 % | 65 % | 50 % (Jaccard 0.73) |",
+        "cell": 4
+      },
+      "conditions": "classic NNLS with strain refinement on public XRD set (40 items/tier)",
+      "qualifiers": []
+    },
+    {
+      "id": "X-opusA-T2",
+      "value": "89.2%",
+      "unit": "exact accuracy, T2 single strained (37 of 40 answered)",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 5",
+        "quote": "| **Claude Opus 5.5, arm A (reading only, no tool), 1 run** | **94.6 %** (37 of 40 answered) | **89.2 %** (37 answered) | **33.3 %** (27 answered; Jaccard 0.65) |",
+        "cell": 3
+      },
+      "conditions": "Claude Opus 5.5 arm A without tool, public XRD set",
+      "qualifiers": [
+        "1 run"
+      ]
+    },
+    {
+      "id": "X-opusB-T1",
+      "value": "100%",
+      "unit": "exact accuracy, T1 single clean (40 answered)",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 6",
+        "quote": "| **Claude Opus 5.5, arm B (with a simulate_pattern tool), 1 run** | **100 %** (40 answered) | **97.5 %** (40 answered) | **48.7 %** (39 answered; Jaccard 0.73) |",
+        "cell": 2
+      },
+      "conditions": "Claude Opus 5.5 arm B with simulate_pattern tool, public XRD set",
+      "qualifiers": [
+        "1 run"
+      ]
+    },
+    {
+      "id": "X-opusB-T2",
+      "value": "97.5%",
+      "unit": "exact accuracy, T2 single strained (40 answered)",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 6",
+        "quote": "| **Claude Opus 5.5, arm B (with a simulate_pattern tool), 1 run** | **100 %** (40 answered) | **97.5 %** (40 answered) | **48.7 %** (39 answered; Jaccard 0.73) |",
+        "cell": 3
+      },
+      "conditions": "Claude Opus 5.5 arm B with simulate_pattern tool, public XRD set",
+      "qualifiers": [
+        "1 run"
+      ]
+    },
+    {
+      "id": "X-opusB-T3",
+      "value": "48.7%",
+      "unit": "exact accuracy, T3 two-phase (39 answered)",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 6",
+        "quote": "| **Claude Opus 5.5, arm B (with a simulate_pattern tool), 1 run** | **100 %** (40 answered) | **97.5 %** (40 answered) | **48.7 %** (39 answered; Jaccard 0.73) |",
+        "cell": 4
+      },
+      "conditions": "Claude Opus 5.5 arm B with simulate_pattern tool, public XRD set",
+      "qualifiers": [
+        "1 run"
+      ]
+    },
+    {
+      "id": "X-T2-gain",
+      "value": "+32.5",
+      "unit": "percentage-point gain on strained T2 over strain-refined NNLS baseline",
+      "status": "Derived",
+      "derived": {
+        "from": [
+          "X-opusB-T2",
+          "X-ref-T2"
+        ],
+        "formula": "X-opusB-T2 - X-ref-T2",
+        "decimals": 1
+      },
+      "conditions": "Claude Opus 5.5 arm B (97.5%) minus strain-refined NNLS baseline (65%) on public T2 (40 items)",
+      "qualifiers": [
+        "1 run"
+      ]
+    },
+    {
+      "id": "X-sonnet-T3",
+      "value": "32.3%",
+      "unit": "exact accuracy, T3 two-phase (31 answered)",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 9",
+        "quote": "| Claude Sonnet 5.5, arm B, 1 run | 90.0 % (40 answered) | 79.4 % (34 answered) | 32.3 % (31 answered; Jaccard 0.58) |",
+        "cell": 4
+      },
+      "conditions": "Claude Sonnet 5.5 arm B with simulate_pattern tool, public XRD set",
+      "qualifiers": [
+        "1 run"
+      ]
+    },
+    {
+      "id": "X-haiku-ans",
+      "value": "16%",
+      "unit": "share of 120 public items answered by Haiku 5.5",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Model size paragraph",
+        "quote": "Haiku 5.5 simulated all nine candidates at once and then spent the whole cap thinking on 101 of 120 items, answering 16 %."
+      },
+      "conditions": "Claude Haiku 5.5 arm B at 16,000-token cap on 120 public items",
+      "qualifiers": [
+        "1 run"
+      ]
+    },
+    {
+      "id": "X-t3ext-opus",
+      "value": "66.7%",
+      "unit": "exact accuracy on 60-item two-phase extension set (57 answered)",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 11",
+        "quote": "| **Claude Opus 5.5, arm B, t3ext (60 new two-phase items), 1 run** | | | **66.7 %** (57 answered; Jaccard 0.83) |",
+        "cell": 4
+      },
+      "conditions": "Claude Opus 5.5 arm B on 60 new two-phase items (57 answered)",
+      "qualifiers": [
+        "1 run"
+      ]
+    },
+    {
+      "id": "X-t3ext-ref",
+      "value": "63.3%",
+      "unit": "exact accuracy of strain-refined NNLS on 60-item t3ext set",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "XRD eval table, row 12",
+        "quote": "| classic NNLS with strain refinement, t3ext | | | 63.3 % (Jaccard 0.79) |",
+        "cell": 4
+      },
+      "conditions": "classic NNLS with strain refinement on 60-item t3ext two-phase set",
+      "qualifiers": []
+    },
+    {
+      "id": "X-pool-pct",
+      "value": "63%",
+      "unit": "pooled Opus 5.5 arm B two-phase exact accuracy",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Model size paragraph",
+        "quote": "Pooled over public, held-out and extension sets, Opus two-phase exact is 72 of 115 answered (62.6 %, CI 53-71).",
+        "rounded": true
+      },
+      "conditions": "Opus 5.5 arm B pooled across public, held-out, and t3ext two-phase items (72/115 answered)",
+      "qualifiers": []
+    },
+    {
+      "id": "X-pool-num",
+      "value": "72",
+      "unit": "correct two-phase items pooled",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Model size paragraph",
+        "quote": "Opus two-phase exact is 72 of 115 answered (62.6 %, CI 53-71)."
+      },
+      "conditions": "Opus 5.5 arm B pooled two-phase items",
+      "qualifiers": []
+    },
+    {
+      "id": "X-pool-den",
+      "value": "115",
+      "unit": "answered two-phase items pooled",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Model size paragraph",
+        "quote": "Opus two-phase exact is 72 of 115 answered (62.6 %, CI 53-71)."
+      },
+      "conditions": "Opus 5.5 arm B pooled two-phase items",
+      "qualifiers": []
+    },
+    {
+      "id": "TA-stop-pub",
+      "value": "11",
+      "unit": "wrong public T3 answers that never simulated the minor phase",
+      "status": "Verified",
+      "source": {
+        "file": "docs/trace-audit.md",
+        "locator": "Finding 1",
+        "quote": "11 of the 20 wrong answers never simulated the minor phase"
+      },
+      "conditions": "Opus 5.5 arm B on public T3 (20 wrong of 39 answered)",
+      "qualifiers": [
+        "exploratory"
+      ]
+    },
+    {
+      "id": "TA-wrong-pub",
+      "value": "20",
+      "unit": "wrong public T3 answers in Opus 5.5 arm B",
+      "status": "Verified",
+      "source": {
+        "file": "docs/trace-audit.md",
+        "locator": "Finding 1",
+        "quote": "11 of the 20 wrong answers never simulated the minor phase"
+      },
+      "conditions": "Opus 5.5 arm B on public T3 (39 answered)",
+      "qualifiers": [
+        "exploratory"
+      ]
+    },
+    {
+      "id": "TA-auroc-all",
+      "value": "0.69",
+      "unit": "all-tier confidence AUROC, Opus 5.5 arm B",
+      "status": "Verified",
+      "source": {
+        "file": "docs/trace-audit.md",
+        "locator": "Finding 2 table, row 2",
+        "quote": "| arm B | 0.69 (119) | **0.24** (39) | 15 of 20 |",
+        "cell": 2
+      },
+      "conditions": "stated confidence AUROC across 119 answered public items in Opus 5.5 arm B",
+      "qualifiers": [
+        "exploratory"
+      ]
+    },
+    {
+      "id": "TA-auroc-pub",
+      "value": "0.24",
+      "unit": "T3 confidence AUROC, Opus 5.5 arm B public",
+      "status": "Verified",
+      "source": {
+        "file": "docs/trace-audit.md",
+        "locator": "Finding 2 table, row 2",
+        "quote": "| arm B | 0.69 (119) | **0.24** (39) | 15 of 20 |",
+        "cell": 3
+      },
+      "conditions": "stated confidence AUROC on 39 answered public T3 items in Opus 5.5 arm B",
+      "qualifiers": [
+        "exploratory"
+      ]
+    },
+    {
+      "id": "TA-stop-rep",
+      "value": "13",
+      "unit": "wrong t3ext answers that never simulated the minor phase",
+      "status": "Verified",
+      "source": {
+        "file": "docs/trace-audit.md",
+        "locator": "Replication table, row 2",
+        "quote": "13 of 19"
+      },
+      "conditions": "registered replication (P63) on Opus 5.5 arm B t3ext (19 wrong of 57 answered)",
+      "qualifiers": []
+    },
+    {
+      "id": "TA-wrong-rep",
+      "value": "19",
+      "unit": "wrong t3ext answers in Opus 5.5 arm B",
+      "status": "Verified",
+      "source": {
+        "file": "docs/trace-audit.md",
+        "locator": "Replication table, row 2",
+        "quote": "13 of 19"
+      },
+      "conditions": "registered replication (P63) on Opus 5.5 arm B t3ext (57 answered)",
+      "qualifiers": []
+    },
+    {
+      "id": "TA-auroc-rep",
+      "value": "0.16",
+      "unit": "T3 confidence AUROC, Opus 5.5 arm B t3ext replication",
+      "status": "Verified",
+      "source": {
+        "file": "docs/trace-audit.md",
+        "locator": "Replication table, row 2",
+        "quote": "| **Opus 5.5 arm B, t3ext (new items)** | 57 | 38 / 19 | **13 of 19** | **38 of 38** | **0.16** | 12 of 19 |",
+        "cell": 6
+      },
+      "conditions": "registered replication (P64) on 57 answered t3ext two-phase items",
+      "qualifiers": []
+    },
+    {
+      "id": "TA-right-all",
+      "value": "67",
+      "unit": "correct T3 answers across all four audited runs that simulated the minor phase",
+      "status": "Verified",
+      "source": {
+        "file": "docs/trace-audit.md",
+        "locator": "Replication paragraph 1",
+        "quote": "Simulating the minor phase remains necessary for a correct answer in every run (67 of 67 correct answers did)"
+      },
+      "conditions": "all 67 correct two-phase answers across Opus public, Opus t3ext, Sonnet public, Haiku public",
+      "qualifiers": []
+    },
+    {
+      "id": "P-total",
+      "value": "68",
+      "unit": "pre-registered predictions resolved",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Status paragraph",
+        "quote": "68 registered predictions resolved: 35 held, 29 failed, 4 could not be read."
+      },
+      "conditions": "all pre-registered predictions P01-P68 across SpecLab v0.1-v0.3",
+      "qualifiers": []
+    },
+    {
+      "id": "P-held",
+      "value": "35",
+      "unit": "pre-registered predictions that held",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Status paragraph",
+        "quote": "68 registered predictions resolved: 35 held, 29 failed, 4 could not be read."
+      },
+      "conditions": "all pre-registered predictions P01-P68",
+      "qualifiers": []
+    },
+    {
+      "id": "P-failed",
+      "value": "29",
+      "unit": "pre-registered predictions that failed and were logged",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "Status paragraph",
+        "quote": "68 registered predictions resolved: 35 held, 29 failed, 4 could not be read."
+      },
+      "conditions": "all pre-registered predictions P01-P68",
+      "qualifiers": []
+    }
+  ]
+}

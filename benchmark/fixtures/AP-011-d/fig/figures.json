@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/regions.svg",
+      "sha256": "f3dbed6201bbf79cb446c2d958519fc1ed6709db3bb4a82fe928b87494cdbb76"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "regions.svg",
+      "sha256": "f3dbed6201bbf79cb446c2d958519fc1ed6709db3bb4a82fe928b87494cdbb76",
+      "kind": "file",
+      "pixels": [
+        700,
+        600
+      ],
+      "origin": {
+        "file": "regions.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

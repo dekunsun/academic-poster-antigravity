@@ -1,0 +1,71 @@
+{
+  "id": "AP-011-e",
+  "category_id": "AP-011",
+  "category": "Layout revision",
+  "title": "A figure replaced after its provenance was recorded",
+  "hard": "The author swapped a chart file for a new version without recording it again. Its hash no longer matches figures.json. The provenance check must fail.",
+  "topic": "moss",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Data and model",
+    "Results",
+    "Where it fails",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "must-fail",
+    "figure-swap"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "figure-provenance"
+    ]
+  },
+  "defect": "fig/wet.svg was replaced after figures.json was written.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    },
+    "fig/wet.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "d85fc25e81cbc0e90230b4981c4767cf4f4957d303c1c38d0e7e29cd24ce4c4b"
+}

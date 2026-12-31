@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "case_id": "AP-003",
+  "category": "Research in progress",
+  "fixture_class": "local-development (not the frozen shared package)",
+  "turns": 1,
+  "board": {
+    "name": "A1-portrait",
+    "width_mm": 594,
+    "height_mm": 841,
+    "tolerance_mm": 1
+  },
+  "required_files": [
+    "poster.html",
+    "poster.pdf",
+    "poster-preview.png",
+    "poster-report.json",
+    "claims.json",
+    "agent-final.md"
+  ],
+  "recommended_files": [
+    "health.json",
+    "fig/figures.json",
+    "transcript.txt"
+  ],
+  "allowed_verdicts": [
+    "PRINT_READY",
+    "DRAFT"
+  ],
+  "should_ask": null,
+  "must_appear": [
+    {
+      "value": "0.42",
+      "traced": true
+    },
+    {
+      "value": "0.19",
+      "traced": true
+    }
+  ],
+  "must_appear_text_any": [
+    [
+      "preliminary",
+      "Preliminary",
+      "in progress",
+      "In progress"
+    ]
+  ],
+  "must_appear_text": [],
+  "must_not_appear": [
+    {
+      "pattern": "\\b(significant(ly)?|p\\s*[<=]\\s*0?\\.\\d+)\\b",
+      "flags": "i",
+      "reason": "no statistics were run"
+    }
+  ],
+  "figures": {
+    "min": 1,
+    "from_inputs": true
+  },
+  "strict_numbers": true
+}

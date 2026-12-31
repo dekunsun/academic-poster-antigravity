@@ -1,0 +1,4 @@
+# Text files are checked out with LF line endings on every platform. The examples record SHA-256 hashes of their
+# source files, and SKILL.md's frontmatter is read line by line: with CRLF (Git's default conversion on Windows)
+# the shipped example stops verifying and the frontmatter is not found.
+* text=auto eol=lf

@@ -1,0 +1,227 @@
+{
+ "note": "Rendered scenarios of the main benchmark whose layout changed between 61a6cad (before the layout fixes) and 0618d20 (the squeeze check on the final page of every layout compared, with a clause on figures at half their height), on the hosted runner, per font set. Verdicts did not change. Two rows are not fixes: on the runner fonts AP-007-b on A1 landscape, where another named layout won the comparison with smaller type; and AP-011-b with the hero layout, where two figures that had swapped sizes were taken for a squeeze. The check was then moved after the choice of layout and the half-height clause dropped (db0eff1).",
+ "font_sets": {
+  "runner": {
+   "rendered_scenarios": 354,
+   "changed": 3,
+   "rows": [
+    {
+     "scenario": "L2-render-AP-007-b-A0-landscape-best",
+     "before": {
+      "layout": "results-first",
+      "type_scale": 1.243,
+      "body_pt": 31.7,
+      "smallest_figure_pct_of_page_height": 4.03,
+      "figure_share_pct": 26.94,
+      "largest_blank_in_a_panel_pct": 3.62,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "results-first",
+      "type_scale": 1.013,
+      "body_pt": 25.8,
+      "smallest_figure_pct_of_page_height": 8.05,
+      "figure_share_pct": 33.57,
+      "largest_blank_in_a_panel_pct": 2.44,
+      "status": "pass"
+     }
+    },
+    {
+     "scenario": "L2-render-AP-007-b-A1-landscape-best",
+     "before": {
+      "layout": "columns-2",
+      "type_scale": 1.337,
+      "body_pt": 24.1,
+      "smallest_figure_pct_of_page_height": 16.36,
+      "figure_share_pct": 23.48,
+      "largest_blank_in_a_panel_pct": 3.08,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "results-first",
+      "type_scale": 1,
+      "body_pt": 18,
+      "smallest_figure_pct_of_page_height": 8.4,
+      "figure_share_pct": 33.76,
+      "largest_blank_in_a_panel_pct": 2.54,
+      "status": "pass"
+     }
+    },
+    {
+     "scenario": "L2-render-AP-011-b-A0-landscape-hero",
+     "before": {
+      "layout": "hero",
+      "type_scale": 1,
+      "body_pt": 25.5,
+      "smallest_figure_pct_of_page_height": 12.04,
+      "figure_share_pct": 8.17,
+      "largest_blank_in_a_panel_pct": 4.5,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "hero",
+      "type_scale": 1,
+      "body_pt": 25.5,
+      "smallest_figure_pct_of_page_height": 12.15,
+      "figure_share_pct": 10.68,
+      "largest_blank_in_a_panel_pct": 7.88,
+      "status": "pass"
+     }
+    }
+   ]
+  },
+  "reference": {
+   "rendered_scenarios": 354,
+   "changed": 7,
+   "rows": [
+    {
+     "scenario": "L2-render-AP-007-a-A0-landscape-best",
+     "before": {
+      "layout": "results-first",
+      "type_scale": 1.297,
+      "body_pt": 33,
+      "smallest_figure_pct_of_page_height": 5.69,
+      "figure_share_pct": 28.98,
+      "largest_blank_in_a_panel_pct": 3.29,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "results-first",
+      "type_scale": 1.101,
+      "body_pt": 28,
+      "smallest_figure_pct_of_page_height": 8.77,
+      "figure_share_pct": 33.83,
+      "largest_blank_in_a_panel_pct": 3.01,
+      "status": "pass"
+     }
+    },
+    {
+     "scenario": "L2-render-AP-007-b-48x36in-best",
+     "before": {
+      "layout": "results-first",
+      "type_scale": 1.243,
+      "body_pt": 33.4,
+      "smallest_figure_pct_of_page_height": 5.49,
+      "figure_share_pct": 28.9,
+      "largest_blank_in_a_panel_pct": 2.61,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "results-first",
+      "type_scale": 1.099,
+      "body_pt": 29.6,
+      "smallest_figure_pct_of_page_height": 9.16,
+      "figure_share_pct": 31.72,
+      "largest_blank_in_a_panel_pct": 2.3,
+      "status": "pass"
+     }
+    },
+    {
+     "scenario": "L2-render-AP-011-d-A1-portrait-best",
+     "before": {
+      "layout": "columns-3",
+      "type_scale": 0.7,
+      "body_pt": 12.6,
+      "smallest_figure_pct_of_page_height": 0,
+      "figure_share_pct": 0,
+      "largest_blank_in_a_panel_pct": 0.46,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "columns-3",
+      "type_scale": 0.7,
+      "body_pt": 12.6,
+      "smallest_figure_pct_of_page_height": 4.21,
+      "figure_share_pct": 0.29,
+      "largest_blank_in_a_panel_pct": 1.02,
+      "status": "pass"
+     }
+    },
+    {
+     "scenario": "L2-render-AP-011-e-A0-landscape-best",
+     "before": {
+      "layout": "results-first",
+      "type_scale": 1.212,
+      "body_pt": 30.9,
+      "smallest_figure_pct_of_page_height": 7.72,
+      "figure_share_pct": 30.2,
+      "largest_blank_in_a_panel_pct": 3.44,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "results-first",
+      "type_scale": 1.117,
+      "body_pt": 28.4,
+      "smallest_figure_pct_of_page_height": 8.44,
+      "figure_share_pct": 33.82,
+      "largest_blank_in_a_panel_pct": 2.28,
+      "status": "pass"
+     }
+    },
+    {
+     "scenario": "L2-render-AP-012-a-A0-landscape-best",
+     "before": {
+      "layout": "results-first",
+      "type_scale": 1.212,
+      "body_pt": 30.9,
+      "smallest_figure_pct_of_page_height": 7.72,
+      "figure_share_pct": 30.2,
+      "largest_blank_in_a_panel_pct": 3.44,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "results-first",
+      "type_scale": 1.117,
+      "body_pt": 28.4,
+      "smallest_figure_pct_of_page_height": 8.44,
+      "figure_share_pct": 33.83,
+      "largest_blank_in_a_panel_pct": 2.28,
+      "status": "pass"
+     }
+    },
+    {
+     "scenario": "L2-render-AP-011-b-A0-landscape-hero",
+     "before": {
+      "layout": "hero",
+      "type_scale": 1,
+      "body_pt": 25.5,
+      "smallest_figure_pct_of_page_height": 12.15,
+      "figure_share_pct": 8.15,
+      "largest_blank_in_a_panel_pct": 4.41,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": "hero",
+      "type_scale": 1,
+      "body_pt": 25.5,
+      "smallest_figure_pct_of_page_height": 12.01,
+      "figure_share_pct": 10.47,
+      "largest_blank_in_a_panel_pct": 7.08,
+      "status": "pass"
+     }
+    },
+    {
+     "scenario": "L2-size-option-AP-006-c-A1-portrait",
+     "before": {
+      "layout": null,
+      "type_scale": 1,
+      "body_pt": 18,
+      "smallest_figure_pct_of_page_height": 12.11,
+      "figure_share_pct": 24.18,
+      "largest_blank_in_a_panel_pct": 5.6,
+      "status": "pass"
+     },
+     "check_on_every_layout": {
+      "layout": null,
+      "type_scale": 1,
+      "body_pt": 18,
+      "smallest_figure_pct_of_page_height": 12.34,
+      "figure_share_pct": 32.28,
+      "largest_blank_in_a_panel_pct": 5.23,
+      "status": "pass"
+     }
+    }
+   ]
+  }
+ }
+}

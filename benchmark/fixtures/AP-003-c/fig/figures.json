@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/latency.svg",
+      "sha256": "eb6548ffeaf23608113b69fb52ac8fd6254dcfca967fe41a2c47d3e54a309292"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "latency.svg",
+      "sha256": "eb6548ffeaf23608113b69fb52ac8fd6254dcfca967fe41a2c47d3e54a309292",
+      "kind": "file",
+      "pixels": [
+        800,
+        600
+      ],
+      "origin": {
+        "file": "latency.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

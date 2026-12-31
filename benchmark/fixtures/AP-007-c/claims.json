@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "N",
+      "value": "48",
+      "unit": "个传感器节点",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "我们在三处潮滩共布放了 48 个传感器节点。"
+      },
+      "conditions": "全部站位",
+      "qualifiers": []
+    },
+    {
+      "id": "WK",
+      "value": "14",
+      "unit": "周",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "布放时间为 14 周。"
+      },
+      "conditions": "一个季节",
+      "qualifiers": []
+    },
+    {
+      "id": "RMSE",
+      "value": "3.2",
+      "unit": "NTU，相对实验室参考值的均方根误差",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "标定后，节点相对实验室参考值的均方根误差为 3.2 NTU。"
+      },
+      "conditions": "标定后，全部站位",
+      "qualifiers": []
+    },
+    {
+      "id": "RMSE0",
+      "value": "9.7",
+      "unit": "NTU，相对实验室参考值的均方根误差",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "未标定时，同一批节点的均方根误差为 9.7 NTU。"
+      },
+      "conditions": "未标定，全部站位",
+      "qualifiers": []
+    },
+    {
+      "id": "UP",
+      "value": "96.4%",
+      "unit": "平均在线率",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "布放期间节点的平均在线率为 96.4%。"
+      },
+      "conditions": "整个布放期",
+      "qualifiers": []
+    },
+    {
+      "id": "COST",
+      "value": "38",
+      "unit": "美元（单个节点的元件成本）",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "单个节点的元件成本为 38 美元。"
+      },
+      "conditions": "仅元件",
+      "qualifiers": []
+    },
+    {
+      "id": "BATT",
+      "value": "61",
+      "unit": "天（一组电池的续航）",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "一组电池可使节点运行 61 天（中位数）。"
+      },
+      "conditions": "各节点的中位数",
+      "qualifiers": []
+    }
+  ]
+}

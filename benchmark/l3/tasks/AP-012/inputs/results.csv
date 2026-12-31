@@ -1,0 +1,3 @@
+discipline,mean_wait_min,longest_wait_min
+First-come-first-served,42,95
+Shortest-job-first,21,160

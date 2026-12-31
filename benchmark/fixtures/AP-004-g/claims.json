@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "IMG",
+      "value": "8,640",
+      "unit": "photographs",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The collection holds 8,640 photographs."
+      },
+      "conditions": "all species",
+      "qualifiers": []
+    },
+    {
+      "id": "SP",
+      "value": "36",
+      "unit": "species",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "It covers 36 species of common mosses."
+      },
+      "conditions": "whole collection",
+      "qualifiers": []
+    },
+    {
+      "id": "ACC",
+      "value": "87.4%",
+      "unit": "top-1 accuracy",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "On held-out photographs the model reached a top-1 accuracy of 87.4%."
+      },
+      "conditions": "held-out photographs, our model",
+      "qualifiers": []
+    },
+    {
+      "id": "BASE",
+      "value": "71.9%",
+      "unit": "top-1 accuracy",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The baseline model reached 71.9% on the same photographs."
+      },
+      "conditions": "held-out photographs, baseline",
+      "qualifiers": []
+    },
+    {
+      "id": "F1",
+      "value": "0.84",
+      "unit": "macro F1",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Macro F1 over species was 0.84."
+      },
+      "conditions": "held-out photographs",
+      "qualifiers": []
+    },
+    {
+      "id": "ANN",
+      "value": "4",
+      "unit": "annotators",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Labels were made by 4 annotators."
+      },
+      "conditions": "whole collection",
+      "qualifiers": []
+    },
+    {
+      "id": "KAPPA",
+      "value": "0.79",
+      "unit": "agreement between annotators",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Agreement between annotators was 0.79 (Cohen's kappa)."
+      },
+      "conditions": "doubly labelled subset",
+      "qualifiers": [
+        "doubly labelled subset"
+      ]
+    },
+    {
+      "id": "WET",
+      "value": "22.5%",
+      "unit": "error rate on wet samples",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The error rate on wet samples was 22.5%."
+      },
+      "conditions": "wet samples",
+      "qualifiers": []
+    },
+    {
+      "id": "DRY",
+      "value": "9.8%",
+      "unit": "error rate on dry samples",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "On dry samples the error rate was 9.8%."
+      },
+      "conditions": "dry samples",
+      "qualifiers": []
+    },
+    {
+      "id": "GAIN",
+      "value": "+15.5",
+      "unit": "percentage points of accuracy",
+      "status": "Derived",
+      "derived": {
+        "from": [
+          "ACC",
+          "BASE"
+        ],
+        "formula": "ACC - BASE",
+        "decimals": 1
+      },
+      "conditions": "our model minus baseline",
+      "qualifiers": []
+    }
+  ]
+}

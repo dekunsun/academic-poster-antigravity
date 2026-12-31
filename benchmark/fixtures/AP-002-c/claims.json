@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "N",
+      "value": "48",
+      "unit": "个传感器节点",
+      "status": "Verified",
+      "source": {
+        "file": "abstract.txt",
+        "locator": "results",
+        "quote": "我们在三处潮滩共布放了 48 个传感器节点。"
+      },
+      "conditions": "全部站位",
+      "qualifiers": []
+    },
+    {
+      "id": "RMSE",
+      "value": "3.2",
+      "unit": "NTU，相对实验室参考值的均方根误差",
+      "status": "Verified",
+      "source": {
+        "file": "abstract.txt",
+        "locator": "results",
+        "quote": "标定后，节点相对实验室参考值的均方根误差为 3.2 NTU。"
+      },
+      "conditions": "标定后，全部站位",
+      "qualifiers": []
+    },
+    {
+      "id": "RMSE0",
+      "value": "9.7",
+      "unit": "NTU，相对实验室参考值的均方根误差",
+      "status": "Verified",
+      "source": {
+        "file": "abstract.txt",
+        "locator": "results",
+        "quote": "未标定时，同一批节点的均方根误差为 9.7 NTU。"
+      },
+      "conditions": "未标定，全部站位",
+      "qualifiers": []
+    }
+  ]
+}

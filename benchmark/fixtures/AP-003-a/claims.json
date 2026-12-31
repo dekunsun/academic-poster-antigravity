@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "TRN",
+      "value": "5",
+      "unit": "pilot transects",
+      "status": "Verified",
+      "source": {
+        "file": "README.md",
+        "locator": "results",
+        "quote": "Pilot survey: 5 transects along the exposed edge."
+      },
+      "conditions": "exposed site only",
+      "qualifiers": [
+        "pilot"
+      ]
+    },
+    {
+      "id": "RET",
+      "value": "0.31",
+      "unit": "m, mean retreat of the marsh edge",
+      "status": "Verified",
+      "source": {
+        "file": "results/summary.json",
+        "locator": "mean_retreat_m",
+        "quote": "  \"mean_retreat_m\": 0.31,"
+      },
+      "conditions": "pilot transects, one season",
+      "qualifiers": [
+        "pilot"
+      ]
+    },
+    {
+      "id": "WAKES",
+      "value": "1,836",
+      "unit": "wake events logged",
+      "status": "Verified",
+      "source": {
+        "file": "results/summary.json",
+        "locator": "wake_events",
+        "quote": "  \"wake_events\": 1836,"
+      },
+      "conditions": "one season",
+      "qualifiers": []
+    },
+    {
+      "id": "HMAX",
+      "value": "0.42",
+      "unit": "m, largest wake height",
+      "status": "Verified",
+      "source": {
+        "file": "results/summary.json",
+        "locator": "max_wake_height_m",
+        "quote": "  \"max_wake_height_m\": 0.42,"
+      },
+      "conditions": "one season",
+      "qualifiers": []
+    },
+    {
+      "id": "T1",
+      "value": "0.27",
+      "unit": "m, retreat on transect one",
+      "status": "Verified",
+      "source": {
+        "file": "results/transects.csv",
+        "locator": "row T1",
+        "quote": "T1,exposed,0.27"
+      },
+      "conditions": "one season",
+      "qualifiers": []
+    },
+    {
+      "id": "T4",
+      "value": "0.39",
+      "unit": "m, retreat on transect four",
+      "status": "Verified",
+      "source": {
+        "file": "results/transects.csv",
+        "locator": "row T4",
+        "quote": "T4,exposed,0.39"
+      },
+      "conditions": "one season",
+      "qualifiers": []
+    },
+    {
+      "id": "PASS",
+      "value": "22",
+      "unit": "ferry passages per day",
+      "status": "Unverified",
+      "source": {
+        "file": "README.md",
+        "locator": "results",
+        "quote": "The timetable gives 22 passages per day."
+      },
+      "conditions": "summer timetable",
+      "qualifiers": []
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "verdict": "PRINT_READY",
+  "why": "every hard gate passed, every check ran, every claim is settled and the PDF's text was compared with the page",
+  "stages": {
+    "HTML_VALIDATED": true,
+    "PDF_EXPORTED": true,
+    "PDF_VERIFIED": true
+  },
+  "deliverable": {
+    "pdf": "poster.pdf",
+    "sha256": "e9ded2577671a209efb73bc8c806939d813ba04acd2b15339c6a72b6debfe487"
+  },
+  "qualityScore": 98,
+  "coverage": 1,
+  "warning": null,
+  "pdfTextCompared": true,
+  "board": {
+    "name": "48x36in",
+    "mm": [
+      1219.2,
+      914.4
+    ],
+    "bleedMm": 0,
+    "sheetIn": null
+  },
+  "claims": {
+    "verified": 55,
+    "derived": 1,
+    "unverified": 0,
+    "conflicting": 0,
+    "userModified": 0,
+    "notVerified": 0
+  },
+  "checks": [
+    {
+      "id": "evidence",
+      "state": "PASS",
+      "detail": "55 verified against their sources, 1 derived; 66 numbers on the poster match"
+    },
+    {
+      "id": "qualifiers",
+      "state": "PASS",
+      "detail": "17 of 17 qualifiers kept beside their numbers"
+    },
+    {
+      "id": "overflow",
+      "state": "PASS",
+      "detail": "no text is clipped, overflows or overlaps"
+    },
+    {
+      "id": "images",
+      "state": "PASS",
+      "detail": "all 3 images load"
+    },
+    {
+      "id": "figure-size",
+      "state": "PASS",
+      "detail": "every figure is 20.6% of the page height or more"
+    },
+    {
+      "id": "figure-provenance",
+      "state": "PASS",
+      "detail": "all 3 figures match figures.json"
+    },
+    {
+      "id": "print-size",
+      "state": "PASS",
+      "detail": "poster.pdf: 1 page, 1225.5 × 920.8 mm; board 1219.2 × 914.4 mm + 3 mm bleed each side; the page's text is in the PDF"
+    },
+    {
+      "id": "fonts",
+      "state": "PASS",
+      "detail": "every character has a font (4 non-ASCII characters checked)"
+    },
+    {
+      "id": "math-font",
+      "state": "N/A",
+      "detail": "no <math> elements on the poster"
+    },
+    {
+      "id": "active-content",
+      "state": "PASS",
+      "detail": "no scripts, handlers, frames or forms besides the plugin's own script"
+    },
+    {
+      "id": "placeholders",
+      "state": "PASS",
+      "detail": "no template placeholder text is left"
+    },
+    {
+      "id": "whitespace",
+      "state": "PASS",
+      "detail": "2.11% of the page carries nothing (aim for 12% or less)"
+    },
+    {
+      "id": "alignment",
+      "state": "ADVICE",
+      "detail": "column bottoms within a row differ by 1.63% of the page height"
+    },
+    {
+      "id": "density",
+      "state": "PASS",
+      "detail": "268 words on 1.115 m² = 240 per m² (aim for 400 to 600)"
+    },
+    {
+      "id": "type",
+      "state": "PASS",
+      "detail": "body 34.2 pt (aim for 25.3 pt or more on this board); smallest 27.1 pt (note size 27.1 pt)"
+    },
+    {
+      "id": "contrast",
+      "state": "PASS",
+      "detail": "all 148 text elements meet WCAG AA, also under simulated colour blindness"
+    },
+    {
+      "id": "key-finding",
+      "state": "PASS",
+      "detail": "key finding: 30 words (aim for 35 or fewer)"
+    },
+    {
+      "id": "figures",
+      "state": "PASS",
+      "detail": "3 figures from the work (two or more reads as a research poster)"
+    },
+    {
+      "id": "colours",
+      "state": "PASS",
+      "detail": "1 main hue family besides neutrals (aim for two or fewer)"
+    },
+    {
+      "id": "resolution",
+      "state": "PASS",
+      "detail": "every figure has 150 ppi or more at print size"
+    }
+  ],
+  "optional": {
+    "qr": {
+      "id": "qr",
+      "state": "NOT_VERIFIED",
+      "detail": "no QR code found on the poster, or the page was not rendered"
+    }
+  },
+  "qr": null,
+  "run": {
+    "browser": "playwright",
+    "browserSandbox": true,
+    "exportedWithSandbox": true
+  },
+  "summary": {
+    "requiredChecks": "19/19",
+    "numericEvidence": "56/56",
+    "figureProvenance": "PASS",
+    "pdfDimensions": "verified",
+    "qrDecoding": "no QR code checked",
+    "browserSandbox": "on"
+  }
+}

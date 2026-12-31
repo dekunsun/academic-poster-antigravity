@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/acc.png",
+      "sha256": "fa6dacb7bef68aef487111ce2d779a6eda8b457e4c3ab8ab37c30b0e452551f3"
+    },
+    {
+      "path": "../source/figures/wet.png",
+      "sha256": "3de749f78c8ad78fd8472508cbb71d8e896b8cf97bce1ca90fd9f0f98322e463"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "acc.png",
+      "sha256": "fa6dacb7bef68aef487111ce2d779a6eda8b457e4c3ab8ab37c30b0e452551f3",
+      "kind": "file",
+      "pixels": [
+        1200,
+        900
+      ],
+      "origin": {
+        "file": "acc.png"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "wet.png",
+      "sha256": "3de749f78c8ad78fd8472508cbb71d8e896b8cf97bce1ca90fd9f0f98322e463",
+      "kind": "file",
+      "pixels": [
+        1100,
+        943
+      ],
+      "origin": {
+        "file": "wet.png"
+      }
+    }
+  ],
+  "warnings": []
+}

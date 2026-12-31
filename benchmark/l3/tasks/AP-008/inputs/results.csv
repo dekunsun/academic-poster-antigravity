@@ -1,0 +1,5 @@
+condition,test_accuracy,seeds,status
+Random order,0.71,5,complete
+Curriculum,0.78,5,complete
+Curriculum without warm-up,,,not run
+Reverse curriculum,,,not run

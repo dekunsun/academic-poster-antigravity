@@ -1,0 +1,52 @@
+name: platforms
+
+# The offline tests on macOS and Windows runners. Everything else in this repository has been run on Linux
+# only; this workflow is here to find out what does not hold elsewhere, so a failure in it is a finding and does
+# not stop a pull request. It runs on the integration branch and when started by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'integration/v1.1.0-rc2'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Poppler (macOS)
+        if: runner.os == 'macOS'
+        run: brew install poppler
+      - name: Poppler (Windows)
+        if: runner.os == 'Windows'
+        run: choco install poppler --no-progress -y
+      - name: Playwright and Chromium (test-only)
+        working-directory: evals
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium
+      - name: Versions
+        run: |
+          node --version
+          pdftotext -v
+      - name: Tests
+        run: node evals/run.mjs --require-browser --verbose
+      # Two figure tests print a small paper in "DejaVu Serif" and read it back with Poppler. Where they fail, this
+      # step says whether the page's font is the reason: it installs that font and runs the two again.
+      - name: The two figure tests again, with the fixture's own font (macOS)
+        if: always() && runner.os == 'macOS'
+        run: |
+          brew install --cask font-dejavu
+          node evals/run.mjs --require-browser --verbose --only "figures: a wrapped figure" || true
+          node evals/run.mjs --require-browser --verbose --only "figures: a crop that takes in sentences" || true

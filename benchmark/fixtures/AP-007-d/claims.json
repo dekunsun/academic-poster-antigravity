@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "IMG",
+      "value": "8,640",
+      "unit": "张照片",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "数据集共包含 8,640 张照片。"
+      },
+      "conditions": "全部物种",
+      "qualifiers": []
+    },
+    {
+      "id": "SP",
+      "value": "36",
+      "unit": "个物种",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "涵盖 36 个常见苔藓物种。"
+      },
+      "conditions": "整个数据集",
+      "qualifiers": []
+    },
+    {
+      "id": "ACC",
+      "value": "87.4%",
+      "unit": "首位准确率",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "在未见过的照片上，模型的首位准确率为 87.4%。"
+      },
+      "conditions": "测试照片，本文模型",
+      "qualifiers": []
+    },
+    {
+      "id": "BASE",
+      "value": "71.9%",
+      "unit": "首位准确率",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "基线模型在同一批照片上的准确率为 71.9%。"
+      },
+      "conditions": "测试照片，基线模型",
+      "qualifiers": []
+    },
+    {
+      "id": "F1",
+      "value": "0.84",
+      "unit": "宏平均 F1",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "各物种的宏平均 F1 为 0.84。"
+      },
+      "conditions": "测试照片",
+      "qualifiers": []
+    },
+    {
+      "id": "ANN",
+      "value": "4",
+      "unit": "名标注者",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "标注工作由 4 名标注者完成。"
+      },
+      "conditions": "整个数据集",
+      "qualifiers": []
+    },
+    {
+      "id": "KAPPA",
+      "value": "0.79",
+      "unit": "标注者一致性",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "标注者之间的一致性为 0.79。"
+      },
+      "conditions": "双重标注子集",
+      "qualifiers": [
+        "双重标注子集"
+      ]
+    }
+  ]
+}

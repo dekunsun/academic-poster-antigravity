@@ -3,3 +3,5 @@ node_modules/
 evals/.work/
 evals/.sources/
 *.log
+experiments/rating-page/.work/
+experiments/rating-page/rate.html
