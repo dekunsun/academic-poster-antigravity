@@ -21,10 +21,13 @@ options:
                         row heights and type to fit; keep leaves everything
   --repair              with --layout keep only: when a panel is at most two lines too tall after a hand edit,
                         its row takes that height from the nearest row that can spare it (a boundary moves by at
-                        most 2% of the page height or two lines of body text; a figure there loses at most 8% of its
-                        height). Type, columns, order and the height of every other row stay. The file as it was is
-                        kept as <name>.before-repair.html (a later repair keeps its own copy, -2, -3, ...; an earlier
-                        copy is never replaced)
+                        most 2% of the page height; a figure there loses at most 8% of its height). Type, columns,
+                        order and the height of every other row stay. The file as it was is kept as
+                        <name>.before-repair.html (a later repair keeps its own copy, -2, -3, ...; an earlier copy
+                        is never replaced)
+  --repair-limit page|lines   with --repair: page (default) holds a boundary to 2% of the page height; lines lets
+                        it move by 2% of the page height or two lines of body text, whichever is more (large type
+                        on a small board: two lines are then more than 2% of the page)
   --preset <name>       columns-2, columns-3, newspaper, spotlight, rows, results-first, story, hero,
                         side-by-side, figure-led, balanced (rows cut by the height each panel needs), or best
                         (tries them and the page as it stands; keeps your panel order)
@@ -49,7 +52,7 @@ options:
 
 exit codes: 0 no failed check · 1 a check failed · 2 usage error · 3 could not verify (no browser)`;
 
-const args = parseArgs(process.argv.slice(2), ["size", "layout", "preset", "palette", "masthead", "panels", "type", "paper", "style", "bleed", "round", "out", "chrome", "preview"]);
+const args = parseArgs(process.argv.slice(2), ["size", "layout", "preset", "palette", "masthead", "panels", "type", "paper", "style", "bleed", "round", "out", "chrome", "preview", "repair-limit"]);
 if (args.has("help") || !args.positional.length) { console.log(USAGE); process.exit(args.has("help") ? 0 : 2); }
 const fail = (msg) => { console.error(msg); process.exit(2); };
 
@@ -84,6 +87,9 @@ const PLACEHOLDERS = ["Project name · context of this work", "The title states 
 const layoutMode = args.get("layout") || "auto";
 if (!["auto", "rows", "keep"].includes(layoutMode)) fail("--layout is auto, rows or keep");
 if (args.get("layout") && args.get("preset")) fail("choose either --layout or --preset, not both");
+const repairLimit = args.get("repair-limit") || "page";
+if (args.get("repair-limit") && !args.has("repair")) fail("--repair-limit goes with --repair");
+if (!["page", "lines"].includes(repairLimit)) fail(`--repair-limit takes page or lines, not "${repairLimit}"`);
 if (args.has("repair") && layoutMode !== "keep") fail("--repair goes with --layout keep: it mends a kept layout that an edit left a line or two too full. The other layouts fit the page themselves");
 const bleedMm = args.get("bleed") ? parseLength(args.get("bleed")) : 0;
 if (args.get("bleed") && !(bleedMm > 0 && bleedMm <= 25)) fail("--bleed takes a length up to 25 mm, such as 3mm, 5mm or 0.125in");
@@ -194,7 +200,7 @@ async function withPlaywright(pw) {
     // --layout keep --repair: the smallest repair of a kept layout, only when asked for. --layout keep alone
     // changes nothing in the grid, as it always has.
     if (layoutMode === "keep" && args.has("repair")) {
-      repair = await page.evaluate(() => window.poster.repair());
+      repair = await page.evaluate((byLines) => window.poster.repair({ byLines }), repairLimit === "lines");
       if (repair?.applied) changed.layout = true;
     }
     facts = await page.evaluate(() => window.poster.check());
@@ -536,6 +542,8 @@ else {
   if (layoutResult) console.log(`layout: ${report.layout.mode}, empty space ${layoutResult.before?.wastePct}% → ${layoutResult.after?.wastePct}%, type scale ${layoutResult.scale}${wrote ? `; written to ${basename(htmlPath)}` : args.has("dry-run") ? " (dry run, not written)" : ""}`);
   const passedOver = (report.layout?.tried || []).filter((t) => t.skipped);
   if (passedOver.length) console.log(`layout: ${passedOver.map((t) => t.preset).join(", ")} would move panels out of their order and ${passedOver.length > 1 ? "were" : "was"} not used (--allow-reorder to let best choose ${passedOver.length > 1 ? "them" : "it"})`);
+  const held = (report.layout?.tried || []).filter((t) => t.passedOver);
+  if (held.length) console.log(`layout: ${held.map((t) => t.preset).join(", ")} ${held.length > 1 ? "were" : "was"} not used: ${held[0].passedOver} (--preset ${held[0].preset} uses it all the same)`);
   if (dryPreview) console.log(`wrote ${report.dryRunPreview} (a picture of this dry run)`);
   for (const k of ["pdf", "preview"]) if (report.files[k]) console.log(`wrote ${report.files[k]}`);
   if (outputs.portable) console.log(`wrote ${outputs.portable.path}`);

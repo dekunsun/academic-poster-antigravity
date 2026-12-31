@@ -101,7 +101,7 @@ tall after a hand edit takes the height it lacks from the nearest row that can s
 
 | It will | It will not |
 |---|---|
-| Move a row boundary by at most 2% of the page height (or two lines of body text, whichever is more), for a panel at most two lines of its text too tall | Change the type size, the columns, the order of the panels or the height of any other row |
+| Move a row boundary by at most 2% of the page height, for a panel at most two lines of its text too tall (with `--repair-limit lines`: 2% of the page height or two lines of body text, whichever is more) | Change the type size, the columns, the order of the panels or the height of any other row |
 | Make a figure in the row that gives the height at most 8% shorter | Crop or distort a picture, let a figure fall under the height the checks call small, or let any block overflow or lie over another |
 | Keep the poster as it was as `<name>.before-repair.html` (the editor: Undo); a later repair keeps its own copy beside it (`-2`, `-3`, ...) and never replaces an earlier one | Run in `health.mjs`, or without being asked |
 | Do nothing and say why when a limit would be passed, and do nothing when the page already fits (a second run changes no byte) | Count as a pass by itself: the repaired page goes through every check and the PDF comparison like any other |

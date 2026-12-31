@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Lpu/ttZkXvcbaFQFERhcPUWGPxUb+0EopsaSt/2oNnA='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+byi+MYFBdm2FJDMWInpcpYahU0xuMvs7i4OCDtaPZ8='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.1.0">
 <title>Poster title</title>
@@ -1091,15 +1091,18 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   // It does nothing, and says why, unless all of this holds:
   //   - every panel that overflows is too tall by at most `maxLines` lines of its text, and that is all that is
   //     wrong with it (no sideways spill, no blocks over each other, the rows not taller than the page);
-  //   - the row boundary moves by at most `maxMovePct` per cent of the page height;
+  //   - the row boundary moves by at most `maxMovePct` per cent of the page height. With `byLines` the limit is that
+  //     or two lines of the tallest body text, whichever is more: on a small board with large type two lines are
+  //     more than 2% of the page, and a two-line edit cannot be mended inside 2%. That wider limit is asked for
+  //     (render.mjs --repair-limit lines); the limit without it is the 2% and nothing else;
   //   - no panel in the row that gives the height overflows, no figure loses more than `maxFigureLossPct` per
   //     cent of its height or drops under the height the checks call small, none collapses, and no block comes
   //     to lie over another;
   //   - afterwards the whole page fits.
   // A page that fits is left alone, so running it twice is the same as running it once. The state before is
   // put on the undo stack.
-  function repair({ maxLines = 2, maxMovePct = 2, maxFigureLossPct = 8 } = {}) {
-    const limits = { maxLines, maxMovePct, maxFigureLossPct };
+  function repair({ maxLines = 2, maxMovePct = 2, maxFigureLossPct = 8, byLines = false } = {}) {
+    const limits = { maxLines, maxMovePct, maxFigureLossPct, byLines: !!byLines };
     const m0 = measure(), ps = panels(), bs = bands(), colFlow = isColFlow();
     const figHeights = () => ps.flatMap((p) => [...(p.querySelector(":scope > .panel-body") || p).querySelectorAll(".fig img, .fig svg")].map((el) => drawnSize(el).h));
     const h0 = figHeights();
@@ -1107,7 +1110,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     if (m0.over === 0) return end({ applied: false, fits: true, why: "the page already fits" });
     const lineOf = (p) => { const cs = getComputedStyle(p.querySelector(":scope > .panel-body") || p); return parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; };
     const bodyLh = Math.max(0, ...ps.map(lineOf));
-    const pageH = poster.offsetHeight, limitPx = Math.max((maxMovePct / 100) * pageH, 2.1 * bodyLh);
+    const pageH = poster.offsetHeight, limitPx = byLines ? Math.max((maxMovePct / 100) * pageH, 2.1 * bodyLh) : (maxMovePct / 100) * pageH;
+    limits.maxMovePx = Math.floor(limitPx);
+    const limitText = byLines && limitPx > (maxMovePct / 100) * pageH ? `two lines of body text (${Math.floor(limitPx)}px; ${maxMovePct}% of the page height is ${Math.floor((maxMovePct / 100) * pageH)}px)` : `${maxMovePct}% of the page height (${Math.floor(limitPx)}px)`;
     const share = 1 - maxFigureLossPct / 100;
     // The limit is held on each picture's own drawn height, in the state measure() leaves the page in, and to the
     // unkind side of a pixel (the height after rounded down, the height before rounded up), so that another
@@ -1148,7 +1153,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
         const panelOver = (m, k) => m.panels[ps.indexOf(colPanels[k])].overflowPx > 1;
         for (let i = 0; i < colPanels.length; i++) {
           if (!needs[i]) continue;
-          if (needs[i] > limitPx) return back(`row ${i + 1} in column ${bi + 1} needs ${needs[i]}px, more than ${maxMovePct}% of the page height (${Math.floor(limitPx)}px)`);
+          if (needs[i] > limitPx) return back(`row ${i + 1} in column ${bi + 1} needs ${needs[i]}px, more than ${limitText}`);
           let done = false, refused = "";
           const donors = colPanels.map((_, k) => k).filter((k) => k !== i && !needs[k]).sort((a, c) => Math.abs(a - i) - Math.abs(c - i) || c - a);
           for (const j of donors) {
@@ -1197,7 +1202,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     const moves = [], given = bs.map(() => 0);
     for (let i = 0; i < bs.length; i++) {
       if (!needs[i]) continue;
-      if (needs[i] > limitPx) return back(`row ${i + 1} needs ${needs[i]}px, more than ${maxMovePct}% of the page height (${Math.floor(limitPx)}px)`);
+      if (needs[i] > limitPx) return back(`row ${i + 1} needs ${needs[i]}px, more than ${limitText}`);
       let done = false, refused = "";
       const donors = bs.map((_, k) => k).filter((k) => k !== i && !needs[k]).sort((a, c) => Math.abs(a - i) - Math.abs(c - i) || c - a);
       for (const j of donors) {
@@ -1451,6 +1456,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
   };
   // Try the presets (and the current grid) and keep the one that scores best: nothing collapsed or
   // overflowing, then little empty space, large figures and readable type together.
+  // The share of its area in rows that the page's main figure must keep in a layout that turns the page to columns.
+  const MAIN_FIGURE_KEEPS = 0.6;
   function bestPreset({ reorder = false } = {}) {
     const start = { grid: grid.innerHTML, gridStyle: grid.getAttribute("style") || "", gridFlow: grid.dataset.flow || "", bodyStyle: body.getAttribute("style") || "" };
     const restore = (st) => {
@@ -1476,7 +1483,11 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       snug();
       const main = figs.filter((f) => !smallTitles.has(f.panel));
       const holes = hs.reduce((t, h) => t + Math.max(0, h.holePct - 1), 0);
-      return { res, over, holes, waste: m.wastePct, cramp: m.crampPct, minH: main.length ? Math.min(...main.map((f) => f.hPct)) : null };
+      // Each figure by the panel it stands in and its file (and its turn, where a panel shows a file twice), with
+      // its share of the page: what the rule on the page's main figure below compares between layouts.
+      const turn = new Map();
+      const each = main.map((f) => { const k = f.panel + "\u0001" + f.src, n = turn.get(k) || 0; turn.set(k, n + 1); return { id: k + "\u0001" + n, panel: f.panel, pct: (f.hPct * f.wPct) / 100 }; });
+      return { res, over, holes, waste: m.wastePct, cramp: m.crampPct, minH: main.length ? Math.min(...main.map((f) => f.hPct)) : null, figs: each };
     };
     // The author's reading order matters: a layout that moves panels out of it pays for that.
     const order0 = panels().map(titleOf).join(">");
@@ -1539,14 +1550,29 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       }
     }
     tried.sort((a, b) => score(a.r, a.name) - score(b.r, b.name));
+    // Column flow must not buy a fuller page with the figure the page is about. The main figure is the largest
+    // figure of the results panel, or of the whole page when that panel has none, as it stands in the best layout
+    // that keeps the page in rows. A layout that turns a page of rows into columns and leaves that figure less
+    // than MAIN_FIGURE_KEEPS of the area it has there is tried, reported and passed over: on a real poster the
+    // column layout filled the page better and showed the main chart at a seventh of its area. A page that
+    // already stands in columns is the author's choice and is not held to this.
+    const turnsToColumns = (t) => t.st.gridFlow === "cols" && start.gridFlow !== "cols";
+    const inRows = tried.find((t) => (reorder || !t.r.moved) && !turnsToColumns(t));
+    const mainFigure = (() => {
+      if (!inRows) return null;
+      const figs = inRows.r.bal.figs || [], inResults = figs.filter((f) => f.panel === resTitle);
+      return (inResults.length ? inResults : figs).reduce((a, f) => (!a || f.pct > a.pct ? f : a), null);
+    })();
+    const mainIn = (t) => { const f = mainFigure && (t.r.bal.figs || []).find((x) => x.id === mainFigure.id); return f ? f.pct : mainFigure ? 0 : null; };
+    if (mainFigure) for (const t of tried) if (turnsToColumns(t) && mainIn(t) < MAIN_FIGURE_KEEPS * mainFigure.pct) t.r.shrinksMain = true;
     // The reading order is the author's. A layout that moves panels is tried and reported, and used only when asked for.
-    const usable = tried.filter((t) => reorder || !t.r.moved);
+    const usable = tried.filter((t) => (reorder || !t.r.moved) && !t.r.shrinksMain);
     const win = usable[0] || tried[0];
     tried.splice(tried.indexOf(win), 1); tried.unshift(win);
     snapshot();
     // What each layout was judged on, written down before the next step changes the one chosen.
     // What each layout was judged on, written down before the next step changes the one chosen.
-    const judged = tried.map((t) => ({ preset: t.name || "current", score: +score(t.r, t.name).toFixed(1), wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, smallestFigurePct: t.r.bal.minH, blankInPanelsPct: +t.r.bal.holes.toFixed(1), crampedTextPct: t.r.bal.cramp || 0, resultsFigurePct: +t.r.bal.res.toFixed(1), scale: t.r.scale, reordered: !!t.r.moved, ...(t.r.grouping ? { grouping: t.r.grouping } : {}), ...(t.r.moved && !reorder ? { skipped: "moves panels out of their order" } : {}), fits: t.r.fits }));
+    const judged = tried.map((t) => ({ preset: t.name || "current", score: +score(t.r, t.name).toFixed(1), wastePct: t.r.after.wastePct, figurePct: t.r.after.figurePct, smallestFigurePct: t.r.bal.minH, blankInPanelsPct: +t.r.bal.holes.toFixed(1), crampedTextPct: t.r.bal.cramp || 0, resultsFigurePct: +t.r.bal.res.toFixed(1), scale: t.r.scale, reordered: !!t.r.moved, ...(t.r.grouping ? { grouping: t.r.grouping } : {}), ...(mainFigure ? { mainFigurePct: +mainIn(t).toFixed(1) } : {}), ...(t.r.moved && !reorder ? { skipped: "moves panels out of their order" } : {}), ...(t.r.shrinksMain ? { passedOver: `column flow leaves the main figure ${mainIn(t).toFixed(1)}% of the page; in rows it has ${mainFigure.pct.toFixed(1)}%` } : {}), fits: t.r.fits }));
     // The layouts were judged as they came out of their search. On the one chosen, a figure squeezed for larger
     // type gets its room back now, and then the widths inside its panels are fitted; the scores above stay as
     // judged. A page kept as it stands keeps its rows and columns, and is changed inside its panels only for a

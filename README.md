@@ -77,8 +77,9 @@ edit a traced number by hand, it is underlined and reported as user-modified. Up
 `claims.mjs --accept-edits`: the mark clears only when the new value agrees with the source and every check on the ledger passes. If an edit makes a
 panel's text too long for its box, the toolbar says so at once and names the panel; the export refuses the page
 until the text is cut, the page is laid out again, or, for a panel at most two lines over, **Repair** is pressed:
-one row boundary moves by at most 2% of the page height (or two lines of body text, whichever is more), type, columns, order and images stay, and Undo puts it
-back (`render.mjs --layout keep --repair` does the same from the command line).
+one row boundary moves by at most 2% of the page height, type, columns, order and images stay, and Undo puts it
+back (`render.mjs --layout keep --repair` does the same from the command line; `--repair-limit lines` lets the
+boundary move by two lines of body text where that is more than 2% of the page, which large type on a small board needs).
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
 

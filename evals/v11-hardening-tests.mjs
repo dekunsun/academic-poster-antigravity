@@ -16,7 +16,7 @@ export function register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, re
       // Windows does not allow "?" in a file name, so there the folder has the "#" and the "%" only.
       const special = join(root, process.platform === "win32" ? "Lab #1 100%v2" : "Lab #1?v2");
       cpSync(join(HERE, "fixtures", "bio"), special, { recursive: true });
-      const dA = join(special, "drafts", "a #1.html"), dB = join(special, "drafts", "b?2.html");
+      const dA = join(special, "drafts", "a #1.html"), dB = join(special, "drafts", process.platform === "win32" ? "b 100%2.html" : "b?2.html");
       mkdirSync(join(special, "drafts"), { recursive: true });
       cpSync(join(special, "poster.html"), dA);
       writeFileSync(dB, readFileSync(dA, "utf8").replace('data-masthead="band"', 'data-masthead="centered"'));

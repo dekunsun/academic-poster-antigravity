@@ -136,6 +136,12 @@ Every preset keeps your panels in the order you wrote them. `--allow-reorder` le
 report then says `reordered: true`. Rendering a poster that already has a layout and still fits leaves it exactly
 as it is, unless the search finds a layout better by 1% of the page: the same input gives the same poster on the same machine; other fonts can change the layout.
 
+`best` does not let a column layout buy a fuller page with the figure the page is about. The main figure is the
+largest figure of the results panel, or of the whole page when that panel has none. On a page that stands in
+rows, `newspaper` or `spotlight` is used only if that figure keeps at least 60% of the area it has in the best
+row layout; otherwise the report lists the layout as passed over, with both sizes. Asking for it by name
+(`--preset newspaper`) uses it all the same, and a page that already stands in columns is left to its author.
+
 The results panel is the one marked `data-role="results"` on its `<section class="panel">`; failing that,
 the one titled as results or findings; failing that, the one with the most figures and numbers. Mark it
 whenever its title is a claim ("Better OCR was not enough"), or a preset may promote the wrong panel.

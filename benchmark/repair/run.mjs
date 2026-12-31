@@ -18,6 +18,8 @@
 //   1. render.mjs --layout keep           -> health.mjs   (the original outcome)
 //   2. render.mjs --layout keep --repair  -> health.mjs   (the outcome after repair)
 //   3. render.mjs --layout keep --repair again            (must change no byte)
+//   4. where step 2 left the page unmended: render.mjs --layout keep --repair --repair-limit lines -> health.mjs
+//      (the same edit through the wider limit: 2% of the page height or two lines of the text, whichever is more)
 //
 // What the repair did is then measured here, not taken from its report: the page before and after, opened in this
 // benchmark's own browser, and the exported PDF.
@@ -27,7 +29,7 @@
 // a page that does not verify, changed a page that needed nothing, or was not the same on a second run.
 // The two pass RATES (kept layout holds; holds after repair) are counted separately from that in the summary.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { cpus, platform, release, tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { BENCH, BENCHMARK_NAME, FIXTURES, ROOT, SCHEMA_VERSION, gitInfo, hashTree, loadPlaywright, playwrightVersion, pluginPaths, readJson, runScript, sha256, sha256File } from "../lib/common.mjs";
@@ -106,28 +108,12 @@ async function applyEdit(file, board, block, words) {
   finally { await o.context.close(); }
 }
 
-/* ---------- one edit through the plugin ---------- */
-async function runEdit(c, base, edit) {
-  const id = `REPAIR-${c.id}-b${String(edit.block).padStart(2, "0")}-${edit.size}`, t0 = Date.now(), cmds = [], evidence = [], violations = [];
-  const dir = join(tmp, id); cpSync(base, dir, { recursive: true });
-  const file = join(dir, "poster.html"), board = c.native_board;
-  await applyEdit(file, board, edit.block, EDITS[edit.size]);
-  const editedSha = sha256File(file), editedHtml = readFileSync(file);
-  const before = await geometry(file, board);
-  // 1. the kept layout, strict
-  const k = await script("render.mjs", ["poster.html", "--layout", "keep", "--json"], dir); cmds.push(k.cmd);
-  const hk = await script("health.mjs", ["poster.html", "--json"], dir); cmds.push(hk.cmd);
-  const keep = { render_exit: k.code, verdict: hk.json?.verdict ?? null, failing: failingOf(hk.json), file_unchanged_when_refused: k.code === 0 ? null : sha256File(file) === editedSha };
-  if (k.code !== 0 && !keep.file_unchanged_when_refused) violations.push("--layout keep refused the page and still changed the poster file");
-  if (k.json?.repair) violations.push("--layout keep without --repair carries a repair in its report");
-  // back to the edited file, then 2. the kept layout with --repair
-  writeFileSync(file, editedHtml);
-  const r = await script("render.mjs", ["poster.html", "--layout", "keep", "--repair", "--json"], dir); cmds.push(r.cmd);
-  const hr = await script("health.mjs", ["poster.html", "--json"], dir); cmds.push(hr.cmd);
-  const rep = r.json?.repair || null, applied = !!rep?.applied;
-  const repaired = { render_exit: r.code, verdict: hr.json?.verdict ?? null, failing: failingOf(hr.json), reported: rep ? { applied: rep.applied, moves: rep.moves || null, figureLossPct: rep.figureLossPct ?? null, why: rep.why || null } : null };
+/* ---------- what an applied repair did, measured here ---------- */
+// wide: the repair was asked for with --repair-limit lines (2% of the page height or two lines of the text,
+// whichever is more); without it a boundary may move 2% of the page height and no more.
+async function inspectRepair({ c, dir, file, board, before, edit, editedSha, health, wide, cmds, violations }) {
   let measured = null, pdfFacts = null;
-  if (applied) {
+  const hr = health, repairArgs = wide ? ["--repair", "--repair-limit", "lines"] : ["--repair"];
     const after = await geometry(file, board);
     const move = Math.max(0, ...after.panels.map((p, i) => (before.panels[i] ? Math.max(Math.abs(p.y - before.panels[i].y), Math.abs(p.h - before.panels[i].h)) : 9999)));
     const widthMove = Math.max(0, ...after.panels.map((p, i) => (before.panels[i] ? Math.max(Math.abs(p.x - before.panels[i].x), Math.abs(p.w - before.panels[i].w)) : 9999)));
@@ -135,7 +121,8 @@ async function runEdit(c, base, edit) {
     const colFlow = before.tracks.flow === "cols";
     const horizontalTracksSame = colFlow ? before.tracks.rows === after.tracks.rows : JSON.stringify(before.tracks.cols) === JSON.stringify(after.tracks.cols);
     const bodyLinePx = ((before.bodyPt || 24) * 96 / 72) * 1.38;
-    const allowedMovePx = Math.max((REPAIR_LIMITS.maxMovePctOfPage / 100) * before.pageH, 2.1 * Math.max(edit.lineHeightPx || 0, bodyLinePx)) + 4;
+    const pagePx = (REPAIR_LIMITS.maxMovePctOfPage / 100) * before.pageH;
+    const allowedMovePx = (wide ? Math.max(pagePx, 2.1 * Math.max(edit.lineHeightPx || 0, bodyLinePx)) : pagePx) + 4;
     measured = { boundary_move_px: +move.toFixed(1), boundary_move_pct_of_page: +(100 * move / before.pageH).toFixed(2), allowed_move_px: +allowedMovePx.toFixed(1), width_or_x_move_px: +widthMove.toFixed(1), figure_height_loss_pct_max: +figLoss.toFixed(2),
       lines_over_before: edit.linesOver, body_pt: [before.bodyPt, after.bodyPt], min_pt: [before.minPt, after.minPt], scale: [before.tracks.scale, after.tracks.scale], cols_same: horizontalTracksSame,
       rows: [before.tracks.rows, after.tracks.rows], order_same: before.order === after.order, figures_same_count: before.figures.length === after.figures.length,
@@ -165,8 +152,34 @@ async function runEdit(c, base, edit) {
     if (!existsSync(bak) || sha256File(bak) !== editedSha) violations.push("poster.before-repair.html is missing or is not the file as it was before the repair");
     // 3. again: nothing to do, no byte changes
     const sha1 = sha256File(file);
-    const again = await script("render.mjs", ["poster.html", "--layout", "keep", "--repair", "--json"], dir); cmds.push(again.cmd);
+    const again = await script("render.mjs", ["poster.html", "--layout", "keep", ...repairArgs, "--json"], dir); cmds.push(again.cmd);
     if (again.json?.repair?.applied !== false || sha256File(file) !== sha1) violations.push(`a second --repair was not a no-op (applied ${again.json?.repair?.applied}, file ${sha256File(file) === sha1 ? "same" : "changed"})`);
+  return { measured, pdfFacts };
+}
+
+/* ---------- one edit through the plugin ---------- */
+async function runEdit(c, base, edit) {
+  const id = `REPAIR-${c.id}-b${String(edit.block).padStart(2, "0")}-${edit.size}`, t0 = Date.now(), cmds = [], evidence = [], violations = [];
+  const dir = join(tmp, id); cpSync(base, dir, { recursive: true });
+  const file = join(dir, "poster.html"), board = c.native_board;
+  await applyEdit(file, board, edit.block, EDITS[edit.size]);
+  const editedSha = sha256File(file), editedHtml = readFileSync(file);
+  const before = await geometry(file, board);
+  // 1. the kept layout, strict
+  const k = await script("render.mjs", ["poster.html", "--layout", "keep", "--json"], dir); cmds.push(k.cmd);
+  const hk = await script("health.mjs", ["poster.html", "--json"], dir); cmds.push(hk.cmd);
+  const keep = { render_exit: k.code, verdict: hk.json?.verdict ?? null, failing: failingOf(hk.json), file_unchanged_when_refused: k.code === 0 ? null : sha256File(file) === editedSha };
+  if (k.code !== 0 && !keep.file_unchanged_when_refused) violations.push("--layout keep refused the page and still changed the poster file");
+  if (k.json?.repair) violations.push("--layout keep without --repair carries a repair in its report");
+  // back to the edited file, then 2. the kept layout with --repair
+  writeFileSync(file, editedHtml);
+  const r = await script("render.mjs", ["poster.html", "--layout", "keep", "--repair", "--json"], dir); cmds.push(r.cmd);
+  const hr = await script("health.mjs", ["poster.html", "--json"], dir); cmds.push(hr.cmd);
+  const rep = r.json?.repair || null, applied = !!rep?.applied;
+  const repaired = { render_exit: r.code, verdict: hr.json?.verdict ?? null, failing: failingOf(hr.json), reported: rep ? { applied: rep.applied, moves: rep.moves || null, figureLossPct: rep.figureLossPct ?? null, why: rep.why || null } : null };
+  let measured = null, pdfFacts = null;
+  if (applied) {
+    ({ measured, pdfFacts } = await inspectRepair({ c, dir, file, board, before, edit, editedSha, health: hr, wide: false, cmds, violations }));
   } else {
     // Not applied: the poster must be exactly the edited file when the run failed, and no before-repair copy may appear.
     if (r.code !== 0 && sha256File(file) !== editedSha) violations.push("a repair that was not applied changed the poster file");
@@ -178,6 +191,21 @@ async function runEdit(c, base, edit) {
       const plain = await script("render.mjs", ["poster.html", "--layout", "keep", "--json"], dir); cmds.push(plain.cmd);
       if (plain.code === 0 && sha256File(file) !== withRepair) violations.push("on a page that fits, --repair wrote a different file than --layout keep alone");
     }
+  }
+  // 4. The same edit with the wider limit (--repair-limit lines), when the 2% limit left the page unmended: the
+  // two limits are compared on the same edits. Whatever the first limit mends, the second mends too (it only
+  // allows more), so those are not run twice.
+  let wide = null;
+  if (edit.spills && repaired.verdict !== "PRINT_READY") {
+    writeFileSync(file, editedHtml);
+    for (const f of readdirSync(dir)) if (/^poster\.before-repair/.test(f)) rmSync(join(dir, f), { force: true });
+    const w = await script("render.mjs", ["poster.html", "--layout", "keep", "--repair", "--repair-limit", "lines", "--json"], dir); cmds.push(w.cmd);
+    const hw = await script("health.mjs", ["poster.html", "--json"], dir); cmds.push(hw.cmd);
+    const wrep = w.json?.repair || null, wViolations = [];
+    wide = { render_exit: w.code, verdict: hw.json?.verdict ?? null, failing: failingOf(hw.json), reported: wrep ? { applied: wrep.applied, moves: wrep.moves || null, figureLossPct: wrep.figureLossPct ?? null, why: wrep.why || null } : null, measured: null };
+    if (wrep?.applied) wide.measured = (await inspectRepair({ c, dir, file, board, before, edit, editedSha, health: hw, wide: true, cmds, violations: wViolations })).measured;
+    else if (w.code !== 0 && sha256File(file) !== editedSha) wViolations.push("a repair that was not applied changed the poster file");
+    for (const v of wViolations) violations.push(`with --repair-limit lines: ${v}`);
   }
   const outcome = applied ? (violations.length ? "repaired-with-violation" : "repaired") : edit.spills ? (repaired.verdict === "PRINT_READY" ? "fitted-without-repair" : "refused") : "nothing-to-repair";
   for (const v of violations) evidence.push(v);
@@ -191,7 +219,9 @@ async function runEdit(c, base, edit) {
     scenario: { kind: "repair", board, layout: "keep", variant: edit.size, block: edit.block, block_tag: edit.tag, panel: edit.panel, the_main_benchmarks_edit: !!edit.firstListItem && edit.size === "two-words" },
     expected: { limits: REPAIR_LIMITS },
     metrics: { edit: { size: edit.size, words: EDITS[edit.size], spills_by_benchmark_measure: edit.spills, over_px: edit.overPx, lines_over: edit.linesOver }, keep, repair: repaired, measured, pdf: pdfFacts, outcome,
-      print_ready_with_layout_kept: keep.verdict === "PRINT_READY", print_ready_after_repair: repaired.verdict === "PRINT_READY" },
+      repair_with_line_limit: wide,
+      print_ready_with_layout_kept: keep.verdict === "PRINT_READY", print_ready_after_repair: repaired.verdict === "PRINT_READY",
+      print_ready_after_repair_with_line_limit: repaired.verdict === "PRINT_READY" || wide?.verdict === "PRINT_READY" },
     artifact_paths: [], evidence, limitations: ["synthetic fixture; one font set per run; the edit is words appended to one block"], commands: cmds,
   };
 }

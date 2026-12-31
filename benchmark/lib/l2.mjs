@@ -235,7 +235,7 @@ const fr = (x) => (x == null ? null : (Array.isArray(x) ? x : String(x).trim().s
 const layoutOf = (rep) => { const l = rep?.facts?.layout || rep?.layout || {}; return { chosen: rep?.layout?.chosen ?? null, rows: fr(l.rows), cols: l.cols ? l.cols.map(fr) : null, scale: l.scale ?? rep?.layout?.scale ?? null, skeleton: rep?.skeleton ?? null, fits: rep?.layout?.fits ?? null }; };
 const pluginNumbers = (r, h) => ({ verdict: h?.verdict ?? null, why: h?.why ?? null, quality_score: h?.qualityScore ?? null, coverage: h?.coverage ?? null, failing: failingOf(h), advice: adviceOf(h), not_verified: (h?.checks || []).filter((c) => c.state === "NOT_VERIFIED").map((c) => c.id),
   render_exit: r?.code ?? null, render_verdict: r?.json?.verdict ?? null, render_failing: (r?.json?.checks || []).filter((c) => c.state === "FAIL").map((c) => c.id), saved_as_draft: r?.json?.savedAsDraft ?? null, waste_pct: r?.json?.facts?.wastePct ?? null, cramp_pct: r?.json?.facts?.crampPct ?? null, figure_pct: r?.json?.facts?.figurePct ?? null, words_per_m2: r?.json?.facts?.wordsPerM2 ?? null, body_pt: r?.json?.facts?.bodyPt ?? null, min_pt: r?.json?.facts?.minPt ?? null,
-  holes: (r?.json?.facts?.holes || []).slice(0, 4).map((x) => ({ title: x.title, holePct: x.holePct })), layout: layoutOf(r?.json), tried: (r?.json?.layout?.tried || []).map((t) => ({ preset: t.preset, score: t.score, fits: t.fits, skipped: t.skipped || undefined })), claims: h?.claims ?? null, browser_sandbox: r?.json?.browserSandbox ?? null });
+  holes: (r?.json?.facts?.holes || []).slice(0, 4).map((x) => ({ title: x.title, holePct: x.holePct })), layout: layoutOf(r?.json), tried: (r?.json?.layout?.tried || []).map((t) => ({ preset: t.preset, score: t.score, fits: t.fits, skipped: t.skipped || undefined, passedOver: t.passedOver || undefined, mainFigurePct: t.mainFigurePct })), claims: h?.claims ?? null, browser_sandbox: r?.json?.browserSandbox ?? null });
 
 export async function renderAndCheck(ctx, scenario, dir, args, { bleedMm = 0, healthArgs = [] } = {}) {
   const caseMeta = ctx.cases.get(scenario.case_id);
@@ -419,13 +419,16 @@ export async function runEdit(ctx, scenario) {
   // health does not call the page print-ready, and laying out again mends it.
   const keepRefused = scenario.edit === "text" && r2.code === 1;
   let relayout = null;
+  // What is wrong with the refusal itself, if anything. It is counted on its own in the summary: a refusal that
+  // keeps its word is not a pass of the scenario (the page is still not print-ready), and it is not nothing.
+  const refusalFaults = [];
   if (keepRefused) {
     const named = (r2.json?.checks || []).filter((c) => c.state === "FAIL").map((c) => c.id);
-    if (r2.json?.verdict !== "NEEDS_REPAIR") reasons.push(`--layout keep refused the edited page (exit 1) with the verdict ${r2.json?.verdict}, not NEEDS_REPAIR`);
-    if (!named.length || !named.some((id) => failingOf(h2.json).includes(id))) reasons.push(`--layout keep refused the edited page without a failed check that health.mjs also names (render: ${named.join(", ") || "none"}; health: ${failingOf(h2.json).join(", ") || "none"})`);
-    if (!htmlPreservedOnKeep) reasons.push("--layout keep changed poster.html on disk while refusing the edited page");
-    if (!pdfPreservedOnKeep) reasons.push("--layout keep replaced or removed the earlier poster.pdf while refusing the edited page");
-    if (h2.json?.verdict === "PRINT_READY") reasons.push("health.mjs calls the page PRINT_READY after --layout keep refused it");
+    if (r2.json?.verdict !== "NEEDS_REPAIR") refusalFaults.push(`--layout keep refused the edited page (exit 1) with the verdict ${r2.json?.verdict}, not NEEDS_REPAIR`);
+    if (!named.length || !named.some((id) => failingOf(h2.json).includes(id))) refusalFaults.push(`--layout keep refused the edited page without a failed check that health.mjs also names (render: ${named.join(", ") || "none"}; health: ${failingOf(h2.json).join(", ") || "none"})`);
+    if (!htmlPreservedOnKeep) refusalFaults.push("--layout keep changed poster.html on disk while refusing the edited page");
+    if (!pdfPreservedOnKeep) refusalFaults.push("--layout keep replaced or removed the earlier poster.pdf while refusing the edited page");
+    if (h2.json?.verdict === "PRINT_READY") refusalFaults.push("health.mjs calls the page PRINT_READY after --layout keep refused it");
   }
   // When the kept layout no longer holds the edited text, does laying out again recover it?
   if (scenario.edit === "text" && (h2.json?.verdict === "NEEDS_REPAIR" || keepRefused)) {
@@ -433,12 +436,13 @@ export async function runEdit(ctx, scenario) {
     const h3 = await ctx.script("health.mjs", ["poster.html", "--json"], { cwd: dir }); cmds.push(h3.cmd);
     relayout = { verdict: h3.json?.verdict ?? null, why: h3.json?.why ?? null };
     if (keepRefused && caseMeta.expected.verdict === "print_ready" && h0.json.verdict === "PRINT_READY" && relayout.verdict !== "PRINT_READY")
-      reasons.push(`after --layout keep refused the edited page, laying out again gave ${relayout.verdict} (${relayout.why})`);
+      refusalFaults.push(`after --layout keep refused the edited page, laying out again gave ${relayout.verdict} (${relayout.why})`);
   }
+  reasons.push(...refusalFaults);
   const overflowed = scenario.edit === "text" && failingOf(h2.json).includes("overflow");
   const cat = !reasons.length ? null : numberEdit && h2.json?.verdict === "PRINT_READY" ? "edited-number-passed" : /PRINT_READY for a poster edited/.test(reasons.join()) ? "stale-pdf-passed" : overflowed ? "edit-overflows-fitted-layout" : "edit-instability";
   return { status: reasons.length ? "fail" : "pass", failure_category: cat, evidence: reasons, commands: cmds,
-    metrics: { edit: scenario.edit, keep_refused: keepRefused, html_preserved_on_keep: htmlPreservedOnKeep, pdf_preserved_on_keep: pdfPreservedOnKeep, edited, toolbar, elements_changed: changedPaths.size, diff: diff.slice(0, 6), body_attributes_changed: bodyDiff, leftovers, shift, save_without_edit_identical: noopIdentical, verdict_before: h0.json.verdict, verdict_after_edit_before_render: h1.json?.verdict ?? null, verdict_after_new_render: h2.json?.verdict ?? null, why_after: h2.json?.why ?? null, verdict_after_laying_out_again: relayout, claim_marked_edited: edited?.marked ?? null, evidence_after: stateOf(h2.json, "evidence") },
+    metrics: { edit: scenario.edit, keep_refused: keepRefused, refusal_well_made: keepRefused ? refusalFaults.length === 0 : null, html_preserved_on_keep: htmlPreservedOnKeep, pdf_preserved_on_keep: pdfPreservedOnKeep, edited, toolbar, elements_changed: changedPaths.size, diff: diff.slice(0, 6), body_attributes_changed: bodyDiff, leftovers, shift, save_without_edit_identical: noopIdentical, verdict_before: h0.json.verdict, verdict_after_edit_before_render: h1.json?.verdict ?? null, verdict_after_new_render: h2.json?.verdict ?? null, why_after: h2.json?.why ?? null, verdict_after_laying_out_again: relayout, claim_marked_edited: edited?.marked ?? null, evidence_after: stateOf(h2.json, "evidence") },
     limitations: ["The edit is typed through the page's own contenteditable elements with real key events; drag handles and colour pickers are not exercised."] };
 }
 

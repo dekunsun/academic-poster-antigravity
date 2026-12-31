@@ -10,6 +10,27 @@ In development on the branch `feature/v1.1-evidence-layout` (55 commits after `m
 `1.0.4`, whose security fixes it includes. Commit hashes are given so each line can be checked with
 `git show`.
 
+### Release candidate 3
+
+`integration/v1.1.0-rc3` starts from release candidate 2 (`3b73065`), which stays as it is for comparison. What
+changed, why, and what was measured: `docs/audit/integration-rc3/RC3.md`.
+
+- **`--preset best` is faster, with the same pages.** Within one search a set of tracks is measured once; two
+  named layouts that start from the same bands and tracks are searched once. On the 36 posters built from real
+  papers every page and every layout report is the same as before.
+- **A column layout does not shrink the page's main figure.** `best` still tries `newspaper` and `spotlight` on
+  landscape boards. On a page that stands in rows it uses one only if the main figure (the largest figure of the
+  results panel, or of the page when that panel has none) keeps at least 60% of the area it has in the best row
+  layout; otherwise the report lists the layout as passed over, with both sizes. By name the layout is used all
+  the same.
+- **`--repair` holds a boundary to 2% of the page height again.** The wider limit of release candidate 2 (2% of
+  the page height or two lines of body text, whichever is more) is now asked for: `--repair-limit lines`.
+- **The benchmark** counts refusals that keep their word as a figure of their own; the four edit scenarios fail
+  as before. The repair evaluation runs every edit the 2% limit leaves unmended through the wider limit too.
+- **Tests** state their premises for every system (home folder, `?` in file names, the maths font, the font of
+  the printed fixtures, numbers that were true with one font). Nothing is removed or expected to fail; two tests
+  that need a shell script as a stand-in browser are listed as skipped on Windows.
+
 ### Release candidate 2 (integration)
 
 `integration/v1.1.0-rc2` puts two lines of work together: the layout work of pull requests 5 to 7 and the

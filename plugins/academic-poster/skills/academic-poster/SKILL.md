@@ -202,8 +202,9 @@ Panels stay in the order you wrote them, under every preset.
 Options:
 - `--layout keep` changes nothing in the grid; use it after hand edits and on a poster the person accepted;
 - `--layout keep --repair` mends a kept layout that an edit left at most two lines too full: that row takes
-  the height from the nearest row that can spare it (a boundary moves at most 2% of the page height or two lines
-  of body text, a figure there loses at most 8% of its height). Type, columns and order stay; the file as it was
+  the height from the nearest row that can spare it (a boundary moves at most 2% of the page height, a figure
+  there loses at most 8% of its height; `--repair-limit lines` allows two lines of body text where that is more:
+  large type on a small board). Type, columns and order stay; the file as it was
   is kept as `poster.before-repair.html` (`-2`, `-3`, ... on later repairs); outside those limits it changes
   nothing and says why;
 - `--layout rows` keeps your columns and fits only the row heights and type;
