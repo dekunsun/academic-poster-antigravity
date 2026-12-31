@@ -73,8 +73,8 @@ merged without a conflict and are unchanged, except where section 4 says otherwi
 | What | Line P | Line R | Kept | Why |
 |---|---|---|---|---|
 | Bare space inside a block that stretches (`.split`, `.fig-row`) | `inner`, in `measure()`: the height under the tallest part, for a panel without a picture | `stretchedUnused()`: the same, and also the band under both halves of a `.split` that holds a picture | R | It is a superset, and the two give the same number where both apply. Line P's lines were removed. |
-| The headline for empty space is not below the bare patches the report lists | a sentence in the report (`render.mjs`: "at least N% … in the bare patches named here") | the number itself is raised (`wasteWithHoles()`), in the report and in the score of a layout | both | R's is the stronger rule and is what the layout now sees. P's sentence stays as the fallback for a patch R's threshold does not count. |
-| A second run of `best` keeps the page | the page as it stands is preferred by 2.5 points; the last step never makes the chosen page worse by its score | after the choice, the layout is searched once more; if the page as it stood then scores as well, it is kept | unified | Section 4, D1. |
+| The headline for empty space is not below the bare patches the report lists | a sentence in the report (`render.mjs`: "at least N% … in the bare patches named here") | the number itself is raised (`wasteWithHoles()`), in the report and in the score of a layout | both, in the report only | The reported number is raised as in R, and P's sentence stays as the fallback for a patch R's threshold does not count. The comparison of layouts reads the empty share as measured, as in P: raised, the patches counted twice and a finished page was replaced by a worse one (section 4a, D3). |
+| A second run of `best` keeps the page | the page as it stands is preferred by 2.5 points; the last step never makes the chosen page worse by its score | after the choice, the layout is searched once more; if the page as it stood then scores as well, it is kept | unified | Section 4a, D1 and D2. |
 | Explanatory comments in the template | 232 comment lines | 14 (145 were removed) | P | They say why each rule is there. The comments were put back into R's file before the merge; where R changed the code they describe, the comment was rewritten. |
 
 ## 4. In conflict: how each was settled
@@ -84,8 +84,8 @@ chosen layout (a squeezed figure gets its room back, then the widths inside pane
 comparison's score) and, when a grouping by need leads, finishes its rival too and takes the better finished
 page. R runs the whole search once more on the chosen layout and then lets the page as it stood win a tie.
 The unified order is: judge all as searched; finish the leader (P's steps, with R's second search between
-them: D1); a grouping by need against its rival, both finished (P); the page as it stood against the finished
-winner (R, D2).
+them: 4a, D1); a grouping by need against its rival, both finished (P); the page as it stood against the finished
+winner (R: 4a, D2).
 
 **C2. What a layout remembers of the page it started from (`autoLayoutNow`).** P added the inner widths and their
 marks; R added the flow. Both are kept and restored together.
@@ -102,7 +102,64 @@ files: both sides' additions.
 
 **C6. The four edit scenarios of the benchmark (634 against 638).** See section 5.
 
-DECISIONS_PLACEHOLDER
+## 4a. Settled by experiment
+
+The same 36 posters built from real papers, the same fonts, boards and machine; each poster laid out by every
+build back to back, three ways: with the builder's rows and no saved tracks ("first layout"), with the panels
+two to a row ("ungrouped draft"), and as the builder finished it ("finished page"). 108 pages per build. A is
+line P (`a585e6c`), B is line R (`2f90be3`). The pages were then looked at, side by side, wherever two builds
+differed; the plugin's score did not decide alone. Aggregate numbers only; the pictures are not in the
+repository.
+
+**D1. The search runs once more on the layout chosen (from line R).** Compared with the unified build without
+it: 5 of 108 pages differ, all with more figure area (28.8% to 33.1%; 26.4% to 28.5%; 14.3% to 32.6% and 14.3%
+to 27.2% on the poster behind the replica `figure-traded-for-type`) and body type smaller by 0.4 to 4.9 pt on
+them. A second `--preset best` on its own result changes one first layout of 36 in A, in B and in the build
+without the step, and none with it. Adopted.
+
+**D2. The page as it stood wins unless the finished page is better (from line R), on the finished score (from
+line P).** No page in this set turns on it once D3 is as below; it is kept because it is the rule both lines
+were reaching for, and it costs nothing.
+
+**D3. The bare patches raise the headline for empty space in the report, not in the score of a layout.** Line R
+raised the empty share itself, so the patches counted twice in the score (once in the empty share, once on their
+own). Two builds that differ only in this were compared: 2 of 108 pages differ. On one finished page the raised
+figure tips the comparison (the page as built led by 0.1 point without it) and the page is replaced by `hero`:
+less empty space and more figure area by the plugin's numbers, and by eye the results heatmaps fall from 12.6%
+to 8.9% of the page height while the introductory diagram fills the top of the page. On the other page (an
+ungrouped draft) the build without the raised figure has more figure area (32.6% against 27.2%). No page gains
+from the raised figure in the score. So the score reads the empty share as measured, as line P did, and the
+report shows the raised figure, as line R did.
+
+**D4. Column flow stays as line R made it.** `newspaper` is chosen on 1 poster of the 36 (a landscape board;
+in all three views of it), `spotlight` on none. On that poster the page is fuller (empty share 2.6% to 0.6%)
+and the first two figures are larger, and the main results chart falls from 33% to 12.5% of the page height. A
+trade, listed for the author's judgement in the three-way comparison; not changed here.
+
+**D5. `--preset best` reads each candidate's bare patches once.** After the merge it read them three times per
+layout tried (before the search, after it, and for the score). The results are the same; the time is in the
+three-way comparison.
+
+Against A and B, the unified build (C) on the 36, measured from the rendered pages by the benchmark's own
+inspection (pixels and geometry, not the plugin's numbers):
+
+| | First layout | | | Ungrouped draft | | | Finished page | | |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| | A | B | C | A | B | C | A | B | C |
+| Blank in panels, sum over the 36 pages (largest blank rectangle of each panel, % of the page) | 179.5 | 183.5 | 176.3 | 183.1 | 214.8 | 178.6 | 184.2 | 183.7 | 183.6 |
+| Pages with a blank rectangle of 4% of the page or more | 1 | 1 | 1 | 1 | 3 | 1 | 1 | 1 | 1 |
+| Figure area, sum over the 36 pages (% of the page) | 1008.7 | 987.0 | 1030.6 | 1014.5 | 938.4 | 1037.0 | 1027.7 | 1011.1 | 1026.6 |
+| Smallest figure, median (% of the page height) | 12.82 | 12.27 | 12.82 | 12.37 | 11.96 | 12.37 | 13.27 | 12.88 | 12.88 |
+| Pages with a figure under 8% of the page height | 1 | 1 | 1 | 1 | 4 | 1 | 2 | 2 | 2 |
+| Body type, median (pt; the plugin's figure) | 27.0 | 27.0 | 26.9 | 26.9 | 26.65 | 26.9 | 26.9 | 26.9 | 26.9 |
+| Pages with a failed check | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
+| A second run changes the page | 1 | 1 | 0 | | | | | | |
+| Clipped lines, lines off the page, overlapping text, text over a figure | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Reading order kept | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 |
+| Pages kept as they stood | | | | | | | 30 | 31 | 30 |
+
+B's failed checks are two faults found here: the glyph check on an invisible MathML operator (one poster, all
+three views), and a first layout that overflows by 2 px (one poster). Neither is in C.
 
 ## 5. 634 of 638 against 638 of 638
 

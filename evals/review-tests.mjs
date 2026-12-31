@@ -10,7 +10,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const para = (n) => `<p>${"This paragraph of running text describes how the invented sensors were placed and read during the invented trial. ".repeat(n)}</p>`;
@@ -410,7 +410,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const temps = [];
   const workdir = () => { const d = mkdtempSync(join(tmpdir(), "ap-review-")); temps.push(d); cpSync(FIX, d, { recursive: true }); return d; };
   const run = (script, args, { cwd = ROOT, env = {} } = {}) => {
-    const r = spawnSync(process.execPath, [join(SCRIPTS, script), ...args], { cwd, encoding: "utf8", maxBuffer: 1 << 26, env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":"), ...env } });
+    const r = spawnSync(process.execPath, [join(SCRIPTS, script), ...args], { cwd, encoding: "utf8", maxBuffer: 1 << 26, env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(delimiter), ...env } });
     let json = null; try { json = JSON.parse(r.stdout); } catch {}
     return { code: r.status, out: r.stdout, err: r.stderr, json };
   };

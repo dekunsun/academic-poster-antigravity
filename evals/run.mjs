@@ -9,7 +9,7 @@
 import { spawn, spawnSync, execFileSync } from "node:child_process";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { delimiter, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -28,7 +28,7 @@ if (AS_ROOT && !argv.includes("--require-sandbox")) { process.env.ACADEMIC_POSTE
 else delete process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED;
 
 // The plugin looks for npm packages in fixed places; the test-only Playwright is pointed to through NODE_PATH.
-process.env.NODE_PATH = [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":");
+process.env.NODE_PATH = [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(delimiter);
 const lib = await import(pathToFileURL(join(SCRIPTS, "lib.mjs")).href); // a file URL: Windows refuses a drive path here
 const HAS_BROWSER = !!lib.loadPlaywright();
 const HAS_PLAYWRIGHT = !!lib.loadPlaywright();
@@ -456,7 +456,7 @@ test("render --json: a report larger than a pipe's buffer arrives whole when the
   const p = join(d, "poster.html");
   // Many tagged numbers make a long report.
   writeFileSync(p, readFileSync(p, "utf8").replace(/<\/main>/, `<p hidden>${Array.from({ length: 700 }, (_, i) => `<span data-claim="Z${i}">${i}.5</span>`).join(" ")}</p></main>`));
-  const r = spawnSync("sh", ["-c", `node "${join(SKILL, "scripts", "render.mjs")}" "${p}" --layout keep --dry-run --no-png --json | (sleep 1; cat)`], { encoding: "utf8", maxBuffer: 1 << 26, cwd: ROOT, env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":") } });
+  const r = spawnSync("sh", ["-c", `node "${join(SKILL, "scripts", "render.mjs")}" "${p}" --layout keep --dry-run --no-png --json | (sleep 1; cat)`], { encoding: "utf8", maxBuffer: 1 << 26, cwd: ROOT, env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(delimiter) } });
   ok(r.stdout.length > 70000, `the report is long enough to test (${r.stdout.length} bytes)`);
   let parsed = null; try { parsed = JSON.parse(r.stdout); } catch {}
   ok(parsed && parsed.checks, "the whole report parses");
@@ -523,7 +523,7 @@ test("render: a web image is never requested, and fails the images check", async
     const d = workdir();
     edit(join(d, "poster.html"), 'src="fig/link-recall.png"', `src="${url}"`);
     const r = await new Promise((done) => {
-      const c = spawn(process.execPath, [join(SCRIPTS, "render.mjs"), join(d, "poster.html"), "--layout", "keep", "--dry-run", "--no-png", "--json"], { env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":") } });
+      const c = spawn(process.execPath, [join(SCRIPTS, "render.mjs"), join(d, "poster.html"), "--layout", "keep", "--dry-run", "--no-png", "--json"], { env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(delimiter) } });
       let out = ""; c.stdout.on("data", (x) => (out += x)); c.on("close", () => { try { done({ json: JSON.parse(out) }); } catch { done({ json: null }); } });
     });
     eq(hits, 0, "requests that reached the web server");
@@ -1300,7 +1300,7 @@ test("clean install: the plugin folder alone works, with no path from the develo
   for (const f of walkFiles(inst).filter((f) => /\.(mjs|md|json|html|svg)$/.test(f))) ok(!/\/home\/[a-z]|\/Users\/|\/tmp\/[a-z]+-[0-9]+\/|C:\\\\Users/.test(readFileSync(f, "utf8")), `${f} has a machine path`);
   // From a research folder with no paper: new poster, render, evidence check, all with the copied plugin.
   const ws = workdir(), sc = join(inst, "skills", "academic-poster", "scripts");
-  const node = (script, a) => spawnSync(process.execPath, [join(sc, script), ...a], { cwd: ws, encoding: "utf8", env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":") } });
+  const node = (script, a) => spawnSync(process.execPath, [join(sc, script), ...a], { cwd: ws, encoding: "utf8", env: { ...process.env, NODE_PATH: [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(delimiter) } });
   eq(node("render.mjs", ["new", "fresh.html", "--size", "A1-portrait"]).status, 0, "new poster from the installed template");
   eq(node("claims.mjs", ["poster.html"]).status, 0, "claims.mjs from the installed copy");
   const r = node("render.mjs", ["poster.html", "--layout", "keep", "--no-png"]);
@@ -1365,13 +1365,13 @@ test("modules: a node_modules folder inside the poster's own folder is never loa
   }
   // A relative entry on NODE_PATH points into the working folder: Node would resolve "node_modules" or "." there.
   // It is dropped, with a note, before anything is loaded (second review, A4).
-  const abs = [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(":");
-  for (const np of [`node_modules:${abs}`, `.:${abs}`, `${abs}:node_modules`]) {
+  const abs = [join(ROOT, "node_modules"), join(HERE, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(delimiter);
+  for (const np of [`node_modules${delimiter}${abs}`, `.${delimiter}${abs}`, `${abs}${delimiter}node_modules`]) {
     const r = run("render.mjs", ["poster.html", "--layout", "keep", "--dry-run", "--no-png", "--json"], { cwd: d, env: { NODE_PATH: np } });
-    eq(r.json?.engine, "playwright", `the real Playwright drew the page with NODE_PATH=${np.split(":")[0]}:…`);
+    eq(r.json?.engine, "playwright", `the real Playwright drew the page with NODE_PATH=${np.split(delimiter)[0]}${delimiter}…`);
     ok(/ignored on NODE_PATH/.test(r.err), `the dropped entry is named: ${r.err.split("\n")[0].slice(0, 120)}`);
     run("health.mjs", ["poster.html", "--json"], { cwd: d, env: { NODE_PATH: np } });
-    ok(!existsSync(join(d, "RAN")) && !existsSync(join(d, "RAN-jsqr")) && !existsSync(join(d, "RAN-pngjs")), `nothing in the poster folder's node_modules was run with a relative entry on NODE_PATH (${np.split(":").find((e) => !e.startsWith("/"))})`);
+    ok(!existsSync(join(d, "RAN")) && !existsSync(join(d, "RAN-jsqr")) && !existsSync(join(d, "RAN-pngjs")), `nothing in the poster folder's node_modules was run with a relative entry on NODE_PATH (${np.split(delimiter).find((e) => !isAbsolute(e))})`);
   }
 }, ["browser"]);
 (await import("./tables-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
