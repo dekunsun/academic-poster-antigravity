@@ -99,3 +99,20 @@ After the layout-groups branch (2026-12-30, `a585e6c`, pull request 7 on top of 
     layout asked for by name finish and report what `best` would have chosen.
 36. A scenario for the main benchmark with a draft whose panels stand two to a row: covered by the plugin's own
     tests today.
+
+After the integration (2026-12-31, `integration/v1.1.0-rc2`):
+
+37. Author's decisions, collected: whether the four edit scenarios count as failures (as here) or as passes when
+    the refusal is well made (as release candidate 1 had it); whether `best` may choose a column-flow layout
+    (`docs/research/design-quality-evaluation.md`, 6.13); whether a repair may move a boundary by more than 2% of
+    the page height when two lines of the text are taller than that (13 of 107 repairs on the hosted runner do,
+    the largest by 3.64%); and the release: merge, tag, Marketplace.
+38. macOS and Windows (`docs/audit/integration-rc2/PLATFORMS.md`): find out why the two figure tests fail on both
+    (the fixture's font or Poppler 26); make the tests that set `HOME` or use `?` in a folder name portable, so
+    that the module folder and the sandbox refusal are tested on Windows; look at the two layout fixtures that
+    behave differently with the Windows fonts. Then the benchmark on one of the two.
+39. An independent re-verification of the integration branch by the other line's owner, from the commit and
+    the commands in pull request 8.
+40. The twelve frozen L3 bundles were not in the material this integration was given; the grader's self-tests
+    ran, the re-score of the frozen bundles did not. Re-score them with `benchmark/l3/grade.mjs` at this branch.
+

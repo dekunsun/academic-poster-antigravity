@@ -1,0 +1,41 @@
+{
+  "benchmark": "Academic Poster Cross-Platform Benchmark",
+  "schema_version": "1.0",
+  "run_id": "local-65821b2-default-fonts-2-per-case",
+  "command": null,
+  "git": {
+    "commit": "65821b2d42d4df3fb218650eca212314fbffc5dd",
+    "branch": "HEAD",
+    "dirty": false
+  },
+  "environment": {
+    "os": "linux 6.18.44-fc-v5796",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 2,
+    "playwright": "1.63.0",
+    "chromium": "158.0.8127.88",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "off (root container)",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "514bd56545e2f922838fe5e0649b39a56661907d0909b66c26774a8e4f115e82",
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+  },
+  "limits": {
+    "maxLines": 2,
+    "maxMovePctOfPage": 2,
+    "maxFigureLossPct": 8
+  },
+  "edits": {
+    "two-words": " Checked twice.",
+    "sentence": " This was checked a second time on the same samples and the result held."
+  },
+  "parts": [
+    {
+      "command": "node benchmark/repair/run.mjs --workers 2 --per-case 2 --run-id local-65821b2-default-fonts-2-per-case --out /var/tmp/rc2/out/repair2",
+      "edits_run": 155,
+      "cases": 32
+    }
+  ],
+  "note": "Development container at 65821b2, the container's own fonts, run as root with the browser's sandbox off, two edits of each size per case (the sampling the release candidate's own experiment used: 156 edits, 98 spilling, 89 print-ready after repair on its machine)."
+}

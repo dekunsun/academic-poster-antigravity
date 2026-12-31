@@ -138,3 +138,31 @@ Branch `feature/v1.1-evidence-layout`, from `main` at `168afaa` (plugin version 
   outside a limit; fewer edits mended on the runner's fonts (83 of 113, from 92 of 114), on one fixture whose
   page now stands on rows by need. On the 36 real-paper posters: 4 of 36 first layouts and 12 of 36 ungrouped
   drafts take a grouping by need; the area under short text panels hardly moves and is open.
+- 2026-12-31, integration: a second line of work on this plugin (1.1.0, release candidate 1, `2f90be3`, made
+  from pull request 5 and never pushed) was restored from its git bundle and merged with the layout line
+  (`e6471cf`) on the branch `integration/v1.1.0-rc2`, pull request 8 (draft). Both lines and `main` are
+  ancestors of the branch. What came from where, what was made twice, every conflict and every changed
+  assertion: `docs/audit/integration-rc2/LEDGER.md`. Three builds were laid out on the 36 real-paper posters
+  before the template's conflicts were settled (`docs/research/design-quality-evaluation.md`, 6.13).
+- 2026-12-31, verification at `65821b2` (the plugin as integrated; later commits change tests, workflows, one
+  sentence of reference text and documents): the validator reports no
+  findings; 214 tests pass on the hosted runner and in the development container (as an unprivileged user,
+  sandbox on); the 638 scenarios on four runs (hosted with the runner's fonts and with the reference fonts; the
+  container with its own fonts and the sandbox on; the container with the runner's fonts, which was stopped by
+  a time limit at 605 scenarios and whose last 33 were run separately), 634 pass on each, no status and no
+  verdict changed against `a585e6c`, 559 of 559 mutants caught and all 25 stability scenarios pass on each.
+  The hosted benchmark at `23fed38` gives the same 634 and the same four. Repair evaluation on the hosted
+  runner: print-ready after repair 107 of 118 and 121 of 138 sampled spilling edits (83 of 113 and 84 of 122
+  before), none outside a limit; in the container with two edits of each size per case: 85 of 97, beside 85 of 98 for line R's build run the same way (on the 84 spilling edits both ran, 72 and 73 are mended; none is lost). L3:
+  the grader's 21 self-tests pass and the end-to-end self-test passes; the re-score of the twelve frozen bundles
+  was NOT RUN (the bundles were not available). Both examples are print-ready as committed and from zero.
+  Fresh install (the README's steps, a new home folder, no `NODE_PATH`, sandbox on): both examples print-ready.
+  Upgrade (the example projects as shipped at `v1.0.2` and at 1.0.4): print-ready as they stand and after a
+  render. `--preset best` is 21% slower than line P's build and 29% slower than line R's
+  (`docs/audit/integration-rc2/LEDGER.md`, 4a D5).
+- 2026-12-31, first native runs of the offline tests outside Linux (`docs/audit/integration-rc2/PLATFORMS.md`):
+  macOS 211 of 214 pass, the three that fail are premises of the tests (the two figure tests pass once the
+  fixture's font is installed); Windows 203 of 214 pass after two failures from CRLF line endings were fixed
+  with `.gitattributes`, seven of the eleven that remain are premises of the tests, two are the fixture's font,
+  two layout fixtures are open. The benchmark was not run on either.
+

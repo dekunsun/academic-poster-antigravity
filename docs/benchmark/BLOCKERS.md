@@ -87,3 +87,18 @@ Open:
 - **Two authors' work met on this branch.** Commits `1e9fbde` and `823a927` came from another session while
   the review fixes were being made; four documents conflicted and the other session's wording was kept in the
   conflicting passages. The offline tests pass on the merged state (138, unprivileged, sandbox on).
+
+## After the integration (`integration/v1.1.0-rc2`)
+
+- **Level 3 is still not run on the platform's own agent.** Everything in this branch was run by scripts in a
+  development container and on hosted Linux, macOS and Windows runners. No result here is a result of an
+  Antigravity agent session, and none should be read as one.
+- **The twelve frozen L3 bundles were not available** to the integration (only the grader, its self-tests and
+  two reference bundles the self-test makes). The re-score of the frozen bundles is NOT RUN.
+- **macOS and Windows:** the offline tests run there for the first time and do not all pass; the benchmark was
+  not run there (`docs/audit/integration-rc2/PLATFORMS.md`).
+- **No rating by a person**, still. The three-way comparison of the two lines and their union was looked at by
+  the agent that joined them.
+- **Private security material of the other line** (proofs of concept) was not part of what the integration
+  received and is not in this repository.
+

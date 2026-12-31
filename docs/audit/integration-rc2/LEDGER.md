@@ -139,9 +139,15 @@ main benchmark that run `best`, on the hosted runner), and there it measures as 
 rectangle in a panel falls from 6.7% to 3.8% of the page on average, the smallest figure and the type stay.
 The two disagree, so it is listed for the author's judgement and for ratings by people; not changed here.
 
-**D5. `--preset best` reads each candidate's bare patches once.** After the merge it read them three times per
-layout tried (before the search, after it, and for the score). The results are the same; the time is in the
-three-way comparison.
+**D5. `--preset best` reads each candidate's bare patches once, and is still slower than either line.** After
+the merge it read them three times per layout tried (before the search, after it, and for the score); reading
+them once gives the same results. Timed afterwards on six of the real-paper posters, first layout and finished
+page, the three builds one after another on each page with nothing else running: 372 s for A, 351 s for B,
+451 s for the union over the twelve runs. The union takes 21% longer than A (8% to 33% by page) and 29% longer
+than B (17% to 49%). Each line had added about a quarter to the time of `best` over their common base, by
+different work: A measures every panel and lays out up to three more groupings; B reads the bare patches of
+every layout tried. The union does both. Known, not mended here: a change to the template at this point would
+have needed every run of this document again.
 
 Against A and B, the unified build (C) on the 36. The rows on blank rectangles, figure area, clipped lines and
 reading order are measured from the rendered pages by the benchmark's own inspection (pixels and geometry, not

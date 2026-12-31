@@ -51,6 +51,13 @@ Made while putting the two together:
 - `--preset best` reads each candidate's bare patches once.
 - The benchmark's four edit scenarios keep their criterion (634 of 638); the checks of a well-made refusal that
   the release candidate added run on every refusal.
+- Text files are checked out with LF on every system (`.gitattributes`). With Git's default conversion on
+  Windows the shipped example no longer verified (it records hashes of its sources) and SKILL.md's frontmatter
+  was not found.
+- The offline tests start on Windows and macOS (the harness loaded a module by path and joined `NODE_PATH` with
+  a colon). What passes and fails there is in `docs/audit/integration-rc2/PLATFORMS.md`.
+- Known: `--preset best` takes about a fifth longer than before the two lines were joined; each line added work
+  the other does not do, and the union does both.
 
 ### Evidence
 

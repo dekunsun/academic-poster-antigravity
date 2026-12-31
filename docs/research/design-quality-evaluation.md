@@ -970,7 +970,15 @@ two lines of the text, whichever is more): print-ready after repair on 107 of 11
 runner's fonts (83 of 113 before) and 121 of 138 on the reference fonts (84 of 122). On the edits both runs
 sampled: 77 to 90 of 93, and 78 to 90 of 103; none that was mended before is refused now. No repair is outside
 a limit. 13 of the 107 repairs, and 14 of the 121, move a boundary by more than 2% of the page height; the
-largest is 3.64%.
+largest is 3.64%. B and C run the same way in the development container (two edits of each size per case) mend 85
+of 98 and 85 of 97 spilling edits; on the 84 both ran, 72 and 73, and none that B mends is refused by C. So rows
+cut by need cost C no repair against B here.
+
+**Cost.** Six of the 36 posters, first layout and finished page, the three builds one after another on each page
+on a machine doing nothing else: the twelve runs of `--preset best` take 372 s with A, 351 s with B and 451 s
+with C. C is 21% slower than A and 29% slower than B. Each line had added work the other does not do (A: the
+panels' needs and up to three more groupings; B: the bare patches of every layout tried), and C does both. This
+is a loss against both lines and is not mended in this round.
 
 Limits, as before: one machine and one font set for the 36; no rating by a person; the agent that joined the two
 lines is the one that looked at the pages.
