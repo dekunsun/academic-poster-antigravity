@@ -60,7 +60,7 @@
   ],
   "source": {
     "path": "poster.html",
-    "sha256": "399cc652dd5e9789af662301160a90f6aee3886a2b7ff8ee34effdc19e30151d",
+    "sha256": "34a04b23bf7ce352205829543d47a432bfd7369fb7725a139304fe64f0f323b8",
     "images": [
       {
         "src": "fig/qr_repo.svg",
@@ -87,7 +87,7 @@
   "outputs": {
     "pdf": {
       "path": "poster.pdf",
-      "sha256": "9716ee538d620ffd59dc32c0bdbd4461c0a9684ebe4f50810462528f88074de9"
+      "sha256": "6dc8ebf17d9e210c85231d9ace85d11efc0af0481dcb639eae783f1ee24cd414"
     },
     "preview": {
       "path": "poster-preview.png",
@@ -95,7 +95,7 @@
     },
     "portable": {
       "path": "poster-portable.html",
-      "sha256": "4882f3b6f24c4a6c7077540e996d7803017a1417433a276f78c893351f6ac76a"
+      "sha256": "47e4b7eba3c0a86dd65503ae058ed1d41617aaeb11aa090402be542ca727eedb"
     }
   },
   "backups": [],

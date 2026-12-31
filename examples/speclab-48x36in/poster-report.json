@@ -56,7 +56,7 @@
   ],
   "source": {
     "path": "poster.html",
-    "sha256": "dac26330b81e454e909e5cf9379094251cc34a2efcd166eab4808e90760c8965",
+    "sha256": "61bc6a7e1ac73afad44cb94471ffcc7b9c51c0d4ef799f10b7e200579e05f627",
     "images": [
       {
         "src": "fig/funnel-v03-stages.svg",
@@ -75,7 +75,7 @@
   "outputs": {
     "pdf": {
       "path": "poster.pdf",
-      "sha256": "e9ded2577671a209efb73bc8c806939d813ba04acd2b15339c6a72b6debfe487"
+      "sha256": "6e586d4cb0a9ef27f7dfba3db30206042c7ca4dd16c7cb3c6cc30aaf1d45f553"
     },
     "preview": {
       "path": "poster-preview.png",
@@ -83,7 +83,7 @@
     },
     "portable": {
       "path": "poster-portable.html",
-      "sha256": "4d1b67e23996369ca4fada2084960f2e639892c4dce8050e760f5479dd38a6f8"
+      "sha256": "410dca181fb4491869b7633e3d96b0d6c0530e5a8c10184dc06e6d681db999ad"
     }
   },
   "backups": [],
