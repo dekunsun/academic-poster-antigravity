@@ -36,5 +36,17 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install chromium
+      - name: Versions
+        run: |
+          node --version
+          pdftotext -v
       - name: Tests
         run: node evals/run.mjs --require-browser --verbose
+      # Two figure tests print a small paper in "DejaVu Serif" and read it back with Poppler. Where they fail, this
+      # step says whether the page's font is the reason: it installs that font and runs the two again.
+      - name: The two figure tests again, with the fixture's own font (macOS)
+        if: always() && runner.os == 'macOS'
+        run: |
+          brew install --cask font-dejavu
+          node evals/run.mjs --require-browser --verbose --only "figures: a wrapped figure" || true
+          node evals/run.mjs --require-browser --verbose --only "figures: a crop that takes in sentences" || true

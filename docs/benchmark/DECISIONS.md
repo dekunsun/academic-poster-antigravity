@@ -148,3 +148,23 @@ Each entry: what was decided, why, and what would change it.
     same idea applied to all, changes results that were verified, and is left as a next step.
 39. **Not decided here:** columns that hold two panels. The area under short text panels is what rows of whole
     panels cannot take; it is the author's decision.
+40. **Two lines of work joined by a real merge, not by taking one side's files.** A second line had started from
+    the same commit (`5b7ff26`) and ended at `2f90be3` (1.1.0, release candidate 1). Both lines are ancestors of
+    the integration branch, so either can be checked with `git merge-base --is-ancestor`. The template's script,
+    which both lines rewrote, was merged region by region; what came from where is in
+    `docs/audit/integration-rc2/LEDGER.md`.
+41. **Where the two lines made the same thing twice, the pages decided.** Three builds were laid out on the 36
+    real-paper posters and looked at: the second search on the chosen layout is kept (5 pages gain figure area,
+    and no first layout changes on a second run); the bare patches raise the empty share in the report and not
+    in the comparison's score (raised, a finished page was replaced by a worse one); the column-flow layouts
+    stay as made (decision 43).
+42. **The four edit scenarios fail, as they did.** The other line listed their four case names as expected
+    refusals and counted a well-made refusal as a pass (638 of 638). The product behaves the same in both lines;
+    the criterion is the one this benchmark was frozen with (634 of 638). That line's checks of the refusal are
+    kept and now run on every text-edit scenario that is refused, without a list of names.
+43. **Not decided here: whether `best` may choose a column-flow layout.** On the one real poster of 36 where it
+    does, the page is fuller and the main results chart is less than half as tall. It needs people's ratings,
+    and it is the author's decision.
+44. **A check that fails on a correct page is a fault of the check.** The other line's glyph check failed a
+    real poster on U+2061, the invisible "function application" operator MathML puts between a function and its
+    argument. Format characters are now skipped; a character from the private use area still fails.

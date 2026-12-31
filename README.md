@@ -77,7 +77,7 @@ edit a traced number by hand, it is underlined and reported as user-modified. Up
 `claims.mjs --accept-edits`: the mark clears only when the new value agrees with the source and every check on the ledger passes. If an edit makes a
 panel's text too long for its box, the toolbar says so at once and names the panel; the export refuses the page
 until the text is cut, the page is laid out again, or, for a panel at most two lines over, **Repair** is pressed:
-one row boundary moves by at most 2% of the page height (or two lines of body text on large boards), type, columns, order and images stay, and Undo puts it
+one row boundary moves by at most 2% of the page height (or two lines of body text, whichever is more), type, columns, order and images stay, and Undo puts it
 back (`render.mjs --layout keep --repair` does the same from the command line).
 
 ![Offline browser editing toolbar with hand-edit check](docs/images/edit.png)
@@ -141,7 +141,7 @@ No additional API keys, accounts or developer-operated services.
 | `benchmark/` | Deterministic L0/L1/L2 benchmark suite (54 synthetic cases, 638 scenarios) and `--repair` evaluation |
 | `docs/images/` | The pictures on this page |
 
-**Status:** version 1.1.0, tested on Ubuntu with Node.js 22, Chromium and Poppler across `evals/` and the 638-scenario `benchmark/` suite. macOS and Windows CI test runs are not yet automated.
+**Status:** version 1.1.0, tested on Ubuntu with Node.js 22, Chromium and Poppler across `evals/` and the 638-scenario `benchmark/` suite. The offline tests were also run on hosted macOS and Windows runners, where some fail; what fails and why is in [`docs/audit/integration-rc2/PLATFORMS.md`](docs/audit/integration-rc2/PLATFORMS.md). The benchmark has been run on Linux only.
 
 ## Security, privacy and terms
 

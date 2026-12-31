@@ -879,6 +879,102 @@ results figure larger, another figure and the type smaller) (I). The handicap of
 pages and has not been tried on others. The "two to a row" drafts are a construction of this study, not pages
 anyone built.
 
+### 6.13 Three builds on the same pages: two lines of work and their union
+
+Two lines of work started from the same commit: the one sections 6.10 to 6.12 describe (A below), and a second
+that hardened the checks and also changed the layout (B: the search for a layout runs once more on the layout
+chosen, two layouts that flow in columns, the bare patches raise the empty share, a wider limit for a repair).
+They were joined into one build (C); `docs/audit/integration-rc2/LEDGER.md` says what came from where. The
+question here is only how the pages look. The same 36 posters, fonts, boards and machine; every poster laid out
+by the three builds back to back, in the three ways of 6.4: first layout, ungrouped draft, finished page. 108
+pages a build.
+
+What the plugin reports about its own pages (M):
+
+| | First layout | | | Ungrouped draft | | | Finished page | | |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| | A | B | C | A | B | C | A | B | C |
+| Empty share, median (%) | 2.41 | 2.73 | 2.34 | 2.58 | 4.06 | 2.38 | 2.64 | 2.64 | 2.56 |
+| Figure share, median (%) | 29.16 | 29.01 | 29.66 | 28.88 | 28.23 | 29.68 | 29.81 | 29.39 | 29.80 |
+| Smallest figure, median (% of the page height) | 12.82 | 12.27 | 12.82 | 12.37 | 11.96 | 12.37 | 13.28 | 12.88 | 12.88 |
+| Body type, median (pt) | 27.0 | 27.0 | 26.9 | 26.9 | 26.65 | 26.9 | 26.9 | 26.9 | 26.9 |
+| Pages with a figure under 8% of the page height | 1 | 1 | 1 | 1 | 4 | 1 | 2 | 2 | 2 |
+| Pages with a failed check | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
+| A second run changes the page | 1 | 1 | 0 | | | | | | |
+| Pages kept as they stood | | | | | | | 30 | 31 | 30 |
+
+What the benchmark's inspection measures on the rendered pages, from pixels and geometry and with no use of the
+plugin's numbers (M):
+
+| | First layout | | | Ungrouped draft | | | Finished page | | |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| | A | B | C | A | B | C | A | B | C |
+| Blank in panels, sum over the 36 pages (largest blank rectangle of each panel, % of the page) | 179.5 | 183.5 | 176.3 | 183.1 | 214.8 | 178.6 | 184.2 | 183.7 | 183.6 |
+| Pages with a blank rectangle of 4% of the page or more | 1 | 1 | 1 | 1 | 3 | 1 | 1 | 1 | 1 |
+| Figure area, sum over the 36 pages (% of the page) | 1008.7 | 987.0 | 1030.6 | 1014.5 | 938.4 | 1037.0 | 1027.7 | 1011.1 | 1026.6 |
+| Clipped lines, lines off the page, overlapping text, text over a figure | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Reading order kept | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 |
+
+C against A, page by page. 12 of the 108 pages differ (6 first layouts, 5 ungrouped drafts, 1 finished page), on
+5 posters. Each was looked at beside its counterpart (I):
+
+- **Clearly better, 1 poster (2 pages).** The poster behind the replica `figure-traded-for-type`: its first
+  layout goes from 16.3% to 32.6% figure area, its smallest figure from 14.0% to 23.5% of the page height, the
+  empty share from 4.3% to 2.4%, with body type from 30.3 to 26.9 pt; and a second run now keeps the page,
+  which A's did not. Its ungrouped draft gains the same (14.3% to 32.6% figure area, empty 8.0% to 2.4%).
+- **Better, 2 posters (3 pages).** One: figure area 28.8% to 33.1%, the bare patch gone, body type 27.3 to
+  26.1 pt. One: empty share 1.9% to 0.5%, figure area up two points, smallest figure 15.9% to 17.1%.
+- **A trade, 1 poster (2 pages).** A had taken rows by need; after the second search C stays on the builder's
+  rows (or three columns, from the ungrouped draft): figure area 24.3% to 28.2%, the smallest figure from
+  12.1% to 10.1% of the page height, body type 30.9 to 29.6 pt.
+- **A trade that may be a loss, 1 poster (3 pages, a landscape board).** C takes B's column-flow layout
+  `newspaper`: the page is fuller (empty share 2.6% to 0.6%), the type larger (27.5 to 29.4 pt), the first two
+  figures larger, and the main results chart falls from 33% to 12.5% of the page height. By eye the page reads
+  as evenly filled and the result no longer leads it. The finished page of this poster is among the three
+  pages: A laid it out again on its own rows, C lays it out as `newspaper`.
+- 2 pages on one more poster differ by less than a point on every count.
+
+No page of C is worse than A's by a failed check, a clipped line or a lost reading order.
+
+C against B: 39 of 108 pages differ. The larger differences are all B's losses, and each has a cause that C does
+not share: on ungrouped drafts B has no rows by need (one page keeps 21% of the board empty with pictures at 5%
+of its height, one has 11% figure area where A and C have 38%); B replaces one finished page with `hero`
+because the raised empty share tipped a comparison the page as built had led by 0.1 point, and the results
+heatmaps fall from 12.6% to 8.9% of the page height; B fails the font check on one poster on an invisible
+MathML operator, a false alarm; and B's first layout of one poster overflows by 2 px and fails.
+
+What this says about the three ideas taken from B. The second search is a gain: 5 pages, all with more figure
+area, and no first layout changes on a second run. The raised empty share belongs in the report and not in the
+comparison's score (ledger, 4a D3). The column-flow layouts are the open one: chosen on 1 poster of 36, and on
+that poster the gain in filling is paid for with the emphasis on the result. A rule that keeps the largest
+results figure from shrinking by more than some share when a layout is compared would decide it; it needs
+ratings by people, not one agent's eye, so it is listed in section 9 and not made here.
+
+**On the synthetic fixtures the column-flow layouts are taken far more often, and there they measure as a gain.**
+In the main benchmark on the hosted runner (C against A, both font sets): all 638 scenarios keep their status
+and the plugin's verdicts; 634 pass, the four that fail are the edit scenarios that fail by design; all 25
+stability scenarios pass and all 559 mutants are caught. Of 79 scenarios that run `--preset best` on a landscape
+board, 30 take a column-flow layout on the runner's fonts and 29 on the reference fonts (`spotlight` about three
+times in four). On those 30, by the benchmark's own measure, the largest bare rectangle in a panel falls from
+6.7% to 3.8% of the page on average (smaller on 26, larger on 4), the letterbox around figures from 3.7% to
+0.4%, the smallest figure is as tall as before on average (taller on 13, shorter on 17), and the body type is
+the same; the plugin's figure share rises from 21.6% to 34.3%. Over all 354 rendered scenarios the layout moved
+on 55 (runner) and 51 (reference), and print-ready pages with a bare rectangle of 4% of the page or more go
+from 204 to 193 and from 203 to 196 of 278. So the real pages and the fixtures disagree about how often column
+flow helps (1 poster in 12 on landscape boards against 3 in 8), and the one real page is the one where the eye
+objects. The fixtures have fewer panels and more room to give; that is a reason to rate real pages before
+deciding, not a reason to prefer either count.
+
+**The repair evaluation** gains from the wider limit taken from B (a boundary may move 2% of the page height or
+two lines of the text, whichever is more): print-ready after repair on 107 of 118 sampled spilling edits on the
+runner's fonts (83 of 113 before) and 121 of 138 on the reference fonts (84 of 122). On the edits both runs
+sampled: 77 to 90 of 93, and 78 to 90 of 103; none that was mended before is refused now. No repair is outside
+a limit. 13 of the 107 repairs, and 14 of the 121, move a boundary by more than 2% of the page height; the
+largest is 3.64%.
+
+Limits, as before: one machine and one font set for the 36; no rating by a person; the agent that joined the two
+lines is the one that looked at the pages.
+
 ## 7. Findings, ranked: what would most improve how these posters look
 
 Each item says what was seen, how many of the 36 it concerns, the expected effect, the risk, and how to test it.
@@ -1140,6 +1236,10 @@ private folder; raters get one local file and return one file of ratings.
    bare rectangles over panels, figure area in the results panel, tables in note size, captions that only cite
    a number.
 9. **Widen the material**: papers from other fields, and posters a person has made with the plugin.
+10. **Decide the column-flow layouts by ratings** (section 6.13): on the one poster of 36 where `best` takes
+    `newspaper`, the page is fuller and the main results chart is less than half as tall. Human pairs on that
+    page and on synthetic landscape pages; then either a guard on the largest results figure or `newspaper`
+    and `spotlight` by name only.
 
 ## 10. Files
 

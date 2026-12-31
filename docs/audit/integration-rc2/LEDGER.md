@@ -134,14 +134,18 @@ report shows the raised figure, as line R did.
 **D4. Column flow stays as line R made it.** `newspaper` is chosen on 1 poster of the 36 (a landscape board;
 in all three views of it), `spotlight` on none. On that poster the page is fuller (empty share 2.6% to 0.6%)
 and the first two figures are larger, and the main results chart falls from 33% to 12.5% of the page height. A
-trade, listed for the author's judgement in the three-way comparison; not changed here.
+trade. On the synthetic fixtures column flow is taken far more often (30 of the 79 landscape scenarios of the
+main benchmark that run `best`, on the hosted runner), and there it measures as a gain: the largest bare
+rectangle in a panel falls from 6.7% to 3.8% of the page on average, the smallest figure and the type stay.
+The two disagree, so it is listed for the author's judgement and for ratings by people; not changed here.
 
 **D5. `--preset best` reads each candidate's bare patches once.** After the merge it read them three times per
 layout tried (before the search, after it, and for the score). The results are the same; the time is in the
 three-way comparison.
 
-Against A and B, the unified build (C) on the 36, measured from the rendered pages by the benchmark's own
-inspection (pixels and geometry, not the plugin's numbers):
+Against A and B, the unified build (C) on the 36. The rows on blank rectangles, figure area, clipped lines and
+reading order are measured from the rendered pages by the benchmark's own inspection (pixels and geometry, not
+the plugin's numbers); the other rows are what the plugin reports:
 
 | | First layout | | | Ungrouped draft | | | Finished page | | |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -149,9 +153,9 @@ inspection (pixels and geometry, not the plugin's numbers):
 | Blank in panels, sum over the 36 pages (largest blank rectangle of each panel, % of the page) | 179.5 | 183.5 | 176.3 | 183.1 | 214.8 | 178.6 | 184.2 | 183.7 | 183.6 |
 | Pages with a blank rectangle of 4% of the page or more | 1 | 1 | 1 | 1 | 3 | 1 | 1 | 1 | 1 |
 | Figure area, sum over the 36 pages (% of the page) | 1008.7 | 987.0 | 1030.6 | 1014.5 | 938.4 | 1037.0 | 1027.7 | 1011.1 | 1026.6 |
-| Smallest figure, median (% of the page height) | 12.82 | 12.27 | 12.82 | 12.37 | 11.96 | 12.37 | 13.27 | 12.88 | 12.88 |
+| Smallest figure, median (% of the page height) | 12.82 | 12.27 | 12.82 | 12.37 | 11.96 | 12.37 | 13.28 | 12.88 | 12.88 |
 | Pages with a figure under 8% of the page height | 1 | 1 | 1 | 1 | 4 | 1 | 2 | 2 | 2 |
-| Body type, median (pt; the plugin's figure) | 27.0 | 27.0 | 26.9 | 26.9 | 26.65 | 26.9 | 26.9 | 26.9 | 26.9 |
+| Body type, median (pt) | 27.0 | 27.0 | 26.9 | 26.9 | 26.65 | 26.9 | 26.9 | 26.9 | 26.9 |
 | Pages with a failed check | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | A second run changes the page | 1 | 1 | 0 | | | | | | |
 | Clipped lines, lines off the page, overlapping text, text over a figure | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
