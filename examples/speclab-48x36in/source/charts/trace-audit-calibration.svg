@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, Helvetica Neue, Arial, sans-serif">
+  <rect width="960" height="540" fill="#ffffff"/>
+  <text x="28" y="36" font-size="22" font-weight="800" fill="#12305f">Trace Audit &amp; Replication: How Opus 5.5 Fails on Two-Phase (T3) Mixtures</text>
+  <text x="28" y="60" font-size="15" fill="#555c66">Exploratory public audit (n = 39 answered) registered forward (P63, P64) and replicated on t3ext (n = 57 answered)</text>
+
+  <!-- Left card: Early search stop -->
+  <rect x="28" y="82" width="440" height="430" rx="10" fill="#f8fafd" stroke="#d5dbe4" stroke-width="1.5"/>
+  <text x="48" y="114" font-size="18" font-weight="800" fill="#12305f">1. Search stops before the minor phase</text>
+  <text x="48" y="136" font-size="14" fill="#555c66">Share of T3 answers that simulated the minor phase</text>
+
+  <!-- Bars in Left card: max width = 260 (from x=176 to x=436) -->
+  <!-- Public right: 19/19 (100%) -->
+  <text x="166" y="182" font-size="14.5" font-weight="700" fill="#15181d" text-anchor="end">Public, right</text>
+  <rect x="176" y="163" width="260" height="26" rx="4" fill="#0d6e52"/>
+  <text x="306" y="181" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">19 / 19 simulated (med. 5/9)</text>
+
+  <!-- Public wrong: 9/20 simulated, 11/20 NEVER simulated -->
+  <text x="166" y="226" font-size="14.5" font-weight="700" fill="#15181d" text-anchor="end">Public, wrong</text>
+  <rect x="176" y="207" width="117" height="26" rx="4" fill="#8fa3bd"/>
+  <rect x="293" y="207" width="143" height="26" rx="4" fill="#c23b2b"/>
+  <text x="364" y="225" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">11 / 20 never looked</text>
+
+  <!-- t3ext right: 38/38 (100%) -->
+  <text x="166" y="286" font-size="14.5" font-weight="700" fill="#15181d" text-anchor="end">t3ext, right</text>
+  <rect x="176" y="267" width="260" height="26" rx="4" fill="#0d6e52"/>
+  <text x="306" y="285" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">38 / 38 simulated (med. 7/9)</text>
+
+  <!-- t3ext wrong: 6/19 simulated, 13/19 NEVER simulated -->
+  <text x="166" y="330" font-size="14.5" font-weight="700" fill="#15181d" text-anchor="end">t3ext, wrong</text>
+  <rect x="176" y="311" width="82" height="26" rx="4" fill="#8fa3bd"/>
+  <rect x="258" y="311" width="178" height="26" rx="4" fill="#c23b2b"/>
+  <text x="347" y="329" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">13 / 19 never looked</text>
+
+  <g font-size="13.5" fill="#15181d">
+    <rect x="48" y="362" width="14" height="14" rx="2" fill="#0d6e52"/><text x="68" y="374">Minor phase simulated (67/67 correct across all runs)</text>
+    <rect x="48" y="386" width="14" height="14" rx="2" fill="#c23b2b"/><text x="68" y="398">Stopped early after major phase (never simulated minor)</text>
+    <rect x="48" y="410" width="14" height="14" rx="2" fill="#8fa3bd"/><text x="68" y="422">Simulated minor phase, then rejected it as noise</text>
+  </g>
+  <text x="48" y="466" font-size="14" font-weight="700" fill="#12305f">Gate rule: refuse any T3 verdict until all 9 CIFs are simulated.</text>
+  <text x="48" y="490" font-size="13.5" fill="#555c66">Contrast: Sonnet 5.5 searched wider (med. 6–9) yet scored 32.3%.</text>
+
+  <!-- Right card: Confidence runs backwards -->
+  <rect x="492" y="82" width="440" height="430" rx="10" fill="#f8fafd" stroke="#d5dbe4" stroke-width="1.5"/>
+  <text x="512" y="114" font-size="18" font-weight="800" fill="#12305f">2. Stated confidence runs backwards on T3</text>
+  <text x="512" y="136" font-size="14" fill="#555c66">AUROC for right vs wrong (0.50 = random; &lt; 0.50 = inverted)</text>
+
+  <!-- AUROC scale x=670 (0.0) to x=910 (1.0), 240 px wide; 0.50 random line at x=790 -->
+  <line x1="790" y1="154" x2="790" y2="306" stroke="#8a94a3" stroke-dasharray="4,4" stroke-width="1.5"/>
+  <text x="790" y="150" font-size="12" fill="#555c66" text-anchor="middle">0.50 random</text>
+
+  <text x="660" y="182" font-size="14" font-weight="700" fill="#15181d" text-anchor="end">All tiers pooled</text>
+  <rect x="670" y="164" width="165.6" height="24" rx="4" fill="#486fa4"/>
+  <text x="844" y="181" font-size="14" font-weight="700" fill="#15181d">0.69 (hides T3)</text>
+
+  <text x="660" y="218" font-size="14" font-weight="700" fill="#c23b2b" text-anchor="end">Opus T3 public</text>
+  <rect x="670" y="200" width="57.6" height="24" rx="4" fill="#c23b2b"/>
+  <text x="736" y="217" font-size="14" font-weight="800" fill="#c23b2b">0.24 (15/20 wrong ≥ 0.8)</text>
+
+  <text x="660" y="254" font-size="14" font-weight="700" fill="#c23b2b" text-anchor="end">Opus T3 t3ext</text>
+  <rect x="670" y="236" width="38.4" height="24" rx="4" fill="#c23b2b"/>
+  <text x="716" y="253" font-size="14" font-weight="800" fill="#c23b2b">0.16 (12/19 wrong ≥ 0.8)</text>
+
+  <text x="660" y="290" font-size="14" fill="#555c66" text-anchor="end">Sonnet T3 public</text>
+  <rect x="670" y="272" width="127.2" height="24" rx="4" fill="#d4893b"/>
+  <text x="805" y="289" font-size="14" fill="#9c5c19">0.53 (uninformative)</text>
+
+  <!-- Bin comparison at bottom right -->
+  <text x="512" y="340" font-size="15" font-weight="700" fill="#15181d">Opus arm B T3 accuracy by stated confidence bin:</text>
+  <rect x="512" y="356" width="192" height="82" rx="6" fill="#eaf5f0" stroke="#9fd3be"/>
+  <text x="608" y="380" font-size="14" font-weight="700" fill="#0d6e52" text-anchor="middle">Confidence 0.5–0.7</text>
+  <text x="608" y="405" font-size="16" font-weight="800" fill="#0d6e52" text-anchor="middle">8/10 public · 17/18 t3ext</text>
+  <text x="608" y="426" font-size="13" fill="#2c5e4c" text-anchor="middle">uncertain → mostly right</text>
+
+  <rect x="718" y="356" width="194" height="82" rx="6" fill="#fdf0ee" stroke="#e4a9a1"/>
+  <text x="815" y="380" font-size="14" font-weight="700" fill="#c23b2b" text-anchor="middle">Confidence 0.8–0.9</text>
+  <text x="815" y="405" font-size="16" font-weight="800" fill="#c23b2b" text-anchor="middle">4/18 public · 4/16 t3ext</text>
+  <text x="815" y="426" font-size="13" fill="#8b281d" text-anchor="middle">surest when major-only</text>
+
+  <text x="512" y="466" font-size="14" font-weight="700" fill="#12305f">Gate rule: never route two-phase items by model confidence.</text>
+  <text x="512" y="490" font-size="13.5" fill="#555c66">Route by unexplained peak residual instead of self-rated certainty.</text>
+</svg>

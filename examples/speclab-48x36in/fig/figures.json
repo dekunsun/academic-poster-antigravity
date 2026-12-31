@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "created": "2026-12-29T04:27:56.306Z",
+  "inputs": [
+    {
+      "path": "../source/charts/xrd-tiers-accuracy.svg",
+      "sha256": "bc5b052467770525a6145729bb78e7a55407cbaed78de893ad6068a206b8360f"
+    },
+    {
+      "path": "../source/charts/trace-audit-calibration.svg",
+      "sha256": "9900b88c93f7074425747667001d07ec0cf640cdabbd15263673f9804a5010d4"
+    },
+    {
+      "path": "../source/charts/funnel-v03-stages.svg",
+      "sha256": "9e7df209fca2e6e8b2f3119b4220a69fb6841cac6033513fb7d8b47379dea279"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "funnel-v03-stages.svg",
+      "sha256": "9e7df209fca2e6e8b2f3119b4220a69fb6841cac6033513fb7d8b47379dea279",
+      "kind": "file",
+      "pixels": [
+        960,
+        520
+      ],
+      "origin": {
+        "file": "funnel-v03-stages.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "xrd-tiers-accuracy.svg",
+      "sha256": "bc5b052467770525a6145729bb78e7a55407cbaed78de893ad6068a206b8360f",
+      "kind": "file",
+      "pixels": [
+        960,
+        540
+      ],
+      "origin": {
+        "file": "xrd-tiers-accuracy.svg"
+      }
+    },
+    {
+      "id": "F3",
+      "file": "trace-audit-calibration.svg",
+      "sha256": "9900b88c93f7074425747667001d07ec0cf640cdabbd15263673f9804a5010d4",
+      "kind": "file",
+      "pixels": [
+        960,
+        540
+      ],
+      "origin": {
+        "file": "trace-audit-calibration.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

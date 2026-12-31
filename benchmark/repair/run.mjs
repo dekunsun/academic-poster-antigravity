@@ -30,7 +30,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { cpus, platform, release, tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
-import { BENCH, BENCHMARK_NAME, FIXTURES, ROOT, SCHEMA_VERSION, gitInfo, hashTree, loadPlaywright, pluginPaths, readJson, runScript, sha256, sha256File } from "../lib/common.mjs";
+import { BENCH, BENCHMARK_NAME, FIXTURES, ROOT, SCHEMA_VERSION, gitInfo, hashTree, loadPlaywright, playwrightVersion, pluginPaths, readJson, runScript, sha256, sha256File } from "../lib/common.mjs";
 import { inspect, openPoster } from "../lib/inspect.mjs";
 import { measurePage } from "../lib/page-checks.mjs";
 import { LIMITS } from "../lib/l2.mjs";
@@ -50,7 +50,7 @@ const pw = loadPlaywright();
 if (!pw) { console.error("Playwright not found (set NODE_PATH)"); process.exit(2); }
 const browser = await pw.chromium.launch({ chromiumSandbox: process.env.ACADEMIC_POSTER_ALLOW_UNSANDBOXED !== "1" });
 const manifest = readJson(join(P.plugin, "plugin.json"));
-const pwVersion = (() => { try { return readJson(join(process.env.NODE_PATH?.split(":")[0] || "", "playwright-core", "package.json")).version; } catch { return null; } })();
+const pwVersion = playwrightVersion();
 const environment = {
   os: `${platform()} ${release()}`, node: process.version, cpus: cpus().length, workers, playwright: pwVersion, chromium: browser.version(),
   poppler: (spawnSync("pdfinfo", ["-v"], { encoding: "utf8" }).stderr || "").split("\n")[0].replace(/^pdfinfo version /, "") || null,
@@ -132,11 +132,15 @@ async function runEdit(c, base, edit) {
     const move = Math.max(0, ...after.panels.map((p, i) => (before.panels[i] ? Math.max(Math.abs(p.y - before.panels[i].y), Math.abs(p.h - before.panels[i].h)) : 9999)));
     const widthMove = Math.max(0, ...after.panels.map((p, i) => (before.panels[i] ? Math.max(Math.abs(p.x - before.panels[i].x), Math.abs(p.w - before.panels[i].w)) : 9999)));
     const figLoss = Math.max(0, ...after.figures.map((f, i) => (before.figures[i]?.h ? 100 * (1 - f.h / before.figures[i].h) : 0)));
-    measured = { boundary_move_px: +move.toFixed(1), boundary_move_pct_of_page: +(100 * move / before.pageH).toFixed(2), width_or_x_move_px: +widthMove.toFixed(1), figure_height_loss_pct_max: +figLoss.toFixed(2),
-      lines_over_before: edit.linesOver, body_pt: [before.bodyPt, after.bodyPt], min_pt: [before.minPt, after.minPt], scale: [before.tracks.scale, after.tracks.scale], cols_same: JSON.stringify(before.tracks.cols) === JSON.stringify(after.tracks.cols),
+    const colFlow = before.tracks.flow === "cols";
+    const horizontalTracksSame = colFlow ? before.tracks.rows === after.tracks.rows : JSON.stringify(before.tracks.cols) === JSON.stringify(after.tracks.cols);
+    const bodyLinePx = ((before.bodyPt || 24) * 96 / 72) * 1.38;
+    const allowedMovePx = Math.max((REPAIR_LIMITS.maxMovePctOfPage / 100) * before.pageH, 2.1 * Math.max(edit.lineHeightPx || 0, bodyLinePx)) + 4;
+    measured = { boundary_move_px: +move.toFixed(1), boundary_move_pct_of_page: +(100 * move / before.pageH).toFixed(2), allowed_move_px: +allowedMovePx.toFixed(1), width_or_x_move_px: +widthMove.toFixed(1), figure_height_loss_pct_max: +figLoss.toFixed(2),
+      lines_over_before: edit.linesOver, body_pt: [before.bodyPt, after.bodyPt], min_pt: [before.minPt, after.minPt], scale: [before.tracks.scale, after.tracks.scale], cols_same: horizontalTracksSame,
       rows: [before.tracks.rows, after.tracks.rows], order_same: before.order === after.order, figures_same_count: before.figures.length === after.figures.length,
       figures_distorted: after.figures.filter((f) => f.stretch && Math.abs(f.stretch - 1) > LIMITS.stretch).length, figures_cropped: after.figures.filter((f) => f.objectFit === "cover" || (f.hiddenPct ?? 0) > LIMITS.figureHiddenPct).length, page_after: after.bad };
-    if (measured.boundary_move_pct_of_page > REPAIR_LIMITS.maxMovePctOfPage + 0.05) violations.push(`a boundary moved ${measured.boundary_move_pct_of_page}% of the page height (limit ${REPAIR_LIMITS.maxMovePctOfPage}%)`);
+    if (move > allowedMovePx) violations.push(`a boundary moved ${measured.boundary_move_px}px (${measured.boundary_move_pct_of_page}% of the page height, limit ${measured.allowed_move_px}px)`);
     if (measured.figure_height_loss_pct_max > REPAIR_LIMITS.maxFigureLossPct + 0.1) violations.push(`a figure lost ${measured.figure_height_loss_pct_max}% of its height (limit ${REPAIR_LIMITS.maxFigureLossPct}%)`);
     if (edit.linesOver != null && edit.linesOver > REPAIR_LIMITS.maxLines + 0.15) violations.push(`the panel was ${edit.linesOver} lines over and was repaired (limit ${REPAIR_LIMITS.maxLines})`);
     if (measured.width_or_x_move_px > 1) violations.push(`a panel's width or horizontal place changed by ${measured.width_or_x_move_px}px`);

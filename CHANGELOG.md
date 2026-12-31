@@ -6,9 +6,51 @@ The plugin is in development and submission stage. Versions are the `version` fi
 ## 1.1.0 — unreleased
 
 In development on the branch `feature/v1.1-evidence-layout` (55 commits after `main` at `168afaa`, made from
-2026-12-22 to 2026-12-24, up to `61a6cad`; 50 up to `2deeb01`; 47 up to `a6cb636`, 37 of them up to `498e78c`, 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on this branch says
-`1.0.4`, whose security fixes it includes, until the author decides the version. Commit hashes are given so each line can be checked with
+2026-12-22 to 2026-12-24, up to `61a6cad`; 50 up to `2deeb01`; 47 up to `a6cb636`, 37 of them up to `498e78c`, 34 of them up to `e7b418f` and 27 up to `72d4c86`). It is not released. `plugin.json` on that branch says
+`1.0.4`, whose security fixes it includes. Commit hashes are given so each line can be checked with
 `git show`.
+
+### Release candidate 2 (integration)
+
+`integration/v1.1.0-rc2` puts two lines of work together: the layout work of pull requests 5 to 7 and the
+release candidate `2f90be3` (`release/v1.1.0-rc1`), which also holds `main` at `4171575`. `plugin.json` says
+`1.1.0` from here on. Every item, with where it came from and how the two were reconciled, is in
+`docs/audit/integration-rc2/LEDGER.md`. From the release candidate:
+
+- **Safety:** `variants.mjs pick` refuses links, files outside its folder, files that are not the template and
+  active content; a figure path through a linked folder is refused; any URI scheme in `<link>` or `<base>` is
+  active content; a flood of unclosed tags is refused in linear time; target folders are checked before a write;
+  a `%` in a file name no longer throws.
+- **Evidence:** a label is told from a finding (`In Table 1, 99.4%`); leading decimals (`.87`), counts that look
+  like years (`2048 tokens`), numbers in MathML, in drawn text and in CSS, vulgar fractions and every Unicode
+  minus are read; comparator, `%` and unit are bound to one number; a sign or suffix just outside the marked span
+  is caught; `Derived` formulas are validated; a hidden or negated qualifier does not count; `--accept-edits`
+  clears a mark only when everything on that claim passes.
+- **Numbers edited in the browser** are marked also when the edit is made in the paragraph around the number.
+- **Checks:** the seven ways past `--anonymous` are closed; an unreadable QR code blocks `PRINT_READY`; a PDF that
+  Poppler cannot read is `NEEDS_REPAIR`, Poppler missing is `PDF_UNVERIFIED`; the maths font is a check of its
+  own with four states; missing glyphs are looked for in each element's own font stack; template text is also
+  looked for in callouts, flow nodes and the colophon.
+- **Figures and tables:** provenance reads every picture, `srcset` included; captions `Tab.`, `Table II`,
+  `Table S1`; small vector figures are not taken for icons; an edited table file is kept as `.bak`.
+- **Layout:** two column-flow layouts for landscape boards, `newspaper` and `spotlight` (panels stacked in
+  columns, read down each column); a `.split` in a narrow column stacks its halves; the headline for empty space
+  is never below the bare patches listed under it; `--repair` may move a boundary by 2% of the page height or two
+  lines of body text, whichever is more.
+- **Elsewhere:** npm packages are also found beside the Node binary; `#` and `?` in folder names; images are
+  decoded before they are measured; the L3 grader and its self-tests; a second example
+  (`examples/speclab-48x36in/`).
+
+Made while putting the two together:
+
+- The comparison of layouts finishes the layout it chose (a squeezed figure gets its room back, the search runs
+  once more from where it ended, the widths inside panels are fitted) and then lets the page as it stood win
+  unless the finished page is better.
+- The invisible operators of MathML (U+2061 to U+2064) are not reported as characters without a font. The
+  per-font glyph check failed a correct equation on a poster built from a real paper.
+- `--preset best` reads each candidate's bare patches once.
+- The benchmark's four edit scenarios keep their criterion (634 of 638); the checks of a well-made refusal that
+  the release candidate added run on every refusal.
 
 ### Evidence
 

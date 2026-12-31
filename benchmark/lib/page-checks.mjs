@@ -21,12 +21,15 @@ export function measurePage() {
       scroll: { overH: Math.max(0, body.scrollHeight - body.clientHeight, p.scrollHeight - p.clientHeight), overW: Math.max(0, body.scrollWidth - body.clientWidth) },
       background: getComputedStyle(p).backgroundColor };
   });
-  // Visual order: rows by top edge, then left to right.
-  const visual = [...panels].sort((a, b) => (Math.abs(a.rect.y - b.rect.y) > 8 ? a.rect.y - b.rect.y : a.rect.x - b.rect.x)).map((p) => p.index);
+  // Visual order: rows by top edge then left to right, or columns left to right then top to bottom under data-flow="cols".
+  const grid = poster.querySelector("main.grid");
+  const colFlow = grid?.dataset.flow === "cols";
+  const visual = [...panels].sort((a, b) => colFlow
+    ? (Math.abs(a.rect.x - b.rect.x) > 8 ? a.rect.x - b.rect.x : a.rect.y - b.rect.y)
+    : (Math.abs(a.rect.y - b.rect.y) > 8 ? a.rect.y - b.rect.y : a.rect.x - b.rect.x)).map((p) => p.index);
   const order = { dom: panels.map((p) => p.title), visualMatchesDom: visual.every((v, i) => v === i), numbers: panels.map((p) => p.num), numbersSequential: panels.every((p, i) => parseInt(p.num, 10) === i + 1) };
   const bands = [...poster.querySelectorAll("main.grid > .band")].map((b) => b.querySelectorAll(":scope > .panel").length);
-  const grid = poster.querySelector("main.grid");
-  const tracks = { rows: grid ? grid.style.getPropertyValue("--rows").trim() : "", cols: [...poster.querySelectorAll("main.grid > .band")].map((b) => b.style.getPropertyValue("--cols").trim()), scale: document.body.style.getPropertyValue("--scale").trim() };
+  const tracks = { flow: colFlow ? "cols" : "rows", rows: grid ? grid.style.getPropertyValue("--rows").trim() : "", cols: [...poster.querySelectorAll("main.grid > .band")].map((b) => b.style.getPropertyValue("--cols").trim()), scale: document.body.style.getPropertyValue("--scale").trim() };
 
   /* ---- every line of text: where it is, what clips it ---- */
   const BLOCK = "p, li, td, th, h1, h2, h3, figcaption, caption, .stat-value, .stat-label, .node, .callout, math, pre, dt, dd, .bars > span";

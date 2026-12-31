@@ -13,7 +13,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSyn
 import { cpus, platform, release, tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { BENCH, BENCHMARK_NAME, FIXTURES, ROOT, SCHEMA_VERSION, gitInfo, hasTool, hashTree, loadPlaywright, pluginPaths, readJson, runScript, sha256 } from "./lib/common.mjs";
+import { BENCH, BENCHMARK_NAME, FIXTURES, ROOT, SCHEMA_VERSION, gitInfo, hasTool, hashTree, loadPlaywright, playwrightVersion, pluginPaths, readJson, runScript, sha256 } from "./lib/common.mjs";
 import { claimsCase, functionCase, mutationCase, provenanceCase, renderNew, staticFixture, staticPlugin } from "./lib/l01.mjs";
 import { runEdit, runExport, runRender, runStability, LIMITS } from "./lib/l2.mjs";
 import { decodePng, encodePng, shrink } from "./lib/png.mjs";
@@ -58,7 +58,7 @@ const insideRepoEarly = !relative(ROOT, P.plugin).startsWith("..");
 if (!insideRepoEarly) git.commit = opt("--commit");
 const pluginManifest = readJson(join(P.plugin, "plugin.json"));
 const insideRepo = !relative(ROOT, P.plugin).startsWith("..");
-const pwVersion = (() => { try { return readJson(join(process.env.NODE_PATH?.split(":")[0] || "", "playwright-core", "package.json")).version; } catch { return null; } })();
+const pwVersion = playwrightVersion();
 const environment = {
   os: `${platform()} ${release()}`, node: process.version, cpus: cpus().length, workers,
   playwright: pwVersion, chromium: null, poppler: (spawnSync("pdfinfo", ["-v"], { encoding: "utf8" }).stderr || "").split("\n")[0].replace(/^pdfinfo version /, "") || null,

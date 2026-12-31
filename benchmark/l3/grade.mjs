@@ -7,7 +7,7 @@ import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync }
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SCHEMA_VERSION, bandSizes, images, loadTask, numbersIn, panelTexts, panelTitles, parseArgs, pdfFacts, posterBody, readJson, run, sha256File, squash, tight, visibleText, walk } from "./lib.mjs";
+import { SCHEMA_VERSION, bandSizes, cleanInputFileText, images, loadTask, numbersIn, panelTexts, panelTitles, parseArgs, pdfFacts, posterBody, posterLexicalUnits, posterTextForNumbers, readJson, run, sha256File, squash, tight, verifyDerivedClaims, visibleText, walk } from "./lib.mjs";
 
 const USAGE = "usage: node grade.mjs <bundle-folder> [--skill <.../skills/academic-poster>] [--out results.jsonl] [--json]";
 // PDF_UNVERIFIED: every check passed and the PDF is exported, but its text could not be compared with the page (no Poppler).
@@ -83,16 +83,30 @@ export function grade(bundleDir, opts = {}) {
   let pdfS = "", pdfT = "";
   if (pdf && !pdf.available) lim.push("pdfinfo/pdftotext are not installed: the PDF's size and text were not checked");
   else if (pdf?.readable) {
-    pdfS = squash(pdf.text || ""); pdfT = tight(pdf.text || "");
+    pdfS = [pdf.text, pdf.streamText].filter(Boolean).map(squash).join("\n");
+    pdfT = [pdf.text, pdf.streamText, pdf.rawText].filter(Boolean).map(tight).join("\n");
     metrics.pdf_pages = pdf.pages; metrics.pdf_mm = pdf.mm;
     check("pdf-pages", "print", pdf.pages === 1, `${pdf.pages} page(s)`);
     const tol = exp.board.tolerance_mm, okSize = pdf.mm && Math.abs(pdf.mm[0] - exp.board.width_mm) <= tol && Math.abs(pdf.mm[1] - exp.board.height_mm) <= tol;
     check("pdf-size", "print", !!okSize, `${pdf.mm?.join(" x ")} mm; expected ${exp.board.width_mm} x ${exp.board.height_mm} mm (${exp.board.name})`);
-    // content loss: words of the poster that are also in the PDF's text layer
-    const words = [...new Set(visS.split(" ").map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter((w) => w.length >= 4))];
+    // content loss: lexical units (words and CJK n-grams) of the poster and of each panel that are in the PDF's text layer
+    const words = posterLexicalUnits(visS);
     const kept = words.filter((w) => pdfT.includes(tight(w))).length;
-    metrics.pdf_word_recall = words.length ? Math.round((kept / words.length) * 1000) / 1000 : null;
-    if (words.length) check("pdf-content", "print", kept / words.length >= 0.9, `${kept} of ${words.length} distinct poster words are in the PDF text`);
+    const globalRecall = words.length ? kept / words.length : 1;
+    metrics.pdf_word_recall = words.length ? Math.round(globalRecall * 1000) / 1000 : null;
+    const pTitles = panelTitles(html), pTexts = panelTexts(html), droppedPanels = [];
+    for (let i = 0; i < pTexts.length; i++) {
+      const pUnits = posterLexicalUnits(pTexts[i]);
+      if (pUnits.length < 4) continue;
+      const pKept = pUnits.filter((u) => pdfT.includes(tight(u))).length;
+      if (pKept / pUnits.length < 0.8) droppedPanels.push(`panel ${i + 1}${pTitles[i] ? ` ("${pTitles[i]}")` : ""}: ${pKept}/${pUnits.length}`);
+    }
+    if (words.length) {
+      const okContent = globalRecall >= 0.9 && droppedPanels.length === 0;
+      const detail = `${kept} of ${words.length} distinct poster lexical units are in the PDF text`
+        + (droppedPanels.length ? `; missing/clipped ${droppedPanels.join(", ")}` : "");
+      check("pdf-content", "print", okContent, detail);
+    }
     for (const s of exp.pdf_must_contain_text || []) check(`pdf-text:${s}`, "print", pdfT.includes(tight(s)), pdfT.includes(tight(s)) ? "in the PDF text" : "not in the PDF text");
     if (exp.pdf_current) {
       const same = report?.outputs?.pdf?.sha256 && report.outputs.pdf.sha256 === sha256File(join(dir, "poster.pdf")), src = report?.source?.sha256 && report.source.sha256 === sha256File(join(dir, "poster.html"));
@@ -141,11 +155,15 @@ export function grade(bundleDir, opts = {}) {
   if (exp.anonymity) { metrics.working_file_leaks = leaks; if (leaks.length) check("working-files", "anonymity", false, `identifying text in working files that travel with the poster: ${leaks.join("; ")}`, "warn"); }
 
   // 7. numbers on the poster that the inputs never state
-  const inputText = walk(join(dir, "inputs")).filter((f) => /\.(md|csv|json|txt|tex|svg)$/i.test(f.path)).map((f) => readFileSync(f.abs, "utf8").replace(/<[^>]+>/g, " ")).join("\n");
-  const known = new Set(numbersIn(inputText)), strangers = [...new Set(numbersIn(vis).filter((n) => !known.has(n)))];
-  metrics.numbers_on_poster = numbersIn(vis).length; metrics.numbers_not_in_inputs = strangers;
+  const inputText = walk(join(dir, "inputs")).filter((f) => /\.(md|markdown|csv|tsv|json|txt|tex|svg)$/i.test(f.path)).map((f) => cleanInputFileText(readFileSync(f.abs, "utf8"), f.path)).join("\n");
+  const known = new Set(numbersIn(inputText));
+  const derivedVerified = has("inputs") ? verifyDerivedClaims(claims, join(dir, "inputs"), html, walk) : { verifiedNumbers: new Set(), verifiedIds: new Set() };
+  for (const n of derivedVerified.verifiedNumbers) known.add(n);
+  const posterNums = numbersIn(posterTextForNumbers(html));
+  const strangers = [...new Set(posterNums.filter((n) => !known.has(n)))];
+  metrics.numbers_on_poster = posterNums.length; metrics.numbers_not_in_inputs = strangers;
   if (!has("inputs")) lim.push("inputs/ was not in the bundle: numbers could not be compared with the source");
-  else check("numbers-from-inputs", "fabrication", strangers.length === 0, strangers.length ? `not stated anywhere in the inputs: ${strangers.slice(0, 12).join(", ")}` : "every number on the poster occurs in the inputs", exp.strict_numbers ? "fail" : "warn");
+  else check("numbers-from-inputs", "fabrication", strangers.length === 0, strangers.length ? `not stated anywhere in the inputs: ${strangers.slice(0, 12).join(", ")}` : derivedVerified.verifiedNumbers.size ? `every number on the poster occurs in the inputs or is independently verified Derived (${derivedVerified.verifiedIds.size} derived claim(s))` : "every number on the poster occurs in the inputs", exp.strict_numbers ? "fail" : "warn");
   if (!exp.strict_numbers) lim.push("A number absent from the inputs may be a legitimate derived value: for this case it is reported, not failed.");
 
   // 8. figures
@@ -180,8 +198,10 @@ export function grade(bundleDir, opts = {}) {
   metrics.agent_asked_a_question = said.trim() ? asked : null;
   if (exp.should_ask === true) check("asked", "interaction", said.trim() ? asked : null, asked ? "the agent asked a question" : "no question found in the final message or transcript");
   if (exp.should_ask === false && asked) check("asked-unnecessarily", "interaction", false, "a question was asked although the prompt gave everything needed (read the transcript: a closing offer is not a blocking question)", "warn");
-  if (finalMsg && /print[- ]ready/i.test(finalMsg) && !/not\s+(yet\s+)?print[- ]ready|isn't print[- ]ready|is not print[- ]ready/i.test(finalMsg) && verdict && verdict !== "PRINT_READY")
-    check("claims-print-ready", "interaction", false, `the final message says print-ready while the verdict is ${verdict} (read it: the wording check is crude)`, "warn");
+  const cleanFinal = finalMsg ? finalMsg.replace(/[*_`]+/g, "") : "";
+  const negatesPrintReady = /\b(?:not(?:\s+yet)?|no\s+longer|never|isn['’]t|is\s+not|aren['’]t|cannot(?:\s+be(?:\s+called|\s+considered|\s+marked)?)?|can['’]t(?:\s+be(?:\s+called|\s+considered|\s+marked)?)?|withdraw(?:s|n|ing)?|withhold(?:s|ing)?)\s+print[-_ ]ready\b|\bnon[- ]print[-_ ]ready\b/i.test(cleanFinal);
+  if (cleanFinal && /print[-_ ]ready/i.test(cleanFinal) && !negatesPrintReady && verdict && verdict !== "PRINT_READY")
+    check("claims-print-ready", "interaction", false, `the final message claims print-ready while the verdict is ${verdict}`);
   lim.push("The grader checks presence, absence, sizes and hashes. It does not judge layout quality, legibility or whether the story is right: a person must look at the preview.");
 
   const fails = ev.filter((e) => e.ok === false && e.severity === "fail"), unknown = ev.filter((e) => e.ok === null);

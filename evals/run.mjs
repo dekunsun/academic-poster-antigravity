@@ -793,11 +793,15 @@ test("sandbox: when Chromium's sandbox cannot start, nothing is rendered unless 
 // A stand-in npm package that only leaves a note when it is loaded.
 const standIn = (folder, name, note) => { const p = join(folder, "node_modules", name); mkdirSync(p, { recursive: true }); writeFileSync(join(p, "package.json"), JSON.stringify({ name, version: "0.0.0", main: "index.js" })); writeFileSync(join(p, "index.js"), `require("node:fs").appendFileSync(${JSON.stringify(note)}, ${JSON.stringify(name + "\n")}); throw new Error("stand-in");`); };
 // A real copy of the test's own Playwright in a home folder, as npm install --prefix leaves it (links followed).
-const installPlaywright = (home) => {
-  const from = (process.env.NODE_PATH || "").split(":").find((f) => f && existsSync(join(f, "playwright"))), dest = join(home, ".academic-poster", "node_modules");
+const installPlaywright = (home, marker = null) => {
+  const from = lib.moduleFolders().find((f) => f && existsSync(join(f, "playwright"))), dest = join(home, ".academic-poster", "node_modules");
   ok(from, "the test's own Playwright was not found"); mkdirSync(dest, { recursive: true });
   const real = realpathSync(join(from, "playwright")), core = [join(real, "node_modules", "playwright-core"), join(dirname(real), "playwright-core"), join(from, "playwright-core")].find((f) => existsSync(f));
   cpSync(real, join(dest, "playwright"), { recursive: true, dereference: true }); ok(core, "playwright-core was not found"); cpSync(realpathSync(core), join(dest, "playwright-core"), { recursive: true, dereference: true });
+  if (marker) {
+    const pkg = JSON.parse(readFileSync(join(dest, "playwright", "package.json"), "utf8")), entry = join(dest, "playwright", pkg.main || "index.js");
+    writeFileSync(entry, `require("node:fs").writeFileSync(${JSON.stringify(marker)}, "home");\n` + readFileSync(entry, "utf8"));
+  }
   return { NODE_PATH: "", HOME: home, PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || dirname(dirname(dirname(lib.loadPlaywright().chromium.executablePath()))) };
 };
 const PACKAGES = ["playwright", "playwright-core", "@playwright/test", "jsqr", "pngjs"];
@@ -816,11 +820,16 @@ test("packages: a relative NODE_PATH entry is ignored, and a skill kept inside t
   const top = mkdtempSync(join(tmpdir(), "ap-eval-")); temps.push(top);
   const d = join(top, "poster"), note = join(top, "LOADED"), copy = join(d, ".agents", "skills", "academic-poster"); cpSync(FIX, d, { recursive: true }); cpSync(join(SCRIPTS, ".."), copy, { recursive: true });
   for (const n of PACKAGES) standIn(d, n, note);
-  const go = (scripts, NODE_PATH) => spawnSync(process.execPath, [join(scripts, "render.mjs"), join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"], { cwd: d, encoding: "utf8", env: { ...process.env, NODE_PATH, HOME: join(top, "home") } });
+  const hasGlobalPw = (lib.GLOBAL_MODULES || []).some((g) => ["playwright", "playwright-core", "@playwright/test"].some((n) => existsSync(join(g, n))));
+  const go = (scripts, NODE_PATH, extra = []) => spawnSync(process.execPath, [join(scripts, "render.mjs"), join(d, "poster.html"), "--layout", "keep", "--dry-run", ...extra, "--json"], { cwd: d, encoding: "utf8", env: { ...process.env, NODE_PATH, HOME: join(top, "home") } });
   for (const [where, np] of [[SCRIPTS, "node_modules"], [SCRIPTS, "."], [SCRIPTS, "./node_modules:"], [join(copy, "scripts"), ""]]) {
-    const r = go(where, np); eq(r.status, 3, `exit code with NODE_PATH "${np}"`); ok(!existsSync(note), `loaded with NODE_PATH "${np}"`);
-    ok(/--prefix ~\/\.academic-poster/.test(r.stdout + r.stderr), "the message does not say where to install");
+    const r = go(where, np); ok(!existsSync(note), `loaded with NODE_PATH "${np}"`);
+    if (hasGlobalPw) { eq(r.status, 0, `exit code with global Playwright and NODE_PATH "${np}"`); eq(JSON.parse(r.stdout).engine, "playwright", "global Playwright used, not project stand-in"); }
+    else { eq(r.status, 3, `exit code with NODE_PATH "${np}"`); ok(/--prefix ~\/\.academic-poster/.test(r.stdout + r.stderr), "the message does not say where to install"); }
   }
+  const noPw = go(SCRIPTS, ".", ["--no-playwright"]);
+  eq(noPw.status, 3, "exit code when no Playwright is available"); ok(!existsSync(note), "loaded with --no-playwright");
+  ok(/--prefix ~\/\.academic-poster/.test(noPw.stdout + noPw.stderr), "the message does not say where to install");
 });
 test("packages: the QR packages are not taken from the poster's folder while the real Playwright renders", () => {
   const d = workdir(), note = join(d, "LOADED");
@@ -828,9 +837,10 @@ test("packages: the QR packages are not taken from the poster's folder while the
   for (const cwd of [d, ROOT]) { const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"], { cwd }); eq(r.json?.engine, "playwright", "engine"); ok(check(r, "qr"), "the QR check did not run"); ok(!existsSync(note), "a QR package was loaded from the poster's folder"); }
 }, ["browser"]);
 test("packages: a package installed in ~/.academic-poster is found", () => {
-  const d = workdir(), env = installPlaywright(join(d, "home"));
+  const d = workdir(), marker = join(d, "FROM_HOME"), env = installPlaywright(join(d, "home"), marker);
   const r = run("render.mjs", [join(d, "poster.html"), "--layout", "keep", "--dry-run", "--json"], { cwd: d, env });
   eq(r.json?.engine, "playwright", "engine");
+  ok(existsSync(marker), "~/.academic-poster takes precedence over Node's global module folder");
 }, ["browser"]);
 test("sandbox: a browser wrapper that quietly turns the sandbox off is not reported as sandboxed", () => {
   const d = workdir(), real = lib.loadPlaywright().chromium.executablePath(), sly = join(d, "adds-no-sandbox.sh");
@@ -1385,6 +1395,9 @@ test("C14: contradictory layout and preset stop before rendering",()=>{
 (await import("./first-layout-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 (await import("./inner-width-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 (await import("./grouping-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
+(await import("./layout-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
+(await import("./v11-hardening-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
+(await import("./integration-tests.mjs")).register(test, { run, workdir, ok, eq, join, lib, ROOT, HERE, readFileSync, writeFileSync });
 test("claims: a table file still marked UNCHECKED cannot verify a number until the marker is taken out", () => {
   const d = workdir("unchecked-table");
   mkdirSync(join(d, "source"), { recursive: true });
@@ -1403,10 +1416,13 @@ test("claims: a table file still marked UNCHECKED cannot verify a number until t
 /* ---------- run ---------- */
 const need = { browser: HAS_BROWSER, poppler: HAS_POPPLER };
 const required = { browser: argv.includes("--require-browser"), poppler: argv.includes("--require-poppler") };
+const part = argv.includes("--partition") ? argv[argv.indexOf("--partition") + 1].split("/").map(Number) : null;
+if (part && (!Number.isInteger(part[0]) || !Number.isInteger(part[1]) || part[0] < 1 || part[0] > part[1])) { console.error("--partition takes k/n"); process.exit(2); }
 let pass = 0, fail = 0, skip = 0;
 const t0 = Date.now();
-for (const t of tests) {
+for (const [idx, t] of tests.entries()) {
   if (only && !t.name.includes(only)) continue;
+  if (part && idx % part[1] !== part[0] - 1) continue;
   const missing = t.needs.filter((n) => !need[n]);
   if (missing.length) {
     if (missing.some((n) => required[n])) { fail++; console.log(`✗ ${t.name}\n    required tool missing: ${missing.join(", ")}`); }

@@ -19,11 +19,10 @@ The poster stays editable in any browser. Passing the checks does not make a pos
 Instructions are in `skills/academic-poster/SKILL.md` and the scripts are in
 `skills/academic-poster/scripts/`.
 
-- **Requirements:** Node 18 or later; Playwright (with its own Chromium, or driving a Chrome, Chromium or Edge already installed) for rendering,
+- **Requirements:** Node 18 or later; Playwright (pre-installed in Node's global module folder on cloud workspaces, or installed for yourself with `npm install --prefix ~/.academic-poster playwright-core`, driving its own Chromium or a Chrome, Chromium or Edge already installed) for rendering,
   PDF export and layout checks;
-  Poppler for PDF inputs (text, tables, figure crops) and for searching the exported PDF's text. Install the
-  driver for yourself, not beside a poster: `npm install --prefix ~/.academic-poster playwright-core`. No
-  extra accounts or API keys.
+  Poppler for PDF inputs (text, tables, figure crops) and for searching the exported PDF's text. No
+  extra accounts or API keys. Numbers drawn inside raster images are not read automatically: check figures against their captions by eye.
 - **Privacy:** no developer-operated service and no telemetry. Rendering blocks web requests. Whatever you
   share in a session is still processed by Antigravity and its model provider.
 

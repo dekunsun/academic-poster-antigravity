@@ -52,8 +52,8 @@ built-in modules, plus up to three npm packages when they are installed: Playwri
 dependency. Review any installation separately.
 
 These packages run as ordinary programs with your permissions, not inside the browser's sandbox. They are
-therefore looked for in fixed places only: the skill's own folder, the absolute folders on `NODE_PATH`, and
-`~/.academic-poster`. The poster's folder, the current folder and the folders above the skill are never searched.
+therefore looked for in fixed places only: the skill's own folder, the absolute folders on `NODE_PATH`,
+`~/.academic-poster`, and Node's own global module folder beside `process.execPath` (`../lib/node_modules` on Unix, `node_modules` on Windows). The poster's folder, the current folder and the folders above the skill are never searched.
 Versions up to 1.0.3 also looked in the current folder and the poster's folder: update before working on a poster
 folder that came from someone else. The same holds for Poppler, which reads PDF inputs outside the browser's
 sandbox: for files you do not trust, work in a disposable container or virtual machine.
@@ -77,12 +77,12 @@ External programs are started with argument lists, never through a shell.
 | Script | Reads | Writes and side effects |
 | --- | --- | --- |
 | `render.mjs` | Poster HTML and referenced images | Builds the PDF and preview in a temporary folder and moves them beside the poster (or under `--out`) only when its checks pass, then updates the poster's layout and writes the report. With `--size`, `--preset`, `--style` or `--palette` the change is saved in the poster. `--dry-run` changes no existing file and writes no PDF or report; with `--preview <file.png>` it writes that one picture. `--portable` also writes `<name>-portable.html` with the images inside. Uses hidden temporary HTML copies beside the poster while it measures, dry runs included. |
-| `claims.mjs` | Poster, claim records and referenced sources inside the sources folder | Prints a report. With `--accept-edits`, removes the hand-edit mark from numbers whose record now agrees with the source. |
-| `figures.mjs` | PDF, LaTeX folder or image files. Folder scans skip symbolic links and hidden files. | Extraction writes images and `figures.json` to the output directory; reruns add to `figures.json`. `--redo` writes one crop again over the earlier file, at another resolution, and updates its record. A mismatch with the recorded source PDF digest stops the redo. Older records without a digest require manual verification. |
-| `tables.mjs` | A PDF, through Poppler | Writes `table-N.md` for each table it can tell into columns, and `tables.json`, to the output directory. These files hold the paper's own text. A table it cannot structure gets no file and is listed with the reason. A table it is unsure of is written and marked `?`: such a file is a guess and can be wrong, including which table it belongs to (found by an independent review on one synthetic PDF). Two captions claiming the same region prevent extraction. Unchecked files carry an explicit marker. |
+| `claims.mjs` | Poster, claim records and referenced sources inside the sources folder | Prints a report. With `--accept-edits`, removes the hand-edit mark from numbers whose record agrees with the source, only when the entire ledger and poster pass without failure. |
+| `figures.mjs` | PDF, LaTeX folder or image files. Folder scans skip symbolic links and hidden files; single-file inputs refuse symbolic links or symlinked folders pointing outside their parent folder. | Extraction writes images and `figures.json` to the output directory; reruns add to `figures.json`. `--check` verifies every non-logo, non-QR `<img>` (`src` and `srcset`) in `<body>`. `--redo` writes one crop again over the earlier file, at another resolution, and updates its record. A mismatch with the recorded source PDF digest stops the redo. Older records without a digest require manual verification. |
+| `tables.mjs` | A PDF, through Poppler | Writes `table-N.md` for each table it can tell into columns, and `tables.json`, to the output directory. These files hold the paper's own text. A table it cannot structure gets no file and is listed with the reason. A table it is unsure of is written and marked `?`: such a file is a guess and can be wrong, including which table it belongs to (found by an independent review on one synthetic PDF). Two captions claiming the same region prevent extraction. Unchecked files carry an explicit marker; an unmarked file that was already edited by the author is kept as `.bak` before a rerun replaces it. |
 | `health.mjs` | Poster, evidence and figure records, the last render report (beside the poster, or named with `--report`) and the exported PDF. With `--anonymous @file`, that list of terms. | Prints a report and keeps no file. It runs `render.mjs --dry-run`, which uses a hidden temporary copy beside the poster while it measures and removes it. |
 | `drafts.mjs` | Draft posters | Updates draft layouts and previews through the renderer. Creates a gallery, replacing an earlier `index.html` and its picture at the output path without a backup. |
-| `variants.mjs` | Poster and `variants.json`, its own list of files | Regenerates looks and the gallery, removing only files on that list. Stops if a file it needs to write exists and is not its own. Selecting a look with `pick` replaces the poster and saves the previous version as `<name>.before-<letter>.html`, replacing an earlier file of that name. |
+| `variants.mjs` | Poster and `variants.json`, its own list of files | Regenerates looks and the gallery, removing only plain filenames on that list. Stops if a file it needs to write exists and is not its own. Selecting a look with `pick` refuses symbolic links and active content, replaces the poster, and saves the previous version as `<name>.before-<letter>.html`. |
 | `style.mjs` | Reference PDF or image | Uses temporary files and prints a style suggestion. |
 | `settings.mjs` | Saved preferences | Saves or removes the settings file on request. |
 
@@ -90,18 +90,19 @@ External programs are started with argument lists, never through a shell.
 
 ### File preservation
 
-- **Nothing is replaced until the run succeeds and its checks pass.** A missing browser, a refused sandbox or a
+- **Nothing is replaced until the run succeeds and its checks pass.** A missing browser, a refused sandbox, a conflicting folder at an output path, or a
   refused poster writes nothing. A render that completes but fails a hard check (overflow, a missing image, a
   squeezed figure, a missing font, the wrong page size) leaves the earlier poster, PDF, preview and report as
   they were, and saves the failed version as `<name>-draft.pdf`, `<name>-draft-preview.png`,
   `<name>-draft-report.json` and, if the layout changed, `<name>-draft.html`. A later run that passes removes
   those drafts. The gallery scripts render working drafts with `--draft`, which keeps the usual names.
-- **Backups cover four outputs of `render.mjs`, and no others.** The render report records the SHA-256 of the
+- **Backups cover four outputs of `render.mjs`, plus `--repair` snapshots.** The render report records the SHA-256 of the
   PDF, the preview, the single-file poster (`--portable`) and the `-draft.html` it wrote. A file at one of
   those paths that does not match that record is copied to `<name>.bak` (then `.bak-2`, and so on) before it
-  is replaced, and the report lists the backups. An automated test covers the PDF. Not covered: the report
+  is replaced, and the report lists the backups. When `--layout keep --repair` moves a row boundary, it keeps
+  `<name>.before-repair.html` (`-2`, `-3`, ... on later repairs, never overwriting an earlier snapshot). Not covered: the report
   file (`<name>-report.json`) is rewritten without a check; `poster.html` itself is updated in place when a
-  render passes; `drafts.mjs` replaces its gallery; `variants.mjs pick` replaces an earlier
+  normal render passes; `drafts.mjs` replaces its gallery; `variants.mjs pick` replaces an earlier
   `<name>.before-<letter>.html`; `figures.mjs --redo` replaces the crop it remakes. Copy a poster before a
   change you may want to undo.
 - **`--dry-run` changes and deletes no existing output.** It writes no PDF and no report. Two things it does
@@ -265,9 +266,9 @@ published tags fixed. Use a commit SHA when reproducing an earlier review.
 
 ### Reporting a security concern
 
-Until a dedicated private reporting channel is available, open a GitHub issue titled
-`Private security contact requested`. The issue is public. Include only the affected version and a request for
-a private channel. Wait for the maintainer to arrange private follow-up before sharing details.
+Report a vulnerability privately: open the repository's **Security** tab on GitHub and choose **Report a
+vulnerability** ([direct link](https://github.com/dekunsun/academic-poster-antigravity/security/advisories/new)).
+Include the affected version and the steps to reproduce. Please do not open a public issue for a vulnerability.
 
 Do not post proof-of-concept files, unpublished research, credentials, source excerpts or sensitive logs in a
 public issue. For ordinary bugs, use a minimal synthetic example.

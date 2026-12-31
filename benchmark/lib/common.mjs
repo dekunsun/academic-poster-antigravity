@@ -45,9 +45,27 @@ export function hashTree(dir, skip = () => false) {
 // A fixture's source hash covers everything a run reads, except case.json (which stores the hash).
 export const fixtureHash = (dir) => hashTree(dir, (rel) => rel === "case.json");
 
+function benchModuleBases() {
+  const sep = process.platform === "win32" ? ";" : ":";
+  const globals = [];
+  if (typeof process.execPath === "string" && existsSync(process.execPath)) {
+    globals.push(process.platform === "win32" ? resolve(dirname(process.execPath), "node_modules") : resolve(dirname(process.execPath), "..", "lib", "node_modules"));
+  }
+  const home = process.env.HOME ? [join(process.env.HOME, ".academic-poster", "node_modules")] : [];
+  return [BENCH, join(ROOT, "evals", "node_modules"), ...(process.env.NODE_PATH || "").split(sep).filter(Boolean), ...home, ...globals];
+}
 export function loadPlaywright() {
-  const req = createRequire(join(BENCH, "noop.js"));
-  for (const name of ["playwright", "playwright-core"]) { try { return req(name); } catch {} }
+  for (const base of benchModuleBases()) {
+    const req = createRequire(join(base, "noop.js"));
+    for (const name of ["playwright", "playwright-core"]) { try { return req(name); } catch {} }
+  }
+  return null;
+}
+export function playwrightVersion() {
+  for (const base of benchModuleBases()) {
+    const req = createRequire(join(base, "noop.js"));
+    for (const pkg of ["playwright/package.json", "playwright-core/package.json"]) { try { return req(pkg).version; } catch {} }
+  }
   return null;
 }
 export const hasTool = (tool) => { try { execFileSync(tool, ["-v"], { stdio: "ignore" }); return true; } catch (e) { return e.code !== "ENOENT"; } };

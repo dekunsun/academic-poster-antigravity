@@ -98,10 +98,14 @@ keep.
 Statuses: **Verified**, **Derived** (with its formula), **Unverified**, **Conflicting**, **User-modified**.
 
 For work in progress, status words in the source ("preliminary", "n = 3", "pending") go into `qualifiers`,
-and every result is written as digits ("12%", not "twelve percent"): words are not checked.
+and every result is written as digits ("12%", not "twelve percent"): `claims.mjs` matches small English
+number words (`zero`–`hundred`, `half`, `twice`) in Verified quotes, whereas `Derived` formulas evaluate numeric
+digits only. Wrap every empirical number in `<span data-claim="ID">`, keep its qualifiers in the same sentence,
+list item, table row or panel `.lede`, and mark non-finding numbers (dates, grant numbers, format examples)
+`data-noclaim`.
 
 A number with no place in the source does not go on the poster. `claims.mjs` checks every number in the
-poster's text, tagged or not. Schema and rules are in
+poster's text, `<math>`, inline `<svg><text>` and custom CSS `content:`, tagged or not. Schema and rules are in
 [references/evidence.md](references/evidence.md).
 
 **Tables in a PDF.** Do not retype a table by eye. Read the paper's tables into rows of cells first:
@@ -198,11 +202,12 @@ Panels stay in the order you wrote them, under every preset.
 Options:
 - `--layout keep` changes nothing in the grid; use it after hand edits and on a poster the person accepted;
 - `--layout keep --repair` mends a kept layout that an edit left at most two lines too full: that row takes
-  the height from the nearest row that can spare it (a boundary moves at most 2% of the page height, a figure
-  there loses at most 8% of its height). Type, columns and order stay; the file as it was is kept as
-  `poster.before-repair.html`; outside those limits it changes nothing and says why;
+  the height from the nearest row that can spare it (a boundary moves at most 2% of the page height or two lines
+  of body text, a figure there loses at most 8% of its height). Type, columns and order stay; the file as it was
+  is kept as `poster.before-repair.html` (`-2`, `-3`, ... on later repairs); outside those limits it changes
+  nothing and says why;
 - `--layout rows` keeps your columns and fits only the row heights and type;
-- `--preset <name>` regrids the boxes; `--preset best` tries every grid and the page as it stands;
+- `--preset <name>` regrids the boxes (`newspaper` and `spotlight` lay wide landscape boards in vertical columns); `--preset best` tries every grid and the page as it stands;
 - `--allow-reorder` lets a preset move panels (results first, figures paired with text). Use it only when
   the person agreed that panels may move; the report then says `reordered: true`, and you tell them;
 - `--size <board>` changes the board and saves it in the poster. Copy `poster.html` first if the old size
@@ -227,7 +232,7 @@ PRINT_READY if the poster or the PDF changes afterwards. It also lists the claim
 conditions a person must confirm; pass that list on.
 
 `health.mjs` reports two numbers, always separately: a **quality score** (0–100) and **verification
-coverage**, the share of the 19 required checks that actually ran.
+coverage**, the share of the applicable required checks (19 without `<math>`, 20 with `<math>`) that actually ran.
 
 ### 6. Repair, at most three rounds
 

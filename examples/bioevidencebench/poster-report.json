@@ -17,7 +17,7 @@
   "layout": {
     "mode": "keep"
   },
-  "wroteLayout": false,
+  "wroteLayout": true,
   "dryRun": false,
   "savedAsDraft": false,
   "skeleton": "2-1-2-1|motivation>method>results>beyond english>proposed framework>conclusion",
@@ -46,9 +46,9 @@
     {
       "src": "fig/names-vs-f1.png",
       "panel": "Results",
-      "hPct": 21.08,
-      "wPct": 29.84,
-      "ppi": 129
+      "hPct": 21.67,
+      "wPct": 30.69,
+      "ppi": 125
     },
     {
       "src": "fig/link-recall.png",
@@ -60,25 +60,45 @@
   ],
   "source": {
     "path": "poster.html",
-    "sha256": "2ccc875f16d6e206044a2adb4ce573cfcd41c1efb5532b8fa9314857b109e5d5"
+    "sha256": "cc70b2edec3b40cea12e5e5b5f35a5c596df6d74b83d7c67ad843522aed377f6",
+    "images": [
+      {
+        "src": "fig/qr_repo.svg",
+        "sha256": "8b1cd0602d80a2bd0ae22fb1ae1d617242892863a0c38ebc69e77f6b2dfd8022"
+      },
+      {
+        "src": "fig/hook-scan-grey.png",
+        "sha256": "e2bad7d3bfe76daaf340468f89286bd3fe75d17f1ca4af27f60b32fb9e4943dc"
+      },
+      {
+        "src": "fig/f1-by-text.png",
+        "sha256": "525baca6092fd5647a9849712757d4a0e8e4277cfd2866a3f9637c4f5b12f550"
+      },
+      {
+        "src": "fig/names-vs-f1.png",
+        "sha256": "453e0f47ec9d3adb3024cab7a0be042094b31eef5ee527f885110bd625935338"
+      },
+      {
+        "src": "fig/link-recall.png",
+        "sha256": "8ba8087cf1fe05d30c3eac01825e8e5f8ed06ca0c0c483c03efd8bd750e870e9"
+      }
+    ]
   },
   "outputs": {
     "pdf": {
       "path": "poster.pdf",
-      "sha256": "3e6ed1eca95190727bf6ef01c55c184bc4a763d2a3e99f12dd58a03f31685cc4"
+      "sha256": "e882e661f9ee1c0fb81d2f71ec4664e76d4cc9f479993aad6f0547d297b8c96f"
     },
     "preview": {
       "path": "poster-preview.png",
-      "sha256": "60653251fc68cd0599c4e38e98b2e227ad312a098167d9fbc7787d9a156ea5e4"
+      "sha256": "2910107582e8c0f548aac3ff160ef1695f4e1463a6f82d3ec9b1a38309ef04f3"
     },
     "portable": {
       "path": "poster-portable.html",
-      "sha256": "ae2021a5cf93cc07d3298d141b0d39fdf3fdc608eaf4794371c5a7ee1a284831"
+      "sha256": "4d38e3d4d5f9b3e6650f7e1acbe4f7e93fd01ac2521a5250e6545bc6e35322e9"
     }
   },
-  "backups": [
-    "poster-portable.html.bak"
-  ],
+  "backups": [],
   "files": {
     "html": "poster.html",
     "pdf": "poster.pdf",
@@ -106,9 +126,19 @@
       "detail": "every character has a font (7 non-ASCII characters checked)"
     },
     {
+      "id": "math-font",
+      "state": "N/A",
+      "detail": "no <math> elements on the poster"
+    },
+    {
+      "id": "placeholders",
+      "state": "PASS",
+      "detail": "no template placeholder text is left"
+    },
+    {
       "id": "whitespace",
       "state": "PASS",
-      "detail": "2.31% of the page carries nothing (aim for 12% or less)"
+      "detail": "3.02% of the page carries nothing (aim for 12% or less)"
     },
     {
       "id": "alignment",
@@ -118,12 +148,12 @@
     {
       "id": "density",
       "state": "ADVICE",
-      "detail": "460 words on 0.5 m² = 921 per m² (aim for 400 to 600)"
+      "detail": "331 words on 0.5 m² = 663 per m² (aim for 400 to 600)"
     },
     {
       "id": "type",
-      "state": "ADVICE",
-      "detail": "body 16.6 pt (aim for 17 pt or more on this board); smallest 15.3 pt (note size 16.6 pt)"
+      "state": "PASS",
+      "detail": "body 21 pt (aim for 17 pt or more on this board); smallest 16.6 pt (note size 16.6 pt)"
     },
     {
       "id": "figures",
@@ -138,7 +168,7 @@
     {
       "id": "resolution",
       "state": "ADVICE",
-      "detail": "under 150 ppi at print size: fig/hook-scan-grey.png 81 ppi, fig/f1-by-text.png 124 ppi, fig/names-vs-f1.png 129 ppi, fig/link-recall.png 124 ppi"
+      "detail": "under 150 ppi at print size: fig/hook-scan-grey.png 81 ppi, fig/f1-by-text.png 124 ppi, fig/names-vs-f1.png 125 ppi, fig/link-recall.png 124 ppi (a crop from a PDF can be made again sharper: figures.mjs <paper.pdf> --redo <file> --dpi 1200 --out <fig folder>)"
     },
     {
       "id": "key-finding",
@@ -153,12 +183,13 @@
     {
       "id": "print-size",
       "state": "PASS",
-      "detail": "1 page, 594.1 × 841.0 mm; board 594 × 841 mm"
+      "detail": "1 page, 594.1 × 841.0 mm; board 594 × 841 mm; the page's text is in the PDF",
+      "textCompared": true
     },
     {
       "id": "qr",
       "state": "NOT_VERIFIED",
-      "detail": "QR codes not decoded: npm i jsqr pngjs beside the poster to decode them"
+      "detail": "QR codes not decoded: to decode them, npm install --prefix ~/.academic-poster jsqr pngjs"
     },
     {
       "id": "evidence",
@@ -170,6 +201,56 @@
       "state": "PASS",
       "detail": "no scripts, handlers, frames or forms besides the plugin's own script"
     }
+  ],
+  "repair": null,
+  "pageText": [
+    "BioEvidenceBench · open research pilot · preprint, not peer reviewed",
+    "From historical page to database record: where do AI agents lose evidence?",
+    "Key finding: modern OCR lifted value F1 from 0.60–0.64 to 0.95–0.98, yet 14 of 34 correctly extracted bird names still failed a direct database link. Accurate extraction is not enough for a trustworthy record.",
+    "Dekun Sun · University of Pennsylvania",
+    "Code and data",
+    "‖ Motivation",
+    "An agent that quotes the OCR faithfully can still file the wrong species.",
+    "Reeve, Conchologia iconica, 1849 · BHL page 8966790 · IMPACT ground truth, CC BY 3.0",
+    "Printed, 1849BULIMUS CHILENSIS",
+    "Library OCR ✗BuLlMLS CiilLE.NSls",
+    "Database needs ✓Bulimus chilensis",
+    "Errors can enter at every step; on these pages most evidence was lost at two (red):",
+    "keep evidence",
+    "The library holds roughly 64 million scanned pages like this one.",
+    "Same pages, three texts: the model points, code writes the value.",
+    "Library OCR",
+    "Modern OCRdots.mocr",
+    "Expert transcript",
+    "Model returns a line number and an exact quote",
+    "Code checks the quote, slices the value",
+    "Scored on 421 test mentions",
+    "locked test pages",
+    "mentions on 22 pages, labelled before any output",
+    "exact-span agreement, second annotator",
+    "Where does reliability break down?",
+    "value F1, Butler, legacy to modern OCR",
+    "correct names a direct GBIF lookup failed to link",
+    "model agreement, yet the auto-accept sets still held 50 and 75 errors on legacy OCR",
+    "Value F1 by input text: better OCR matters.",
+    "Name preservation tracks F1 across 24 OCR versions (exploratory); page CER does not (ρ = −0.11 / −0.61).",
+    "Plain lookup recall 0.59; LLM-assisted 0.91 (exploratory).",
+    "‖ Beyond English",
+    "Classical Chinese, Bencao gangmu: names that survive OCR still predict extraction (exploratory).",
+    "Value F1 on 224 mentions labelled by the author before any model ran (exploratory). Fewer character errors did not mean more names kept.",
+    "‖ Proposed framework",
+    "Code owns the text; the model points, quotes and defers.",
+    "OCR text",
+    "Model points and quotes",
+    "Code verifies and slices",
+    "Resolve the entity14 of 34 not linked",
+    "Auditable record",
+    "If the evidence is not sufficient, re-check or defer to a person; never accept on model agreement alone.",
+    "‖ Conclusion",
+    "Gate reading on name survival, not average error: page CER did not predict F1.",
+    "Link once extraction holds. A plain lookup missed 8 names at genus level alone.",
+    "Verify against the source, not model consensus.",
+    "Scope: two English printed books, pre-registered; the Chinese case and LLM linking are exploratory."
   ],
   "facts": {
     "board": {
@@ -185,6 +266,7 @@
     },
     "layout": {
       "board": "A1-portrait",
+      "flow": "rows",
       "scale": 1.164,
       "rows": "0.669fr 1.000fr 0.399fr 0.263fr",
       "cols": [
@@ -209,7 +291,7 @@
     "holes": [
       {
         "title": "Conclusion",
-        "holePct": 1.39,
+        "holePct": 1.43,
         "ofPanelPct": 27,
         "at": [
           0.6,
@@ -220,28 +302,33 @@
       },
       {
         "title": "Method",
-        "holePct": 1.15,
-        "ofPanelPct": 15,
+        "holePct": 1.09,
+        "ofPanelPct": 14,
         "at": [
           0.57,
           0.25,
           0.42,
-          0.35
+          0.33
         ]
       }
     ],
-    "wastePct": 2.31,
-    "figurePct": 24.58,
+    "wastePct": 3.02,
+    "crampPct": 0,
+    "figurePct": 24.94,
     "panels": [
       {
         "title": "Motivation",
+        "crampedShare": 0,
+        "empty": false,
         "overflowPx": 0,
         "unusedPct": 0,
-        "letterboxPct": 0.17,
+        "letterboxPct": 0.38,
         "figures": 1
       },
       {
         "title": "Method",
+        "crampedShare": 0,
+        "empty": false,
         "overflowPx": 0,
         "unusedPct": 0,
         "letterboxPct": 0,
@@ -249,20 +336,26 @@
       },
       {
         "title": "Results",
+        "crampedShare": 0,
+        "empty": false,
         "overflowPx": 0,
         "unusedPct": 0,
-        "letterboxPct": 0.28,
+        "letterboxPct": 0.48,
         "figures": 3
       },
       {
         "title": "Beyond English",
+        "crampedShare": 0,
+        "empty": false,
         "overflowPx": 0,
-        "unusedPct": 0.26,
+        "unusedPct": 0.41,
         "letterboxPct": 0,
         "figures": 0
       },
       {
         "title": "Proposed framework",
+        "crampedShare": 0,
+        "empty": false,
         "overflowPx": 0,
         "unusedPct": 0,
         "letterboxPct": 0,
@@ -270,8 +363,10 @@
       },
       {
         "title": "Conclusion",
+        "crampedShare": 0,
+        "empty": false,
         "overflowPx": 0,
-        "unusedPct": 1.6,
+        "unusedPct": 1.75,
         "letterboxPct": 0,
         "figures": 0
       }
@@ -292,8 +387,8 @@
       {
         "src": "fig/names-vs-f1.png",
         "panel": "Results",
-        "hPct": 21.08,
-        "wPct": 29.84
+        "hPct": 21.67,
+        "wPct": 30.69
       },
       {
         "src": "fig/link-recall.png",
@@ -309,6 +404,9 @@
         "src": "fig/qr_repo.svg",
         "loaded": true,
         "ppi": 97,
+        "vector": true,
+        "stretched": 1,
+        "cropped": false,
         "inFigure": false,
         "role": "qr"
       },
@@ -316,6 +414,9 @@
         "src": "fig/hook-scan-grey.png",
         "loaded": true,
         "ppi": 81,
+        "vector": false,
+        "stretched": 1,
+        "cropped": false,
         "inFigure": true,
         "role": "figure"
       },
@@ -323,13 +424,19 @@
         "src": "fig/f1-by-text.png",
         "loaded": true,
         "ppi": 124,
+        "vector": false,
+        "stretched": 1,
+        "cropped": false,
         "inFigure": true,
         "role": "figure"
       },
       {
         "src": "fig/names-vs-f1.png",
         "loaded": true,
-        "ppi": 129,
+        "ppi": 125,
+        "vector": false,
+        "stretched": 1,
+        "cropped": false,
         "inFigure": true,
         "role": "figure"
       },
@@ -337,6 +444,9 @@
         "src": "fig/link-recall.png",
         "loaded": true,
         "ppi": 124,
+        "vector": false,
+        "stretched": 1,
+        "cropped": false,
         "inFigure": true,
         "role": "figure"
       }
@@ -584,12 +694,13 @@
     "untraced": [
       "0.60 → 0.95"
     ],
-    "words": 460,
+    "words": 331,
     "areaM2": 0.5,
-    "wordsPerM2": 921,
-    "bodyPt": 16.6,
-    "minPt": 15.3,
+    "wordsPerM2": 663,
+    "bodyPt": 21,
+    "minPt": 16.6,
     "notePt": 16.6,
+    "minWhere": "p.eyebrow \"BioEvidenceBench · open resear\"",
     "contrast": {
       "low": [],
       "lowCount": 0,
@@ -616,6 +727,7 @@
       "type": "sans",
       "paper": "white"
     },
-    "figuresFromWork": 4
+    "figuresFromWork": 4,
+    "placeholders": []
   }
 }
