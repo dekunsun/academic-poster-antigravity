@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-af3jn9GXxyl+h1vSxTiBsvmkC8Vb7Xa+4B9Ea6K2Z0k='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Lpu/ttZkXvcbaFQFERhcPUWGPxUb+0EopsaSt/2oNnA='; style-src 'unsafe-inline'; img-src file: data: blob:; font-src file: data:; base-uri file:; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="academic-poster 1.1.0">
 <title>Poster title</title>
@@ -644,8 +644,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
         unused = Math.max(0, pb.clientHeight - used - pad) * pb.clientWidth + stretchedUnused(pb, zoom);
       }
       waste += unused + letterbox;
-      cramp += cramped(pb) * pb.clientWidth * pb.clientHeight;
-      per.push({ title: titleOf(p), crampedShare: +cramped(pb).toFixed(2), empty: !pb.textContent.trim() && !pb.querySelector("img, svg, math, table, canvas"), overflowPx: Math.round(o), unusedPct: +(100 * unused / pageArea).toFixed(2), letterboxPct: +(100 * letterbox / pageArea).toFixed(2), figures: figs });
+      const crampedShare = cramped(pb);
+      cramp += crampedShare * pb.clientWidth * pb.clientHeight;
+      per.push({ title: titleOf(p), crampedShare: +crampedShare.toFixed(2), empty: !pb.textContent.trim() && !pb.querySelector("img, svg, math, table, canvas"), overflowPx: Math.round(o), unusedPct: +(100 * unused / pageArea).toFixed(2), letterboxPct: +(100 * letterbox / pageArea).toFixed(2), figures: figs });
     }
     const evenFig = nFig ? (rootSum * rootSum) / nFig : 0;
     // A figure squeezed below 12% of the page height costs more than the blank space it would fill.
@@ -752,7 +753,14 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
       bs.forEach((b, i) => b.style.setProperty("--cols", toFr(cols[i])));
     };
     apply();
-    let best = measure().cost;
+    // One search comes back to the same tracks many times: a step that was turned down is tried again on the next
+    // pass when nothing around it has moved. What the page measures at given tracks does not depend on how the
+    // search got there, so within one search each set of tracks is measured once (about one measure in six is
+    // saved). The page the search returns is always measured afresh: measuring also sets what follows from the
+    // tracks (the stacked .split of a narrow panel, the size of a headline number).
+    const seen = new Map();
+    const probe = () => { const k = toFr(rows) + "|" + cols.map(toFr).join("/"); let m = seen.get(k); if (!m) { m = measure(); seen.set(k, m); } return m; };
+    let best = probe().cost;
     const vars = [];
     if (!(colFlow && searchOnly === "rows")) rows.forEach((_, i) => vars.push(["r", i]));
     // With only the rows free, the columns stay as the author set them (in column flow, the widths of the columns).
@@ -772,7 +780,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
           const trial = arr.slice(); trial[idx] = nv;
           if (Math.min(...trial) / Math.max(...trial) < minRatio(v[0])) continue;
           arr[idx] = nv; apply();
-          const c = measure().cost;
+          const c = probe().cost;
           if (c < best - 1) { best = c; improved = true; } else { arr[idx] = old; apply(); }
         }
       }
@@ -783,7 +791,7 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     // until the text beside the figure fits. Give its band and its column a real push and search again from
     // there; keep the result only if the figure came back and nothing overflows that did not before.
     for (let round = 0; round < 3; round++) {
-      const m = measure();
+      const m = probe();
       if (!m.collapsed) break;
       const saved = { rows: rows.slice(), cols: cols.map((c) => c.slice()), cost: best };
       const gone = new Set(m.figures.filter((f) => f.hPct < 3).map((f) => f.panel));
@@ -792,8 +800,8 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
         if (!(colFlow && searchOnly === "rows")) rows[bi] = Math.min(8, rows[bi] * 1.6);
         if ((colFlow || searchOnly !== "rows") && cols[bi].length > 1) cols[bi][ci] = Math.min(8, cols[bi][ci] * 1.6);
       }));
-      apply(); best = measure().cost; descend(4);
-      const after = measure();
+      apply(); best = probe().cost; descend(4);
+      const after = probe();
       if (after.collapsed < m.collapsed && after.over <= m.over) continue;
       rows = saved.rows; cols = saved.cols; best = saved.cost; apply();
       break;
@@ -1492,10 +1500,26 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     // chosen by name too: it can stretch a short text panel across the page, which the score does not yet see.
     // Rows cut by need ("balanced") are taken up below. The two column-flow layouts are for landscape boards.
     const land = poster.offsetWidth > poster.offsetHeight;
+    const starts = new Map();
     for (const name of Object.keys(PRESETS).filter((k) => k !== "figure-led" && k !== "balanced" && (k !== "rows" || !poster.querySelector(".fig")) && (land || (k !== "newspaper" && k !== "spotlight")))) {
       restore(start);
-      const r = applyPreset(name, { reorder, relieve: false, holesBefore: false }); undoStack.pop(); r.bal = balance(r.holes); r.moved = reordered();
-      tried.push({ name, r, st: state() });
+      // Two named layouts often put a page's panels into the same bands with the same starting tracks (columns-2
+      // and side-by-side on six panels). The search from one start always ends on one page, so a start that was
+      // searched already is not searched again: the layout is listed with the page and the numbers of its twin.
+      const a = arrangePreset(name, { reorder }); undoStack.pop();
+      const from = [body.getAttribute("style") || "", grid.getAttribute("style") || "", grid.dataset.flow || "", grid.innerHTML].join("\n");
+      const twin = starts.get(from);
+      if (twin) {
+        restore(twin.st);
+        const r = { ...twin.r, preset: a.name, label: a.label };
+        Object.defineProperty(r, "growth", { value: twin.r.growth, enumerable: false });
+        Object.defineProperty(r, "holes", { value: twin.r.holes, enumerable: false });
+        tried.push({ name, r, st: twin.st });
+        continue;
+      }
+      const r = searchPreset(a, { relieve: false, holesBefore: false }); r.bal = balance(r.holes); r.moved = reordered();
+      const entry = { name, r, st: state() };
+      tried.push(entry); starts.set(from, entry);
     }
     // Rows cut by what the panels need: the first three groupings of the ranking that no layout above has (the
     // page's own rows and the named layouts are judged already). They are laid out and judged like the others.
@@ -1579,8 +1603,9 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     hero: (ps, land, r) => { const a = r === 0 ? 0 : r - 1; return [...chunk(ps.slice(0, a), land ? 4 : 3), ps.slice(a, a + 2), ...chunk(ps.slice(a + 2), land ? 4 : 3)]; },
     "side-by-side": (ps) => chunk(ps, 2),
   };
-  function applyPreset(name, opts) {
-    if (name === "best") return bestPreset(opts);
+  // A named layout in two steps: the panels are put into its bands with its starting tracks (arrangePreset), then
+  // the tracks and the type are searched from there (searchPreset). applyPreset does both.
+  function arrangePreset(name, opts) {
     const pr = PRESETS[name]; if (!pr) return null;
     snapshot();
     const ps = panels();
@@ -1598,11 +1623,19 @@ body.ap-editing .ap-grip { background: rgba(232,179,58,.55); }
     }
     grid.style.setProperty("--rows", toFr(pr.rows ? pr.rows(groups, ps, resIdx) : groups.map((g) => (g.some(hasFigure) ? 1.5 : 1))));
     renumber();
+    return { name, label: pr.label, order0 };
+  }
+  function searchPreset(a, opts) {
     const r = autoLayout({ fresh: true, relieve: opts?.relieve !== false, holesBefore: opts?.holesBefore });
-    const out = { preset: name, label: pr.label, reordered: panels().map(titleOf).join(">") !== order0, ...r };
+    const out = { preset: a.name, label: a.label, reordered: panels().map(titleOf).join(">") !== a.order0, ...r };
     Object.defineProperty(out, "growth", { value: r.growth, enumerable: false });
     Object.defineProperty(out, "holes", { value: r.holes, enumerable: false });
     return out;
+  }
+  function applyPreset(name, opts) {
+    if (name === "best") return bestPreset(opts);
+    const a = arrangePreset(name, opts);
+    return a ? searchPreset(a, opts) : null;
   }
   function skeleton() {
     const prefix = isColFlow() ? "c:" : "";
