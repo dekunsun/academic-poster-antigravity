@@ -4,6 +4,10 @@
 its pull request and its stored results stay as they are, for comparison. Nothing here is merged, tagged or
 released.
 
+> **For an independent reviewer:** the brief is [ACCEPTANCE.md](ACCEPTANCE.md). Sections 3 and 8 of this
+> document give the author's own account of how the pages of each build look. Rate the blind pairs of the
+> brief's step 3 before reading them.
+
 Everything below was run by scripts in a development container and on hosted Linux, macOS and Windows runners.
 None of it is a run of the platform's own agent; where something was not run it says NOT RUN.
 
