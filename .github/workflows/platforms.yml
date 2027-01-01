@@ -1,0 +1,60 @@
+name: platforms
+
+# The offline tests on macOS and Windows runners. Everything else in this repository has been run on Linux
+# only; this workflow is here to find out what does not hold elsewhere, so a failure in it is a finding and does
+# not stop a pull request. It runs on the integration branch and when started by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: ["integration/v1.1.0-rc3"]
+
+permissions:
+  contents: read
+# On the second integration branch a new push stops the run of the push before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name == 'integration/v1.1.0-rc3' }}
+
+jobs:
+  offline-tests:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.head_ref == 'integration/v1.1.0-rc2'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Poppler, and the font the figure tests print their small papers in (the Linux workflow installs
+      # fonts-dejavu for the same reason).
+      - name: Poppler and the fixtures' font (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install poppler
+          brew install --cask font-dejavu
+      - name: Poppler and the fixtures' font (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install poppler --no-progress -y
+          choco install dejavufonts --no-progress -y
+      - name: Playwright and Chromium (test-only)
+        working-directory: evals
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium
+      - name: Versions
+        run: |
+          node --version
+          pdftotext -v
+      # What the layout tests look at, printed before they run: the fonts this system really uses and the
+      # numbers of one replica. It asserts nothing.
+      - name: Layout numbers on this system
+        run: node evals/diag/platform-layout.mjs
+      - name: Tests
+        run: node evals/run.mjs --require-browser --verbose

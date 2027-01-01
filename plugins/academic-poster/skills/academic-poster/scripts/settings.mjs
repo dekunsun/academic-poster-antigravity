@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { parseArgs, parseBoard } from "./lib.mjs";
+import { parseArgs, parseBoard, isLink, unlinked } from "./lib.mjs";
 
 const USAGE = "usage: node settings.mjs show|save|forget|path [--size --style --colour --accent --masthead --logo --reference --author --affiliation] [--key k] [--json]";
 const KEYS = ["size", "style", "colour", "accent", "masthead", "logo", "reference", "author", "affiliation"];
@@ -60,7 +60,7 @@ if (cmd === "save") {
   for (const k of ["logo", "reference"]) if (add[k]) { add[k] = resolve(add[k]); if (!existsSync(add[k])) fail(`--${k}: ${add[k]} not found`); }
   const next = { ...s, ...add, updated: new Date().toISOString().slice(0, 10) };
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(next, null, 2) + "\n");
+  writeFileSync(unlinked(file), JSON.stringify(next, null, 2) + "\n");
   console.log(`Saved ${Object.keys(add).join(", ")} to ${file}`);
   process.exit(0);
 }
@@ -69,9 +69,11 @@ if (cmd === "forget") {
   const key = args.get("key");
   if (!key) { rmSync(file, { force: true }); console.log(`Forgot all settings (${file} removed).`); process.exit(0); }
   if (!KEYS.includes(key)) fail(`--key must be one of ${KEYS.join(", ")}`);
+  if (!existsSync(file) && !isLink(file)) { console.log(`Forgot ${key}.`); process.exit(0); }
   const s = load();
   delete s[key];
-  writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(unlinked(file), JSON.stringify(s, null, 2) + "\n");
   console.log(`Forgot ${key}.`);
   process.exit(0);
 }

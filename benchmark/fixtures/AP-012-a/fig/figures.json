@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/acc.png",
+      "sha256": "ae425ae52e2dcf546c38465f60ce27d318fa182c6cd7f89b0a7fb0aef4c39512"
+    },
+    {
+      "path": "../source/figures/curve.png",
+      "sha256": "51d429fa5ea0b6187953236879ed6589b88be7c1648aea5d66c1a40770965d21"
+    },
+    {
+      "path": "../source/figures/wet.png",
+      "sha256": "73bea25e39fb189d88eea9178c3960e8594fd5f460d1a7e812b5f3ebdc8cc014"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "acc.png",
+      "sha256": "ae425ae52e2dcf546c38465f60ce27d318fa182c6cd7f89b0a7fb0aef4c39512",
+      "kind": "file",
+      "pixels": [
+        1400,
+        1050
+      ],
+      "origin": {
+        "file": "acc.png"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "curve.png",
+      "sha256": "51d429fa5ea0b6187953236879ed6589b88be7c1648aea5d66c1a40770965d21",
+      "kind": "file",
+      "pixels": [
+        1500,
+        867
+      ],
+      "origin": {
+        "file": "curve.png"
+      }
+    },
+    {
+      "id": "F3",
+      "file": "wet.png",
+      "sha256": "73bea25e39fb189d88eea9178c3960e8594fd5f460d1a7e812b5f3ebdc8cc014",
+      "kind": "file",
+      "pixels": [
+        1300,
+        1114
+      ],
+      "origin": {
+        "file": "wet.png"
+      }
+    }
+  ],
+  "warnings": []
+}

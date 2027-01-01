@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "created": "2026-12-23T23:11:18.465Z",
+  "inputs": [
+    {
+      "path": "../inputs/figures/fig1-f1-by-detector.svg",
+      "sha256": "6654fbecabab6d97b6801b4db3b561f1ac211cbbb9390f6da2898bcb069df7eb"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "fig1-f1-by-detector.svg",
+      "sha256": "6654fbecabab6d97b6801b4db3b561f1ac211cbbb9390f6da2898bcb069df7eb",
+      "kind": "file",
+      "pixels": [
+        800,
+        500
+      ],
+      "origin": {
+        "file": "fig1-f1-by-detector.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

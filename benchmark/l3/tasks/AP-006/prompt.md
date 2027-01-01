@@ -1,0 +1,1 @@
+/academic-poster Make a 36x48in portrait poster from inputs/paper.md. Keep the full title and list every author with the right affiliation marks. Colour: #2f5f2f. Board, colour and style are given above; there is no earlier poster to follow.

@@ -1,0 +1,67 @@
+{
+  "id": "AP-007-a",
+  "category_id": "AP-007",
+  "category": "Bilingual CJK",
+  "title": "A poster entirely in Chinese",
+  "hard": "All text is Chinese: fonts must exist for every character, lines break without spaces, and the PDF must keep the text.",
+  "topic": "mossZh",
+  "synthetic": true,
+  "language": "zh",
+  "native_board": "A0-portrait",
+  "panels": [
+    "研究动机",
+    "数据与模型",
+    "主要结果",
+    "错误分析",
+    "局限",
+    "结论"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "cjk"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/acc.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/curve.svg": {
+      "viewBox": [
+        900,
+        520
+      ],
+      "letteringUnits": 26
+    },
+    "fig/wet.svg": {
+      "viewBox": [
+        700,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "d7bfc6521566f8f84b331e8b344f8efc6e1eeffdad90b227431fec357f849d5d"
+}

@@ -17,11 +17,11 @@ to repeat the checks is in this folder.
 
 ## Result
 
-`PRINT_READY`, quality 92/100.
+`PRINT_READY`, quality 95/100.
 
 | Measure | Result |
 |---|---|
-| Required checks | 18 of 18 ran |
+| Required checks | 19 of 19 ran |
 | Numeric evidence | 34 of 34 settled (33 verified against the source, 1 derived) |
 | Qualifiers | 6 of 6 kept beside their numbers |
 | Figure provenance | Every listed figure matches its recorded SHA-256 |

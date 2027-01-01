@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "inputs"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "value": "48.2",
+      "unit": "ms, p99 latency",
+      "conditions": "no warming, first ten minutes after restart, mean of 3 seeds",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "Table 1, No warming",
+        "quote": "| No warming | 6.1 | 48.2 | 0.74 |",
+        "cell": 3
+      },
+      "qualifiers": []
+    },
+    {
+      "id": "C2",
+      "value": "29.9",
+      "unit": "ms, p99 latency",
+      "conditions": "adaptive warming, first ten minutes after restart, mean of 3 seeds",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "Table 1, Adaptive",
+        "quote": "| Adaptive (ours) | 5.2 | 29.9 | 0.91 |",
+        "cell": 3
+      },
+      "qualifiers": []
+    },
+    {
+      "id": "C3",
+      "value": "38%",
+      "unit": "reduction in p99 latency",
+      "conditions": "adaptive against no warming, synthetic trace",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "Abstract",
+        "quote": "reduces p99 latency from 48.2 ms to 29.9 ms, a 38% reduction"
+      },
+      "qualifiers": []
+    },
+    {
+      "id": "C4",
+      "value": "0.74",
+      "unit": "cache hit rate",
+      "conditions": "no warming",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "Table 1, No warming",
+        "quote": "| No warming | 6.1 | 48.2 | 0.74 |",
+        "cell": 4
+      },
+      "qualifiers": []
+    },
+    {
+      "id": "C5",
+      "value": "0.91",
+      "unit": "cache hit rate",
+      "conditions": "adaptive warming",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "Table 1, Adaptive",
+        "quote": "| Adaptive (ours) | 5.2 | 29.9 | 0.91 |",
+        "cell": 4
+      },
+      "qualifiers": []
+    },
+    {
+      "id": "C6",
+      "value": "3",
+      "unit": "seeds",
+      "conditions": "all policies",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "Section 2",
+        "quote": "report the mean of 3 seeds"
+      },
+      "qualifiers": []
+    },
+    {
+      "id": "C7",
+      "value": "12%",
+      "unit": "memory overhead",
+      "conditions": "adaptive warming",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "Section 4",
+        "quote": "overhead of 12% for the request log"
+      },
+      "qualifiers": []
+    }
+  ]
+}

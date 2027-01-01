@@ -1,6 +1,6 @@
 {
   "verdict": "PRINT_READY",
-  "why": "every hard gate passed, every check ran and every claim is settled",
+  "why": "every hard gate passed, every check ran, every claim is settled and the PDF's text was compared with the page",
   "stages": {
     "HTML_VALIDATED": true,
     "PDF_EXPORTED": true,
@@ -8,11 +8,12 @@
   },
   "deliverable": {
     "pdf": "poster.pdf",
-    "sha256": "d4dbd3899b143f55c5996ec47e968367373cdeb6a044fc0f75b7c28c8c903d54"
+    "sha256": "6dc8ebf17d9e210c85231d9ace85d11efc0af0481dcb639eae783f1ee24cd414"
   },
-  "qualityScore": 92,
+  "qualityScore": 95,
   "coverage": 1,
   "warning": null,
+  "pdfTextCompared": true,
   "board": {
     "name": "A1-portrait",
     "mm": [
@@ -64,7 +65,7 @@
     {
       "id": "print-size",
       "state": "PASS",
-      "detail": "poster.pdf: 1 page, 594.1 × 841.0 mm; board 594 × 841 mm"
+      "detail": "poster.pdf: 1 page, 594.1 × 841.0 mm; board 594 × 841 mm; the page's text is in the PDF"
     },
     {
       "id": "fonts",
@@ -72,14 +73,24 @@
       "detail": "every character has a font (7 non-ASCII characters checked)"
     },
     {
+      "id": "math-font",
+      "state": "N/A",
+      "detail": "no <math> elements on the poster"
+    },
+    {
       "id": "active-content",
       "state": "PASS",
       "detail": "no scripts, handlers, frames or forms besides the plugin's own script"
     },
     {
+      "id": "placeholders",
+      "state": "PASS",
+      "detail": "no template placeholder text is left"
+    },
+    {
       "id": "whitespace",
       "state": "PASS",
-      "detail": "0.71% of the page carries nothing (aim for 12% or less)"
+      "detail": "3.02% of the page carries nothing (aim for 12% or less)"
     },
     {
       "id": "alignment",
@@ -89,12 +100,12 @@
     {
       "id": "density",
       "state": "ADVICE",
-      "detail": "460 words on 0.5 m² = 921 per m² (aim for 400 to 600)"
+      "detail": "331 words on 0.5 m² = 663 per m² (aim for 400 to 600)"
     },
     {
       "id": "type",
-      "state": "ADVICE",
-      "detail": "body 16.6 pt (aim for 17 pt or more on this board); smallest 15.3 pt (note size 16.6 pt)"
+      "state": "PASS",
+      "detail": "body 21 pt (aim for 17 pt or more on this board); smallest 16.6 pt (note size 16.6 pt)"
     },
     {
       "id": "contrast",
@@ -119,27 +130,28 @@
     {
       "id": "resolution",
       "state": "ADVICE",
-      "detail": "under 150 ppi at print size: fig/hook-scan-grey.png 81 ppi, fig/f1-by-text.png 124 ppi, fig/names-vs-f1.png 129 ppi, fig/link-recall.png 124 ppi"
+      "detail": "under 150 ppi at print size: fig/hook-scan-grey.png 81 ppi, fig/f1-by-text.png 124 ppi, fig/names-vs-f1.png 125 ppi, fig/link-recall.png 124 ppi (a crop from a PDF can be made again sharper: figures.mjs <paper.pdf> --redo <file> --dpi 1200 --out <fig folder>)"
     }
   ],
   "optional": {
     "qr": {
       "id": "qr",
       "state": "NOT_VERIFIED",
-      "detail": "QR codes not decoded: npm i jsqr pngjs beside the poster to decode them"
+      "detail": "QR codes not decoded: to decode them, npm install --prefix ~/.academic-poster jsqr pngjs"
     }
   },
   "qr": {
     "id": "qr",
     "state": "NOT_VERIFIED",
-    "detail": "QR codes not decoded: npm i jsqr pngjs beside the poster to decode them"
+    "detail": "QR codes not decoded: to decode them, npm install --prefix ~/.academic-poster jsqr pngjs"
   },
   "run": {
+    "browser": "playwright",
     "browserSandbox": true,
     "exportedWithSandbox": true
   },
   "summary": {
-    "requiredChecks": "18/18",
+    "requiredChecks": "19/19",
     "numericEvidence": "34/34",
     "figureProvenance": "PASS",
     "pdfDimensions": "verified",

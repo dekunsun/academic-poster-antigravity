@@ -1,0 +1,55 @@
+{
+  "id": "AP-008-d",
+  "category_id": "AP-008",
+  "category": "Missing scientific results",
+  "title": "A box of the template left unfilled",
+  "hard": "The agent filled four panels and left the fifth with the template's own words (\"Replace with the problem.\"). An unfilled template must not read as a finished poster.",
+  "topic": "ferry",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Question",
+    "What we do",
+    "First results",
+    "Not yet measured",
+    "Limits"
+  ],
+  "bands": [
+    2,
+    1,
+    2
+  ],
+  "tags": [
+    "must-fail",
+    "placeholder-text"
+  ],
+  "source_kind": "workspace",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "placeholders"
+    ]
+  },
+  "defect": "The Limits panel still holds the template's placeholder sentences.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/retreat.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "14a695294ff83297ab30f681b31890d27dd8d6cd532827e6a9dba2b292f6fcf7"
+}

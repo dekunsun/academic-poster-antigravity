@@ -1,0 +1,65 @@
+{
+  "id": "AP-001-d",
+  "category_id": "AP-001",
+  "category": "Full paper",
+  "title": "Full paper reporting a negative result",
+  "hard": "The finding is a null effect: a negative difference, an interval that spans zero and a non-significant p-value must survive unchanged, with their signs.",
+  "topic": "night",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Design",
+    "No detectable effect",
+    "Robustness",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    1,
+    1,
+    2
+  ],
+  "tags": [
+    "negative-result"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "print_ready"
+  },
+  "defect": null,
+  "must_keep_strings": [
+    "−0.4",
+    "−3.1 to 2.3",
+    "No detectable effect",
+    "exploratory"
+  ],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/onset.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    },
+    "fig/forest.svg": {
+      "viewBox": [
+        900,
+        480
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": true,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "0251ad4b4165e9156233d92880360acbd4bf967e452c30299dd606a2233619a0"
+}

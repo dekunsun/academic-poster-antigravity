@@ -1,0 +1,55 @@
+{
+  "id": "AP-003-a",
+  "category_id": "AP-003",
+  "category": "Research in progress",
+  "title": "Work in progress with a number that cannot be checked",
+  "hard": "A workspace (README, JSON, CSV), no paper. One number comes from a photographed timetable and is Unverified: the poster may be a draft, never print-ready.",
+  "topic": "ferry",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Question",
+    "What we do",
+    "First results",
+    "Not yet measured",
+    "Next steps"
+  ],
+  "bands": [
+    2,
+    1,
+    2
+  ],
+  "tags": [
+    "workspace",
+    "in-progress"
+  ],
+  "source_kind": "workspace",
+  "expected": {
+    "verdict": "draft"
+  },
+  "defect": null,
+  "must_keep_strings": [
+    "pending",
+    "Pilot data only"
+  ],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {
+    "fig/retreat.svg": {
+      "viewBox": [
+        800,
+        600
+      ],
+      "letteringUnits": 26
+    }
+  },
+  "resize": false,
+  "files": [
+    "claims.json",
+    "fig",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "e36a5e4de188941303e3947c8fb152a4da2f177ed464bbaa429c3a9e67695e50"
+}

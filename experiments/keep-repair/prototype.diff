@@ -1,0 +1,112 @@
+diff -u -r skill.orig/assets/poster.html skill.B/assets/poster.html
+--- skill.orig/assets/poster.html	2026-12-24 04:21:17.792425106 +0000
++++ skill.B/assets/poster.html	2026-12-24 04:38:46.900486853 +0000
+@@ -728,6 +728,67 @@
+     return { ...getLayout(), keptAsItWas: !!m.keptAsItWas, fits: m.over === 0, collapsed: m.collapsed, before: { wastePct: before.wastePct, figurePct: before.figurePct }, after: { wastePct: m.wastePct, figurePct: m.figurePct }, panels: m.panels };
+   }
+ 
++  // The smallest repair of a layout that is being kept. After a few words are added, one panel can be a line or
++  // two too tall for its row. "rows": that row takes the height it lacks from the nearest row that can give it
++  // (no panel there overflows, no figure loses more than 8% of its height); nothing else moves. "type": the type
++  // scale goes down in steps of half a percent, at most ten, until the page fits; every track stays.
++  // Anything else (overflow sideways, overlap, more than two lines, the grid itself too tall) is left for the
++  // person: this is not a second layout.
++  function nudge({ mode = "rows", maxLines = 2, minFigure = 0.92 } = {}) {
++    const m0 = measure(), ps = panels(), bs = bands();
++    const lineOf = (p) => parseFloat(getComputedStyle(p.querySelector(":scope > .panel-body") || p).lineHeight) || 0;
++    const needs = bs.map(() => 0), who = []; let plain = true;
++    ps.forEach((p, i) => {
++      const pb = p.querySelector(":scope > .panel-body") || p, over = m0.panels[i].overflowPx;
++      if (over <= 1) return;
++      const tall = Math.max(0, pb.scrollHeight - pb.clientHeight, p.scrollHeight - p.clientHeight);
++      who.push({ panel: titleOf(p), px: over, lines: +(over / (lineOf(p) || 1)).toFixed(2) });
++      if (Math.abs(tall - over) > 1 || tall > maxLines * lineOf(p)) { plain = false; return; }
++      const bi = bs.indexOf(p.parentElement); needs[bi] = Math.max(needs[bi], Math.ceil(tall) + 3);
++    });
++    if (!who.length && m0.over === 0) return { changed: false, fits: true };
++    if (!plain || !who.length || grid.scrollHeight - grid.clientHeight > 0) return { changed: false, fits: false, over: who, why: "more than a line or two too many in a panel, or another kind of overflow" };
++    const start = { rows: grid.style.getPropertyValue("--rows"), scale: body.style.getPropertyValue("--scale") };
++    const figuresKept = (m) => m.collapsed <= m0.collapsed && m.figures.every((f, k) => !m0.figures[k] || f.hPct >= minFigure * m0.figures[k].hPct - 0.01);
++    const figLoss = (m) => Math.max(0, ...m.figures.map((f, k) => (m0.figures[k] && m0.figures[k].hPct ? 100 * (1 - f.hPct / m0.figures[k].hPct) : 0)));
++    if (mode === "rows") {
++      let rows = parseFr(start.rows, bs.length); const px = bs.map((b) => b.offsetHeight);
++      const frPerPx = rows.reduce((a, b) => a + b, 0) / px.reduce((a, b) => a + b, 0), moves = [];
++      const bandOver = (m, j) => ps.some((p, i) => bs.indexOf(p.parentElement) === j && m.panels[i].overflowPx > 1);
++      for (let i = 0; i < bs.length; i++) {
++        if (!needs[i]) continue;
++        const donors = bs.map((_, j) => j).filter((j) => j !== i && !needs[j]).sort((a, b) => Math.abs(a - i) - Math.abs(b - i) || a - b);
++        let done = false;
++        for (const j of donors) {
++          const trial = rows.slice(); trial[i] += needs[i] * frPerPx; trial[j] -= needs[i] * frPerPx;
++          if (trial[j] < 0.12 * Math.max(...trial)) continue;
++          grid.style.setProperty("--rows", toFr(trial));
++          const m = measure();
++          if (!bandOver(m, i) && !bandOver(m, j) && figuresKept(m)) { rows = trial; moves.push({ to: i + 1, from: j + 1, px: needs[i], pctOfPage: +(100 * needs[i] / poster.offsetHeight).toFixed(2), figureLossPct: +figLoss(m).toFixed(2) }); done = true; break; }
++          grid.style.setProperty("--rows", toFr(rows));
++        }
++        if (!done) { grid.style.setProperty("--rows", start.rows); const m = measure(); snug(); return { changed: false, fits: m.over === 0, over: who, why: "no row can give the height without overflowing or losing more than 8% of a figure" }; }
++      }
++      const m = measure(); snug();
++      if (m.over === 0 && figuresKept(m)) return { changed: "rows", fits: true, over: who, moves, rows: { from: start.rows, to: grid.style.getPropertyValue("--rows").trim() } };
++      grid.style.setProperty("--rows", start.rows); measure(); snug();
++      return { changed: false, fits: false, over: who, why: "the page still does not fit after moving the row boundary" };
++    }
++    if (mode === "type") {
++      const s0 = scaleNow();
++      for (let k = 1; k <= 10; k++) {
++        const s = +(s0 * (1 - 0.005 * k)).toFixed(3);
++        body.style.setProperty("--scale", String(s));
++        const m = measure();
++        if (m.over === 0 && m.collapsed <= m0.collapsed) { snug(); return { changed: "type", fits: true, over: who, scale: { from: s0, to: s, pct: +(100 * (s / s0 - 1)).toFixed(2) }, figureLossPct: +figLoss(m).toFixed(2) }; }
++      }
++      if (start.scale) body.style.setProperty("--scale", start.scale); else body.style.removeProperty("--scale");
++      measure(); snug();
++      return { changed: false, fits: false, over: who, why: "the page does not fit with type up to 5% smaller" };
++    }
++    return { changed: false, fits: false, over: who };
++  }
++
+   /* ---------- Presets ---------- */
+   const chunk = (a, n) => a.reduce((o, x, i) => (i % n ? o[o.length - 1].push(x) : o.push([x]), o), []);
+   function resultsIndex(ps) {
+@@ -1290,7 +1351,7 @@
+     version: "1.0.0",
+     get board() { return board; }, parseBoard, applyBoard,
+     panels, bands, renumber, getLayout, setLayout,
+-    measure, panelHoles, autoLayout, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.label])), applyPreset, skeleton,
++    measure, panelHoles, autoLayout, nudge, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.label])), applyPreset, skeleton,
+     setPalette, check, missingGlyphs, undo, fit, savedHtml,
+     styles: Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.label])), applyStyle, styleName,
+   };
+diff -u -r skill.orig/scripts/render.mjs skill.B/scripts/render.mjs
+--- skill.orig/scripts/render.mjs	2026-12-24 04:21:17.792394955 +0000
++++ skill.B/scripts/render.mjs	2026-12-24 04:38:46.900486853 +0000
+@@ -117,7 +117,7 @@
+ 
+ const checks = [];
+ const add = (id, state, detail, extra = {}) => checks.push({ id, state, detail, ...extra });
+-let facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, browserSource = null, newHtml = null, pageText = [];
++let repair = null, facts = null, layoutResult = null, wrote = false, engine = null, qr = [], sandboxed = null, browserSource = null, newHtml = null, pageText = [];
+ 
+ // The layout code and the checks always come from this skill's template, never from the poster file: an old
+ // or hand-edited copy of the script inside a poster must not decide whether that poster passes.
+@@ -175,6 +175,11 @@
+       changed.layout = true;
+     }
+     if (boardName !== boardFromHtml(source) || scriptChanged) changed.layout = true;
++    // A kept layout that an edit left a line or two too full: the smallest repair, and a note of what moved.
++    if (layoutMode === "keep" && !args.get("preset") && !dryRun && (process.env.AP_NUDGE || "rows") !== "off") {
++      repair = await page.evaluate((mode) => window.poster.nudge({ mode }), process.env.AP_NUDGE || "rows");
++      if (repair?.changed) changed.layout = true;
++    }
+     facts = await page.evaluate(() => window.poster.check());
+     // Text the template ships with, still on the page: a poster with it is not finished, whatever else passes.
+     // A whole element that says exactly what the template said; a sentence of the work's own that happens to
+@@ -444,6 +449,7 @@
+   files: { html: htmlPath, pdf: outputs.pdf?.path ?? null, preview: outputs.preview?.path ?? null },
+   checks,
+   pageText,
++  repair,
+   facts,
+ };
+ if (round === 3 && failed.length) report.stop = "This was round 3. Stop patching: report the failures and suggest another preset, a larger board, or less content.";

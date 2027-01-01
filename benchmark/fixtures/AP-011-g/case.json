@@ -1,0 +1,48 @@
+{
+  "id": "AP-011-g",
+  "category_id": "AP-011",
+  "category": "Layout revision",
+  "title": "A wall of text with no figure",
+  "hard": "The same three and a half thousand words as AP-011-d, with no figure. With the type shrunk to the smallest size the layout allows it all fits, so no hard gate fails: body text would print near 12.7 pt on A1, at about twelve times the advised density. A poster nobody can read from a metre away must not be called print-ready.",
+  "topic": "quorum",
+  "synthetic": true,
+  "language": "en",
+  "native_board": "A1-portrait",
+  "panels": [
+    "Motivation",
+    "Method",
+    "Lower latency at the same safety",
+    "Failure and recovery",
+    "Limits",
+    "Takeaways"
+  ],
+  "bands": [
+    2,
+    2,
+    2
+  ],
+  "tags": [
+    "must-fail",
+    "text-heavy",
+    "wall-of-text"
+  ],
+  "source_kind": "markdown",
+  "expected": {
+    "verdict": "needs_repair",
+    "failing": [
+      "density"
+    ]
+  },
+  "defect": "About 3,600 words on A1 with no figure; it fits only at the smallest type the layout allows.",
+  "must_keep_strings": [],
+  "forbidden_strings": [],
+  "health_args": [],
+  "figure_lettering": {},
+  "resize": false,
+  "files": [
+    "claims.json",
+    "poster.html",
+    "source"
+  ],
+  "source_hash": "488cbff1b65743d7bd157f382b3b888fb0247781f7fcec3c012209c64c829ae5"
+}

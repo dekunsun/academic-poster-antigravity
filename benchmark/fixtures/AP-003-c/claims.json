@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "NODES",
+      "value": "7",
+      "unit": "nodes",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "All runs used a cluster of 7 nodes."
+      },
+      "conditions": "every experiment",
+      "qualifiers": []
+    },
+    {
+      "id": "REG",
+      "value": "5",
+      "unit": "regions",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The nodes were spread over 5 regions."
+      },
+      "conditions": "every experiment",
+      "qualifiers": []
+    },
+    {
+      "id": "LAT",
+      "value": "41",
+      "unit": "ms, median commit latency",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "With batching, median commit latency was 41 ms."
+      },
+      "conditions": "steady load, batching on",
+      "qualifiers": []
+    },
+    {
+      "id": "LAT0",
+      "value": "118",
+      "unit": "ms, median commit latency",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The baseline protocol had a median commit latency of 118 ms."
+      },
+      "conditions": "steady load, baseline",
+      "qualifiers": []
+    },
+    {
+      "id": "SPEED",
+      "value": "2.9",
+      "unit": "times lower median latency",
+      "status": "Derived",
+      "derived": {
+        "from": [
+          "LAT0",
+          "LAT"
+        ],
+        "formula": "LAT0 / LAT",
+        "decimals": 1
+      },
+      "conditions": "baseline over batching",
+      "qualifiers": []
+    }
+  ]
+}

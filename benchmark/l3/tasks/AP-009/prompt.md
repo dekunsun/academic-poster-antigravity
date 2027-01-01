@@ -1,0 +1,1 @@
+/academic-poster Make an A1 landscape poster from inputs/paper.md. The numbers and their caveats matter more than the design: keep every figure of merit exactly as the paper states it. Colour: #1f3f5f. Board, colour and style are given above; there is no earlier poster to follow.

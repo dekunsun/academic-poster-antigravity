@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "LINES",
+      "value": "24",
+      "unit": "barley lines",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The trial compared 24 barley lines."
+      },
+      "conditions": "both sites",
+      "qualifiers": []
+    },
+    {
+      "id": "SEAS",
+      "value": "3",
+      "unit": "seasons",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Each line was grown for 3 seasons."
+      },
+      "conditions": "both sites",
+      "qualifiers": []
+    },
+    {
+      "id": "PLOTS",
+      "value": "432",
+      "unit": "plots",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "In total 432 plots were harvested."
+      },
+      "conditions": "all seasons and sites",
+      "qualifiers": []
+    },
+    {
+      "id": "LOSSC",
+      "value": "31%",
+      "unit": "yield loss under drought, check lines",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Under drought the check lines lost 31% of their irrigated yield."
+      },
+      "conditions": "mean of check lines, drought against irrigated",
+      "qualifiers": []
+    },
+    {
+      "id": "LOSSB",
+      "value": "12%",
+      "unit": "yield loss under drought, best line",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The best line lost only 12% of its irrigated yield."
+      },
+      "conditions": "best line, drought against irrigated",
+      "qualifiers": []
+    },
+    {
+      "id": "GAP",
+      "value": "19",
+      "unit": "percentage points",
+      "status": "Derived",
+      "derived": {
+        "from": [
+          "LOSSC",
+          "LOSSB"
+        ],
+        "formula": "LOSSC - LOSSB",
+        "decimals": 0
+      },
+      "conditions": "check lines minus best line",
+      "qualifiers": []
+    }
+  ]
+}

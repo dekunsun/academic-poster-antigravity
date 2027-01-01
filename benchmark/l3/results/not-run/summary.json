@@ -1,0 +1,12 @@
+{
+  "mode": "not-run",
+  "run_id": "not-run-20261223T230930Z",
+  "platform": null,
+  "evaluation_level": "L3",
+  "tasks": 12,
+  "by_status": {
+    "not_run": 12
+  },
+  "results": "results.jsonl",
+  "note": "No agent was available: nothing was measured."
+}

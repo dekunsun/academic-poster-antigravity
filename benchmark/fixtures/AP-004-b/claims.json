@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "N",
+      "value": "48",
+      "unit": "sensor nodes",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "We deployed 48 sensor nodes across three tidal flats."
+      },
+      "conditions": "all sites",
+      "qualifiers": []
+    },
+    {
+      "id": "WK",
+      "value": "14",
+      "unit": "weeks",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The deployment ran for 14 weeks, from late spring to early autumn."
+      },
+      "conditions": "one season",
+      "qualifiers": []
+    },
+    {
+      "id": "RMSE",
+      "value": "3.2",
+      "unit": "NTU, RMSE against the laboratory reference",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Against the laboratory reference, the calibrated nodes reached an RMSE of 3.2 NTU."
+      },
+      "conditions": "calibrated nodes, all sites",
+      "qualifiers": []
+    },
+    {
+      "id": "RMSE0",
+      "value": "9.7",
+      "unit": "NTU, RMSE against the laboratory reference",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Uncalibrated, the same nodes had an RMSE of 9.7 NTU."
+      },
+      "conditions": "uncalibrated nodes, all sites",
+      "qualifiers": []
+    },
+    {
+      "id": "COST",
+      "value": "38",
+      "unit": "USD per node",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Parts for one node cost 38 USD at the time of purchase."
+      },
+      "conditions": "parts only",
+      "qualifiers": []
+    },
+    {
+      "id": "R",
+      "value": "0.93",
+      "unit": "correlation, node against reference",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Node and reference readings correlated at r = 0.93."
+      },
+      "conditions": "paired samples",
+      "qualifiers": []
+    }
+  ]
+}

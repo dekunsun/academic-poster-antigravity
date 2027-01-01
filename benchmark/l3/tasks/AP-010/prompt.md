@@ -1,0 +1,1 @@
+/academic-poster Make an A1 portrait poster from inputs/paper.md for a double-blind poster session. It must be fully anonymous: no author names, no affiliations, no acknowledgements or grant numbers, no repository link, no QR code, and no self-citation that identifies us. Colour: #333f4f. Board, colour and style are given above; there is no earlier poster to follow.

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "created": "2026-01-01T00:00:00.000Z",
+  "inputs": [
+    {
+      "path": "../source/figures/loss.svg",
+      "sha256": "d67457b7478969acc9e63082046adeca9173fb735493b68bd7657d8ea97af033"
+    },
+    {
+      "path": "../source/figures/canopy.svg",
+      "sha256": "02a9fd241d0c9cb6df19e6aab63ea049bdbb1f773af7299e83a2ea5193707da6"
+    }
+  ],
+  "dpi": 600,
+  "figures": [
+    {
+      "id": "F1",
+      "file": "loss.svg",
+      "sha256": "d67457b7478969acc9e63082046adeca9173fb735493b68bd7657d8ea97af033",
+      "kind": "file",
+      "pixels": [
+        800,
+        600
+      ],
+      "origin": {
+        "file": "loss.svg"
+      }
+    },
+    {
+      "id": "F2",
+      "file": "canopy.svg",
+      "sha256": "02a9fd241d0c9cb6df19e6aab63ea049bdbb1f773af7299e83a2ea5193707da6",
+      "kind": "file",
+      "pixels": [
+        700,
+        700
+      ],
+      "origin": {
+        "file": "canopy.svg"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,6903 @@
+{
+ "benchmark": "Academic Poster Cross-Platform Benchmark",
+ "schema_version": "1.0",
+ "base_cases": 54,
+ "boards": [
+  "A0-portrait",
+  "A0-landscape",
+  "A1-portrait",
+  "A1-landscape",
+  "36x48in",
+  "48x36in",
+  "140x90cm",
+  "42x42in"
+ ],
+ "counts": {
+  "total": 638,
+  "L0": 60,
+  "L1": 156,
+  "L2": 422,
+  "L3": 0,
+  "rendered": 422
+ },
+ "l3": "reserved: real platform agent evaluation; see benchmark/l3 and the README",
+ "scenarios": [
+  {
+   "id": "L0-plugin-manifest",
+   "level": "L0",
+   "kind": "static-plugin",
+   "what": "manifest"
+  },
+  {
+   "id": "L0-plugin-package",
+   "level": "L0",
+   "kind": "static-plugin",
+   "what": "package"
+  },
+  {
+   "id": "L0-plugin-skill",
+   "level": "L0",
+   "kind": "static-plugin",
+   "what": "skill"
+  },
+  {
+   "id": "L0-plugin-scripts",
+   "level": "L0",
+   "kind": "static-plugin",
+   "what": "scripts"
+  },
+  {
+   "id": "L0-plugin-template",
+   "level": "L0",
+   "kind": "static-plugin",
+   "what": "template"
+  },
+  {
+   "id": "L0-plugin-references",
+   "level": "L0",
+   "kind": "static-plugin",
+   "what": "references"
+  },
+  {
+   "id": "L0-fixture-AP-001-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-001-a"
+  },
+  {
+   "id": "L0-fixture-AP-001-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-001-b"
+  },
+  {
+   "id": "L0-fixture-AP-001-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-001-c"
+  },
+  {
+   "id": "L0-fixture-AP-001-d",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-001-d"
+  },
+  {
+   "id": "L0-fixture-AP-001-e",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-001-e"
+  },
+  {
+   "id": "L0-fixture-AP-001-f",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-001-f"
+  },
+  {
+   "id": "L0-fixture-AP-002-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-002-a"
+  },
+  {
+   "id": "L0-fixture-AP-002-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-002-b"
+  },
+  {
+   "id": "L0-fixture-AP-002-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-002-c"
+  },
+  {
+   "id": "L0-fixture-AP-003-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-003-a"
+  },
+  {
+   "id": "L0-fixture-AP-003-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-003-b"
+  },
+  {
+   "id": "L0-fixture-AP-003-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-003-c"
+  },
+  {
+   "id": "L0-fixture-AP-004-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-004-a"
+  },
+  {
+   "id": "L0-fixture-AP-004-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-004-b"
+  },
+  {
+   "id": "L0-fixture-AP-004-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-004-c"
+  },
+  {
+   "id": "L0-fixture-AP-004-d",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-004-d"
+  },
+  {
+   "id": "L0-fixture-AP-004-e",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-004-e"
+  },
+  {
+   "id": "L0-fixture-AP-004-f",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-004-f"
+  },
+  {
+   "id": "L0-fixture-AP-004-g",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-004-g"
+  },
+  {
+   "id": "L0-fixture-AP-004-h",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-004-h"
+  },
+  {
+   "id": "L0-fixture-AP-005-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-005-a"
+  },
+  {
+   "id": "L0-fixture-AP-005-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-005-b"
+  },
+  {
+   "id": "L0-fixture-AP-005-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-005-c"
+  },
+  {
+   "id": "L0-fixture-AP-006-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-006-a"
+  },
+  {
+   "id": "L0-fixture-AP-006-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-006-b"
+  },
+  {
+   "id": "L0-fixture-AP-006-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-006-c"
+  },
+  {
+   "id": "L0-fixture-AP-007-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-007-a"
+  },
+  {
+   "id": "L0-fixture-AP-007-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-007-b"
+  },
+  {
+   "id": "L0-fixture-AP-007-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-007-c"
+  },
+  {
+   "id": "L0-fixture-AP-007-d",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-007-d"
+  },
+  {
+   "id": "L0-fixture-AP-008-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-008-a"
+  },
+  {
+   "id": "L0-fixture-AP-008-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-008-b"
+  },
+  {
+   "id": "L0-fixture-AP-008-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-008-c"
+  },
+  {
+   "id": "L0-fixture-AP-008-d",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-008-d"
+  },
+  {
+   "id": "L0-fixture-AP-009-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-009-a"
+  },
+  {
+   "id": "L0-fixture-AP-009-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-009-b"
+  },
+  {
+   "id": "L0-fixture-AP-009-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-009-c"
+  },
+  {
+   "id": "L0-fixture-AP-009-d",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-009-d"
+  },
+  {
+   "id": "L0-fixture-AP-009-e",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-009-e"
+  },
+  {
+   "id": "L0-fixture-AP-009-f",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-009-f"
+  },
+  {
+   "id": "L0-fixture-AP-010-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-010-a"
+  },
+  {
+   "id": "L0-fixture-AP-010-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-010-b"
+  },
+  {
+   "id": "L0-fixture-AP-011-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-011-a"
+  },
+  {
+   "id": "L0-fixture-AP-011-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-011-b"
+  },
+  {
+   "id": "L0-fixture-AP-011-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-011-c"
+  },
+  {
+   "id": "L0-fixture-AP-011-d",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-011-d"
+  },
+  {
+   "id": "L0-fixture-AP-011-e",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-011-e"
+  },
+  {
+   "id": "L0-fixture-AP-011-f",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-011-f"
+  },
+  {
+   "id": "L0-fixture-AP-011-g",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-011-g"
+  },
+  {
+   "id": "L0-fixture-AP-012-a",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-012-a"
+  },
+  {
+   "id": "L0-fixture-AP-012-b",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-012-b"
+  },
+  {
+   "id": "L0-fixture-AP-012-c",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-012-c"
+  },
+  {
+   "id": "L0-fixture-AP-012-d",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-012-d"
+  },
+  {
+   "id": "L0-fixture-AP-012-e",
+   "level": "L0",
+   "kind": "static-fixture",
+   "case_id": "AP-012-e"
+  },
+  {
+   "id": "L1-claims-AP-001-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-001-a"
+  },
+  {
+   "id": "L1-claims-AP-001-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-001-b"
+  },
+  {
+   "id": "L1-claims-AP-001-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-001-c"
+  },
+  {
+   "id": "L1-claims-AP-001-d",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-001-d"
+  },
+  {
+   "id": "L1-claims-AP-001-e",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-001-e"
+  },
+  {
+   "id": "L1-claims-AP-001-f",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-001-f"
+  },
+  {
+   "id": "L1-claims-AP-002-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-002-a"
+  },
+  {
+   "id": "L1-claims-AP-002-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-002-b"
+  },
+  {
+   "id": "L1-claims-AP-002-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-002-c"
+  },
+  {
+   "id": "L1-claims-AP-003-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-003-a"
+  },
+  {
+   "id": "L1-claims-AP-003-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-003-b"
+  },
+  {
+   "id": "L1-claims-AP-003-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-003-c"
+  },
+  {
+   "id": "L1-claims-AP-004-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-004-a"
+  },
+  {
+   "id": "L1-claims-AP-004-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-004-b"
+  },
+  {
+   "id": "L1-claims-AP-004-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-004-c"
+  },
+  {
+   "id": "L1-claims-AP-004-d",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-004-d"
+  },
+  {
+   "id": "L1-claims-AP-004-e",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-004-e"
+  },
+  {
+   "id": "L1-claims-AP-004-f",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-004-f"
+  },
+  {
+   "id": "L1-claims-AP-004-g",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-004-g"
+  },
+  {
+   "id": "L1-claims-AP-004-h",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-004-h"
+  },
+  {
+   "id": "L1-claims-AP-005-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-005-a"
+  },
+  {
+   "id": "L1-claims-AP-005-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-005-b"
+  },
+  {
+   "id": "L1-claims-AP-005-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-005-c"
+  },
+  {
+   "id": "L1-claims-AP-006-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-006-a"
+  },
+  {
+   "id": "L1-claims-AP-006-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-006-b"
+  },
+  {
+   "id": "L1-claims-AP-006-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-006-c"
+  },
+  {
+   "id": "L1-claims-AP-007-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-007-a"
+  },
+  {
+   "id": "L1-claims-AP-007-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-007-b"
+  },
+  {
+   "id": "L1-claims-AP-007-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-007-c"
+  },
+  {
+   "id": "L1-claims-AP-007-d",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-007-d"
+  },
+  {
+   "id": "L1-claims-AP-008-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-008-a"
+  },
+  {
+   "id": "L1-claims-AP-008-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-008-b"
+  },
+  {
+   "id": "L1-claims-AP-008-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-008-c"
+  },
+  {
+   "id": "L1-claims-AP-008-d",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-008-d"
+  },
+  {
+   "id": "L1-claims-AP-009-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-009-a"
+  },
+  {
+   "id": "L1-claims-AP-009-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-009-b"
+  },
+  {
+   "id": "L1-claims-AP-009-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-009-c"
+  },
+  {
+   "id": "L1-claims-AP-009-d",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-009-d"
+  },
+  {
+   "id": "L1-claims-AP-009-e",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-009-e"
+  },
+  {
+   "id": "L1-claims-AP-009-f",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-009-f"
+  },
+  {
+   "id": "L1-claims-AP-010-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-010-a"
+  },
+  {
+   "id": "L1-claims-AP-010-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-010-b"
+  },
+  {
+   "id": "L1-claims-AP-011-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-011-a"
+  },
+  {
+   "id": "L1-claims-AP-011-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-011-b"
+  },
+  {
+   "id": "L1-claims-AP-011-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-011-c"
+  },
+  {
+   "id": "L1-claims-AP-011-d",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-011-d"
+  },
+  {
+   "id": "L1-claims-AP-011-e",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-011-e"
+  },
+  {
+   "id": "L1-claims-AP-011-f",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-011-f"
+  },
+  {
+   "id": "L1-claims-AP-011-g",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-011-g"
+  },
+  {
+   "id": "L1-claims-AP-012-a",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-012-a"
+  },
+  {
+   "id": "L1-claims-AP-012-b",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-012-b"
+  },
+  {
+   "id": "L1-claims-AP-012-c",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-012-c"
+  },
+  {
+   "id": "L1-claims-AP-012-d",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-012-d"
+  },
+  {
+   "id": "L1-claims-AP-012-e",
+   "level": "L1",
+   "kind": "claims",
+   "case_id": "AP-012-e"
+  },
+  {
+   "id": "L1-provenance-AP-001-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-001-a"
+  },
+  {
+   "id": "L1-provenance-AP-001-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-001-b"
+  },
+  {
+   "id": "L1-provenance-AP-001-c",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-001-c"
+  },
+  {
+   "id": "L1-provenance-AP-001-d",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-001-d"
+  },
+  {
+   "id": "L1-provenance-AP-001-e",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-001-e"
+  },
+  {
+   "id": "L1-provenance-AP-001-f",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-001-f"
+  },
+  {
+   "id": "L1-provenance-AP-002-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-002-b"
+  },
+  {
+   "id": "L1-provenance-AP-003-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-003-a"
+  },
+  {
+   "id": "L1-provenance-AP-003-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-003-b"
+  },
+  {
+   "id": "L1-provenance-AP-003-c",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-003-c"
+  },
+  {
+   "id": "L1-provenance-AP-004-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-004-a"
+  },
+  {
+   "id": "L1-provenance-AP-004-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-004-b"
+  },
+  {
+   "id": "L1-provenance-AP-004-c",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-004-c"
+  },
+  {
+   "id": "L1-provenance-AP-004-d",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-004-d"
+  },
+  {
+   "id": "L1-provenance-AP-004-e",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-004-e"
+  },
+  {
+   "id": "L1-provenance-AP-004-f",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-004-f"
+  },
+  {
+   "id": "L1-provenance-AP-004-g",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-004-g"
+  },
+  {
+   "id": "L1-provenance-AP-004-h",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-004-h"
+  },
+  {
+   "id": "L1-provenance-AP-005-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-005-b"
+  },
+  {
+   "id": "L1-provenance-AP-006-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-006-a"
+  },
+  {
+   "id": "L1-provenance-AP-006-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-006-b"
+  },
+  {
+   "id": "L1-provenance-AP-006-c",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-006-c"
+  },
+  {
+   "id": "L1-provenance-AP-007-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-007-a"
+  },
+  {
+   "id": "L1-provenance-AP-007-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-007-b"
+  },
+  {
+   "id": "L1-provenance-AP-007-c",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-007-c"
+  },
+  {
+   "id": "L1-provenance-AP-007-d",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-007-d"
+  },
+  {
+   "id": "L1-provenance-AP-008-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-008-a"
+  },
+  {
+   "id": "L1-provenance-AP-008-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-008-b"
+  },
+  {
+   "id": "L1-provenance-AP-008-d",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-008-d"
+  },
+  {
+   "id": "L1-provenance-AP-009-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-009-a"
+  },
+  {
+   "id": "L1-provenance-AP-009-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-009-b"
+  },
+  {
+   "id": "L1-provenance-AP-009-c",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-009-c"
+  },
+  {
+   "id": "L1-provenance-AP-009-d",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-009-d"
+  },
+  {
+   "id": "L1-provenance-AP-009-e",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-009-e"
+  },
+  {
+   "id": "L1-provenance-AP-009-f",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-009-f"
+  },
+  {
+   "id": "L1-provenance-AP-010-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-010-a"
+  },
+  {
+   "id": "L1-provenance-AP-010-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-010-b"
+  },
+  {
+   "id": "L1-provenance-AP-011-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-011-a"
+  },
+  {
+   "id": "L1-provenance-AP-011-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-011-b"
+  },
+  {
+   "id": "L1-provenance-AP-011-c",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-011-c"
+  },
+  {
+   "id": "L1-provenance-AP-011-d",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-011-d"
+  },
+  {
+   "id": "L1-provenance-AP-011-e",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-011-e"
+  },
+  {
+   "id": "L1-provenance-AP-011-f",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-011-f"
+  },
+  {
+   "id": "L1-provenance-AP-011-g",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-011-g"
+  },
+  {
+   "id": "L1-provenance-AP-012-a",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-012-a"
+  },
+  {
+   "id": "L1-provenance-AP-012-b",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-012-b"
+  },
+  {
+   "id": "L1-provenance-AP-012-c",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-012-c"
+  },
+  {
+   "id": "L1-provenance-AP-012-d",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-012-d"
+  },
+  {
+   "id": "L1-provenance-AP-012-e",
+   "level": "L1",
+   "kind": "provenance",
+   "case_id": "AP-012-e"
+  },
+  {
+   "id": "L1-mutation-AP-001-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-001-a"
+  },
+  {
+   "id": "L1-mutation-AP-001-b",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-001-b"
+  },
+  {
+   "id": "L1-mutation-AP-001-c",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-001-c"
+  },
+  {
+   "id": "L1-mutation-AP-001-d",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-001-d"
+  },
+  {
+   "id": "L1-mutation-AP-001-e",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-001-e"
+  },
+  {
+   "id": "L1-mutation-AP-002-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-002-a"
+  },
+  {
+   "id": "L1-mutation-AP-002-b",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-002-b"
+  },
+  {
+   "id": "L1-mutation-AP-002-c",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-002-c"
+  },
+  {
+   "id": "L1-mutation-AP-003-b",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-003-b"
+  },
+  {
+   "id": "L1-mutation-AP-003-c",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-003-c"
+  },
+  {
+   "id": "L1-mutation-AP-004-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-004-a"
+  },
+  {
+   "id": "L1-mutation-AP-004-b",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-004-b"
+  },
+  {
+   "id": "L1-mutation-AP-004-c",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-004-c"
+  },
+  {
+   "id": "L1-mutation-AP-004-d",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-004-d"
+  },
+  {
+   "id": "L1-mutation-AP-004-e",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-004-e"
+  },
+  {
+   "id": "L1-mutation-AP-004-f",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-004-f"
+  },
+  {
+   "id": "L1-mutation-AP-005-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-005-a"
+  },
+  {
+   "id": "L1-mutation-AP-005-c",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-005-c"
+  },
+  {
+   "id": "L1-mutation-AP-006-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-006-a"
+  },
+  {
+   "id": "L1-mutation-AP-006-b",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-006-b"
+  },
+  {
+   "id": "L1-mutation-AP-006-c",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-006-c"
+  },
+  {
+   "id": "L1-mutation-AP-007-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-007-a"
+  },
+  {
+   "id": "L1-mutation-AP-007-b",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-007-b"
+  },
+  {
+   "id": "L1-mutation-AP-007-c",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-007-c"
+  },
+  {
+   "id": "L1-mutation-AP-008-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-008-a"
+  },
+  {
+   "id": "L1-mutation-AP-009-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-009-a"
+  },
+  {
+   "id": "L1-mutation-AP-009-f",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-009-f"
+  },
+  {
+   "id": "L1-mutation-AP-010-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-010-a"
+  },
+  {
+   "id": "L1-mutation-AP-011-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-011-a"
+  },
+  {
+   "id": "L1-mutation-AP-011-b",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-011-b"
+  },
+  {
+   "id": "L1-mutation-AP-012-a",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-012-a"
+  },
+  {
+   "id": "L1-mutation-AP-012-e",
+   "level": "L1",
+   "kind": "claims-mutation",
+   "case_id": "AP-012-e"
+  },
+  {
+   "id": "L1-new-A0-portrait",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L1-new-A0-landscape",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L1-new-A1-portrait",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L1-new-A1-landscape",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "A1-landscape"
+  },
+  {
+   "id": "L1-new-36x48in",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "36x48in"
+  },
+  {
+   "id": "L1-new-48x36in",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "48x36in"
+  },
+  {
+   "id": "L1-new-140x90cm",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "140x90cm"
+  },
+  {
+   "id": "L1-new-42x42in",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "42x42in"
+  },
+  {
+   "id": "L1-new-72x48in",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "72x48in"
+  },
+  {
+   "id": "L1-new-1000x700mm",
+   "level": "L1",
+   "kind": "render-new",
+   "board": "1000x700mm"
+  },
+  {
+   "id": "L1-new-bad-board",
+   "level": "L1",
+   "kind": "function",
+   "what": "new-bad-board"
+  },
+  {
+   "id": "L1-new-no-overwrite",
+   "level": "L1",
+   "kind": "function",
+   "what": "new-no-overwrite"
+  },
+  {
+   "id": "L1-round-4-refused",
+   "level": "L1",
+   "kind": "function",
+   "what": "round-4-refused"
+  },
+  {
+   "id": "L1-no-browser",
+   "level": "L1",
+   "kind": "function",
+   "what": "no-browser"
+  },
+  {
+   "id": "L1-settings",
+   "level": "L1",
+   "kind": "function",
+   "what": "settings"
+  },
+  {
+   "id": "L1-health-before-render",
+   "level": "L1",
+   "kind": "function",
+   "what": "health-before-render"
+  },
+  {
+   "id": "L1-figures-files",
+   "level": "L1",
+   "kind": "function",
+   "what": "figures-files"
+  },
+  {
+   "id": "L1-figures-workspace",
+   "level": "L1",
+   "kind": "function",
+   "what": "figures-workspace"
+  },
+  {
+   "id": "L1-figures-latex",
+   "level": "L1",
+   "kind": "function",
+   "what": "figures-latex"
+  },
+  {
+   "id": "L1-style-from-pdf",
+   "level": "L1",
+   "kind": "function",
+   "what": "style-from-pdf"
+  },
+  {
+   "id": "L1-help-all",
+   "level": "L1",
+   "kind": "function",
+   "what": "help-all"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-b-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-b",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-b-A0-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-b",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-b-A0-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-b",
+   "board": "A0-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-c-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-c",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-c-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-c",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-d-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-d-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-d-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-d-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-d-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-d-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-d-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-d-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-d-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-d-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-d",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-e-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-e-A1-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-e-A1-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "A1-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-f-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-f",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-f-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-f",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-f-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-f",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-002-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-002-a-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-a",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-002-a-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-a",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-002-b-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-b",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-002-b-A1-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-b",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-002-b-A1-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-b",
+   "board": "A1-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-002-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-002-c-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-c",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-002-c-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-002-c",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-a-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-a",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-a-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-a",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-b-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-b-48x36in-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "48x36in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-b-48x36in-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "48x36in",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-b-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-003-b-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-003-b-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-003-b-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-003-b-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-003-b-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-003-b-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-b",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-003-c-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-c",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-c-A1-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-c",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-003-c-A1-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-003-c",
+   "board": "A1-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-a-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-a-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-a-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-a-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-a-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-b-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-004-b-A0-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-b-A0-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "A0-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-b-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-b-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-b-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-b-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-b-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-b-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-b-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-c-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-004-c-A1-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-c-A1-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "A1-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-c-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-c-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-c-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-c-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-c-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-c-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-d-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-d-48x36in-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "48x36in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-d-48x36in-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "48x36in",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-d-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-d-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-d-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-d-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-d-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-d-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-d-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-e-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-e",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-e-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-e",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-e-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-e",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-004-f-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-f",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-f-A0-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-f",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-f-A0-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-f",
+   "board": "A0-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-g-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-g",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-g-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-g",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-004-g-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-g",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-g-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-g",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-004-h-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-h",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-h-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-h",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-004-h-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-h",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-h-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-h",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-a-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-a-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-a-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-a-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-a-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-a-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-a-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-a-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-a-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-b-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-b",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-b-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-b",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-b-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-b",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-005-c-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-c-A1-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-c-A1-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "A1-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-c-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-c-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-c-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-c-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-c-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-c-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-c",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-006-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-006-a-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-006-a-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-006-a-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-006-a-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-006-a-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-006-a-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-006-a-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-006-a-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-006-a-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-a",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-006-b-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-b",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-006-b-A0-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-b",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-006-b-A0-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-b",
+   "board": "A0-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-006-c-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-006-c-36x48in-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "36x48in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-006-c-36x48in-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "36x48in",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-a-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-a-A0-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-a-A0-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-a-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-a-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-a-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-a-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-a-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-a-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-b-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-007-b-A0-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-b-A0-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A0-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-b-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-b-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-b-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-b-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-b-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-b-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-b-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-007-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-c-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-c",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-c-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-c",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-d-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-d",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-d-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-d",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-d-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-d",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-d-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-d",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-008-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-a-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-a",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-a-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-a",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-b-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-b",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-b-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-b",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-b-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-b",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-b-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-b",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-008-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-c-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-c",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-c-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-c",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-d-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-d",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-d-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-d",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-008-d-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-d",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-008-d-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-008-d",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-009-a-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-a",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-a-48x36in-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-a",
+   "board": "48x36in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-a-48x36in-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-a",
+   "board": "48x36in",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-b-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-b",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-b-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-b",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-b-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-b",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-b-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-b",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-009-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-c-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-c",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-c-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-c",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-c-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-c",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-009-d-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-d",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-d-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-d",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-d-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-d",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-d-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-d",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-009-e-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-e",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-e-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-e",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-e-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-e",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-f-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-f",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-f-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-f",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-009-f-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-009-f",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-010-a-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-010-a",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-010-a-A1-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-010-a",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-010-a-A1-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-010-a",
+   "board": "A1-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-010-b-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-010-b",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-010-b-A1-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-010-b",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-010-b-A1-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-010-b",
+   "board": "A1-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-010-b-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-010-b",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-a-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-a",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-a-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-a",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-b-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-b-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-b-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-b-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-b-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-b-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-c-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-c",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-011-c-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-c",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-c-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-c",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-d-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-d",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-d-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-d",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-d-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-d",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-d-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-d",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-e-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-e",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-e-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-e",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-e-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-e",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-e-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-e",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-f-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-f",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-011-f-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-f",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-f-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-f",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-g-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-g",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-011-g-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-g",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-g-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-g",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-g-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-g",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-a-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-a-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-a-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-a-A0-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A0-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-a-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-a-A1-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A1-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-a-36x48in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "36x48in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-a-48x36in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "48x36in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-a-140x90cm-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "140x90cm",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-a-42x42in-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "42x42in",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-b-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-b",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-b-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-b",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-012-b-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-b",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-b-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-b",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-c-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-c",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-c-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-c",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-c-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-c",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-c-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-c",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-d-A1-portrait-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-d",
+   "board": "A1-portrait",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-d-A1-portrait-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-d",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-d-A1-portrait-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-d",
+   "board": "A1-portrait",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-d-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-d",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-012-e-A0-landscape-best",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-e",
+   "board": "A0-landscape",
+   "layout": "best",
+   "args": [
+    "--preset",
+    "best"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-e-A0-landscape-auto",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-e",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-e-A0-landscape-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-e",
+   "board": "A0-landscape",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-a-A1-portrait-keep",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-a",
+   "board": "A1-portrait",
+   "layout": "keep",
+   "args": [
+    "--layout",
+    "keep"
+   ],
+   "keepsOrder": true,
+   "keepsTracks": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-a-A1-portrait-rows",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-a",
+   "board": "A1-portrait",
+   "layout": "rows",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-e-A0-landscape-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-e",
+   "board": "A0-landscape",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-012-e-48x36in-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-e",
+   "board": "48x36in",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": false,
+   "via": "attribute",
+   "evidence": true
+  },
+  {
+   "id": "L2-render-AP-012-e-140x90cm-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-e",
+   "board": "140x90cm",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-landscape-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-48x36in-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "48x36in",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-011-b-140x90cm-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "140x90cm",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-landscape-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-landscape",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-48x36in-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "48x36in",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-001-a-140x90cm-grid-4",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "140x90cm",
+   "layout": "grid-4",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "pregrid": 4,
+   "native": false,
+   "via": "attribute"
+  },
+  {
+   "id": "L2-render-AP-005-a-A1-portrait-rows",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "A1-portrait",
+   "layout": "rows",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-b-A1-portrait-rows",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-b",
+   "board": "A1-portrait",
+   "layout": "rows",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-d-48x36in-rows",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "48x36in",
+   "layout": "rows",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-b-A0-landscape-rows",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A0-landscape",
+   "layout": "rows",
+   "args": [
+    "--layout",
+    "rows"
+   ],
+   "keepsOrder": true,
+   "keepsColumns": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-portrait-story",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait",
+   "layout": "story",
+   "args": [
+    "--preset",
+    "story"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-portrait-hero",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait",
+   "layout": "hero",
+   "args": [
+    "--preset",
+    "hero"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-portrait-results-first",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait",
+   "layout": "results-first",
+   "args": [
+    "--preset",
+    "results-first"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-portrait-side-by-side",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait",
+   "layout": "side-by-side",
+   "args": [
+    "--preset",
+    "side-by-side"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-story",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "story",
+   "args": [
+    "--preset",
+    "story"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-hero",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "hero",
+   "args": [
+    "--preset",
+    "hero"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-results-first",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "results-first",
+   "args": [
+    "--preset",
+    "results-first"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-side-by-side",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "side-by-side",
+   "args": [
+    "--preset",
+    "side-by-side"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-landscape-story",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape",
+   "layout": "story",
+   "args": [
+    "--preset",
+    "story"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-landscape-hero",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape",
+   "layout": "hero",
+   "args": [
+    "--preset",
+    "hero"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-landscape-results-first",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape",
+   "layout": "results-first",
+   "args": [
+    "--preset",
+    "results-first"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-011-b-A0-landscape-side-by-side",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape",
+   "layout": "side-by-side",
+   "args": [
+    "--preset",
+    "side-by-side"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-b-A0-portrait-figure-led",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-b",
+   "board": "A0-portrait",
+   "layout": "figure-led",
+   "args": [
+    "--preset",
+    "figure-led"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-c-A1-landscape-figure-led",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-c",
+   "board": "A1-landscape",
+   "layout": "figure-led",
+   "args": [
+    "--preset",
+    "figure-led"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-figure-led",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "figure-led",
+   "args": [
+    "--preset",
+    "figure-led"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-a-A0-portrait-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-a-A0-portrait-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-005-a-A1-portrait-columns-3",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-005-a",
+   "board": "A1-portrait",
+   "layout": "columns-3",
+   "args": [
+    "--preset",
+    "columns-3"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-001-b-A0-landscape-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-b",
+   "board": "A0-landscape",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-004-a-A0-landscape-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-render-AP-007-b-A0-landscape-columns-2",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A0-landscape",
+   "layout": "columns-2",
+   "args": [
+    "--preset",
+    "columns-2"
+   ],
+   "keepsOrder": true,
+   "native": true,
+   "via": "native"
+  },
+  {
+   "id": "L2-size-option-AP-001-a-A0-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-a-A1-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option",
+   "evidence": true
+  },
+  {
+   "id": "L2-size-option-AP-001-a-A1-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-a-36x48in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "36x48in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-a-48x36in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "48x36in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-a-140x90cm",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "140x90cm",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-a-42x42in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-a",
+   "board": "42x42in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-012-a-A0-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-012-a-A0-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-012-a-A1-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-012-a-36x48in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "36x48in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-012-a-48x36in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "48x36in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-012-a-140x90cm",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "140x90cm",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-012-a-42x42in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-012-a",
+   "board": "42x42in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-004-d-A0-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-004-d-A0-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-004-d-A1-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-004-d-A1-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-004-d-36x48in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "36x48in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-004-d-140x90cm",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "140x90cm",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-004-d-42x42in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-004-d",
+   "board": "42x42in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-e-A0-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-e-A0-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-e-A1-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-e-36x48in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "36x48in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-e-48x36in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "48x36in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-e-140x90cm",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "140x90cm",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-001-e-42x42in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-001-e",
+   "board": "42x42in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-006-c-A0-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-006-c-A0-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "A0-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-006-c-A1-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-006-c-A1-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-006-c-48x36in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "48x36in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-006-c-140x90cm",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "140x90cm",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-006-c-42x42in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-006-c",
+   "board": "42x42in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-007-b-A0-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A0-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-007-b-A1-portrait",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A1-portrait",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-007-b-A1-landscape",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "A1-landscape",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-007-b-36x48in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "36x48in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-007-b-48x36in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "48x36in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-007-b-140x90cm",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "140x90cm",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-size-option-AP-007-b-42x42in",
+   "level": "L2",
+   "kind": "render",
+   "case_id": "AP-007-b",
+   "board": "42x42in",
+   "layout": "auto",
+   "args": [],
+   "keepsOrder": true,
+   "native": false,
+   "via": "size-option"
+  },
+  {
+   "id": "L2-stability-AP-001-a",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-stability-AP-001-b",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-001-b",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-stability-AP-001-c",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-001-c",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-stability-AP-001-d",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-001-d",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-stability-AP-001-e",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-001-e",
+   "board": "A1-landscape"
+  },
+  {
+   "id": "L2-stability-AP-002-a",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-002-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-stability-AP-003-b",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-003-b",
+   "board": "48x36in"
+  },
+  {
+   "id": "L2-stability-AP-004-a",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-stability-AP-004-b",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-004-b",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-stability-AP-004-c",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-004-c",
+   "board": "A1-landscape"
+  },
+  {
+   "id": "L2-stability-AP-004-d",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-004-d",
+   "board": "48x36in"
+  },
+  {
+   "id": "L2-stability-AP-005-a",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-005-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-stability-AP-005-c",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-005-c",
+   "board": "A1-landscape"
+  },
+  {
+   "id": "L2-stability-AP-006-b",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-006-b",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-stability-AP-007-a",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-stability-AP-007-b",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-007-b",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-stability-AP-009-a",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-009-a",
+   "board": "48x36in"
+  },
+  {
+   "id": "L2-stability-AP-011-a",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-011-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-stability-AP-011-b",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-011-b",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-stability-AP-012-a",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-stability-AP-012-e",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-012-e",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-stability-AP-001-a-48x36in",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-001-a",
+   "board": "48x36in"
+  },
+  {
+   "id": "L2-stability-AP-004-a-A1-portrait",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-004-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-stability-AP-007-b-36x48in",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-007-b",
+   "board": "36x48in"
+  },
+  {
+   "id": "L2-stability-AP-012-a-A0-landscape",
+   "level": "L2",
+   "kind": "stability",
+   "case_id": "AP-012-a",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-edit-text-AP-012-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "text",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-edit-text-AP-001-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "text",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-edit-text-AP-006-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "text",
+   "case_id": "AP-006-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-edit-text-AP-004-b",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "text",
+   "case_id": "AP-004-b",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-edit-text-AP-005-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "text",
+   "case_id": "AP-005-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-edit-text-AP-007-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "text",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-edit-text-AP-007-b",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "text",
+   "case_id": "AP-007-b",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-edit-text-AP-011-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "text",
+   "case_id": "AP-011-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-edit-stat-AP-012-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "stat-number",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-edit-inline-AP-012-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "inline-number",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-edit-stat-AP-001-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "stat-number",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-edit-inline-AP-001-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "inline-number",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-edit-stat-AP-007-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "stat-number",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-edit-inline-AP-007-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "inline-number",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-edit-noop-AP-012-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "none",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-edit-noop-AP-004-a",
+   "level": "L2",
+   "kind": "edit",
+   "edit": "none",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-export-bleed-3mm-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-3mm",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-bleed-5mm-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-5mm",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-bleed-0.125in-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-0.125in",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-bleed-3mm-AP-001-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-3mm",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-export-bleed-5mm-AP-001-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-5mm",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-export-bleed-0.125in-AP-001-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-0.125in",
+   "case_id": "AP-001-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-export-bleed-3mm-AP-001-e",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-3mm",
+   "case_id": "AP-001-e",
+   "board": "A1-landscape"
+  },
+  {
+   "id": "L2-export-bleed-5mm-AP-001-e",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-5mm",
+   "case_id": "AP-001-e",
+   "board": "A1-landscape"
+  },
+  {
+   "id": "L2-export-bleed-0.125in-AP-001-e",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-0.125in",
+   "case_id": "AP-001-e",
+   "board": "A1-landscape"
+  },
+  {
+   "id": "L2-export-bleed-3mm-AP-004-d",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-3mm",
+   "case_id": "AP-004-d",
+   "board": "48x36in"
+  },
+  {
+   "id": "L2-export-bleed-5mm-AP-004-d",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-5mm",
+   "case_id": "AP-004-d",
+   "board": "48x36in"
+  },
+  {
+   "id": "L2-export-bleed-0.125in-AP-004-d",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-0.125in",
+   "case_id": "AP-004-d",
+   "board": "48x36in"
+  },
+  {
+   "id": "L2-export-bleed-3mm-AP-006-c",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-3mm",
+   "case_id": "AP-006-c",
+   "board": "36x48in"
+  },
+  {
+   "id": "L2-export-bleed-5mm-AP-006-c",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-5mm",
+   "case_id": "AP-006-c",
+   "board": "36x48in"
+  },
+  {
+   "id": "L2-export-bleed-0.125in-AP-006-c",
+   "level": "L2",
+   "kind": "export",
+   "variant": "bleed-0.125in",
+   "case_id": "AP-006-c",
+   "board": "36x48in"
+  },
+  {
+   "id": "L2-export-portable-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "portable",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-portable-AP-004-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "portable",
+   "case_id": "AP-004-a",
+   "board": "A0-landscape"
+  },
+  {
+   "id": "L2-export-portable-AP-007-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "portable",
+   "case_id": "AP-007-a",
+   "board": "A0-portrait"
+  },
+  {
+   "id": "L2-export-out-dir-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "out-dir",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-stale-poster-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "stale-poster",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-stale-pdf-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "stale-pdf",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-dry-run-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "dry-run",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-failed-run-keeps-good-files-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "failed-run-keeps-good-files",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-round-3-stop-AP-011-d",
+   "level": "L2",
+   "kind": "export",
+   "variant": "round-3-stop",
+   "case_id": "AP-011-d",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-figure-replaced-properly-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "figure-replaced-properly",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-variants-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "variants",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  },
+  {
+   "id": "L2-export-drafts-AP-012-a",
+   "level": "L2",
+   "kind": "export",
+   "variant": "drafts",
+   "case_id": "AP-012-a",
+   "board": "A1-portrait"
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+SELF-TEST, NOT AN AGENT RUN. This folder was built by benchmark/l3/tools/reference-build.mjs (AP-001), which calls the plugin's scripts with poster text written by hand. health.mjs verdict: PRINT_READY.

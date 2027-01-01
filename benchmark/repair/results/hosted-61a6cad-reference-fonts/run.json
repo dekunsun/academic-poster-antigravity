@@ -1,0 +1,56 @@
+{
+  "benchmark": "Academic Poster Cross-Platform Benchmark",
+  "schema_version": "1.0",
+  "run_id": "hosted-61a6cad-reference-fonts",
+  "command": null,
+  "git": {
+    "commit": "2d6a3f99327694b9aa95f09df78d1e2e22329967",
+    "branch": "HEAD",
+    "dirty": false
+  },
+  "environment": {
+    "os": "linux 7.0.0-1020-azure",
+    "node": "v22.23.5",
+    "cpus": 4,
+    "workers": 3,
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "poppler": "24.02.0",
+    "chromium_sandbox": "on",
+    "plugin_dir": "plugins/academic-poster",
+    "plugin_tree_sha256": "35952a9224fde979cfe2ce244af8ac61088f54a6b41521d05629f7860285520d",
+    "fixtures_sha256": "e328e9c3fee2e4bc0b7b45b573db06d0882ff5850b3458d1dd232db38576c07d"
+  },
+  "limits": {
+    "maxLines": 2,
+    "maxMovePctOfPage": 2,
+    "maxFigureLossPct": 8
+  },
+  "edits": {
+    "two-words": " Checked twice.",
+    "sentence": " This was checked a second time on the same samples and the result held."
+  },
+  "parts": [
+    {
+      "command": "node benchmark/repair/run.mjs --workers 3 --per-case 3 --partition 1/4 --run-id repair --out repair-out",
+      "edits_run": 47,
+      "cases": 8
+    },
+    {
+      "command": "node benchmark/repair/run.mjs --workers 3 --per-case 3 --partition 2/4 --run-id repair --out repair-out",
+      "edits_run": 38,
+      "cases": 8
+    },
+    {
+      "command": "node benchmark/repair/run.mjs --workers 3 --per-case 3 --partition 3/4 --run-id repair --out repair-out",
+      "edits_run": 47,
+      "cases": 8
+    },
+    {
+      "command": "node benchmark/repair/run.mjs --workers 3 --per-case 3 --partition 4/4 --run-id repair --out repair-out",
+      "edits_run": 47,
+      "cases": 8
+    }
+  ],
+  "note": "Hosted runner (GitHub Actions, Ubuntu), Chromium's sandbox on, font set: reference. The rows carry the pull request's merge commit; the branch head was 61a6cad."
+}

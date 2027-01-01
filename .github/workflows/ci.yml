@@ -2,16 +2,20 @@ name: tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, "integration/v1.1.0-rc3"]
   pull_request:
 
 permissions:
   contents: read
+# On the second integration branch a new push stops the run of the push before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name == 'integration/v1.1.0-rc3' }}
 
 jobs:
   offline-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "sources": {
+    "root": "source"
+  },
+  "claims": [
+    {
+      "id": "N",
+      "value": "48",
+      "unit": "sensor nodes",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "We deployed 48 sensor nodes across three tidal flats."
+      },
+      "conditions": "all sites",
+      "qualifiers": []
+    },
+    {
+      "id": "WK",
+      "value": "14",
+      "unit": "weeks",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "The deployment ran for 14 weeks, from late spring to early autumn."
+      },
+      "conditions": "one season",
+      "qualifiers": []
+    },
+    {
+      "id": "RMSE",
+      "value": "3.2",
+      "unit": "NTU, RMSE against the laboratory reference",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Against the laboratory reference, the calibrated nodes reached an RMSE of 3.2 NTU."
+      },
+      "conditions": "calibrated nodes, all sites",
+      "qualifiers": []
+    },
+    {
+      "id": "RMSE0",
+      "value": "9.7",
+      "unit": "NTU, RMSE against the laboratory reference",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Uncalibrated, the same nodes had an RMSE of 9.7 NTU."
+      },
+      "conditions": "uncalibrated nodes, all sites",
+      "qualifiers": []
+    },
+    {
+      "id": "UP",
+      "value": "96.4%",
+      "unit": "mean node uptime",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Mean node uptime was 96.4% over the deployment."
+      },
+      "conditions": "whole deployment",
+      "qualifiers": []
+    },
+    {
+      "id": "COST",
+      "value": "38",
+      "unit": "USD per node",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "Parts for one node cost 38 USD at the time of purchase."
+      },
+      "conditions": "parts only",
+      "qualifiers": []
+    },
+    {
+      "id": "BATT",
+      "value": "61",
+      "unit": "days on one battery pack",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results",
+        "quote": "A node ran for a median of 61 days on one battery pack."
+      },
+      "conditions": "median over nodes",
+      "qualifiers": []
+    },
+    {
+      "id": "S1N",
+      "value": "18",
+      "unit": "nodes, north flat",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| North flat | 18 | 2.9 | 97.1% |",
+        "cell": 2
+      },
+      "conditions": "",
+      "qualifiers": []
+    },
+    {
+      "id": "S1E",
+      "value": "2.9",
+      "unit": "NTU, north flat",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| North flat | 18 | 2.9 | 97.1% |",
+        "cell": 3
+      },
+      "conditions": "",
+      "qualifiers": []
+    },
+    {
+      "id": "S1U",
+      "value": "97.1%",
+      "unit": "uptime, north flat",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| North flat | 18 | 2.9 | 97.1% |",
+        "cell": 4
+      },
+      "conditions": "",
+      "qualifiers": []
+    },
+    {
+      "id": "S2N",
+      "value": "16",
+      "unit": "nodes, estuary mouth",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| Estuary mouth | 16 | 3.1 | 96.8% |",
+        "cell": 2
+      },
+      "conditions": "",
+      "qualifiers": []
+    },
+    {
+      "id": "S2E",
+      "value": "3.1",
+      "unit": "NTU, estuary mouth",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| Estuary mouth | 16 | 3.1 | 96.8% |",
+        "cell": 3
+      },
+      "conditions": "",
+      "qualifiers": []
+    },
+    {
+      "id": "S2U",
+      "value": "96.8%",
+      "unit": "uptime, estuary mouth",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| Estuary mouth | 16 | 3.1 | 96.8% |",
+        "cell": 4
+      },
+      "conditions": "",
+      "qualifiers": []
+    },
+    {
+      "id": "S3N",
+      "value": "14",
+      "unit": "nodes, south creek",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| South creek | 14 | 3.8 | 95.0% |",
+        "cell": 2
+      },
+      "conditions": "",
+      "qualifiers": []
+    },
+    {
+      "id": "S3E",
+      "value": "3.8",
+      "unit": "NTU, south creek",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| South creek | 14 | 3.8 | 95.0% |",
+        "cell": 3
+      },
+      "conditions": "",
+      "qualifiers": []
+    },
+    {
+      "id": "S3U",
+      "value": "95.0%",
+      "unit": "uptime, south creek",
+      "status": "Verified",
+      "source": {
+        "file": "paper.md",
+        "locator": "results table",
+        "quote": "| South creek | 14 | 3.8 | 95.0% |",
+        "cell": 4
+      },
+      "conditions": "",
+      "qualifiers": []
+    }
+  ]
+}

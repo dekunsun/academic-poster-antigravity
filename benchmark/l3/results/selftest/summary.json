@@ -1,0 +1,13 @@
+{
+  "mode": "selftest",
+  "run_id": "selftest-20261223T231112Z",
+  "platform": null,
+  "evaluation_level": "L3-selftest",
+  "tasks": 3,
+  "by_status": {
+    "pass": 2,
+    "fail": 1
+  },
+  "results": "results.jsonl",
+  "note": "Self-test of the collector and grader with posters built by the plugin's scripts. Not an agent run; says nothing about any agent platform."
+}

@@ -1,0 +1,12 @@
+{
+ "what": "One row of the benchmark run of the first build of the inner-width fit (8f03c61), development container, default fonts, sandbox on. Every other scenario kept its status against db0eff1.",
+ "run": "638 scenarios: 633 pass, 5 fail (the four edit scenarios that fail by design, and this one)",
+ "scenario_id": "L2-stability-AP-011-b",
+ "status": "fail",
+ "failure_category": "unstable:own-output",
+ "evidence": [
+  "--preset best on its own output changed the page: best-again-1: chosen current, tracks moved 11.09% of the page, scale 0.063; best-again-2: chosen kept, tracks moved 0.00% of the page, scale 0"
+ ],
+ "commit_sha": "8f03c61bd4cb4e74f6f88e0fdf1d61c5fee60813",
+ "plugin_version": "1.0.4"
+}
